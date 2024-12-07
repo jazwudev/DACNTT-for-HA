@@ -1,7 +1,13 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/profile_page.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
+import 'package:my_project/pages/home_page.dart';
 import 'package:my_project/reuseable_items.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:my_project/Services/authService.dart' as service_auth;
+
+import '../Mobile_Screen/LoginOptionScreen .dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -13,6 +19,8 @@ class SettingPage extends StatefulWidget {
 class _MyWidgetState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
+    final service_auth.AuthService authService = service_auth.AuthService();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -27,7 +35,7 @@ class _MyWidgetState extends State<SettingPage> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => ProfilePage(),
+                builder: (context) => HomeScreen(),
               ),
             );
           },
@@ -45,13 +53,6 @@ class _MyWidgetState extends State<SettingPage> {
                 decoration: BoxDecoration(
                   color: Colors.blueAccent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16.0),
-                  // boxShadow: [
-                  //   BoxShadow(
-                  //     color: Colors.black.withOpacity(0.1),
-                  //     blurRadius: 8,
-                  //     offset: Offset(0, 4),
-                  //   ),
-                  // ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +66,7 @@ class _MyWidgetState extends State<SettingPage> {
                     ),
                     const SizedBox(height: 8),
                     ReusableCard(
-                      title: 'Card 2',
+                      title: 'Xem lịch sử đăng ký',
                       color: Colors.greenAccent,
                       onTap: () {
                         print('Card 2 clicked');
@@ -73,7 +74,7 @@ class _MyWidgetState extends State<SettingPage> {
                     ),
                     const SizedBox(height: 8),
                     ReusableCard(
-                      title: 'Card 3',
+                      title: 'Quản lý tài khoản',
                       color: Colors.orangeAccent,
                       onTap: () {
                         print('Card 3 clicked');
@@ -83,6 +84,104 @@ class _MyWidgetState extends State<SettingPage> {
                 ),
               ),
               const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: Colors.blueAccent.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ReusableCard(
+                      title: 'Thông báo',
+                      color: Colors.blueAccent,
+                      onTap: () {
+                        print('Card 1 clicked');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ReusableCard(
+                      title: 'Xoá bộ nhớ đệm',
+                      color: Colors.greenAccent,
+                      onTap: () {
+                        print('Card 2 clicked');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: Colors.blueAccent.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ReusableCard(
+                      title: 'Trung tâm hỗ trợ',
+                      color: Colors.blueAccent,
+                      onTap: () {
+                        print('Card 1 clicked');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ReusableCard(
+                      title: 'Ngôn ngữ trên ứng dụng',
+                      color: Colors.greenAccent,
+                      onTap: () {
+                        print('Card 2 clicked');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ReusableCard(
+                      title: 'Khoá học Ngoại ngữ',
+                      color: Colors.orangeAccent,
+                      onTap: () {
+                        print('Card 3 clicked');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ReusableCard(
+                      title: 'Giới thiệu',
+                      color: Colors.orangeAccent,
+                      onTap: () {
+                        print('Card 3 clicked');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    // Nút đăng xuất
+                    ReusableCard(
+                      title: 'Đăng xuất',
+                      color: Colors.red,
+                      onTap: () async {
+                        await FirebaseAuth.instance.signOut();
+                        SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                        await prefs.setBool('isLoggedIn', false);
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Đăng xuất thành công!')),
+                        );
+
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                LoginOptionScreen(authService: authService),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
