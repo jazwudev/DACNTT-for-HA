@@ -126,7 +126,7 @@ class HomePage extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddVocabularyPage()),
+                  MaterialPageRoute(builder: (context) => const AddVocabularyPage()),
                 );
               },
               child: const Text('Add Vocabulary'),
