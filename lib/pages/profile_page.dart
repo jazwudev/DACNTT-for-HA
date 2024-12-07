@@ -55,7 +55,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 MaterialPageRoute(
                   builder: (context) => SettingPage(),
                 ),
-<<<<<<< HEAD
               );
             },
           ),
@@ -139,57 +138,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               ),
                             ],
-=======
-              const SizedBox(height: 16),
-              Text(
-                user.displayName ?? 'Không có tên hiển thị',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                user.email ?? 'Không có email',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-              const SizedBox(height: 32),
-
-              // Thành tích
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    "Thành tích của bạn",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(
-                    10,
-                    (index) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              color: Colors.black38.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black38),
-                            ),
-                            child: const Icon(
-                              Icons.star,
-                              size: 40,
-                              color: Colors.black38,
-                            ),
->>>>>>> b2646f70f244c1fef156b67a8fa2bf418a571448
                           ),
                         ),
                       ),
@@ -248,7 +196,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             await SharedPreferences.getInstance();
                         await prefs.setBool('isLoggedIn', false);
 
-<<<<<<< HEAD
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                               content: Text('Đăng xuất thành công!')),
@@ -276,14 +223,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
-=======
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    "Lịch sử học tập",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
->>>>>>> b2646f70f244c1fef156b67a8fa2bf418a571448
                   ),
                 ],
               ),
