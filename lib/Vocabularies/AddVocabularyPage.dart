@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:my_project/Api/VocabularyApi.dart';
 
 class AddVocabularyPage extends StatefulWidget {
   const AddVocabularyPage({super.key});
@@ -15,80 +13,44 @@ class _AddVocabularyPageState extends State<AddVocabularyPage> {
   final TextEditingController meaningController = TextEditingController();
   final TextEditingController categoryController = TextEditingController();
 
-  // Cập nhật apiUrl cho web và di động
-  String apiUrl = '';
-
   @override
   void initState() {
     super.initState();
-    if (kIsWeb) {
-      apiUrl = 'http://localhost:8080/api/vocabulary'; // Dành cho web
-    } else {
-      apiUrl = 'http://10.0.2.2:8080/api/vocabulary'; // Dành cho Android Emulator
-    }
+    VocabularyApi.initialize();
   }
 
-  Future<void> addVocabularyToApi(String word, String meaning, String category) async {
-    final url = '$apiUrl/add';
+  Future<void> addVocabulary(String word, String meaning, String category) async {
     try {
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'word': word,
-          'meaning': meaning,
-          'category': category,
-        }),
+      await VocabularyApi.addVocabulary(word, meaning, category);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vocabulary added successfully!')),
       );
-
-      print('Response Status: ${response.statusCode}');
-      print('Response Body: ${response.body}');
-
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Vocabulary added successfully!')),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to add vocabulary')),
-        );
-      }
+      wordController.clear();
+      meaningController.clear();
+      categoryController.clear();
     } catch (error) {
       print('Error: $error');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
+        const SnackBar(content: Text('Failed to add vocabulary')),
       );
     }
   }
 
   Future<void> addAutoVocabularies() async {
-    final url = '$apiUrl/add-auto';
+    final vocabularies = [
+      {'word': 'apple', 'meaning': 'A fruit that is typically red, green, or yellow.', 'category': 'fruits'},
+      {'word': 'car', 'meaning': 'A road vehicle with an engine, four wheels, and seats.', 'category': 'vehicles'},
+      {'word': 'dog', 'meaning': 'A domesticated carnivorous mammal.', 'category': 'animals'},
+    ];
     try {
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'vocabulary': [
-            {'word': 'apple', 'meaning': 'A fruit that is typically red, green, or yellow.', 'category': 'fruits'},
-            {'word': 'car', 'meaning': 'A road vehicle with an engine, four wheels, and seats.', 'category': 'vehicles'},
-            {'word': 'dog', 'meaning': 'A domesticated carnivorous mammal.', 'category': 'animals'},
-          ]
-        }),
+      await VocabularyApi.addAutoVocabulary(vocabularies);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Auto vocabularies added successfully!')),
       );
-
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Auto vocabularies added successfully!')),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to add auto vocabularies')),
-        );
-      }
     } catch (error) {
       print('Error: $error');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
+        const SnackBar(content: Text('Failed to add auto vocabularies')),
       );
     }
   }
@@ -143,10 +105,7 @@ class _AddVocabularyPageState extends State<AddVocabularyPage> {
                       final category = categoryController.text.trim();
 
                       if (word.isNotEmpty && meaning.isNotEmpty && category.isNotEmpty) {
-                        await addVocabularyToApi(word, meaning, category);
-                        wordController.clear();
-                        meaningController.clear();
-                        categoryController.clear();
+                        await addVocabulary(word, meaning, category);
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Please fill in all fields')),

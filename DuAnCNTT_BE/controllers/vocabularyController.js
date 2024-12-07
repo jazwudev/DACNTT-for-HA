@@ -52,7 +52,32 @@ const addAutoVocabulary = async (req, res) => {
   }
 };
 
+const getAllVocab = async (req, res) => {
+  try {
+    const snapshot = await admin.firestore().collection('vocabulary').get();
+    
+    if (snapshot.empty) {
+      return res.status(404).json({ message: 'No vocabulary found.' });
+    }
+
+    const vocabularyList = snapshot.docs.map((doc) => {
+      const vocabData = doc.data();
+      return {
+        word: vocabData.word,
+        definition: vocabData.meaning,
+        category: vocabData.category,
+      };
+    });
+
+    res.status(200).json(vocabularyList);
+  } catch (error) {
+    console.error('Error getting vocabulary: ', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+}
+
 module.exports = {
   addVocabulary,
   addAutoVocabulary,
+  getAllVocab
 };
