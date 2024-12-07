@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Vocabularies/AddVocabularyPage.dart';
 import 'package:my_project/pages/exercises/ConversationSimulationsPage.dart';
 import 'package:my_project/pages/exercises/ListeningExercisesPage.dart';
 import 'package:my_project/pages/exercises/ReadingExercisesPage.dart';
@@ -15,8 +16,6 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final List<Map<String, String>> courses = [
       {
         'title': 'Vocabulary',
@@ -75,6 +74,7 @@ class HomePage extends StatelessWidget {
         ),
         centerTitle: false,
       ),
+<<<<<<< HEAD
       body: ListView.builder(
         itemCount: courses.length + features.length,
         itemBuilder: (context, index) {
@@ -183,6 +183,105 @@ class HomePage extends StatelessWidget {
             );
           }
         },
+=======
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: courses.length + features.length,
+              itemBuilder: (context, index) {
+                if (index < courses.length) {
+                  final item = courses[index];
+                  return Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: ListTile(
+                      title: Text(item['title']!),
+                      subtitle: Text(item['description']!),
+                      onTap: () {
+                        if (item['title'] == 'Vocabulary') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const VocabularyLessonPage()),
+                          );
+                        } else if (item['title'] == 'Grammar') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const GrammarLessonPage()),
+                          );
+                        } else if (item['title'] == 'Listening') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ListeningLessonPage()),
+                          );
+                        }
+                      },
+                    ),
+                  );
+                } else {
+                  final feature = features[index - courses.length];
+                  return Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: ListTile(
+                      title: Text(feature['title']!),
+                      subtitle: Text(feature['description']!),
+                      onTap: () {
+                        if (feature['title'] == 'Luyện nghe') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ListeningExercisesPage()),
+                          );
+                        } else if (feature['title'] == 'Luyện nói') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SpeakingExercisesPage()),
+                          );
+                        } else if (feature['title'] == 'Hội thoại mô phỏng') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ConversationSimulationsPage()),
+                          );
+                        } else if (feature['title'] == 'Luyện đọc hiểu') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ReadingExercisesPage()),
+                          );
+                        } else if (feature['title'] == 'Luyện viết') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const WritingExercisesPage()),
+                          );
+                        } else if (feature['title'] == 'Bài kiểm tra định kỳ') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const PeriodicTestsPage()),
+                          );
+                        } else if (feature['title'] == 'Đánh giá tự động') {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const AutoGradingPage()),
+                          );
+                        }
+                      },
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => AddVocabularyPage()),
+                );
+              },
+              child: const Text('Add Vocabulary'),
+            ),
+          ),
+        ],
+>>>>>>> b2646f70f244c1fef156b67a8fa2bf418a571448
       ),
     );
   }
