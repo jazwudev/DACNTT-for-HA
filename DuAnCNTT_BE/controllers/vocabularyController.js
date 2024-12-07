@@ -1,5 +1,6 @@
 const db = require('../services/firebaseService');
 const admin = require('firebase-admin');
+
 const addVocabulary = async (req, res) => {
   const { word, meaning, category } = req.body;
 

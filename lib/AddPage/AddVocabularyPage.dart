@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/GrammarApi.dart';
 import 'package:my_project/Api/VocabularyApi.dart';
 
 class AddVocabularyPage extends StatefulWidget {
@@ -17,6 +18,7 @@ class _AddVocabularyPageState extends State<AddVocabularyPage> {
   void initState() {
     super.initState();
     VocabularyApi.initialize();
+
   }
 
   Future<void> addVocabulary(String word, String meaning, String category) async {

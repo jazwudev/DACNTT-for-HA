@@ -48,12 +48,12 @@ class _ProfilePageState extends State<ProfilePage> {
         backgroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: Icon(EvaIcons.settings2Outline),
+            icon: const Icon(EvaIcons.settings2Outline),
             onPressed: () {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SettingPage(),
+                  builder: (context) => const SettingPage(),
                 ),
               );
             },
@@ -95,10 +95,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "Thành tích của bạn",
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold),
@@ -123,7 +123,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: Colors.black38),
                                 ),
-                                child: Icon(
+                                child: const Icon(
                                   Icons.star,
                                   size: 40,
                                   color: Colors.black38,
@@ -144,10 +144,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "Lịch sử học tập",
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold),

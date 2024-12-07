@@ -30,12 +30,12 @@ class _MyWidgetState extends State<SettingPage> {
           ),
         ),
         leading: IconButton(
-          icon: Icon(EvaIcons.arrowIosBackOutline),
+          icon: const Icon(EvaIcons.arrowIosBackOutline),
           onPressed: () {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => HomeScreen(),
+                builder: (context) => const HomeScreen(),
               ),
             );
           },

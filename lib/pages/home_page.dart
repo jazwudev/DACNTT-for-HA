@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Vocabularies/AddVocabularyPage.dart';
+import 'package:my_project/AddPage/AddVocabularyPage.dart';
 import 'package:my_project/pages/exercises/ConversationSimulationsPage.dart';
 import 'package:my_project/pages/exercises/ListeningExercisesPage.dart';
 import 'package:my_project/pages/exercises/ReadingExercisesPage.dart';
@@ -86,7 +86,7 @@ class HomePage extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Container(
+              child: SizedBox(
                 height: MediaQuery.of(context).size.height * 0.15,
                 width: MediaQuery.of(context).size.width * 0.3,
                 child: ListTile(
@@ -103,7 +103,7 @@ class HomePage extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => const GrammarLessonPage()),
+                            builder: (context) => GrammarLessonPage()),
                       );
                     } else if (item['title'] == 'Listening') {
                       Navigator.push(
@@ -123,7 +123,7 @@ class HomePage extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Container(
+              child: SizedBox(
                 width: double.infinity,
                 height: 150,
                 child: ListTile(
@@ -195,7 +195,7 @@ class HomePage extends StatelessWidget {
             );
           },
           style: ElevatedButton.styleFrom(
-            minimumSize: Size(double.infinity, 50), // Đảm bảo nút rộng toàn bộ
+            minimumSize: const Size(double.infinity, 50), // Đảm bảo nút rộng toàn bộ
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12), // Bo tròn góc
             ),

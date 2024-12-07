@@ -1,9 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/VocabularyApi.dart';
 import 'package:my_project/pages/study/VocabularyCategoryPage.dart';
-import 'package:my_project/pages/study/VocabularySearchDelegate.dart';
-import 'package:my_project/Api/VocabularyApi.dart';
 
 class VocabularyLessonPage extends StatefulWidget {
   const VocabularyLessonPage({super.key});
