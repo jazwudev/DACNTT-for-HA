@@ -69,3 +69,51 @@ final InputDecoration customTextFieldDecoration = InputDecoration(
   ),
   contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
 );
+
+class ReusableCard extends StatelessWidget {
+  final String title;
+
+  final Color color;
+  final VoidCallback onTap;
+
+  const ReusableCard({
+    Key? key,
+    required this.title,
+    required this.color,
+    required this.onTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
+        color: color,
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.08,
+          child: ListTile(
+            // contentPadding: const EdgeInsets.all(16),
+           
+            title: Text(
+              title,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold),
+            ),
+            // subtitle: Text(
+            //   subtitle,
+            //   style: const TextStyle(
+            //     color: Colors.white70,
+            //     fontSize: 12,
+            //   ),
+            // ),
+          ),
+        ),
+      ),
+    );
+  }
+}
