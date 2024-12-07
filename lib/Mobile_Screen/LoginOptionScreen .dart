@@ -9,8 +9,7 @@ import 'package:my_project/Services/authService.dart' as service_auth;
 class LoginOptionScreen extends StatelessWidget {
   final service_auth.AuthService authService;
 
-  const LoginOptionScreen({Key? key, required this.authService})
-      : super(key: key);
+  const LoginOptionScreen({super.key, required this.authService});
 
   @override
   Widget build(BuildContext context) {
@@ -157,12 +156,12 @@ class LoginOptionButton extends StatelessWidget {
   final TextStyle textStyle; // Added textStyle parameter
 
   const LoginOptionButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     required this.buttonStyle,
     required this.textStyle, // Added textStyle parameter
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -77,10 +77,10 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 32),
 
               // Thành tích
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Thành tích của bạn",
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
@@ -104,7 +104,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.black38),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.star,
                               size: 40,
                               color: Colors.black38,
@@ -126,10 +126,10 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 16),
 
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Lịch sử học tập",
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),

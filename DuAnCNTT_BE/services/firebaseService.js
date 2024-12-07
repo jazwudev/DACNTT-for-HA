@@ -1,0 +1,12 @@
+const admin = require('firebase-admin');
+
+const serviceAccount = require('../finalsoa-fae05-firebase-adminsdk-w7pyy-9bdbae8806.json');
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+  databaseURL: 'https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/',
+});
+
+const db = admin.firestore();
+
+module.exports = db;

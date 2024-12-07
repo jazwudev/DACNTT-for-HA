@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
             });
           },
           selectedIndex: currentPageIndex,
-          destinations: <Widget>[
+          destinations: const <Widget>[
             NavigationDestination(
               selectedIcon: Icon(EvaIcons.home, color: Color(0xFF1c49ff)),
               icon: Icon(EvaIcons.homeOutline),

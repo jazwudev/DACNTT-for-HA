@@ -1,0 +1,9 @@
+const express = require('express');
+const router = express.Router();
+const vocabularyController = require('../controllers/vocabularyController');
+
+router.post('/add', vocabularyController.addVocabulary);
+
+router.post('/add-auto', vocabularyController.addAutoVocabulary);
+
+module.exports = router;
