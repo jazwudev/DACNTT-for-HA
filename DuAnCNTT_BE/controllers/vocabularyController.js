@@ -1,84 +1,40 @@
 const db = require('../services/firebaseService');
-const admin = require('firebase-admin');
 
-const addVocabulary = async (req, res) => {
-  const { word, meaning, category } = req.body;
-
-  if (!word || !meaning || !category) {
-    return res.status(400).send('Please provide all required fields (word, meaning, category)');
-  }
+exports.getVocabulary = async (req, res) => {
+  const { topic, level } = req.query;
 
   try {
-    const vocabularyRef = await db.collection('vocabulary').add({
+    let query = db.collection('vocabularies');
+    if (topic) query = query.where('topic', '==', topic);
+    if (level) query = query.where('level', '==', level);
+
+    const vocabSnapshot = await query.get();
+    const vocabList = vocabSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
+
+    res.status(200).json(vocabList);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch vocabularies', details: error.message });
+  }
+};
+
+exports.addVocabulary = async (req, res) => {
+  const { word, topic, level, pronunciation, meaning, examples } = req.body;
+
+  try {
+    const vocabRef = await db.collection('vocabularies').add({
       word,
+      topic,
+      level,
+      pronunciation,
       meaning,
-      category,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      examples,
     });
 
-    res.status(201).send({ message: 'Vocabulary added successfully!', id: vocabularyRef.id });
+    res.status(201).json({ message: 'Vocabulary added', id: vocabRef.id });
   } catch (error) {
-    console.error('Error adding vocabulary: ', error.message);
-    res.status(500).send('Failed to add vocabulary');
+    res.status(500).json({ error: 'Failed to add vocabulary', details: error.message });
   }
-};
-
-const addAutoVocabulary = async (req, res) => {
-  const vocabularies = req.body.vocabulary;
-
-  if (!Array.isArray(vocabularies) || vocabularies.length === 0) {
-    return res.status(400).send('Please provide a list of vocabularies');
-  }
-
-  try {
-    for (const vocab of vocabularies) {
-      const { word, meaning, category } = vocab;
-
-      if (!word || !meaning || !category) {
-        return res.status(400).send('Each vocabulary must have word, meaning, and category');
-      }
-
-      await db.collection('vocabulary').add({
-        word,
-        meaning,
-        category,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-    }
-
-    res.status(201).send({ message: 'Multiple vocabularies added successfully!' });
-  } catch (error) {
-    console.error('Error adding vocabularies: ', error.message);
-    res.status(500).send('Failed to add vocabularies');
-  }
-};
-
-const getAllVocab = async (req, res) => {
-  try {
-    const snapshot = await admin.firestore().collection('vocabulary').get();
-    
-    if (snapshot.empty) {
-      return res.status(404).json({ message: 'No vocabulary found.' });
-    }
-
-    const vocabularyList = snapshot.docs.map((doc) => {
-      const vocabData = doc.data();
-      return {
-        word: vocabData.word,
-        definition: vocabData.meaning,
-        category: vocabData.category,
-      };
-    });
-
-    res.status(200).json(vocabularyList);
-  } catch (error) {
-    console.error('Error getting vocabulary: ', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-}
-
-module.exports = {
-  addVocabulary,
-  addAutoVocabulary,
-  getAllVocab
 };

@@ -2,8 +2,25 @@ const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
-const vocabularyRoutes = require('./routers/vocabularyRoutes');
-const grammarRoutes = require('./routers/grammarRoutes');
+const vocabularyRoutes = require('./routes/vocabularyRoutes');
+const grammarRoutes = require('./routes/grammarRoutes');
+const courseRoutes = require('./routes/courseRoutes');
+const programRoutes = require('./routes/programRoutes');
+const lessonRoutes = require('./routes/lessonRoutes');
+const listeningRoutes = require('./routes/listeningRoutes');
+const speakingRoutes = require('./routes/speakingRoutes');
+const conversationRoutes = require('./routes/conversationRoutes');
+const readingRoutes = require('./routes/readingRoutes');
+const writingRoutes = require('./routes/writingRoutes');
+const testRoutes = require('./routes/testRoutes');
+const forumRoutes = require('./routes/forumRoutes');
+const studyGroupRoutes = require('./routes/studyGroupRoutes');
+const chatRoutes = require('./routes/chatRoutes');
+const progressRoutes = require('./routes/progressRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
+const subscriptionRoutes = require('./routes/subscriptionRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+
 require('dotenv').config();
 
 const app = express();
@@ -19,6 +36,22 @@ app.use(express.json());
 app.use(bodyParser.json());
 app.use('/api/vocabulary', vocabularyRoutes);
 app.use('/api/grammar', grammarRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/api/personalized-program', programRoutes);
+app.use('/api/lessons', lessonRoutes);
+app.use('/api/listening-exercises', listeningRoutes);
+app.use('/api/speaking-exercises', speakingRoutes);
+app.use('/api/conversation-simulations', conversationRoutes);
+app.use('/api/reading-exercises', readingRoutes);
+app.use('/api/writing-exercises', writingRoutes);
+app.use('/api/tests', testRoutes);
+app.use('/api/forums', forumRoutes);
+app.use('/api/study-groups', studyGroupRoutes);
+app.use('/api/chats', chatRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/api/reminders', reminderRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/payments', paymentRoutes);
 
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {

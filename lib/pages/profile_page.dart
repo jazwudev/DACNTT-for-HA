@@ -2,11 +2,9 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/pages/setting_page.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
 
-import '../Mobile_Screen/LoginOptionScreen .dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

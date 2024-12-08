@@ -17,11 +17,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int currentPageIndex = 0;
 
-  final List<Widget> pages = const [
+  final List<Widget> pages = [
     HomePage(),
-    NotificationsPage(),
-    MessagesPage(),
-    ProfilePage(),
+    const NotificationsPage(),
+    const MessagesPage(),
+    const ProfilePage(),
   ];
 
   @override
