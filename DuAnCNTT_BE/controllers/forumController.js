@@ -1,10 +1,10 @@
-const db = require('../services/firebaseService');
+const firebase = require('../services/firebaseService');
 const admin = require('firebase-admin');
 
 // Get all forums
 exports.getForums = async (req, res) => {
   try {
-    const forumsSnapshot = await db.collection('forums').get();
+    const forumsSnapshot = await firebase.db.collection('forums').get();
     const forums = forumsSnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data(),
@@ -21,7 +21,7 @@ exports.createForumPost = async (req, res) => {
   const { forumId, userId, content } = req.body;
 
   try {
-    const forumRef = await db.collection('forums').doc(forumId).get();
+    const forumRef = await firebase.db.collection('forums').doc(forumId).get();
     if (!forumRef.exists) {
       return res.status(404).json({ error: 'Forum not found' });
     }

@@ -54,7 +54,7 @@ class _CoursesPageState extends State<CoursesPage> {
               },
             );
           }
-          return Center(child: Text('No courses available.'));
+          return const Center(child: Text('No courses available.'));
         },
       ),
     );

@@ -47,20 +47,84 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
 
 
   // Personalized Program APIs
-  Future<dynamic> createPersonalizedProgram(Map<String, dynamic> programData) async {
+  Future<Map<String, dynamic>> createPersonalizedProgram(Map<String, String> programData, {
+    required String userId,
+    required String level,
+    required String goals,
+    List<Map<String, dynamic>>? schedule,
+  }) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/personalized-program'),
         headers: {"Content-Type": "application/json"},
-        body: json.encode(programData),
+        body: json.encode({
+          'userId': userId,
+          'level': level,
+          'goals': goals,
+          'schedule': schedule ?? [],
+        }),
       );
+
       if (response.statusCode == 201) {
         return json.decode(response.body);
       } else {
-        throw Exception('Failed to create personalized program');
+        throw Exception('Failed to create personalized program: ${response.body}');
       }
     } catch (error) {
-      throw Exception('Error: $error');
+      throw Exception('Error creating personalized program: $error');
+    }
+  }
+
+  Future<Map<String, dynamic>> getPersonalizedProgram(String userId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/personalized-program/$userId'),
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to fetch personalized program: ${response.body}');
+      }
+    } catch (error) {
+      throw Exception('Error fetching personalized program: $error');
+    }
+  }
+
+  Future<void> updateProgress({
+    required String userId,
+    required int completedLessons,
+    required int totalLessons,
+  }) async {
+    try {
+      final response = await http.patch(
+        Uri.parse('$baseUrl/personalized-program/progress/$userId'),
+        headers: {"Content-Type": "application/json"},
+        body: json.encode({
+          'completedLessons': completedLessons,
+          'totalLessons': totalLessons,
+        }),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to update progress: ${response.body}');
+      }
+    } catch (error) {
+      throw Exception('Error updating progress: $error');
+    }
+  }
+
+  Future<void> deletePersonalizedProgram(String userId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/personalized-program/$userId'),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to delete personalized program: ${response.body}');
+      }
+    } catch (error) {
+      throw Exception('Error deleting personalized program: $error');
     }
   }
 
@@ -340,4 +404,91 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
       throw Exception('Error: $error');
     }
   }
+
+    // Lessons APIs
+Future<void> createLesson(Map<String, dynamic> lessonData) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/lessons'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(lessonData),
+      );
+      if (response.statusCode == 201) {
+        // Bài học đã được tạo thành công
+      } else {
+        throw Exception('Failed to create lesson');
+      }
+    } catch (error) {
+      throw Exception('Error: $error');
+    }
+  }
+
+  Future<Map<String, dynamic>> updateLesson(String lessonId, Map<String, String> lessonData) async {
+    try {
+      final response = await http.put(
+        Uri.parse('$baseUrl/lessons/$lessonId'),
+        headers: {"Content-Type": "application/json"},
+        body: json.encode(lessonData),
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to update lesson');
+      }
+    } catch (error) {
+      throw Exception('Error: $error');
+    }
+  }
+
+  Future<void> deleteLesson(String lessonId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/lessons/$lessonId'),
+      );
+
+      if (response.statusCode == 200) {
+        print('Lesson deleted successfully');
+      } else {
+        throw Exception('Failed to delete lesson');
+      }
+    } catch (error) {
+      throw Exception('Error: $error');
+    }
+  }
+
+  Future<Map<String, dynamic>> getLessonById(String lessonId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/lessons/$lessonId'),
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to fetch lesson');
+      }
+    } catch (error) {
+      throw Exception('Error: $error');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getAllLessons() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/lessons'),
+      );
+
+      if (response.statusCode == 200) {
+        List<dynamic> lessonsList = json.decode(response.body);
+        return List<Map<String, dynamic>>.from(lessonsList);
+      } else {
+        throw Exception('Failed to fetch lessons');
+      }
+    } catch (error) {
+      throw Exception('Error: $error');
+    }
+  }
+
 }
+

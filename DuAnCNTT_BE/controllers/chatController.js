@@ -1,4 +1,4 @@
-const db = require('../services/firebaseService');
+const firebase = require('../services/firebaseService');
 const admin = require('firebase-admin');
 
 // Get chat history between user and native speaker
@@ -6,7 +6,7 @@ exports.getChatHistory = async (req, res) => {
   const { userId, nativeSpeakerId } = req.params;
 
   try {
-    const chatRef = await db.collection('chats')
+    const chatRef = await firebase.db.collection('chats')
       .where('userId', '==', userId)
       .where('nativeSpeakerId', '==', nativeSpeakerId)
       .get();
@@ -24,7 +24,7 @@ exports.sendMessage = async (req, res) => {
   const { userId, nativeSpeakerId, message } = req.body;
 
   try {
-    let chatRef = await db.collection('chats')
+    let chatRef = await firebase.db.collection('chats')
       .where('userId', '==', userId)
       .where('nativeSpeakerId', '==', nativeSpeakerId)
       .get();

@@ -38,7 +38,7 @@ class _TopicDetailPageState extends State<TopicDetailPage> {
         title: Text('${widget.topic} Vocabulary'),
         actions: [
           IconButton(
-            icon: Icon(Icons.search),
+            icon: const Icon(Icons.search),
             onPressed: () {
               showSearch(
                 context: context,
@@ -84,7 +84,7 @@ class VocabularySearchDelegate extends SearchDelegate {
   List<Widget>? buildActions(BuildContext context) {
     return [
       IconButton(
-        icon: Icon(Icons.clear),
+        icon: const Icon(Icons.clear),
         onPressed: () {
           query = '';
           filterCallback(query); // Reset filter when clearing the search
@@ -96,7 +96,7 @@ class VocabularySearchDelegate extends SearchDelegate {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.arrow_back),
+      icon: const Icon(Icons.arrow_back),
       onPressed: () {
         close(context, null);
       },
@@ -116,7 +116,6 @@ class VocabularySearchDelegate extends SearchDelegate {
           title: Text(vocab['word']),
           subtitle: Text(vocab['meaning'] ?? 'No meaning available'),
           onTap: () {
-            // Điều hướng đến trang chi tiết từ vựng
             Navigator.push(
               context,
               MaterialPageRoute(

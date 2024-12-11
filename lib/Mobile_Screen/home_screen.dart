@@ -18,7 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int currentPageIndex = 0;
 
   final List<Widget> pages = [
-    HomePage(),
+    const HomePage(),
     const NotificationsPage(),
     const MessagesPage(),
     const ProfilePage(),

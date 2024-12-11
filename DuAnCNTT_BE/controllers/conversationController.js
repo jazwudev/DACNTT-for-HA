@@ -1,11 +1,11 @@
-const db = require('../services/firebaseService');
+const firebase = require('../services/firebaseService');
 
 // Get conversation simulations by level
 exports.getConversationSimulations = async (req, res) => {
   const { level } = req.query;
 
   try {
-    let query = db.collection('conversation_simulations');
+    let query = firebase.db.collection('conversation_simulations');
     if (level) query = query.where('level', '==', level);
 
     const simulationsSnapshot = await query.get();
@@ -25,7 +25,7 @@ exports.addConversationSimulation = async (req, res) => {
   const { title, level, script } = req.body;
 
   try {
-    const simulationRef = await db.collection('conversation_simulations').add({
+    const simulationRef = await firebase.db.collection('conversation_simulations').add({
       title,
       level,
       script,

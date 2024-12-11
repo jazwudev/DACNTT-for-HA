@@ -1,11 +1,11 @@
-const db = require('../services/firebaseService');
+const firebase = require('../services/firebaseService');
 const admin = require('firebase-admin');
 
 exports.getGrammarLessons = async (req, res) => {
   const { level } = req.query;
 
   try {
-    let query = db.collection('grammar_lessons');
+    let query = firebase.db.collection('grammar_lessons');
     if (level) query = query.where('level', '==', level);
 
     const grammarSnapshot = await query.get();
@@ -24,7 +24,7 @@ exports.addGrammarLesson = async (req, res) => {
   const { title, description, content, level, exercises } = req.body;
 
   try {
-    const lessonRef = await db.collection('grammar_lessons').add({
+    const lessonRef = await firebase.db.collection('grammar_lessons').add({
       title,
       description,
       content,

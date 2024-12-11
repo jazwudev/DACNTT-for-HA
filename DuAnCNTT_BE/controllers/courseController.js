@@ -1,9 +1,9 @@
-const db = require('../services/firebaseService');
+const firebase = require('../services/firebaseService');
 const admin = require('firebase-admin');
 
 const getCourses = async (req, res) => {
     try {
-        const coursesSnapshot = await db.collection('courses').get();
+        const coursesSnapshot = await firebase.db.collection('courses').get();
         const courses = coursesSnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data(),
@@ -18,7 +18,7 @@ const addCourse = async (req, res) => {
   const { name, description, level, duration, price, lessons } = req.body;
 
   try {
-    const courseRef = db.collection('courses').doc();
+    const courseRef = firebase.db.collection('courses').doc();
 
     await courseRef.set({
       name: name,

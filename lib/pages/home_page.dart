@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/pages/Courses/CoursesPage.dart';
+import 'package:my_project/pages/Lessons/LessonListPage.dart';
+import 'package:my_project/pages/Programs/PersonalizedProgramPage.dart';
 import 'package:my_project/pages/Vocabularies/VocabularyPage.dart';
 
 class HomePage extends StatelessWidget {
@@ -27,15 +29,56 @@ class HomePage extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => VocabularyPage()),
+                MaterialPageRoute(builder: (context) => const VocabularyPage()),
               );
             },
           ),
         ],
       ),
-      body: const Center(
-        child: Text('Welcome to the Home Page!'),
-      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Card(
+                elevation: 4.0,
+                child: ListTile(
+                  title: const Text('My Personalized Program'),
+                  subtitle: const Text('Goal: Improve speaking skills'),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PersonalizedProgramPage(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Card(
+                elevation: 4.0,
+                child: ListTile(
+                  title: const Text('Lessons'),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LessonListPage(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      )
     );
   }
 }
