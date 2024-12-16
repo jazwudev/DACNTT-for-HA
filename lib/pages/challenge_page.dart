@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 class ChallengePage extends StatefulWidget {
   const ChallengePage({super.key});
@@ -61,6 +62,97 @@ class _ChallengePageState extends State<ChallengePage> {
     );
   }
 
+  Widget _buildChallengeCard(final IconData icon, String timeRemaining,
+      String challengeTitle, String challengeDescription, String member) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        alignment: Alignment.center,
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.6,
+          width: MediaQuery.of(context).size.width * 0.9,
+          child: Card(
+            color: const Color(0xFFE8E8E8), // Màu nền cho Card
+            child: Container(
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon, // Dùng icon từ tham số
+                      size: 80,
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    Text(
+                      timeRemaining, // Hiển thị thời gian còn lại
+                      style: const TextStyle(
+                          color: Color(0XFF070707),
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      challengeTitle, // Hiển thị tiêu đề thử thách
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Color(0XFF070707),
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      challengeDescription, // Hiển thị mô tả thử thách
+                      style: const TextStyle(
+                        color: Color(0XFF070707),
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      member, // Hiển thị số người tham gia
+                      style: const TextStyle(
+                        color: Color(0XFF070707),
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 50,
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1c49ff),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30)),
+                      ),
+                      onPressed: () {},
+                      child: const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Text(
+                          'Tham gia thử thách',
+                          style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,7 +205,48 @@ class _ChallengePageState extends State<ChallengePage> {
             color: const Color(0XFFfdfdfd),
             child: Column(
               children: [
-                const Center(child: Text("Content of Tab 1")),
+                Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Container(
+                      child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Mở khoá Giải đấu để tham gia",
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        "Cạnh tranh với những người học khác bằng cách kiếm điểm luyện nói",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1c49ff),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30)),
+                        ),
+                        onPressed: () {},
+                        child: const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Text(
+                            'Mở khoá giải đấu',
+                            style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )),
+                ),
               ],
             ),
           ),
@@ -126,7 +259,42 @@ class _ChallengePageState extends State<ChallengePage> {
                   scrollDirection: Axis.horizontal,
                   child: _buildButtonRow(),
                 ),
-                const Center(child: Text("Content of Tab 2")),
+                Padding(
+                  padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+                  child: Container(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.6,
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: selectedButton == 'Đang diễn ra'
+                                ? [
+                                    _buildChallengeCard(
+                                        Icons.local_fire_department,
+                                        '1 day remaining',
+                                        'Challenge 1',
+                                        'This is the description of the challenge',
+                                        '100 members'),
+                                    _buildChallengeCard(
+                                        Icons.access_time,
+                                        '3 days remaining',
+                                        'Challenge 2',
+                                        'This is another challenge description',
+                                        '50 members'),
+                                    _buildChallengeCard(
+                                        Icons.access_time,
+                                        '3 days remaining',
+                                        'Challenge 3',
+                                        'This is another challenge description',
+                                        '50 members'),
+                                  ]
+                                : [],
+                          ),
+                        )),
+                  ),
+                ),
               ],
             ),
           ),

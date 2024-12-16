@@ -57,60 +57,57 @@ class HomePage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          TextButton(
-                            onPressed: () {},
-                            child: Row(
-                              children: const [
-                                Text(
-                                  'Tiếp theo trong khoá học',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      color: Color(0xff090909),
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Icon(
-                                  Icons.arrow_forward,
-                                  size: 20,
+                      TextButton(
+                        onPressed: () {},
+                        child: Row(
+                          children: const [
+                            Text(
+                              'Tiếp theo trong khoá học',
+                              style: TextStyle(
+                                  fontSize: 18,
                                   color: Color(0xff090909),
-                                ),
-                              ],
+                                  fontWeight: FontWeight.bold),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       SizedBox(
                         width: width * 0.8,
                         height: height * 0.25,
-                        child: Card(
-                          color: const Color(0xfffdfdfd),
-                          child: Column(
-                            children: [
-                              SizedBox(
-                                height: height * 0.08,
-                                child: ElevatedButton(
-                                  onPressed: () {},
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF1c49ff),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                        child: Column(
+                          children: [
+                            Expanded(child: Text('cho một cái video ở đây nè')),
+                            Card(
+                              color: const Color(0xfffdfdfd),
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: height * 0.07,
+                                    width: width * 0.8,
+                                    child: ElevatedButton(
+                                      onPressed: () {},
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFF1c49ff),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Bắt đầu',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Bắt đầu',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -161,25 +158,22 @@ class HomePage extends StatelessWidget {
               ),
             ),
             // Khoá Học Tab
-            // Khoá Học Tab
+
             Container(
               color: const Color(0xFFf3f3f3),
               child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 10),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 16.0),
-                        child: Text(
-                          'Khoá học đã hoàn thành',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Color(0xff090909),
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Text(
+                        'Khoá học đã hoàn thành',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Color(0xff090909),
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -208,7 +202,7 @@ class HomePage extends StatelessWidget {
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.5,
                         child: ListView.builder(
-                          itemCount: 5, // Số lượng 
+                          itemCount: 5, // Số lượng
                           itemBuilder: (context, index) {
                             return Padding(
                               padding:
