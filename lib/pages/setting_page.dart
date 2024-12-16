@@ -21,11 +21,14 @@ class _MyWidgetState extends State<SettingPage> {
     final service_auth.AuthService authService = service_auth.AuthService();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF3F3F3),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFf7f7f7),
         title: const Text(
           'Cài đặt',
           style: TextStyle(
             fontWeight: FontWeight.bold,
+            fontSize: 16,
           ),
         ),
         leading: IconButton(
@@ -42,7 +45,7 @@ class _MyWidgetState extends State<SettingPage> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -63,7 +66,6 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 1 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
                     ReusableCard(
                       title: 'Xem lịch sử đăng ký',
                       color: Colors.greenAccent,
@@ -71,7 +73,6 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 2 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
                     ReusableCard(
                       title: 'Quản lý tài khoản',
                       color: Colors.orangeAccent,
@@ -100,7 +101,6 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 1 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
                     ReusableCard(
                       title: 'Xoá bộ nhớ đệm',
                       color: Colors.greenAccent,
@@ -129,7 +129,7 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 1 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
+
                     ReusableCard(
                       title: 'Ngôn ngữ trên ứng dụng',
                       color: Colors.greenAccent,
@@ -137,7 +137,7 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 2 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
+
                     ReusableCard(
                       title: 'Khoá học Ngoại ngữ',
                       color: Colors.orangeAccent,
@@ -145,19 +145,19 @@ class _MyWidgetState extends State<SettingPage> {
                         print('Card 3 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
+
                     ReusableCard(
                       title: 'Giới thiệu',
-                      color: Colors.orangeAccent,
+                      color: Colors.pinkAccent,
                       onTap: () {
                         print('Card 3 clicked');
                       },
                     ),
-                    const SizedBox(height: 8),
+
                     // Nút đăng xuất
                     ReusableCard(
                       title: 'Đăng xuất',
-                      color: Colors.red,
+                      color: Colors.redAccent,
                       onTap: () async {
                         await FirebaseAuth.instance.signOut();
                         SharedPreferences prefs =

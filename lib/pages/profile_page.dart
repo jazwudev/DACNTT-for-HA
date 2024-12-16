@@ -1,10 +1,10 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/setting_page.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
-
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -76,7 +76,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     const CircleAvatar(
                       radius: 30,
                       backgroundColor: Colors.blueAccent,
-                      child: Icon(Icons.person, size: 70, color: Colors.white),
+                      child:
+                          Icon(Iconsax.profile, size: 70, color: Colors.white),
                     ),
                   const SizedBox(height: 16),
                   Text(
@@ -122,7 +123,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   border: Border.all(color: Colors.black38),
                                 ),
                                 child: const Icon(
-                                  Icons.star,
+                                  Iconsax.star,
                                   size: 40,
                                   color: Colors.black38,
                                 ),

@@ -101,6 +101,7 @@ class ReusableCard extends StatelessWidget {
             title: Text(
               title,
               style: const TextStyle(
+                  // color: Color(0xff020202),
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.bold),
@@ -118,3 +119,83 @@ class ReusableCard extends StatelessWidget {
     );
   }
 }
+
+class CustomReusableCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon; // Thêm biến icon
+  final VoidCallback onTap;
+
+  const CustomReusableCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon, // Thêm tham số icon
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Card(
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(16.0), // Đổi radius để có góc bo tròn khác
+        ),
+        color: Color(0XFFfdfdfd), // Thay đổi màu ở đây
+        child: Container(
+          alignment: Alignment.center,
+          height: MediaQuery.of(context).size.height *
+              0.11, // Chiều cao khác so với card cũ
+          child: ListTile(
+            leading: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.yellow.withOpacity(0.2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 25,
+                color: Colors.yellow,
+              ),
+            ),
+            title: Text(
+              title,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            trailing: Icon(
+              Icons.arrow_forward, // Thêm icon "arrow_forward" bên phải
+              color: Colors.black,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final ButtonStyle customChatButtonStyle = ElevatedButton.styleFrom(
+  backgroundColor: Colors.blue, // Background color of the button, // Text color
+  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+  textStyle:
+      TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+  ),
+);
+

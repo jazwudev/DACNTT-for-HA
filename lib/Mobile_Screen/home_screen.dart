@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/home_page.dart';
-import 'package:my_project/pages/messages_page.dart';
+import 'package:my_project/pages/challenge_page.dart';
 import 'package:my_project/pages/notifications_page.dart';
 import 'package:my_project/pages/profile_page.dart';
 
@@ -20,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> pages = [
     const HomePage(),
     const NotificationsPage(),
-    const MessagesPage(),
+    const ChallengePage(),
     const ProfilePage(),
   ];
 
@@ -32,41 +33,53 @@ class _HomeScreenState extends State<HomeScreen> {
         useMaterial3: true,
       ),
       home: Scaffold(
-        backgroundColor: Colors.white,
-        bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.12,
-          child: NavigationBar(
-            onDestinationSelected: (int index) {
-              setState(() {
-                currentPageIndex = index;
-              });
-            },
-            selectedIndex: currentPageIndex,
-            destinations: const <Widget>[
-              NavigationDestination(
-                selectedIcon: Icon(EvaIcons.home, color: Color(0xFF1c49ff)),
-                icon: Icon(EvaIcons.homeOutline),
-                label: 'Trang chủ',
+        backgroundColor: const Color(0xFFf7f7f7),
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFf7f7f7), // Màu nền của toàn bộ bottomNavigationBar
+            border: Border(
+              top: BorderSide(
+                color: Color(0xeff4e4e3), // Màu viền trên
+                width: 1.0,
               ),
-              NavigationDestination(
-                selectedIcon: Icon(EvaIcons.people, color: Color(0xFF1c49ff)),
-                icon: Icon(EvaIcons.peopleOutline),
-                label: 'Trò chuyện',
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  label: Text('2'),
-                  child: Icon(EvaIcons.awardOutline),
+            ),
+          ),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.12,
+            child: NavigationBar(
+              backgroundColor:
+                  Colors.transparent, // Đặt nền của NavigationBar trong suốt
+              onDestinationSelected: (int index) {
+                setState(() {
+                  currentPageIndex = index;
+                });
+              },
+              selectedIndex: currentPageIndex,
+              destinations: const <Widget>[
+                NavigationDestination(
+                  selectedIcon: Icon(Iconsax.home_25, color: Color(0xFF1c49ff)),
+                  icon: Icon(Iconsax.home_25),
+                  label: 'Trang chủ',
                 ),
-                selectedIcon: Icon(EvaIcons.award, color: Color(0xFF1c49ff)),
-                label: 'Thử thách',
-              ),
-              NavigationDestination(
-                selectedIcon: Icon(EvaIcons.person, color: Color(0xFF1c49ff)),
-                icon: Icon(EvaIcons.personOutline),
-                label: 'Trang cá nhân',
-              ),
-            ],
+                NavigationDestination(
+                  selectedIcon: Icon(Iconsax.people5, color: Color(0xFF1c49ff)),
+                  icon: Icon(Iconsax.people5),
+                  label: 'Trò chuyện',
+                ),
+                NavigationDestination(
+                  selectedIcon:
+                      Icon(Iconsax.medal_star5, color: Color(0xFF1c49ff)),
+                  icon: Icon(Iconsax.medal_star5),
+                  label: 'Thử thách',
+                ),
+                NavigationDestination(
+                  selectedIcon:
+                      Icon(Iconsax.profile_circle5, color: Color(0xFF1c49ff)),
+                  icon: Icon(Iconsax.profile_circle5),
+                  label: 'Trang cá nhân',
+                ),
+              ],
+            ),
           ),
         ),
         body: pages[currentPageIndex],
