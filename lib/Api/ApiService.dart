@@ -406,87 +406,76 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
   }
 
     // Lessons APIs
-Future<void> createLesson(Map<String, dynamic> lessonData) async {
+    Future<Map<String, dynamic>> createLesson(Map<String, dynamic> lessonData) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/lessons'),
         headers: {'Content-Type': 'application/json'},
-        body: json.encode(lessonData),
+        body: jsonEncode(lessonData),
       );
+
       if (response.statusCode == 201) {
-        // Bài học đã được tạo thành công
+        return jsonDecode(response.body);
       } else {
-        throw Exception('Failed to create lesson');
+        throw Exception('Failed to create lesson. Status Code: ${response.statusCode}');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      throw Exception('Error creating lesson: $e');
     }
   }
 
-  Future<Map<String, dynamic>> updateLesson(String lessonId, Map<String, String> lessonData) async {
+  Future<void> updateLesson(String lessonId, Map<String, dynamic> lessonData) async {
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/lessons/$lessonId'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode(lessonData),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(lessonData),
       );
 
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to update lesson');
+      if (response.statusCode != 200) {
+        throw Exception('Failed to update lesson. Status Code: ${response.statusCode}');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      throw Exception('Error updating lesson: $e');
     }
   }
 
   Future<void> deleteLesson(String lessonId) async {
     try {
-      final response = await http.delete(
-        Uri.parse('$baseUrl/lessons/$lessonId'),
-      );
-
-      if (response.statusCode == 200) {
-        print('Lesson deleted successfully');
-      } else {
-        throw Exception('Failed to delete lesson');
+      final response = await http.delete(Uri.parse('$baseUrl/lessons/$lessonId'));
+      if (response.statusCode != 200) {
+        throw Exception('Failed to delete lesson. Status Code: ${response.statusCode}');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      throw Exception('Error deleting lesson: $e');
     }
   }
 
   Future<Map<String, dynamic>> getLessonById(String lessonId) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/lessons/$lessonId'),
-      );
-
+      final response = await http.get(Uri.parse('$baseUrl/lessons/$lessonId'));
       if (response.statusCode == 200) {
-        return json.decode(response.body);
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 404) {
+        throw Exception('Lesson not found');
       } else {
-        throw Exception('Failed to fetch lesson');
+        throw Exception('Failed to fetch lesson. Status Code: ${response.statusCode}');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      throw Exception('Error fetching lesson by ID: $e');
     }
   }
 
-  Future<List<Map<String, dynamic>>> getAllLessons() async {
+  Future<List<dynamic>> getAllLessons() async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/lessons'),
-      );
-
+      final response = await http.get(Uri.parse('$baseUrl/lessons'));
       if (response.statusCode == 200) {
-        List<dynamic> lessonsList = json.decode(response.body);
-        return List<Map<String, dynamic>>.from(lessonsList);
+        return jsonDecode(response.body);
       } else {
-        throw Exception('Failed to fetch lessons');
+        throw Exception('Failed to fetch lessons. Status Code: ${response.statusCode}');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      throw Exception('Error fetching lessons: $e');
     }
   }
 

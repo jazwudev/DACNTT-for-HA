@@ -33,48 +33,53 @@ const getAllLessons = async (req, res) => {
 };
 
 const createLesson = async (req, res) => {
-    const { title, content, videoUrl, exercises, quiz, images, additionalInfo } = req.body;
-  
-    if (!title || !content) {
-      return res.status(400).json({ error: 'Title and content are required' });
+  const { title, content, videoUrl, exercises, quizzes, images, additionalInfo } = req.body;
+
+  // Kiểm tra các trường bắt buộc
+  if (!title || !content) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+
+  try {
+    // Xử lý video nếu có
+    let uploadedVideoUrl = '';
+    if (videoUrl) {
+      uploadedVideoUrl = await firebaseUpload.uploadVideo(videoUrl.path, videoUrl.filename);
     }
-  
-    try {
-      let uploadedVideoUrl = '';
-      if (videoUrl) {
-        uploadedVideoUrl = await firebaseUpload.uploadVideo(videoUrl.path, videoUrl.filename);
-      }
 
-      let uploadedImagesUrls = [];
-      if (images && images.length > 0) {
-        uploadedImagesUrls = await Promise.all(
-          images.map(async (image) => {
-            const imageUrl = await firebaseUpload.uploadImage(image.path, image.filename);
-            return imageUrl;
-          })
-        );
-      }
-
-      const newLesson = {
-        title,
-        content,
-        videoUrl: uploadedVideoUrl || '',
-        exercises: exercises || [],
-        quiz: quiz || [],
-        images: uploadedImagesUrls || [],
-        additionalInfo: additionalInfo || '',
-      };
-
-      const lessonRef = await firebase.db.collection('lessons').add(newLesson);
-  
-      res.status(201).json({
-        id: lessonRef.id,
-        ...newLesson,
-      });
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to create lesson', details: error.message });
+    // Xử lý hình ảnh nếu có
+    let uploadedImagesUrls = [];
+    if (images && images.length > 0) {
+      uploadedImagesUrls = await Promise.all(
+        images.map(async (image) => {
+          const imageUrl = await firebaseUpload.uploadImage(image.path, image.filename);
+          return imageUrl;
+        })
+      );
     }
-  };
+
+    // Tạo bài học mới
+    const newLesson = {
+      title,
+      content,
+      videoUrl: uploadedVideoUrl || '',
+      exercises: exercises || [],
+      quizzes: quizzes || [],
+      images: uploadedImagesUrls || [],
+      additionalInfo: additionalInfo || '',
+    };
+
+    const lessonRef = await firebase.db.collection('lessons').add(newLesson);
+
+    // Trả về kết quả
+    res.status(201).json({
+      id: lessonRef.id,
+      ...newLesson,
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create lesson', details: error.message });
+  }
+};
 
 
 const updateLesson = async (req, res) => {
