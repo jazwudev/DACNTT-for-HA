@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/pages/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Programs/PersonalizedProgramPage.dart';
 import 'package:my_project/pages/Lessons/LessonListPage.dart';
 import 'package:my_project/reusable_card.dart';
@@ -59,8 +60,8 @@ class HomePage extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () {},
-                        child: Row(
-                          children: const [
+                        child: const Row(
+                          children: [
                             Text(
                               'Tiếp theo trong khoá học',
                               style: TextStyle(
@@ -76,7 +77,7 @@ class HomePage extends StatelessWidget {
                         height: height * 0.25,
                         child: Column(
                           children: [
-                            Expanded(child: Text('cho một cái video ở đây nè')),
+                            const Expanded(child: Text('cho một cái video ở đây nè')),
                             Card(
                               color: const Color(0xfffdfdfd),
                               child: Column(
@@ -157,75 +158,8 @@ class HomePage extends StatelessWidget {
                 ),
               ),
             ),
-            // Khoá Học Tab
-
-            Container(
-              color: const Color(0xFFf3f3f3),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Khoá học đã hoàn thành',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Color(0xff090909),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      ReusableCard(
-                        title: 'Trời se lạnh.',
-                        subtitle: "It's chilly.",
-                        iconData: Iconsax.profile_circle,
-                        iconColor: Colors.orange,
-                        iconBgColor: Colors.orange,
-                        onTap: () {},
-                      ),
-                      const SizedBox(height: 20),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 16.0),
-                        child: Text(
-                          'Khoá học mới',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Color(0xff090909),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      // ListView Builder for Khoá học mới
-                      SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.5,
-                        child: ListView.builder(
-                          itemCount: 5, // Số lượng
-                          itemBuilder: (context, index) {
-                            return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 8.0),
-                              child: ReusableCard(
-                                title: 'Khoá học $index',
-                                subtitle: 'Giới thiệu về khoá học $index.',
-                                iconData: Iconsax.book,
-                                iconColor: const Color(0xFF1c49ff),
-                                iconBgColor: const Color(0xFF1c49ff),
-                                onTap: () {
-                                  // Điều hướng hoặc logic chi tiết của khóa học
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            // Khoá Học Tab (gọi từ file CourseTabPage)
+            const CourseTabPage(), // Sử dụng widget CourseTabPage ở đây
           ],
         ),
       ),

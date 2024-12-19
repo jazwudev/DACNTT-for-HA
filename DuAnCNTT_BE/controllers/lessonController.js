@@ -1,5 +1,5 @@
 const firebase = require('../services/firebaseService');
-const firebaseUpload = require('../services/firebaseUpload');
+
 const admin = require('firebase-admin');
 
 const getLessonById = async (req, res) => {
@@ -20,95 +20,79 @@ const getLessonById = async (req, res) => {
 };
 
 const getAllLessons = async (req, res) => {
+  const { page = 1, limit = 10 } = req.query;
+
   try {
-      const lessonsSnapshot = await firebase.db.collection('lessons').get();
-      const lessons = lessonsSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data(),
-      }));
-      res.status(200).json(lessons);
+    const lessonsSnapshot = await firebase.db.collection('lessons')
+      .offset((page - 1) * limit)
+      .limit(limit)
+      .get();
+    
+    const lessons = lessonsSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
+    res.status(200).json(lessons);
   } catch (error) {
-      res.status(500).json({ error: 'Failed to fetch lessons', details: error.message });
+    res.status(500).json({ error: 'Failed to fetch lessons', details: error.message });
   }
 };
-
 const createLesson = async (req, res) => {
-  const { title, content, videoUrl, exercises, quizzes, images, additionalInfo } = req.body;
+  const { title, content, exercises, quizzes, additionalInfo } = req.body;
 
-  // Kiểm tra các trường bắt buộc
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
   }
 
+  const newLesson = {
+    title,
+    content,
+    exercises: exercises || [],
+    quizzes: quizzes || [],
+    additionalInfo: additionalInfo || '',
+  };
+
   try {
-    // Xử lý video nếu có
-    let uploadedVideoUrl = '';
-    if (videoUrl) {
-      uploadedVideoUrl = await firebaseUpload.uploadVideo(videoUrl.path, videoUrl.filename);
-    }
-
-    // Xử lý hình ảnh nếu có
-    let uploadedImagesUrls = [];
-    if (images && images.length > 0) {
-      uploadedImagesUrls = await Promise.all(
-        images.map(async (image) => {
-          const imageUrl = await firebaseUpload.uploadImage(image.path, image.filename);
-          return imageUrl;
-        })
-      );
-    }
-
-    // Tạo bài học mới
-    const newLesson = {
-      title,
-      content,
-      videoUrl: uploadedVideoUrl || '',
-      exercises: exercises || [],
-      quizzes: quizzes || [],
-      images: uploadedImagesUrls || [],
-      additionalInfo: additionalInfo || '',
-    };
-
     const lessonRef = await firebase.db.collection('lessons').add(newLesson);
-
-    // Trả về kết quả
     res.status(201).json({
       id: lessonRef.id,
       ...newLesson,
     });
   } catch (error) {
+    console.log("Error saving lesson:", error);
     res.status(500).json({ error: 'Failed to create lesson', details: error.message });
   }
 };
-
 
 const updateLesson = async (req, res) => {
   const { lessonId } = req.params;
   const { title, content, videoUrl, exercises, quiz, images, additionalInfo } = req.body;
 
   try {
-      const lessonRef = firebase.db.collection('lessons').doc(lessonId);
+    const lessonRef = firebase.db.collection('lessons').doc(lessonId);
+    const lessonDoc = await lessonRef.get();
 
-      const lessonDoc = await lessonRef.get();
-      if (!lessonDoc.exists) {
-          return res.status(404).json({ error: 'Lesson not found' });
-      }
+    if (!lessonDoc.exists) {
+      return res.status(404).json({ error: 'Lesson not found' });
+    }
 
-      await lessonRef.update({
-          title,
-          content,
-          videoUrl,
-          exercises,
-          quiz,
-          images,
-          additionalInfo,
-      });
+    const updatedData = {};
 
-      res.status(200).json({ message: 'Lesson updated successfully' });
+    if (title) updatedData.title = title;
+    if (content) updatedData.content = content;
+    if (videoUrl) updatedData.videoUrl = videoUrl;
+    if (exercises) updatedData.exercises = exercises;
+    if (quiz) updatedData.quiz = quiz;
+    if (images) updatedData.images = images;
+    if (additionalInfo) updatedData.additionalInfo = additionalInfo;
+
+    await lessonRef.update(updatedData);
+    res.status(200).json({ message: 'Lesson updated successfully' });
   } catch (error) {
-      res.status(500).json({ error: 'Failed to update lesson', details: error.message });
+    res.status(500).json({ error: 'Failed to update lesson', details: error.message });
   }
 };
+
 
 
 const deleteLesson = async (req, res) => {

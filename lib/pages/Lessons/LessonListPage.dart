@@ -107,8 +107,7 @@ class _LessonListPageState extends State<LessonListPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  LessonDetailPage(lesson: lesson),
+                              builder: (context) => LessonDetailPage(lessonData: lesson),
                             ),
                           );
                         },
@@ -124,14 +123,14 @@ class _LessonListPageState extends State<LessonListPage> {
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const CreateLessonPage()),
+            MaterialPageRoute(builder: (context) => CreateLessonPage()),
           );
           if (createdLesson != null) {
             _fetchLessons(); // Cập nhật danh sách sau khi tạo
           }
         },
-        child: const Icon(Icons.add),
         tooltip: 'Create New Lesson',
+        child: const Icon(Icons.add),
       ),
     );
   }

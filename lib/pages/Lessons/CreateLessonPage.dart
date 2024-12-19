@@ -1,344 +1,230 @@
-import 'dart:convert';
-import 'dart:io';
+// ignore: file_names
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:http/http.dart' as http;
-import 'package:permission_handler/permission_handler.dart';
+import 'package:my_project/Api/ApiService.dart';
 
 class CreateLessonPage extends StatefulWidget {
   const CreateLessonPage({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _CreateLessonPageState createState() => _CreateLessonPageState();
 }
 
 class _CreateLessonPageState extends State<CreateLessonPage> {
-  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _contentController = TextEditingController();
+  final TextEditingController _additionalInfoController = TextEditingController();
 
-  String title = '';
-  String content = '';
-  String additionalInfo = '';
-  List<Map<String, dynamic>> exercises = []; // Danh sách bài tập
-  List<Map<String, dynamic>> quizzes = [];   // Danh sách quiz
-  File? videoFile;
-  List<File> imageFiles = [];
+  final List<Map<String, dynamic>> _exercises = [];
+  final List<Map<String, dynamic>> _quizzes = [];
 
-Future<void> _pickVideo() async {
-  final picker = ImagePicker();
-
-  // Request permission before picking a video
-  PermissionStatus status = await Permission.camera.request();
-  if (status.isGranted) {
-    // Proceed with picking a video if permission is granted
-    try {
-      final pickedFile = await picker.pickVideo(source: ImageSource.gallery);
-      if (pickedFile != null) {
-        setState(() {
-          videoFile = File(pickedFile.path);
-        });
-      } else {
-        print('No video selected');
-      }
-    } catch (e) {
-      print('Error picking video: $e');
-    }
-  } else {
-    print('Permission denied');
-  }
-}
-  // Hàm chọn hình ảnh
-  Future<void> _pickImages() async {
-    final picker = ImagePicker();
-    final pickedFiles = await picker.pickMultiImage();
-
-    if (pickedFiles != null) {
-      setState(() {
-        imageFiles = pickedFiles.map((file) => File(file.path)).toList();
-      });
-    }
-  }
-
-  // Hàm thêm bài tập
   void _addExercise() {
     setState(() {
-      exercises.add({
-        'question': '',
-        'answers': [''],
-        'correctAnswer': '',
-      });
+      _exercises.add({'question': '', 'answers': ['', ''], 'correctAnswer': ''});
     });
   }
 
-  // Hàm thêm quiz
   void _addQuiz() {
     setState(() {
-      quizzes.add({
-        'question': '',
-        'answers': [''],
-        'correctAnswer': '',
-      });
+      _quizzes.add({'question': '', 'answers': ['', ''], 'correctAnswer': ''});
     });
   }
 
-  // Hàm lưu bài học
-  void _saveLesson() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      bool isValid = true;
+Future<void> _submitLesson() async {
+  final String title = _titleController.text.trim();
+  final String content = _contentController.text.trim();
+  final String additionalInfo = _additionalInfoController.text.trim();
+  final ApiService apiService = ApiService();
 
-      // Kiểm tra dữ liệu bài tập và quiz
-      for (var exercise in exercises) {
-        if (exercise['question'].isEmpty || exercise['answers'].isEmpty || exercise['correctAnswer'].isEmpty) {
-          isValid = false;
-          break;
-        }
-      }
-
-      for (var quiz in quizzes) {
-        if (quiz['question'].isEmpty || quiz['answers'].isEmpty || quiz['correctAnswer'].isEmpty) {
-          isValid = false;
-          break;
-        }
-      }
-
-      // Kiểm tra video và hình ảnh
-      if (videoFile == null) {
-        isValid = false;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please upload a video.')));
-        return;
-      }
-
-      if (imageFiles.isEmpty) {
-        isValid = false;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please upload at least one image.')));
-        return;
-      }
-
-      if (!isValid) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please fill out all fields.')));
-        return;
-      }
-
-      // Gửi dữ liệu lên API
-      final lessonData = {
-        'title': title,
-        'content': content,
-        'additionalInfo': additionalInfo,
-        'exercises': exercises,
-        'quizzes': quizzes,
-        'videoUrl': videoFile?.path,
-        'images': imageFiles.map((file) => file.path).toList(),
-      };
-
-      try {
-        final response = await _createLesson(lessonData);
-        if (response != null) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lesson created successfully.')));
-        }
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-      }
-    }
-  }
-
-  // Hàm gửi dữ liệu bài học lên backend
-  Future<Map<String, dynamic>?> _createLesson(Map<String, dynamic> lessonData) async {
-    final response = await http.post(
-      Uri.parse('https://your-backend-url.com/lessons'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(lessonData),
+  if (title.isEmpty || content.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Title and content are required.')),
     );
-
-    if (response.statusCode == 201) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Failed to create lesson. Status Code: ${response.statusCode}');
-    }
+    return;
   }
+
+  final lessonData = {
+    'title': title,
+    'content': content,
+    'additionalInfo': additionalInfo,
+    'exercises': _exercises,
+    'quizzes': _quizzes,
+  };
+
+  try {
+    final response = await apiService.createLesson(lessonData);
+    if (response != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lesson created successfully!')),
+      );
+
+      // Clear the form after successful submission
+      _titleController.clear();
+      _contentController.clear();
+      _additionalInfoController.clear();
+      setState(() {
+        _exercises.clear();
+        _quizzes.clear();
+      });
+
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to create lesson')),
+      );
+    }
+  } catch (e) {
+    // ignore: use_build_context_synchronously
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Error: $e')),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Lesson')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Tiêu đề bài học
-                  TextFormField(
-                    decoration: const InputDecoration(labelText: 'Lesson Title'),
-                    validator: (value) => value == null || value.isEmpty ? 'Please enter a title' : null,
-                    onChanged: (value) => setState(() => title = value),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Nội dung bài học
-                  TextFormField(
-                    decoration: const InputDecoration(labelText: 'Lesson Content'),
-                    maxLines: 4,
-                    onChanged: (value) => setState(() => content = value),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Chọn video
-                  ElevatedButton(
-                    onPressed: _pickVideo,
-                    child: const Text('Choose Video'),
-                  ),
-                  if (videoFile != null) Text('Video Selected: ${videoFile?.path.split('/').last}'),
-
-                  const SizedBox(height: 20),
-
-                  // Chọn hình ảnh
-                  ElevatedButton(
-                    onPressed: _pickImages,
-                    child: const Text('Choose Images'),
-                  ),
-                  if (imageFiles.isNotEmpty)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: imageFiles.map((file) => Text('Image Selected: ${file.path.split('/').last}')).toList(),
-                    ),
-
-                  const SizedBox(height: 20),
-
-                  // Danh sách bài tập
-                  const Text('Exercises', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ...exercises.map((exercise) {
-                    final index = exercises.indexOf(exercise);
-                    return ExerciseTile(
-                      title: 'Exercise ${index + 1}',
-                      exercise: exercise,
-                      onRemove: () {
-                        setState(() {
-                          exercises.removeAt(index);
-                        });
-                      },
-                    );
-                  }).toList(),
-                  TextButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Exercise'),
-                    onPressed: _addExercise,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Danh sách quiz
-                  const Text('Quizzes', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ...quizzes.map((quiz) {
-                    final index = quizzes.indexOf(quiz);
-                    return ExerciseTile(
-                      title: 'Quiz ${index + 1}',
-                      exercise: quiz,
-                      onRemove: () {
-                        setState(() {
-                          quizzes.removeAt(index);
-                        });
-                      },
-                    );
-                  }).toList(),
-                  TextButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Quiz'),
-                    onPressed: _addQuiz,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Thông tin bổ sung
-                  TextFormField(
-                    decoration: const InputDecoration(labelText: 'Additional Info'),
-                    maxLines: 3,
-                    onChanged: (value) => setState(() => additionalInfo = value),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Nút lưu bài học
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _saveLesson,
-                      child: const Text('Save Lesson'),
-                    ),
-                  ),
-                ],
-              ),
+      appBar: AppBar(
+        title: const Text('Create Lesson'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _titleController,
+              decoration: const InputDecoration(labelText: 'Lesson Title'),
             ),
-          ),
+            const SizedBox(height: 16.0),
+            TextField(
+              controller: _contentController,
+              decoration: const InputDecoration(labelText: 'Lesson Content'),
+              maxLines: 5,
+            ),
+            const SizedBox(height: 16.0),
+            TextField(
+              controller: _additionalInfoController,
+              decoration: const InputDecoration(labelText: 'Additional Info'),
+              maxLines: 3,
+            ),
+            const SizedBox(height: 16.0),
+            const Text('Exercises:'),
+            ..._exercises.asMap().entries.map((entry) {
+              Map<String, dynamic> exercise = entry.value;
+              return Card(
+                elevation: 2.0,
+                margin: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      TextField(
+                        decoration: const InputDecoration(labelText: 'Exercise Question'),
+                        onChanged: (value) {
+                          setState(() {
+                            exercise['question'] = value;
+                          });
+                        },
+                      ),
+                      ...exercise['answers'].asMap().entries.map((answerEntry) {
+                        int answerIndex = answerEntry.key;
+                        return TextField(
+                          decoration: InputDecoration(labelText: 'Answer ${answerIndex + 1}'),
+                          onChanged: (value) {
+                            setState(() {
+                              exercise['answers'][answerIndex] = value;
+                            });
+                          },
+                        );
+                      }).toList(),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            exercise['answers'].add('');
+                          });
+                        },
+                        child: const Text('Add Answer'),
+                      ),
+                      TextField(
+                        decoration: const InputDecoration(labelText: 'Correct Answer'),
+                        onChanged: (value) {
+                          setState(() {
+                            exercise['correctAnswer'] = value;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            ElevatedButton(
+              onPressed: _addExercise,
+              child: const Text('Add Exercise'),
+            ),
+            const SizedBox(height: 16.0),
+            const Text('Quizzes:'),
+            ..._quizzes.asMap().entries.map((entry) {
+              Map<String, dynamic> quiz = entry.value;
+              return Card(
+                elevation: 2.0,
+                margin: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      TextField(
+                        decoration: const InputDecoration(labelText: 'Quiz Question'),
+                        onChanged: (value) {
+                          setState(() {
+                            quiz['question'] = value;
+                          });
+                        },
+                      ),
+                      ...quiz['answers'].asMap().entries.map((answerEntry) {
+                        int answerIndex = answerEntry.key;
+                        return TextField(
+                          decoration: InputDecoration(labelText: 'Answer ${answerIndex + 1}'),
+                          onChanged: (value) {
+                            setState(() {
+                              quiz['answers'][answerIndex] = value;
+                            });
+                          },
+                        );
+                      }).toList(),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            quiz['answers'].add('');
+                          });
+                        },
+                        child: const Text('Add Answer'),
+                      ),
+                      TextField(
+                        decoration: const InputDecoration(labelText: 'Correct Answer'),
+                        onChanged: (value) {
+                          setState(() {
+                            quiz['correctAnswer'] = value;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            ElevatedButton(
+              onPressed: _addQuiz,
+              child: const Text('Add Quiz'),
+            ),
+            const SizedBox(height: 16.0),
+            ElevatedButton(
+              onPressed: _submitLesson,
+              child: const Text('Save Lesson'),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class ExerciseTile extends StatefulWidget {
-  final String title;
-  final Map<String, dynamic> exercise;
-  final VoidCallback onRemove;
-
-  const ExerciseTile({
-    super.key,
-    required this.title,
-    required this.exercise,
-    required this.onRemove,
-  });
-
-  @override
-  _ExerciseTileState createState() => _ExerciseTileState();
-}
-
-class _ExerciseTileState extends State<ExerciseTile> {
-  late String question;
-  late List<String> answers;
-  late String correctAnswer;
-
-  @override
-  void initState() {
-    super.initState();
-    question = widget.exercise['question'] ?? '';
-    answers = List<String>.from(widget.exercise['answers'] ?? []);
-    correctAnswer = widget.exercise['correctAnswer'] ?? '';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.title),
-        TextFormField(
-          initialValue: question,
-          decoration: const InputDecoration(labelText: 'Question'),
-          onChanged: (value) => setState(() => question = value),
-        ),
-        const SizedBox(height: 10),
-        TextFormField(
-          initialValue: correctAnswer,
-          decoration: const InputDecoration(labelText: 'Correct Answer'),
-          onChanged: (value) => setState(() => correctAnswer = value),
-        ),
-        const SizedBox(height: 10),
-        TextFormField(
-          initialValue: answers.join(', '),
-          decoration: const InputDecoration(labelText: 'Answers (comma separated)'),
-          onChanged: (value) => setState(() {
-            answers = value.split(',').map((e) => e.trim()).toList();
-          }),
-        ),
-        const SizedBox(height: 10),
-        TextButton.icon(
-          icon: const Icon(Icons.remove),
-          label: const Text('Remove'),
-          onPressed: widget.onRemove,
-        ),
-        const Divider(),
-      ],
     );
   }
 }

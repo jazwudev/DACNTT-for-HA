@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const fs = require('fs');
 
 const serviceAccount = require('../finalsoa-fae05-firebase-adminsdk-w7pyy-9bdbae8806.json');
 
@@ -10,4 +11,8 @@ admin.initializeApp({
 
 const db = admin.firestore();
 const bucket = admin.storage().bucket();
-module.exports = { db, bucket };
+
+module.exports = {
+  db,
+  bucket,
+};

@@ -25,7 +25,7 @@ class _ChallengePageState extends State<ChallengePage> {
             MediaQuery.of(context).size.height * 0.005, // Chiều cao của AppBar
         backgroundColor: const Color(0XFF191c23),
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(50.0),
+          preferredSize: const Size.fromHeight(50.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

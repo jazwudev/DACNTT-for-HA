@@ -5,13 +5,14 @@ import 'package:http/http.dart' as http;
 class ApiService {
   static late String baseUrl;
   
-  static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:8080/api';
-    } else {
-      baseUrl = 'http://10.0.2.2:8080/api';
-    }
+static void initialize() {
+  if (kIsWeb) {
+    baseUrl = 'http://localhost:8080/api'; // Đảm bảo sử dụng đúng URL cho Web
+  } else {
+    baseUrl = 'http://10.0.2.2:8080/api'; // Đảm bảo sử dụng đúng URL cho Emulator Android
   }
+}
+
 
   // Courses APIs
   Future<dynamic> getCourses() async {
@@ -36,7 +37,7 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
     );
 
     if (response.statusCode == 201) {
-      return json.decode(response.body);  // Trả về kết quả khi thêm thành công
+      return json.decode(response.body);
     } else {
       throw Exception('Failed to add course: ${response.body}');
     }
@@ -406,21 +407,25 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
   }
 
     // Lessons APIs
-    Future<Map<String, dynamic>> createLesson(Map<String, dynamic> lessonData) async {
+  Future<Map<String, dynamic>?> createLesson(Map<String, dynamic> lessonData) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/lessons'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(lessonData),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: json.encode(lessonData),
       );
 
       if (response.statusCode == 201) {
-        return jsonDecode(response.body);
+        return json.decode(response.body);
       } else {
-        throw Exception('Failed to create lesson. Status Code: ${response.statusCode}');
+
+        throw Exception('Failed to create lesson: ${response.body}');
       }
     } catch (e) {
-      throw Exception('Error creating lesson: $e');
+      print("Error: $e");
+      return null;
     }
   }
 

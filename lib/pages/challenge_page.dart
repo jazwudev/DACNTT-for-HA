@@ -166,7 +166,7 @@ class _ChallengePageState extends State<ChallengePage> {
         toolbarHeight: MediaQuery.of(context).size.height * 0.005,
         backgroundColor: const Color(0XFFfdfdfd),
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(50.0),
+          preferredSize: const Size.fromHeight(50.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -175,7 +175,7 @@ class _ChallengePageState extends State<ChallengePage> {
                 onPressed: () => _onTabTapped(0),
                 style: TextButton.styleFrom(
                   foregroundColor:
-                      _selectedIndex == 0 ? Color(0XFF070707) : Colors.grey,
+                      _selectedIndex == 0 ? const Color(0XFF070707) : Colors.grey,
                 ),
                 child: const Text(
                   'Giải đấu',
@@ -186,7 +186,7 @@ class _ChallengePageState extends State<ChallengePage> {
                 onPressed: () => _onTabTapped(1),
                 style: TextButton.styleFrom(
                   foregroundColor:
-                      _selectedIndex == 1 ? Color(0XFF070707) : Colors.grey,
+                      _selectedIndex == 1 ? const Color(0XFF070707) : Colors.grey,
                 ),
                 child: const Text(
                   'Thử thách',
@@ -212,13 +212,13 @@ class _ChallengePageState extends State<ChallengePage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
+                      const Text(
                         "Mở khoá Giải đấu để tham gia",
                         style: TextStyle(
                             fontSize: 20, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
-                      Text(
+                      const Text(
                         "Cạnh tranh với những người học khác bằng cách kiếm điểm luyện nói",
                         style: TextStyle(
                           fontSize: 15,

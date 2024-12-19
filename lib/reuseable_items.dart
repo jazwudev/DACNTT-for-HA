@@ -143,7 +143,7 @@ class CustomReusableCard extends StatelessWidget {
           borderRadius:
               BorderRadius.circular(16.0), // Đổi radius để có góc bo tròn khác
         ),
-        color: Color(0XFFfdfdfd), // Thay đổi màu ở đây
+        color: const Color(0XFFfdfdfd), // Thay đổi màu ở đây
         child: Container(
           alignment: Alignment.center,
           height: MediaQuery.of(context).size.height *
@@ -178,7 +178,7 @@ class CustomReusableCard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            trailing: Icon(
+            trailing: const Icon(
               Icons.arrow_forward, // Thêm icon "arrow_forward" bên phải
               color: Colors.black,
             ),
@@ -191,9 +191,9 @@ class CustomReusableCard extends StatelessWidget {
 
 final ButtonStyle customChatButtonStyle = ElevatedButton.styleFrom(
   backgroundColor: Colors.blue, // Background color of the button, // Text color
-  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   textStyle:
-      TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+      const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(8),
   ),

@@ -193,7 +193,7 @@ Future<void> _createProgram() async {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => LessonDetailPage(lesson: lesson),
+                                            builder: (context) => LessonDetailPage(lessonData: {},),
                                           ),
                                         );
                                       },

@@ -9,7 +9,7 @@ class ReusableCard extends StatelessWidget {
   final Color iconBgColor;
   final VoidCallback onTap;
 
-  const ReusableCard({
+  const ReusableCard({super.key, 
     required this.title,
     required this.subtitle,
     required this.iconData,
