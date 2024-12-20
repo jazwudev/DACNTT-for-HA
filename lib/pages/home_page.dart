@@ -77,7 +77,8 @@ class HomePage extends StatelessWidget {
                         height: height * 0.25,
                         child: Column(
                           children: [
-                            const Expanded(child: Text('cho một cái video ở đây nè')),
+                            const Expanded(
+                                child: Text('cho một cái video ở đây nè')),
                             Card(
                               color: const Color(0xfffdfdfd),
                               child: Column(
@@ -112,7 +113,15 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
+                      Text(
+                        'Bài học ngắn',
+                        style: TextStyle(
+                            fontSize: 18,
+                            color: Color(0xff090909),
+                            fontWeight: FontWeight.bold),
+                      ),
                       // Tạo các ReusableCard
+                      const SizedBox(height: 10),
                       ReusableCard(
                         title: 'World Smart',
                         subtitle:
