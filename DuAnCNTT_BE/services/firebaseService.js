@@ -12,7 +12,21 @@ admin.initializeApp({
 const db = admin.firestore();
 const bucket = admin.storage().bucket();
 
+const getUserData = async (userId) => {
+  const userDoc = await db.collection('users').doc(userId).get();
+  if (!userDoc.exists) {
+      throw new Error('User not found');
+  }
+  return userDoc.data();
+};
+
+const updateGoals = async (userId, goals) => {
+  await db.collection('users').doc(userId).set({ goals }, { merge: true });
+};
+
 module.exports = {
   db,
   bucket,
+  getUserData,
+  updateGoals
 };

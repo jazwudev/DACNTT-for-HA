@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -12,6 +13,46 @@ static void initialize() {
     baseUrl = 'http://10.0.2.2:8080/api'; // Đảm bảo sử dụng đúng URL cho Emulator Android
   }
 }
+
+
+// 1. User Management APIs
+  Future<Map<String, dynamic>> getUserProfile(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/users/profile/$userId'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load user profile');
+    }
+  }
+
+  Future<bool> updateUserGoals(Map<String, dynamic> goals) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl/users/goals'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(goals),
+    );
+    return response.statusCode == 200;
+  }
+
+  Future<Map<String, dynamic>> getUserProgress(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/users/progress/$userId'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load user progress');
+    }
+  }
+
+  Future<bool> updateUserProgress(Map<String, dynamic> progress) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/users/progress'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(progress),
+    );
+    return response.statusCode == 200;
+  }
 
 
   // Courses APIs
@@ -46,118 +87,146 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
   }
 }
 
-
   // Personalized Program APIs
-  Future<Map<String, dynamic>> createPersonalizedProgram(Map<String, String> programData, {
-    required String userId,
-    required String level,
-    required String goals,
-    List<Map<String, dynamic>>? schedule,
-  }) async {
+  Future<Map<String, dynamic>?> getProgram(String userId) async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/personalized-program/$userId'));
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to load program');
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> createProgram(Map<String, dynamic> programData) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/personalized-program'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode({
-          'userId': userId,
-          'level': level,
-          'goals': goals,
-          'schedule': schedule ?? [],
-        }),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(programData),
       );
 
-      if (response.statusCode == 201) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to create personalized program: ${response.body}');
+      if (response.statusCode != 201) {
+        throw Exception('Failed to create program');
       }
-    } catch (error) {
-      throw Exception('Error creating personalized program: $error');
+    } catch (e) {
+      rethrow;
     }
   }
 
-  Future<Map<String, dynamic>> getPersonalizedProgram(String userId) async {
+  Future<void> updateProgress(String userId, Map<String, dynamic> progressData) async {
     try {
-      final response = await http.get(
+      final response = await http.put(
         Uri.parse('$baseUrl/personalized-program/$userId'),
-      );
-
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch personalized program: ${response.body}');
-      }
-    } catch (error) {
-      throw Exception('Error fetching personalized program: $error');
-    }
-  }
-
-  Future<void> updateProgress({
-    required String userId,
-    required int completedLessons,
-    required int totalLessons,
-  }) async {
-    try {
-      final response = await http.patch(
-        Uri.parse('$baseUrl/personalized-program/progress/$userId'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode({
-          'completedLessons': completedLessons,
-          'totalLessons': totalLessons,
-        }),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(progressData),
       );
 
       if (response.statusCode != 200) {
-        throw Exception('Failed to update progress: ${response.body}');
+        throw Exception('Failed to update progress');
       }
-    } catch (error) {
-      throw Exception('Error updating progress: $error');
+    } catch (e) {
+      rethrow;
     }
   }
 
-  Future<void> deletePersonalizedProgram(String userId) async {
+  Future<void> deleteProgram(String userId) async {
     try {
-      final response = await http.delete(
-        Uri.parse('$baseUrl/personalized-program/$userId'),
-      );
+      final response = await http.delete(Uri.parse('$baseUrl/personalized-program/$userId'));
 
       if (response.statusCode != 200) {
-        throw Exception('Failed to delete personalized program: ${response.body}');
+        throw Exception('Failed to delete program');
       }
-    } catch (error) {
-      throw Exception('Error deleting personalized program: $error');
+    } catch (e) {
+      rethrow;
     }
   }
 
-  // Vocabulary APIs
-  Future<dynamic> getVocabulary() async {
+  // 2. Vocabulary Management APIs
+  Future<List<Map<String, dynamic>>> getUserVocabulary(String userId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/vocabulary'));
+      final response = await http.get(Uri.parse('$baseUrl/vocabulary/$userId'));
+
       if (response.statusCode == 200) {
-        return json.decode(response.body);
+        return List<Map<String, dynamic>>.from(json.decode(response.body));
       } else {
-        throw Exception('Failed to fetch vocabulary');
+        throw Exception('Failed to load vocabulary');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      rethrow;
     }
   }
 
-  Future<dynamic> addVocabulary(Map<String, dynamic> vocabData) async {
+  Future<void> addUserVocabulary(String userId, Map<String, dynamic> wordData) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/vocabulary/'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode(vocabData),
+        Uri.parse('$baseUrl/vocabulary/$userId'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(wordData),
       );
-      if (response.statusCode == 201) {
-        return json.decode(response.body);
-      } else {
+
+      if (response.statusCode != 200) {
         throw Exception('Failed to add vocabulary');
       }
-    } catch (error) {
-      throw Exception('Error: $error');
+    } catch (e) {
+      rethrow;
     }
+  }
+
+   Future<void> updateUserVocabulary(String userId, String wordId, Map<String, dynamic> wordData) async {
+    try {
+      final response = await http.put(
+        Uri.parse('$baseUrl/vocabulary/$userId/$wordId'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(wordData),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to update vocabulary');
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> deleteUserVocabulary(String userId, String wordId) async {
+    try {
+      final response = await http.delete(Uri.parse('$baseUrl/vocabulary/$userId/$wordId'));
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to delete vocabulary');
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<List<dynamic>> getVocabulary() async {
+    final response = await http.get(Uri.parse('$baseUrl/vocabulary'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load vocabulary');
+    }
+  }
+
+  Future<bool> addVocabulary(Map<String, dynamic> newWord) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/vocabulary'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(newWord),
+    );
+    return response.statusCode == 201;
+  }
+
+  Future<bool> deleteVocabulary(String wordId) async {
+    final response = await http.delete(Uri.parse('$baseUrl/vocabulary/$wordId'));
+    return response.statusCode == 200;
   }
 
   // Grammar APIs
@@ -471,17 +540,185 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
     }
   }
 
-  Future<List<dynamic>> getAllLessons() async {
+Future<List<dynamic>> getAllLessons() async {
+  try {
+    // Lấy token người dùng
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception('User not logged in');
+    }
+    String? token = await user.getIdToken();  // Thay đổi kiểu của token thành String?
+
+    if (token == null) {
+      throw Exception('Token is null');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/lessons'),
+      headers: {
+        'Authorization': 'Bearer $token',  // Thêm token vào header
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to fetch lessons. Status Code: ${response.statusCode}');
+    }
+  } catch (e) {
+    throw Exception('Error fetching lessons: $e');
+  }
+}
+
+
+  Future<bool> completeLesson(String lessonId) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/lessons/$lessonId/complete'),
+    );
+    return response.statusCode == 200;
+  }
+
+  // 4. Flashcard Feature APIs
+  Future<List<dynamic>> getFlashcards() async {
+    final response = await http.get(Uri.parse('$baseUrl/flashcards'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load flashcards');
+    }
+  }
+
+  Future<bool> addFlashcard(Map<String, dynamic> newFlashcard) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/flashcards'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(newFlashcard),
+    );
+    return response.statusCode == 201;
+  }
+
+  Future<bool> deleteFlashcard(String flashcardId) async {
+    final response = await http.delete(Uri.parse('$baseUrl/flashcards/$flashcardId'));
+    return response.statusCode == 200;
+  }
+
+  // 5. Quizzes & Tests APIs
+  Future<List<dynamic>> getQuizzes() async {
+    final response = await http.get(Uri.parse('$baseUrl/quizzes'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load quizzes');
+    }
+  }
+
+  Future<Map<String, dynamic>> getQuizById(String quizId) async {
+    final response = await http.get(Uri.parse('$baseUrl/quizzes/$quizId'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load quiz');
+    }
+  }
+
+  Future<bool> submitQuizResults(String quizId, Map<String, dynamic> results) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/quizzes/$quizId'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(results),
+    );
+    return response.statusCode == 200;
+  }
+
+  // 6. Notifications APIs
+  Future<List<Map<String, dynamic>>> getNotifications(String userId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/lessons'));
+      final response = await http.get(Uri.parse('$baseUrl/notifications/$userId'));
+
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        return List<Map<String, dynamic>>.from(json.decode(response.body));
       } else {
-        throw Exception('Failed to fetch lessons. Status Code: ${response.statusCode}');
+        throw Exception('Failed to load notifications');
       }
     } catch (e) {
-      throw Exception('Error fetching lessons: $e');
+      rethrow;
     }
+  }
+
+  Future<bool> sendNotification(Map<String, dynamic> notification) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/notifications'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(notification),
+    );
+    return response.statusCode == 201;
+  }
+
+  Future<bool> deleteNotification(String notificationId) async {
+    final response = await http.delete(Uri.parse('$baseUrl/notifications/$notificationId'));
+    return response.statusCode == 200;
+  }
+
+  // 7. Leaderboard APIs
+  Future<List<dynamic>> getLeaderboard() async {
+    final response = await http.get(Uri.parse('$baseUrl/leaderboard'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load leaderboard');
+    }
+  }
+
+  Future<bool> updateLeaderboard(Map<String, dynamic> score) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/leaderboard'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(score),
+    );
+    return response.statusCode == 200;
+  }
+
+  // 8. Settings APIs
+  Future<Map<String, dynamic>> getSettings() async {
+    final response = await http.get(Uri.parse('$baseUrl/settings'));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load settings');
+    }
+  }
+
+  Future<bool> updateSettings(Map<String, dynamic> settings) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl/settings'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(settings),
+    );
+    return response.statusCode == 200;
+  }
+
+  // 9. Feedback & Reports APIs
+  Future<bool> sendFeedback(Map<String, dynamic> feedback) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/feedback'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(feedback),
+    );
+    return response.statusCode == 201;
+  }
+
+  Future<bool> reportIssue(Map<String, dynamic> report) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/reports'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(report),
+    );
+    return response.statusCode == 201;
   }
 
 }
