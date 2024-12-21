@@ -123,7 +123,7 @@ class _LessonListPageState extends State<LessonListPage> {
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => CreateLessonPage()),
+            MaterialPageRoute(builder: (context) => const CreateLessonPage()),
           );
           if (createdLesson != null) {
             _fetchLessons(); // Cập nhật danh sách sau khi tạo

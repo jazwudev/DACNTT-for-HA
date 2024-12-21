@@ -1,5 +1,6 @@
 const firebase = require('../services/firebaseService');
-
+const admin = require('firebase-admin');
+const FieldValue = admin.firestore.FieldValue;
 const getProgram = async (req, res) => {
   const userId = req.params.userId;
 
@@ -18,17 +19,14 @@ const getProgram = async (req, res) => {
 };
 
 const createProgram = async (req, res) => {
-  const { userId, level, goals, schedule, lessonIds } = req.body;
-
-  if (!userId || !level || !goals || !schedule || !lessonIds) {
-    return res.status(400).json({ message: 'Missing required fields' });
-  }
-
-  if (!Array.isArray(schedule)) {
-    return res.status(400).json({ message: 'Schedule must be an array' });
-  }
-
   try {
+    const { userId, level, goals, schedule, lessonIds } = req.body;
+
+    if (!userId || !level || !goals || !schedule || !lessonIds) {
+      console.error('Missing fields:', req.body);
+      return res.status(400).json({ message: 'Missing required fields' });
+    }
+
     const programData = {
       userId,
       level,
@@ -36,21 +34,28 @@ const createProgram = async (req, res) => {
       schedule: schedule.map((item) => ({
         day: item.day,
         lesson: item.lesson,
+        lessonTime: item.lessonTime || FieldValue.serverTimestamp(),
       })),
       lessonIds,
-      progress: { 
+      progress: {
         completedLessons: 0,
         totalLessons: lessonIds.length,
       },
+      createdAt: FieldValue.serverTimestamp(),
     };
 
+    console.log('Program data:', programData);  // In ra dữ liệu chuẩn bị lưu
+
+    // Lưu vào Firestore
     await firebase.db.collection('programs').doc(userId).set(programData);
 
     res.status(201).json({ message: 'Program created successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Error creating program', error });
+    console.error('Error creating program:', error);  // In ra lỗi chi tiết
+    res.status(500).json({ message: 'Error creating program', error: error.message });
   }
 };
+
 
 const updateProgress = async (req, res) => {
   const userId = req.params.userId;
@@ -69,16 +74,25 @@ const updateProgress = async (req, res) => {
     }
 
     const program = doc.data();
-    program.progress.completedLessons = completedLessons;
-    program.progress.totalLessons = totalLessons;
 
-    await programRef.update(program);
+    if (completedLessons > program.progress.completedLessons && completedLessons <= totalLessons) {
+      program.progress.completedLessons = completedLessons;
 
-    res.status(200).json({ message: 'Progress updated successfully' });
+      await programRef.update({
+        'progress.completedLessons': completedLessons
+      });
+
+      res.status(200).json({ message: 'Progress updated successfully' });
+    } else if (completedLessons === totalLessons) {
+      res.status(400).json({ message: 'All lessons are already completed' });
+    } else {
+      res.status(400).json({ message: 'Invalid progress update' });
+    }
   } catch (error) {
     res.status(500).json({ message: 'Error updating progress', error });
   }
 };
+
 
 const deleteProgram = async (req, res) => {
   const userId = req.params.userId;

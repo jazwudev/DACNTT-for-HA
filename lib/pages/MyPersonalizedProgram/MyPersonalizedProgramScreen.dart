@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 
 class MyPersonalizedProgramScreen extends StatefulWidget {
+  const MyPersonalizedProgramScreen({super.key});
+
   @override
   _MyPersonalizedProgramScreenState createState() => _MyPersonalizedProgramScreenState();
 }
@@ -47,10 +49,10 @@ class _MyPersonalizedProgramScreenState extends State<MyPersonalizedProgramScree
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('My Personalized Program'),
+        title: const Text('My Personalized Program'),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
               child: Column(
                 children: [
@@ -98,7 +100,7 @@ class _MyPersonalizedProgramScreenState extends State<MyPersonalizedProgramScree
                             title: Text(word['word']),
                             subtitle: Text(word['meaning']),
                           );
-                        }).toList(),
+                        }),
                       ],
                     ),
                   ),
@@ -117,13 +119,13 @@ class _MyPersonalizedProgramScreenState extends State<MyPersonalizedProgramScree
                             title: Text(lesson['title']),
                             subtitle: Text('Status: ${lesson['status']}'),
                             trailing: IconButton(
-                              icon: Icon(Icons.check),
+                              icon: const Icon(Icons.check),
                               onPressed: () async {
                                 await apiService.completeLesson(lesson['id']);
                               },
                             ),
                           );
-                        }).toList(),
+                        }),
                       ],
                     ),
                   ),

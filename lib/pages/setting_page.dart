@@ -2,6 +2,7 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
+import 'package:my_project/pages/Notifications/NotificationsPage.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
@@ -98,7 +99,10 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Thông báo',
                       color: Colors.blueAccent,
                       onTap: () {
-                        print('Card 1 clicked');
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) =>  NotificationsPage()),
+                        );
                       },
                     ),
                     ReusableCard(

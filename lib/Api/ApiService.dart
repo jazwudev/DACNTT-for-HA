@@ -102,21 +102,37 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
     }
   }
 
-  Future<void> createProgram(Map<String, dynamic> programData) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/personalized-program'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode(programData),
-      );
+Future<Map<String, dynamic>> createProgram(Map<String, dynamic> programData) async {
+  try {
+    final response = await http.post(
+      Uri.parse('$baseUrl/personalized-program'),
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(programData),
+    );
 
-      if (response.statusCode != 201) {
-        throw Exception('Failed to create program');
-      }
-    } catch (e) {
-      rethrow;
+    // In ra toàn bộ body của phản hồi để kiểm tra chi tiết
+    print('Response body: ${response.body}');
+
+    if (response.statusCode == 201) {
+      return {
+        'statusCode': 201,
+        'message': 'Program created successfully',
+      };
+    } else {
+      return {
+        'statusCode': response.statusCode,
+        'message': 'Failed to create program: ${response.body}', // In thêm thông tin lỗi
+      };
     }
+  } catch (e) {
+    return {
+      'statusCode': 500,
+      'message': 'Error occurred: $e',
+    };
   }
+}
+
+
 
   Future<void> updateProgress(String userId, Map<String, dynamic> progressData) async {
     try {
@@ -527,7 +543,16 @@ Future<dynamic> addCourse(Map<String, dynamic> courseData) async {
 
   Future<Map<String, dynamic>> getLessonById(String lessonId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/lessons/$lessonId'));
+      User? user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception('User not logged in');
+      }
+      String? token = await user.getIdToken();
+      final response = await http.get(Uri.parse('$baseUrl/lessons/$lessonId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+        }
+      );
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else if (response.statusCode == 404) {
@@ -637,6 +662,7 @@ Future<List<dynamic>> getAllLessons() async {
   Future<List<Map<String, dynamic>>> getNotifications(String userId) async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/notifications/$userId'));
+      print('API response status code: ${response.statusCode}');  // Log status code
 
       if (response.statusCode == 200) {
         return List<Map<String, dynamic>>.from(json.decode(response.body));
@@ -644,9 +670,11 @@ Future<List<dynamic>> getAllLessons() async {
         throw Exception('Failed to load notifications');
       }
     } catch (e) {
+      print('API Error: $e');  // Log error
       rethrow;
     }
   }
+
 
   Future<bool> sendNotification(Map<String, dynamic> notification) async {
     final response = await http.post(

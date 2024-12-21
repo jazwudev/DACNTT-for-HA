@@ -142,49 +142,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Lịch sử học tập",
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TableCalendar(
-                    focusedDay: _focusedDay,
-                    firstDay: DateTime(2020),
-                    lastDay: DateTime(2030),
-                    calendarFormat: CalendarFormat.month,
-                    selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-                    onDaySelected: (selectedDay, focusedDay) {
-                      setState(() {
-                        _selectedDay = selectedDay;
-                        _focusedDay = focusedDay;
-                      });
-                    },
-                    eventLoader: _getEventsForDay,
-                  ),
-                  const SizedBox(height: 16),
-                  if (_selectedDay != null &&
-                      _getEventsForDay(_selectedDay!).isNotEmpty)
-                    Column(
-                      children: _getEventsForDay(_selectedDay!).map((event) {
-                        return ListTile(
-                          leading: const Icon(Icons.event_note,
-                              color: Colors.blueAccent),
-                          title: Text(event),
-                        );
-                      }).toList(),
-                    )
-                  else
-                    const Text(
-                      'Không có sự kiện học tập nào trong ngày này.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
                   const SizedBox(height: 32),
                   // SizedBox(
                   //   width: MediaQuery.of(context).size.width * 0.75,
