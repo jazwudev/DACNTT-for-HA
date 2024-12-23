@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
+import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/Lessons/LessonListPage.dart';
 import 'package:my_project/pages/MyPersonalizedProgram/PersonalizedProgramPage.dart';
 import 'package:my_project/pages/history_learning_page.dart';
@@ -163,6 +164,21 @@ class HomePage extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => const LessonListPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      ReusableCard(
+                        title: 'Listening',
+                        subtitle: 'Hãy thử nghiệm lỗ tai của mình',
+                        iconData: Iconsax.book,
+                        iconColor: Colors.green,
+                        iconBgColor: Colors.green,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ListeningExercisesPage(),
                             ),
                           );
                         },

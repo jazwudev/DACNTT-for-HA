@@ -28,7 +28,6 @@ class _HistoryLearningPageState extends State<HistoryLearningPage> {
     return _events[formattedDay] ?? [];
   }
 
-  // Hàm tải danh sách ngày đã điểm danh từ SharedPreferences
   Future<void> _loadCheckInDays() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -36,7 +35,6 @@ class _HistoryLearningPageState extends State<HistoryLearningPage> {
     });
   }
 
-  // Hàm thực hiện điểm danh
   Future<void> _checkIn() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     final formattedDay = _focusedDay.toIso8601String().split('T')[0];
@@ -72,7 +70,6 @@ class _HistoryLearningPageState extends State<HistoryLearningPage> {
     }
   }
 
-  // Lên lịch gửi thông báo lúc 8 giờ tối
   void scheduleDailyNotification() {
     final now = DateTime.now();
     final eightPM = DateTime(now.year, now.month, now.day, 20);
@@ -188,7 +185,6 @@ class _HistoryLearningPageState extends State<HistoryLearningPage> {
             style: TextStyle(color: Colors.grey),
           ),
         const SizedBox(height: 16),
-        // Nút điểm danh chỉ hiển thị nếu ngày được chọn là hôm nay
         if (isTodaySelected)
           ElevatedButton(
             onPressed: _checkIn,

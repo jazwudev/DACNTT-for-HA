@@ -276,77 +276,6 @@ Future<Map<String, dynamic>> createProgram(Map<String, dynamic> programData) asy
     }
   }
 
-  // Listening and Speaking APIs
-  Future<dynamic> getListeningExercises() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/listening'));
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch listening exercises');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
-  Future<dynamic> getSpeakingExercises() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/speaking'));
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch speaking exercises');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
-  Future<dynamic> recordSpeech(Map<String, dynamic> speechData) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/speaking/record'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode(speechData),
-      );
-      if (response.statusCode == 201) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to record speech');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
-  // Reading and Writing APIs
-  Future<dynamic> getReadingComprehension() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/reading'));
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch reading comprehension exercises');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
-  Future<dynamic> getWritingExercises() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/writing'));
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch writing exercises');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
   // Test and Evaluation APIs
   Future<dynamic> getTestResults(String userId) async {
     try {
@@ -748,6 +677,115 @@ Future<List<dynamic>> getAllLessons() async {
     );
     return response.statusCode == 201;
   }
+
+  // Fetch listening exercises by level
+  Future<List<Map<String, dynamic>>> getListeningExercises(String? level) async {
+    final uri = Uri.parse('$baseUrl/exercises/listening-exercises${level != null ? '?level=$level' : ''}');
+
+    try {
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        return List<Map<String, dynamic>>.from(json.decode(response.body));
+      } else {
+        throw Exception('Failed to fetch listening exercises: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error fetching listening exercises: $e');
+    }
+  }
+
+  // Add a new listening exercise
+  Future<void> addListeningExercise(Map<String, dynamic> exercise) async {
+    final uri = Uri.parse('$baseUrl/exercises/listening-exercises');
+
+    try {
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(exercise),
+      );
+
+      if (response.statusCode != 201) {
+        throw Exception('Failed to add listening exercise: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error adding listening exercise: $e');
+    }
+  }
+
+  // Fetch speaking exercises by level
+  Future<List<Map<String, dynamic>>> getSpeakingExercises(String? level) async {
+    final uri = Uri.parse('$baseUrl/exercises/speaking-exercises${level != null ? '?level=$level' : ''}');
+
+    try {
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        return List<Map<String, dynamic>>.from(json.decode(response.body));
+      } else {
+        throw Exception('Failed to fetch speaking exercises: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error fetching speaking exercises: $e');
+    }
+  }
+
+  // Add a new speaking exercise
+  Future<void> addSpeakingExercise(Map<String, dynamic> exercise) async {
+    final uri = Uri.parse('$baseUrl/exercises/speaking-exercises');
+
+    try {
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(exercise),
+      );
+
+      if (response.statusCode != 201) {
+        throw Exception('Failed to add speaking exercise: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error adding speaking exercise: $e');
+    }
+  }
+
+  // Fetch simulated conversations
+  Future<List<Map<String, dynamic>>> getSimulatedConversations() async {
+    final uri = Uri.parse('$baseUrl/exercises/simulated-conversations');
+
+    try {
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        return List<Map<String, dynamic>>.from(json.decode(response.body));
+      } else {
+        throw Exception('Failed to fetch simulated conversations: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error fetching simulated conversations: $e');
+    }
+  }
+
+  // Add a new simulated conversation
+  Future<void> addSimulatedConversation(Map<String, dynamic> conversation) async {
+    final uri = Uri.parse('$baseUrl/exercises/simulated-conversations');
+
+    try {
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(conversation),
+      );
+
+      if (response.statusCode != 201) {
+        throw Exception('Failed to add simulated conversation: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error adding simulated conversation: $e');
+    }
+  }
+
 
 }
 
