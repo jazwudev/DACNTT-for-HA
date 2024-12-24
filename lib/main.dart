@@ -48,13 +48,33 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     isLoggedIn = widget.isLoggedIn;
-    // checkPermissions();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        fontFamily: 'Poppins', // Thiết lập font Poppins cho toàn bộ ứng dụng
+        textTheme: TextTheme(
+          displayLarge: TextStyle(
+              fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
+          displayMedium: TextStyle(
+              fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
+          displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
+          headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+          headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
+          titleLarge: TextStyle(
+              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
+          bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+          bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+          titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+          titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+          labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+          bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+          labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
+        ),
+      ),
       home: isLoggedIn ? const HomeScreen() : const MyHomePage(),
     );
   }
@@ -76,32 +96,3 @@ class MyHomePage extends StatelessWidget {
     }
   }
 }
-
-// Future<void> checkPermissions() async {
-//   // Kiểm tra quyền truy cập camera
-//   // if (await Permission.camera.request().isGranted) {
-//   //   print("Camera permission granted");
-//   // } else {
-//   //   print("Camera permission denied");
-//   //   if (await Permission.camera.isPermanentlyDenied) {
-//   //     openAppSettings();
-//   //   }
-//   // }
-
-//   // Kiểm tra quyền truy cập ảnh
-//   if (await Permission.photos.request().isGranted) {
-//     print("Photos permission granted");
-//   } else {
-//     print("Photos permission denied");
-//   }
-
-//   // Kiểm tra quyền truy cập file
-//   if (await Permission.storage.request().isGranted) {
-//     print("Storage permission granted");
-//   } else {
-//     print("Storage permission denied");
-//     if (await Permission.storage.isPermanentlyDenied) {
-//       openAppSettings();
-//     }
-//   }
-// }

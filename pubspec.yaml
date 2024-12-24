@@ -79,7 +79,9 @@ flutter:
   fonts:
     - family: Poppins
       fonts:
-        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/FZ Poppins-Bold.ttf
+        - asset: assets/fonts/FZ Poppins-Regular.ttf
+        - asset: assets/fonts/FZ Poppins-SemiBold.ttf
           weight: 400
 
   # An image asset can refer to one or more resolution-specific "variants", see

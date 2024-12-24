@@ -139,7 +139,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4, // Chiếm 40% chiều rộng
+                          flex: 4, 
                           child: Padding(
                             padding: const EdgeInsets.only(
                                 left: 16.0, right: 16.0, bottom: 60),
@@ -151,12 +151,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0, // Xóa shadow
+                                  elevation: 0, 
                                   child: Container(
                                     width: MediaQuery.of(context).size.width *
-                                        0.4, // Chiều rộng 40%
+                                        0.4, 
                                     height: MediaQuery.of(context).size.height *
-                                        0.6, // Điều chỉnh chiều cao
+                                        0.6, 
                                     child: Center(
                                       child: Text(
                                         "Card 1",
@@ -177,12 +177,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0, // Xóa shadow
+                                  elevation: 0, 
                                   child: Container(
                                     width: MediaQuery.of(context).size.width *
-                                        0.4, // Chiều rộng 40%
+                                        0.4, 
                                     height: MediaQuery.of(context).size.height *
-                                        0.6, // Điều chỉnh chiều cao
+                                        0.6, 
                                     child: Center(
                                       child: Text(
                                         "Card 2",
@@ -210,7 +210,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     child: Column(
                       children: [
                         Expanded(
-                          flex: 6, // Chiếm 60% chiều cao
+                          flex: 6, 
                           child: Padding(
                             padding: const EdgeInsets.all(60.0),
                             child: Column(
@@ -240,15 +240,14 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4, // Chiếm 40% chiều cao
+                          flex: 4, 
                           child: SingleChildScrollView(
                             child: Column(
                               children: [
-                                // Phần mô tả giới thiệu
+                              
                                 Container(
                                   width: double.infinity,
                                   color: Colors.white,
-                                  // padding: EdgeInsets.all(20.0),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
