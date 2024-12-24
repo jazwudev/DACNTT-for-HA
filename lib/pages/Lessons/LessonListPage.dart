@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
 import 'package:my_project/pages/Lessons/CreateLessonPage.dart';
+import 'package:my_project/reusable_card.dart';
 
 class LessonListPage extends StatefulWidget {
   const LessonListPage({super.key});
@@ -27,7 +29,8 @@ class _LessonListPageState extends State<LessonListPage> {
       isLoading = true;
     });
     try {
-      final fetchedLessons = await apiService.getAllLessons(); // Gọi phương thức instance
+      final fetchedLessons =
+          await apiService.getAllLessons(); // Gọi phương thức instance
       setState(() {
         lessons = List<Map<String, dynamic>>.from(fetchedLessons);
       });
@@ -84,42 +87,40 @@ class _LessonListPageState extends State<LessonListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Lessons')),
+      appBar: AppBar(
+        backgroundColor: Color(0xFF1c49ff), // Màu xanh dương cho AppBar
+        title: const Text('Lessons', style: TextStyle(color: Colors.white)),
+      ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : lessons.isEmpty
-              ? const Center(child: Text('No lessons available'))
+              ? const Center(
+                  child: Text('No lessons available',
+                      style: TextStyle(color: Colors.black)))
               : ListView.builder(
                   itemCount: lessons.length,
                   itemBuilder: (context, index) {
                     final lesson = lessons[index];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                          vertical: 8.0, horizontal: 16.0),
-                      child: ListTile(
-                        title: Text(lesson['title']),
-                        subtitle: Text(
-                          lesson['content'] ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => LessonDetailPage(lessonData: lesson),
-                            ),
-                          );
-                        },
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => _confirmDelete(lesson['id']),
-                        ),
-                      ),
+                    return ReusableCard(
+                      title: lesson['title'],
+                      subtitle: lesson['content'] ?? 'No description',
+                      iconData: Iconsax.book,
+                      iconColor: Color(0xFF1c49ff),
+                      iconBgColor: Color(0xFF1c49ff).withOpacity(0.2),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                LessonDetailPage(lessonData: lesson),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Color(0xFF1c49ff), // Màu xanh dương cho nút thêm
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,
@@ -130,7 +131,7 @@ class _LessonListPageState extends State<LessonListPage> {
           }
         },
         tooltip: 'Create New Lesson',
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

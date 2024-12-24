@@ -41,24 +41,31 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload files.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take photos or videos.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>We need access to your microphone to record audio.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Ứng dụng cần truy cập file trong thư mục Documents.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Ứng dụng cần truy cập file trong thư mục Downloads.</string>
+
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
-
-    <!-- them cai nay -->
-   <key>CFBundleURLTypes</key>
-<array>
-    <dict>
-        <key>CFBundleURLSchemes</key>
-        <array>
-            <string>com.googleusercontent.apps.79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu</string>
-        </array>
-    </dict>
-</array>
-
-<key>GIDClientID</key>
-<string>79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu.apps.googleusercontent.com</string>
-
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu</string>
+            </array>
+        </dict>
+    </array>
+    <key>GIDClientID</key>
+    <string>79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu.apps.googleusercontent.com</string>
 </dict>
 </plist>

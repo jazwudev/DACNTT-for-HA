@@ -110,7 +110,7 @@ class _PracticePageState extends State<PracticePage> {
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
                   foregroundColor: const Color(0xFF1c49ff),
-                  backgroundColor: const Color(0xfffefefe),
+                  backgroundColor: const Color(0xFFfefefe),
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
@@ -151,7 +151,7 @@ class _PracticePageState extends State<PracticePage> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Card(
-        color: const Color(0xFF252525),
+        color: const Color(0xFFfefefe),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -166,7 +166,7 @@ class _PracticePageState extends State<PracticePage> {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xff191919),
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),

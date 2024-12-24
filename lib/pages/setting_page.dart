@@ -101,7 +101,8 @@ class _MyWidgetState extends State<SettingPage> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) =>  const NotificationsPage()),
+                          MaterialPageRoute(
+                              builder: (context) => const NotificationsPage()),
                         );
                       },
                     ),

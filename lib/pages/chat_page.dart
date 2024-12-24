@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:my_project/pages/comunity_page.dart';
 import 'package:my_project/pages/topics_page.dart';
 
-class CongDongChuDePage extends StatefulWidget {
-  const CongDongChuDePage({super.key});
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key});
 
   @override
   _CongDongChuDePageState createState() => _CongDongChuDePageState();
 }
 
-class _CongDongChuDePageState extends State<CongDongChuDePage> {
+class _CongDongChuDePageState extends State<ChatPage> {
   int _selectedIndex = 0; // Theo dõi tab hiện tại
 
   void _onTabTapped(int index) {

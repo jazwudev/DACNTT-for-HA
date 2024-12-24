@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
@@ -47,6 +48,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     isLoggedIn = widget.isLoggedIn;
+    // checkPermissions();
   }
 
   @override
@@ -74,3 +76,32 @@ class MyHomePage extends StatelessWidget {
     }
   }
 }
+
+// Future<void> checkPermissions() async {
+//   // Kiểm tra quyền truy cập camera
+//   // if (await Permission.camera.request().isGranted) {
+//   //   print("Camera permission granted");
+//   // } else {
+//   //   print("Camera permission denied");
+//   //   if (await Permission.camera.isPermanentlyDenied) {
+//   //     openAppSettings();
+//   //   }
+//   // }
+
+//   // Kiểm tra quyền truy cập ảnh
+//   if (await Permission.photos.request().isGranted) {
+//     print("Photos permission granted");
+//   } else {
+//     print("Photos permission denied");
+//   }
+
+//   // Kiểm tra quyền truy cập file
+//   if (await Permission.storage.request().isGranted) {
+//     print("Storage permission granted");
+//   } else {
+//     print("Storage permission denied");
+//     if (await Permission.storage.isPermanentlyDenied) {
+//       openAppSettings();
+//     }
+//   }
+// }

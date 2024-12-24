@@ -4,7 +4,6 @@ import 'package:my_project/pages/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/Lessons/LessonListPage.dart';
 import 'package:my_project/pages/MyPersonalizedProgram/PersonalizedProgramPage.dart';
-import 'package:my_project/pages/history_learning_page.dart';
 import 'package:my_project/reusable_card.dart';
 
 class HomePage extends StatelessWidget {
@@ -16,7 +15,7 @@ class HomePage extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,
@@ -45,13 +44,8 @@ class HomePage extends StatelessWidget {
               Tab(
                 text: 'Khoá Học',
               ),
-              Tab(
-                icon: Icon(Icons.fireplace_outlined),
-              )
             ],
-            
           ),
-          
         ),
         body: TabBarView(
           children: [
@@ -178,7 +172,8 @@ class HomePage extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const ListeningExercisesPage(),
+                              builder: (context) =>
+                                  const ListeningExercisesPage(),
                             ),
                           );
                         },
@@ -189,7 +184,6 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const CourseTabPage(),
-            const HistoryLearningPage(),
           ],
         ),
       ),

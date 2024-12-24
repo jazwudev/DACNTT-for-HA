@@ -1,4 +1,3 @@
-// ignore: file_names
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 
@@ -13,78 +12,93 @@ class CreateLessonPage extends StatefulWidget {
 class _CreateLessonPageState extends State<CreateLessonPage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final TextEditingController _additionalInfoController = TextEditingController();
+  final TextEditingController _additionalInfoController =
+      TextEditingController();
 
   final List<Map<String, dynamic>> _exercises = [];
   final List<Map<String, dynamic>> _quizzes = [];
 
   void _addExercise() {
     setState(() {
-      _exercises.add({'question': '', 'answers': ['', ''], 'correctAnswer': ''});
+      _exercises.add({
+        'question': '',
+        'answers': ['', ''],
+        'correctAnswer': ''
+      });
     });
   }
 
   void _addQuiz() {
     setState(() {
-      _quizzes.add({'question': '', 'answers': ['', ''], 'correctAnswer': ''});
+      _quizzes.add({
+        'question': '',
+        'answers': ['', ''],
+        'correctAnswer': ''
+      });
     });
   }
 
-Future<void> _submitLesson() async {
-  final String title = _titleController.text.trim();
-  final String content = _contentController.text.trim();
-  final String additionalInfo = _additionalInfoController.text.trim();
-  final ApiService apiService = ApiService();
+  Future<void> _submitLesson() async {
+    final String title = _titleController.text.trim();
+    final String content = _contentController.text.trim();
+    final String additionalInfo = _additionalInfoController.text.trim();
+    final ApiService apiService = ApiService();
 
-  if (title.isEmpty || content.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Title and content are required.')),
-    );
-    return;
-  }
-
-  final lessonData = {
-    'title': title,
-    'content': content,
-    'additionalInfo': additionalInfo,
-    'exercises': _exercises,
-    'quizzes': _quizzes,
-  };
-
-  try {
-    final response = await apiService.createLesson(lessonData);
-    if (response != null) {
+    if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lesson created successfully!')),
+        const SnackBar(content: Text('Title and content are required.')),
       );
+      return;
+    }
 
-      // Clear the form after successful submission
-      _titleController.clear();
-      _contentController.clear();
-      _additionalInfoController.clear();
-      setState(() {
-        _exercises.clear();
-        _quizzes.clear();
-      });
+    final lessonData = {
+      'title': title,
+      'content': content,
+      'additionalInfo': additionalInfo,
+      'exercises': _exercises,
+      'quizzes': _quizzes,
+    };
 
-    } else {
+    try {
+      final response = await apiService.createLesson(lessonData);
+      if (response != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Lesson created successfully!')),
+        );
+
+        // Clear the form after successful submission
+        _titleController.clear();
+        _contentController.clear();
+        _additionalInfoController.clear();
+        setState(() {
+          _exercises.clear();
+          _quizzes.clear();
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to create lesson')),
+        );
+      }
+    } catch (e) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to create lesson')),
+        SnackBar(content: Text('Error: $e')),
       );
     }
-  } catch (e) {
-    // ignore: use_build_context_synchronously
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Error: $e')),
-    );
   }
-}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Lesson'),
+      appBar: AppBar( 
+        title: const Text(
+          'Create Lesson',
+          style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFfefefe)),
+        ),
+        backgroundColor: Color(0xFF1c49ff),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -93,22 +107,35 @@ Future<void> _submitLesson() async {
           children: [
             TextField(
               controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Lesson Title'),
+              decoration: const InputDecoration(
+                labelText: 'Lesson Title',
+                filled: true,
+                fillColor: Color(0xFFfefefe),
+              ),
             ),
             const SizedBox(height: 16.0),
             TextField(
               controller: _contentController,
-              decoration: const InputDecoration(labelText: 'Lesson Content'),
+              decoration: const InputDecoration(
+                labelText: 'Lesson Content',
+                filled: true,
+                fillColor: Color(0xFFfefefe),
+              ),
               maxLines: 5,
             ),
             const SizedBox(height: 16.0),
             TextField(
               controller: _additionalInfoController,
-              decoration: const InputDecoration(labelText: 'Additional Info'),
+              decoration: const InputDecoration(
+                labelText: 'Additional Info',
+                filled: true,
+                fillColor: Color(0xFFfefefe),
+              ),
               maxLines: 3,
             ),
             const SizedBox(height: 16.0),
-            const Text('Exercises:'),
+            const Text('Exercises:',
+                style: TextStyle(color: Color(0xFF1c49ff))),
             ..._exercises.asMap().entries.map((entry) {
               Map<String, dynamic> exercise = entry.value;
               return Card(
@@ -119,7 +146,8 @@ Future<void> _submitLesson() async {
                   child: Column(
                     children: [
                       TextField(
-                        decoration: const InputDecoration(labelText: 'Exercise Question'),
+                        decoration: const InputDecoration(
+                            labelText: 'Exercise Question'),
                         onChanged: (value) {
                           setState(() {
                             exercise['question'] = value;
@@ -129,7 +157,8 @@ Future<void> _submitLesson() async {
                       ...exercise['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
-                          decoration: InputDecoration(labelText: 'Answer ${answerIndex + 1}'),
+                          decoration: InputDecoration(
+                              labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
                             setState(() {
                               exercise['answers'][answerIndex] = value;
@@ -144,9 +173,17 @@ Future<void> _submitLesson() async {
                           });
                         },
                         child: const Text('Add Answer'),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(0),
+                          ),
+                          backgroundColor: Color(0xFF1c49ff),
+                          foregroundColor: Color(0xFFfefefe),
+                        ),
                       ),
                       TextField(
-                        decoration: const InputDecoration(labelText: 'Correct Answer'),
+                        decoration:
+                            const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {
                           setState(() {
                             exercise['correctAnswer'] = value;
@@ -160,10 +197,22 @@ Future<void> _submitLesson() async {
             }),
             ElevatedButton(
               onPressed: _addExercise,
-              child: const Text('Add Exercise'),
+              child: const Text(
+                'Add Exercise',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
+                minimumSize: Size(180, 45),
+                padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              ),
             ),
             const SizedBox(height: 16.0),
-            const Text('Quizzes:'),
+            const Text('Quizzes:', style: TextStyle(color: Color(0xFF1c49ff))),
             ..._quizzes.asMap().entries.map((entry) {
               Map<String, dynamic> quiz = entry.value;
               return Card(
@@ -174,7 +223,8 @@ Future<void> _submitLesson() async {
                   child: Column(
                     children: [
                       TextField(
-                        decoration: const InputDecoration(labelText: 'Quiz Question'),
+                        decoration:
+                            const InputDecoration(labelText: 'Quiz Question'),
                         onChanged: (value) {
                           setState(() {
                             quiz['question'] = value;
@@ -184,7 +234,8 @@ Future<void> _submitLesson() async {
                       ...quiz['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
-                          decoration: InputDecoration(labelText: 'Answer ${answerIndex + 1}'),
+                          decoration: InputDecoration(
+                              labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
                             setState(() {
                               quiz['answers'][answerIndex] = value;
@@ -198,10 +249,25 @@ Future<void> _submitLesson() async {
                             quiz['answers'].add('');
                           });
                         },
-                        child: const Text('Add Answer'),
+                        child: const Text(
+                          'Add Answer',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          backgroundColor: Color(0xFF1c49ff),
+                          foregroundColor: Color(0xFFfefefe),
+                          minimumSize: Size(180, 45),
+                          padding: EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 20),
+                        ),
                       ),
                       TextField(
-                        decoration: const InputDecoration(labelText: 'Correct Answer'),
+                        decoration:
+                            const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {
                           setState(() {
                             quiz['correctAnswer'] = value;
@@ -215,13 +281,39 @@ Future<void> _submitLesson() async {
             }),
             ElevatedButton(
               onPressed: _addQuiz,
-              child: const Text('Add Quiz'),
+              child: const Text(
+                'Add Quiz',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
+                minimumSize: Size(200, 50),
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+              ),
             ),
             const SizedBox(height: 16.0),
             ElevatedButton(
               onPressed: _submitLesson,
-              child: const Text('Save Lesson'),
-            ),
+              child: const Text(
+                'Save Lesson',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12), // Bo tròn hơn
+                ),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
+                minimumSize: Size(200, 50), // Đặt kích thước nút
+
+                padding: EdgeInsets.symmetric(
+                    vertical: 12, horizontal: 24), // Thêm khoảng cách trong nút
+              ),
+            )
           ],
         ),
       ),
