@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/pages/CongDongChuDe.dart';
 import 'package:my_project/pages/home_page.dart';
 import 'package:my_project/pages/challenge_page.dart';
-import 'package:my_project/pages/notifications_page.dart';
 import 'package:my_project/pages/profile_page.dart';
 import 'package:my_project/practice_page.dart'; // Import the new Ôn tập page
 
@@ -21,8 +21,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // Add the Ôn tập page to the pages list
   final List<Widget> pages = [
     const HomePage(),
-    const NotificationsPage(),
-     PracticePage(),
+    const CongDongChuDePage(),
+     const PracticePage(),
     const ChallengePage(),
     const ProfilePage(),
   ];

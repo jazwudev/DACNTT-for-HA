@@ -65,13 +65,11 @@ class _VocabularyPageState extends State<VocabularyPage> {
         var response = await ApiService().addVocabulary(vocabData);
 
         // Kiểm tra kết quả trả về
-        if (response != null) {
-          print("Vocabulary added successfully: ${vocabData['word']}");
-          setState(() {
-            vocab = ApiService().getVocabulary(); // Reload danh sách
-          });
-        }
-      }
+        print("Vocabulary added successfully: ${vocabData['word']}");
+        setState(() {
+          vocab = ApiService().getVocabulary(); // Reload danh sách
+        });
+            }
     } catch (e) {
       print("Error adding vocabulary: $e");
     }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 class PracticePage extends StatefulWidget {
+  const PracticePage({super.key});
+
   @override
   _PracticePageState createState() => _PracticePageState();
 }
@@ -31,14 +33,14 @@ class _PracticePageState extends State<PracticePage> {
       ),
       body: Column(
         children: [
-          Icon(
+          const Icon(
             Iconsax.flash_15,
             color: Color(0xfffefefe),
             size: 50,
           ),
           const SizedBox(height: 16),
 
-          Text(
+          const Text(
             'Ôn tập thông minh',
             style: TextStyle(
               color: Color(0xfffefefe),
@@ -108,13 +110,13 @@ class _PracticePageState extends State<PracticePage> {
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
                   foregroundColor: const Color(0xFF1c49ff),
-                  backgroundColor: Color(0xfffefefe),
+                  backgroundColor: const Color(0xfffefefe),
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
-import 'package:my_project/pages/Programs/PersonalizedProgramPage.dart';
+import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/Lessons/LessonListPage.dart';
+import 'package:my_project/pages/MyPersonalizedProgram/PersonalizedProgramPage.dart';
+import 'package:my_project/pages/history_learning_page.dart';
 import 'package:my_project/reusable_card.dart';
 
 class HomePage extends StatelessWidget {
@@ -14,7 +16,7 @@ class HomePage extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,
@@ -43,12 +45,16 @@ class HomePage extends StatelessWidget {
               Tab(
                 text: 'Khoá Học',
               ),
+              Tab(
+                icon: Icon(Icons.fireplace_outlined),
+              )
             ],
+            
           ),
+          
         ),
         body: TabBarView(
           children: [
-            // Trang Chủ Tab
             Container(
               color: const Color(0xFFf3f3f3),
               child: SingleChildScrollView(
@@ -113,7 +119,7 @@ class HomePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      const Text(
                         'Bài học ngắn',
                         style: TextStyle(
                             fontSize: 18,
@@ -162,13 +168,28 @@ class HomePage extends StatelessWidget {
                           );
                         },
                       ),
+                      ReusableCard(
+                        title: 'Listening',
+                        subtitle: 'Hãy thử nghiệm lỗ tai của mình',
+                        iconData: Iconsax.book,
+                        iconColor: Colors.green,
+                        iconBgColor: Colors.green,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ListeningExercisesPage(),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-            // Khoá Học Tab (gọi từ file CourseTabPage)
-            const CourseTabPage(), // Sử dụng widget CourseTabPage ở đây
+            const CourseTabPage(),
+            const HistoryLearningPage(),
           ],
         ),
       ),

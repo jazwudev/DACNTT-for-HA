@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 
 class ChallengePage extends StatefulWidget {
   const ChallengePage({super.key});
@@ -120,12 +119,12 @@ class _ChallengePageState extends State<ChallengePage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 32.0),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: const [
+                    children: [
                       Text(
                         "Mở khoá Giải đấu để tham gia",
                         style: TextStyle(
@@ -218,7 +217,7 @@ class _ChallengePageState extends State<ChallengePage> {
                             ),
                           ],
                         )
-                      : Center(
+                      : const Center(
                           child: Text(
                             'Không có nội dung cho trạng thái hiện tại',
                             style: TextStyle(color: Colors.grey, fontSize: 16),
@@ -239,7 +238,7 @@ class _ChallengePageState extends State<ChallengePage> {
                       height: 8,
                       decoration: BoxDecoration(
                         color: _currentPage == index
-                            ? Color(0xFF1c49ff)
+                            ? const Color(0xFF1c49ff)
                             : Colors.grey,
                         shape: BoxShape.circle,
                       ),
