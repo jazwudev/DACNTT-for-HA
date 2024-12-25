@@ -11,8 +11,8 @@ class LogInChromeScreen extends StatefulWidget {
 }
 
 class LogInChromeScreenState extends State<LogInChromeScreen> {
-  final String _currentScreen = 'login';
-  final bool _obscurePassword = true;
+  String _currentScreen = 'login';
+  bool _obscurePassword = true;
 
   // Controllers for text fields
   final TextEditingController emailController = TextEditingController();
@@ -37,7 +37,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
     );
 
     final double buttonWidth = MediaQuery.of(context).size.width * 0.3;
-    const double buttonHeight = 50;
+    final double buttonHeight = 50;
 
     return Scaffold(
       backgroundColor: const Color(0xffffffff),
@@ -46,83 +46,31 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Container bên trái
-            Expanded(
-              flex: 1,
-              child: Container(
-                padding: const EdgeInsets.all(20.0),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Vocab Builder',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        minimumSize: const Size(150, 50),
-                      ),
-                      child: const Text('Start'),
-                    ),
-                  ],
-                ),
-              ),
+            const Text(
+              'LOGO',
+              style: TextStyle(fontSize: 40),
             ),
-            const SizedBox(width: 20),
-            // Container bên phải
+            const SizedBox(height: 20),
             Expanded(
-              flex: 1,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  const Text(
-                    'Sign in to continue',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    flex: 1,
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffcce7eb),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    child: const Text('Continue with email'),
                   ),
                   const SizedBox(width: 20),
-                  const Divider(
-                    color: Colors.grey,
-                    thickness: 1,
-                  ),
-                  const SizedBox(height: 20),
-                  _buildSocialButton(Icons.apple, 'Continue with Apple'),
-                  _buildSocialButton(Icons.facebook, 'Continue with Facebook'),
-                  _buildSocialButton(
-                      Icons.chat_bubble, 'Continue with KakaoTalk'),
-                  _buildSocialButton(Icons.line_style, 'Continue with LINE'),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text("Don't have an account?"),
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('Sign up'),
-                      ),
-                    ],
+                  Expanded(
+                    flex: 1,
+                    child: _currentScreen == 'login'
+                        ? _buildLoginScreen(
+                            buttonWidth, buttonHeight, outlineButtonStyle)
+                        : _buildEmailScreen(),
                   ),
                 ],
               ),
@@ -133,16 +81,304 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
     );
   }
 
-    Widget _buildSocialButton(IconData icon, String label) {
-      return ElevatedButton.icon(
-        onPressed: () {},
-        icon: Icon(icon),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          foregroundColor: Colors.black,
-          backgroundColor: Colors.grey.shade200,
-          minimumSize: const Size(double.infinity, 50),
+  Widget _buildLoginScreen(
+      double buttonWidth, double buttonHeight, ButtonStyle outlineButtonStyle) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text(
+          'Sign in to continue',
+          style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
         ),
-      );
-    }
+        const SizedBox(height: 20),
+        SizedBox(
+          width: buttonWidth,
+          height: buttonHeight,
+          child: ElevatedButton(
+            onPressed: () {
+              setState(() {
+                _currentScreen = 'email';
+              });
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1c49ff),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(EvaIcons.emailOutline, color: Colors.white, size: 25),
+                SizedBox(width: 10),
+                Text(
+                  'Continue with email',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: const [
+            Expanded(
+              child: Divider(
+                color: Color(0xffcfcfcf),
+                thickness: 2,
+                indent: 50,
+              ),
+            ),
+            Text(
+              ' Or ',
+              style: TextStyle(color: Color(0xff595959)),
+            ),
+            Expanded(
+              child: Divider(
+                color: Color(0xffcfcfcf),
+                thickness: 2,
+                endIndent: 50,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _buildSizedOutlinedButton(
+          EvaIcons.facebook,
+          'Continue with Facebook',
+          outlineButtonStyle,
+          buttonWidth,
+          buttonHeight,
+          iconColor: const Color(0xFF1c49ff),
+        ),
+        _buildSizedOutlinedButton(
+          EvaIcons.google,
+          'Continue with Google',
+          outlineButtonStyle,
+          buttonWidth,
+          buttonHeight,
+          iconColor: Colors.red,
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              "Don't have an account?",
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => SignUpChromeScreen()));
+              },
+              child: const Text(
+                ' Sign up',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF1c49ff),
+                  fontWeight: FontWeight.bold,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmailScreen() {
+    final double textFieldWidth = MediaQuery.of(context).size.width * 0.3;
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text(
+          'Sign in to continue',
+          style: TextStyle(fontSize: 40, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 30),
+        SizedBox(
+          width: textFieldWidth,
+          child: TextField(
+            controller: emailController, // Assigning the email controller
+            decoration: InputDecoration(
+              labelText: 'Email',
+              labelStyle: const TextStyle(color: Colors.grey, fontSize: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade500,
+                  width: 1.5,
+                ),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: textFieldWidth,
+          child: TextField(
+            controller: passwordController, // Assigning the password controller
+            obscureText: _obscurePassword,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              labelStyle: const TextStyle(color: Colors.grey, fontSize: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade500,
+                  width: 1.5,
+                ),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: Colors.grey,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _obscurePassword = !_obscurePassword;
+                  });
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: textFieldWidth,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: () {
+              // Handle sign-in using emailController.text and passwordController.text
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1c49ff),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Text(
+                  'Sign in',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.center,
+          child: GestureDetector(
+            onTap: () {},
+            child: Text(
+              'Forgot Password?',
+              style: TextStyle(
+                color: Color(0xFF1c49ff),
+                fontSize: 14,
+                decoration: TextDecoration.underline,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              "Don't have an account?",
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => SignUpChromeScreen()));
+              },
+              child: Text(
+                ' Sign up',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF1c49ff),
+                  fontWeight: FontWeight.bold,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSizedOutlinedButton(IconData icon, String label,
+      ButtonStyle style, double width, double height,
+      {Color iconColor = Colors.blue}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: OutlinedButton.icon(
+          onPressed: () {},
+          icon: Icon(icon, size: 25, color: iconColor),
+          label: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Color(0xff191919),
+            ),
+          ),
+          style: style,
+        ),
+      ),
+    );
+  }
 }

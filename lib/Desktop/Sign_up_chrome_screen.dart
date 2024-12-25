@@ -98,9 +98,9 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: const [
                 Icon(EvaIcons.emailOutline, color: Colors.white, size: 25),
                 SizedBox(width: 10),
                 Text(
@@ -116,8 +116,8 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        const Row(
-          children: [
+        Row(
+          children: const [
             Expanded(
               child: Divider(
                 color: Color(0xffcfcfcf),
@@ -162,7 +162,7 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
             GestureDetector(
               onTap: () {
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => const LogInChromeScreen()));
+                    builder: (context) => LogInChromeScreen()));
               },
               child: const Text(
                 ' Sign in',
