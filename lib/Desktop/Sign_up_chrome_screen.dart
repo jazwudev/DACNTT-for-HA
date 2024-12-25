@@ -11,7 +11,7 @@ class SignUpChromeScreen extends StatefulWidget {
 }
 
 class SignUpChromeScreenState extends State<SignUpChromeScreen> {
-  String _currentScreen = 'login';
+  String _currentScreen = 'signup';
   bool _obscurePassword = true;
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();

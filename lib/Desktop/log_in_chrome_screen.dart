@@ -173,7 +173,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
             GestureDetector(
               onTap: () {
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => SignUpChromeScreen()));
+                    builder: (context) => const SignUpChromeScreen()));
               },
               child: const Text(
                 ' Sign up',
@@ -338,10 +338,14 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
             ),
             GestureDetector(
               onTap: () {
+                setState(() {
+                  _currentScreen = 'signup';
+                });
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => SignUpChromeScreen()));
+                  builder: (context) => const SignUpChromeScreen(),
+                ));
               },
-              child: Text(
+              child: const Text(
                 ' Sign up',
                 style: TextStyle(
                   fontSize: 14,
