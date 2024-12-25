@@ -34,24 +34,27 @@ const uploadFileToFirebase = async (file) => {
     const filePath = `audio/${originalFileName}`;
 
     const fileUpload = bucket.file(filePath);
-    
-    // Sử dụng uuid để tạo token duy nhất cho file
-    const token = uuidv4(); // Tạo token duy nhất
 
+    // Tạo stream để tải file lên Firebase Storage
     const stream = fileUpload.createWriteStream({
       metadata: {
         contentType: file.mimetype,
-        metadata: {
-          firebaseStorageDownloadTokens: token, // Thêm token truy cập
-        },
       },
     });
 
     return new Promise((resolve, reject) => {
-      stream.on('finish', () => {
-        // Tạo URL có token truy cập
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}?alt=media&token=${token}`;
-        resolve(publicUrl); // Trả về URL có thể truy cập
+      stream.on('finish', async () => {
+        // Tạo signed URL cho file đã upload
+        try {
+          const [url] = await fileUpload.getSignedUrl({
+            action: 'read',
+            expires: '03-09-2491', // Chỉ định thời gian hết hạn của signed URL
+          });
+          resolve(url); // Trả về signed URL có thể truy cập
+        } catch (error) {
+          console.error('Error generating signed URL:', error);
+          reject(error);
+        }
       });
 
       stream.on('error', (error) => {
