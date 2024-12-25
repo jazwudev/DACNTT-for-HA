@@ -1,4 +1,7 @@
+import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Desktop/Sign_up_chrome_screen.dart';
 
 class LogInChromeScreen extends StatefulWidget {
   const LogInChromeScreen({super.key});
@@ -8,12 +11,40 @@ class LogInChromeScreen extends StatefulWidget {
 }
 
 class LogInChromeScreenState extends State<LogInChromeScreen> {
+  String _currentScreen = 'login';
+  bool _obscurePassword = true;
+
+  // Controllers for text fields
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    // Dispose of controllers when the widget is disposed
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ButtonStyle outlineButtonStyle = OutlinedButton.styleFrom(
+      foregroundColor: const Color(0xff191919),
+      side: const BorderSide(color: Color(0xffcfcfcf), width: 2),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(50),
+      ),
+    );
+
+    final double buttonWidth = MediaQuery.of(context).size.width * 0.3;
+    final double buttonHeight = 50;
+
     return Scaffold(
+      backgroundColor: const Color(0xffffffff),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Row(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Container bên trái
             Expanded(
@@ -27,27 +58,27 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Vocab Builder',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () {},
+                      child: Text('Start'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
-                        minimumSize: const Size(150, 50),
+                        minimumSize: Size(150, 50),
                       ),
-                      child: Text('Start'),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 20),
+            SizedBox(width: 20),
             // Container bên phải
             Expanded(
               flex: 1,
@@ -55,41 +86,41 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Sign in to continue',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () {},
+                    child: Text('Continue with email'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
-                      minimumSize: const Size(double.infinity, 50),
+                      minimumSize: Size(double.infinity, 50),
                     ),
-                    child: Text('Continue with email'),
                   ),
-                  const SizedBox(width: 20),
-                  const Divider(
+                  SizedBox(width: 20),
+                  Divider(
                     color: Colors.grey,
                     thickness: 1,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildSocialButton(Icons.apple, 'Continue with Apple'),
                   _buildSocialButton(Icons.facebook, 'Continue with Facebook'),
                   _buildSocialButton(
                       Icons.chat_bubble, 'Continue with KakaoTalk'),
                   _buildSocialButton(Icons.line_style, 'Continue with LINE'),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text("Don't have an account?"),
+                      Text("Don't have an account?"),
                       TextButton(
                         onPressed: () {},
-                        child: const Text('Sign up'),
+                        child: Text('Sign up'),
                       ),
                     ],
                   ),
@@ -110,7 +141,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
         style: ElevatedButton.styleFrom(
           foregroundColor: Colors.black,
           backgroundColor: Colors.grey.shade200,
-          minimumSize: const Size(double.infinity, 50),
+          minimumSize: Size(double.infinity, 50),
         ),
       );
     }
