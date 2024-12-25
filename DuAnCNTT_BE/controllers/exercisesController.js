@@ -58,15 +58,22 @@ exports.addListeningExercise = async (req, res) => {
   }
 };
 
-// Get speaking exercises by level
 exports.getSpeakingExercises = async (req, res) => {
-  const { level } = req.query;
-
   try {
     let query = firebase.db.collection('speaking_exercises');
-    if (level) query = query.where('level', '==', level);
+
+    // Kiểm tra nếu có tham số title trong query, sử dụng để lọc
+    if (req.query.title) {
+      query = query.where('title', '==', req.query.title);
+    }
 
     const exercisesSnapshot = await query.get();
+    
+    // Kiểm tra nếu không có bài tập nào
+    if (exercisesSnapshot.empty) {
+      return res.status(404).json({ error: 'No exercises found' });
+    }
+
     const exercises = exercisesSnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data(),
@@ -74,19 +81,27 @@ exports.getSpeakingExercises = async (req, res) => {
 
     res.status(200).json(exercises);
   } catch (error) {
+    console.error('Error fetching exercises: ', error); // Log lỗi để dễ dàng kiểm tra
     res.status(500).json({ error: 'Failed to fetch speaking exercises', details: error.message });
   }
 };
 
+
 // Add a new speaking exercise
 exports.addSpeakingExercise = async (req, res) => {
-  const { title, sentence, level } = req.body;
+  const { title, subtitle, sample_sentences } = req.body;
+
+  // Kiểm tra xem có đầy đủ dữ liệu không
+  if (!title || !subtitle || !sample_sentences || sample_sentences.length === 0) {
+    return res.status(400).json({ error: 'Missing required fields: title, subtitle, and sample_sentences' });
+  }
 
   try {
+    // Thêm bài tập speaking vào Firestore
     const exerciseRef = await firebase.db.collection('speaking_exercises').add({
       title,
-      sentence,
-      level,
+      subtitle,
+      sample_sentences, // Lưu mảng các câu hội thoại mẫu
     });
 
     res.status(201).json({ message: 'Speaking exercise added', id: exerciseRef.id });
@@ -94,6 +109,8 @@ exports.addSpeakingExercise = async (req, res) => {
     res.status(500).json({ error: 'Failed to add speaking exercise', details: error.message });
   }
 };
+
+
 
 // Add simulated conversation
 exports.addSimulatedConversations = async (req, res) => {

@@ -8,6 +8,8 @@
     
     <!-- Quyền sử dụng camera -->
     <uses-permission android:name="android.permission.CAMERA"/>
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     
     <!-- Quyền quản lý bộ nhớ ngoài (dành cho Android 11 trở lên nếu cần quyền truy cập toàn bộ bộ nhớ ngoài) -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" android:required="false"/>

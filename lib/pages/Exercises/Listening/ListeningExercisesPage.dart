@@ -42,15 +42,17 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Listening Exercises'),
+        // Trong ListeningExercisesPage.dart
         actions: [
           IconButton(
-            onPressed: () {
-              Navigator.push(
+            onPressed: () async {
+              await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const AddListeningExercisePage(),
                 ),
               );
+              fetchListeningExercises(); // Refresh data sau khi quay về
             },
             icon: const Icon(Icons.add),
           ),
@@ -59,26 +61,26 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              itemCount: exercises.length,
-              itemBuilder: (context, index) {
-                final exercise = exercises[index];
-                return ListTile(
-                  title: Text(exercise['title'] ?? 'No Title'),
-                  subtitle: Text('Level: ${exercise['level'] ?? 'Unknown'}'),
-                  onTap: () {
-                    // Chuyển đến trang chi tiết bài tập
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ListeningExerciseDetailPage(
-                          exercise: exercise,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+        itemCount: exercises.length,
+        itemBuilder: (context, index) {
+          final exercise = exercises[index];
+          return ListTile(
+            title: Text(exercise['title'] ?? 'No Title'),
+            subtitle: Text('Level: ${exercise['level'] ?? 'Unknown'}'),
+            onTap: () {
+              // Chuyển đến trang chi tiết bài tập
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ListeningExerciseDetailPage(
+                    exercise: exercise,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

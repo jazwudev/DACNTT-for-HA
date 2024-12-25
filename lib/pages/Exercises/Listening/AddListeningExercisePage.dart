@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 
 class AddListeningExercisePage extends StatefulWidget {
   const AddListeningExercisePage({super.key});
@@ -133,6 +134,9 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
         questions: _questions,
       );
 
+      Navigator.pop(context);
+
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Upload successful: ${response['message']}')),
       );

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/comunity_page.dart';
+import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
 import 'package:my_project/pages/topics_page.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _CongDongChuDePageState createState() => _CongDongChuDePageState();
 }
 
@@ -69,9 +70,9 @@ class _CongDongChuDePageState extends State<ChatPage> {
           Expanded(
             child: IndexedStack(
               index: _selectedIndex,
-              children: const [
-                CommunityPage(),
-                TopicsPage(),
+              children: [
+                const SpeakingExercisesPage(),
+                const TopicsPage(),
               ],
             ),
           ),

@@ -739,38 +739,72 @@ static Future<Map<String, dynamic>> addListeningExercise({
     }
   }
 
-  // Fetch speaking exercises by level
-  Future<List<Map<String, dynamic>>> getSpeakingExercises(String? level) async {
-    final uri = Uri.parse('$baseUrl/exercises/speaking-exercises${level != null ? '?level=$level' : ''}');
-
+  // Hàm lấy tất cả các bài tập speaking từ API
+  Future<List<Map<String, dynamic>>> getSpeakingExercises() async {
     try {
-      final response = await http.get(uri);
+      // Gửi yêu cầu GET đến API
+      final response = await http.get(Uri.parse('$baseUrl/exercises/speaking-exercises'));
+
+      // Kiểm tra mã trạng thái HTTP
+      if (response.statusCode == 200) {
+        // Nếu thành công, trả về dữ liệu dưới dạng danh sách bài tập
+        List<Map<String, dynamic>> exercises = List<Map<String, dynamic>>.from(json.decode(response.body));
+        return exercises;
+      } else {
+        // Nếu có lỗi, ném ra ngoại lệ
+        throw Exception('Failed to load speaking exercises');
+      }
+    } catch (error) {
+      // Xử lý lỗi
+      throw Exception('Error: $error');
+    }
+  }
+
+  // Nếu bạn muốn lọc theo title, có thể thêm tham số query
+  Future<List<Map<String, dynamic>>> getSpeakingExercisesByTitle(String title) async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/exercises/speaking-exercises?title=$title'));
 
       if (response.statusCode == 200) {
-        return List<Map<String, dynamic>>.from(json.decode(response.body));
+        List<Map<String, dynamic>> exercises = List<Map<String, dynamic>>.from(json.decode(response.body));
+        return exercises;
       } else {
-        throw Exception('Failed to fetch speaking exercises: ${response.body}');
+        throw Exception('Failed to load speaking exercises');
       }
-    } catch (e) {
-      throw Exception('Error fetching speaking exercises: $e');
+    } catch (error) {
+      throw Exception('Error: $error');
     }
   }
 
   // Add a new speaking exercise
-  Future<void> addSpeakingExercise(Map<String, dynamic> exercise) async {
-    final uri = Uri.parse('$baseUrl/exercises/speaking-exercises');
+  Future<String> addSpeakingExercise(String title, String subtitle, List<String> sampleSentences) async {
+    final Uri url = Uri.parse('$baseUrl/exercises/speaking-exercises');
+
+    // Tạo dữ liệu body cho request
+    final Map<String, dynamic> body = {
+      'title': title,
+      'subtitle': subtitle,
+      'sample_sentences': sampleSentences,
+    };
 
     try {
+      // Gửi yêu cầu POST đến API
       final response = await http.post(
-        uri,
+        url,
         headers: {'Content-Type': 'application/json'},
-        body: json.encode(exercise),
+        body: json.encode(body),
       );
 
-      if (response.statusCode != 201) {
+      // Kiểm tra mã trạng thái HTTP của phản hồi
+      if (response.statusCode == 201) {
+        // Trả về thông báo thành công
+        return 'Speaking exercise added successfully';
+      } else {
+        // Trả về thông báo lỗi nếu API trả về lỗi
         throw Exception('Failed to add speaking exercise: ${response.body}');
       }
     } catch (e) {
+      // Xử lý lỗi
       throw Exception('Error adding speaking exercise: $e');
     }
   }
