@@ -1,5 +1,6 @@
 const admin = require('firebase-admin');
 const multer = require('multer');
+const { v4: uuidv4 } = require('uuid'); // Import uuid
 
 // Khởi tạo Firebase Admin SDK
 const serviceAccount = require('../finalsoa-fae05-firebase-adminsdk-w7pyy-9bdbae8806.json');
@@ -33,16 +34,24 @@ const uploadFileToFirebase = async (file) => {
     const filePath = `audio/${originalFileName}`;
 
     const fileUpload = bucket.file(filePath);
+    
+    // Sử dụng uuid để tạo token duy nhất cho file
+    const token = uuidv4(); // Tạo token duy nhất
+
     const stream = fileUpload.createWriteStream({
       metadata: {
         contentType: file.mimetype,
+        metadata: {
+          firebaseStorageDownloadTokens: token, // Thêm token truy cập
+        },
       },
     });
 
     return new Promise((resolve, reject) => {
       stream.on('finish', () => {
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
-        resolve(publicUrl);
+        // Tạo URL có token truy cập
+        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}?alt=media&token=${token}`;
+        resolve(publicUrl); // Trả về URL có thể truy cập
       });
 
       stream.on('error', (error) => {

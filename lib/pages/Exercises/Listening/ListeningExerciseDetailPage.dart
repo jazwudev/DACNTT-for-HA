@@ -33,9 +33,16 @@ class _ListeningExerciseDetailPageState
     if (_isPlaying) {
       await _audioPlayer.pause();
     } else {
-      // Chuyển đổi 'audioUrl' thành Source
+      // Lấy URL âm thanh từ exercise
       final audioUrl = widget.exercise['audioUrl'];
-      await _audioPlayer.play(UrlSource(audioUrl)); // Sử dụng UrlSource thay vì String
+
+      // Chuyển URL thành Source và truyền MIME type là 'audio/mpeg' nếu cần
+      await _audioPlayer.play(
+        UrlSource(audioUrl),
+        volume: 1.0,
+        respectSilentMode: true,
+        isLocal: false,  // Đảm bảo URL là remote (không phải tệp cục bộ)
+      );
     }
     setState(() {
       _isPlaying = !_isPlaying;

@@ -702,10 +702,8 @@ static Future<Map<String, dynamic>> addListeningExercise({
     required List<Map<String, dynamic>> questions,
   }) async {
     try {
-      // Tạo URL cho API
       final Uri uri = Uri.parse('$baseUrl/exercises/listening-exercises');
 
-      // Tạo request multipart/form-data
       var request = http.MultipartRequest('POST', uri);
 
       // Thêm file âm thanh vào request
@@ -721,14 +719,16 @@ static Future<Map<String, dynamic>> addListeningExercise({
       request.fields['title'] = title;
       request.fields['level'] = level;
       request.fields['transcript'] = transcript;
-      request.fields['questions'] = jsonEncode(questions); // Chuyển câu hỏi thành JSON
+      request.fields['questions'] = jsonEncode(questions);
 
       // Gửi request và nhận response
       final http.StreamedResponse response = await request.send();
 
       // Kiểm tra response
+      final responseData = await http.Response.fromStream(response);
+      print('Response body: ${responseData.body}'); // Log response body
+
       if (response.statusCode == 200) {
-        final responseData = await http.Response.fromStream(response);
         return jsonDecode(responseData.body);
       } else {
         throw Exception('Failed to upload listening exercise');
@@ -738,6 +738,7 @@ static Future<Map<String, dynamic>> addListeningExercise({
       rethrow;
     }
   }
+
   // Fetch speaking exercises by level
   Future<List<Map<String, dynamic>>> getSpeakingExercises(String? level) async {
     final uri = Uri.parse('$baseUrl/exercises/speaking-exercises${level != null ? '?level=$level' : ''}');
