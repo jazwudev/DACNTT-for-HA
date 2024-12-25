@@ -1,3 +1,4 @@
+import 'dart:convert'; // Thêm import này để sử dụng jsonDecode
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +33,9 @@ class _ListeningExerciseDetailPageState
     if (_isPlaying) {
       await _audioPlayer.pause();
     } else {
-      await _audioPlayer.play(widget.exercise['audioUrl']);
+      // Chuyển đổi 'audioUrl' thành Source
+      final audioUrl = widget.exercise['audioUrl'];
+      await _audioPlayer.play(UrlSource(audioUrl)); // Sử dụng UrlSource thay vì String
     }
     setState(() {
       _isPlaying = !_isPlaying;
@@ -42,6 +45,14 @@ class _ListeningExerciseDetailPageState
   @override
   Widget build(BuildContext context) {
     final exercise = widget.exercise;
+
+    // Kiểm tra nếu 'questions' là chuỗi JSON và chuyển đổi thành List
+    List<dynamic> questionsList = [];
+    if (exercise['questions'] is String) {
+      questionsList = jsonDecode(exercise['questions']);
+    } else {
+      questionsList = exercise['questions'];
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -69,9 +80,9 @@ class _ListeningExerciseDetailPageState
             const SizedBox(height: 8),
             Text('Questions:', style: Theme.of(context).textTheme.bodyMedium),
             ...List.generate(
-              (exercise['questions'] as List).length,
+              questionsList.length,
               (index) {
-                final question = exercise['questions'][index];
+                final question = questionsList[index];
                 return ListTile(
                   title: Text(question['question']),
                   subtitle: Text('Options: ${question['options'].join(', ')}'),

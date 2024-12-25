@@ -26,22 +26,21 @@ const uploadFileToFirebase = async (file) => {
     throw new Error('No file uploaded');
   }
 
+  console.log('File received:', file); // Thêm log kiểm tra
+
   try {
-    const originalFileName = file.originalname; // Lấy tên gốc của file
-    const filePath = `audio/${originalFileName}`; // Đường dẫn lưu trữ trong bucket
+    const originalFileName = file.originalname;
+    const filePath = `audio/${originalFileName}`;
 
     const fileUpload = bucket.file(filePath);
-
-    // Tạo stream ghi dữ liệu lên Firebase Storage
     const stream = fileUpload.createWriteStream({
       metadata: {
-        contentType: file.mimetype, // Lưu loại file (MIME type)
+        contentType: file.mimetype,
       },
     });
 
     return new Promise((resolve, reject) => {
       stream.on('finish', () => {
-        // Tạo URL công khai sau khi upload hoàn tất
         const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
         resolve(publicUrl);
       });
@@ -51,7 +50,7 @@ const uploadFileToFirebase = async (file) => {
         reject(error);
       });
 
-      stream.end(file.buffer); // Kết thúc stream và ghi dữ liệu vào
+      stream.end(file.buffer); // Ghi dữ liệu vào Firebase Storage
     });
   } catch (error) {
     console.error('Upload failed:', error);
@@ -59,7 +58,6 @@ const uploadFileToFirebase = async (file) => {
   }
 };
 
-// Export các module
 module.exports = {
   db, // Firestore
   bucket, // Storage Bucket
