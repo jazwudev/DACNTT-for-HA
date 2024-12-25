@@ -98,7 +98,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
               fontWeight: FontWeight.bold,
               color: Color(0xFFfefefe)),
         ),
-        backgroundColor: Color(0xFF1c49ff),
+        backgroundColor: const Color(0xFF1c49ff),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -172,14 +172,14 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                             exercise['answers'].add('');
                           });
                         },
-                        child: const Text('Add Answer'),
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(0),
                           ),
-                          backgroundColor: Color(0xFF1c49ff),
-                          foregroundColor: Color(0xFFfefefe),
+                          backgroundColor: const Color(0xFF1c49ff),
+                          foregroundColor: const Color(0xFFfefefe),
                         ),
+                        child: const Text('Add Answer'),
                       ),
                       TextField(
                         decoration:
@@ -197,18 +197,18 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             }),
             ElevatedButton(
               onPressed: _addExercise,
-              child: const Text(
-                'Add Exercise',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: Color(0xFF1c49ff),
-                foregroundColor: Color(0xFFfefefe),
-                minimumSize: Size(180, 45),
-                padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                backgroundColor: const Color(0xFF1c49ff),
+                foregroundColor: const Color(0xFFfefefe),
+                minimumSize: const Size(180, 45),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              ),
+              child: const Text(
+                'Add Exercise',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(height: 16.0),
@@ -249,20 +249,20 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                             quiz['answers'].add('');
                           });
                         },
-                        child: const Text(
-                          'Add Answer',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          backgroundColor: Color(0xFF1c49ff),
-                          foregroundColor: Color(0xFFfefefe),
-                          minimumSize: Size(180, 45),
-                          padding: EdgeInsets.symmetric(
+                          backgroundColor: const Color(0xFF1c49ff),
+                          foregroundColor: const Color(0xFFfefefe),
+                          minimumSize: const Size(180, 45),
+                          padding: const EdgeInsets.symmetric(
                               vertical: 10, horizontal: 20),
+                        ),
+                        child: const Text(
+                          'Add Answer',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
                       TextField(
@@ -281,37 +281,37 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             }),
             ElevatedButton(
               onPressed: _addQuiz,
-              child: const Text(
-                'Add Quiz',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: Color(0xFF1c49ff),
-                foregroundColor: Color(0xFFfefefe),
-                minimumSize: Size(200, 50),
-                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                backgroundColor: const Color(0xFF1c49ff),
+                foregroundColor: const Color(0xFFfefefe),
+                minimumSize: const Size(200, 50),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+              ),
+              child: const Text(
+                'Add Quiz',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(height: 16.0),
             ElevatedButton(
               onPressed: _submitLesson,
-              child: const Text(
-                'Save Lesson',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12), // Bo tròn hơn
                 ),
-                backgroundColor: Color(0xFF1c49ff),
-                foregroundColor: Color(0xFFfefefe),
-                minimumSize: Size(200, 50), // Đặt kích thước nút
+                backgroundColor: const Color(0xFF1c49ff),
+                foregroundColor: const Color(0xFFfefefe),
+                minimumSize: const Size(200, 50), // Đặt kích thước nút
 
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                     vertical: 12, horizontal: 24), // Thêm khoảng cách trong nút
+              ),
+              child: const Text(
+                'Save Lesson',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             )
           ],

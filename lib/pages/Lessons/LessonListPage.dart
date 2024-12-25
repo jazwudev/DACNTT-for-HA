@@ -88,7 +88,7 @@ class _LessonListPageState extends State<LessonListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Color(0xFF1c49ff), // Màu xanh dương cho AppBar
+        backgroundColor: const Color(0xFF1c49ff), // Màu xanh dương cho AppBar
         title: const Text('Lessons', style: TextStyle(color: Colors.white)),
       ),
       body: isLoading
@@ -105,8 +105,8 @@ class _LessonListPageState extends State<LessonListPage> {
                       title: lesson['title'],
                       subtitle: lesson['content'] ?? 'No description',
                       iconData: Iconsax.book,
-                      iconColor: Color(0xFF1c49ff),
-                      iconBgColor: Color(0xFF1c49ff).withOpacity(0.2),
+                      iconColor: const Color(0xFF1c49ff),
+                      iconBgColor: const Color(0xFF1c49ff).withOpacity(0.2),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -120,7 +120,7 @@ class _LessonListPageState extends State<LessonListPage> {
                   },
                 ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Color(0xFF1c49ff), // Màu xanh dương cho nút thêm
+        backgroundColor: const Color(0xFF1c49ff), // Màu xanh dương cho nút thêm
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,

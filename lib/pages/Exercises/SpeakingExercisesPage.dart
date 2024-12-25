@@ -4,7 +4,7 @@ import 'package:my_project/Api/ApiService.dart';
 class SpeakingExercisesPage extends StatefulWidget {
   final ApiService apiService;
 
-  SpeakingExercisesPage({required this.apiService});
+  const SpeakingExercisesPage({super.key, required this.apiService});
 
   @override
   _SpeakingExercisesPageState createState() => _SpeakingExercisesPageState();
@@ -39,10 +39,10 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Speaking Exercises'),
+        title: const Text('Speaking Exercises'),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
               itemCount: exercises.length,
               itemBuilder: (context, index) {

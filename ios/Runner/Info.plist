@@ -41,21 +41,48 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
+
+    <!-- Quyền truy cập thư viện ảnh -->
     <key>NSPhotoLibraryUsageDescription</key>
     <string>We need access to your photo library to upload files.</string>
+
+    <!-- Quyền sử dụng camera -->
     <key>NSCameraUsageDescription</key>
     <string>We need access to your camera to take photos or videos.</string>
+
+    <!-- Quyền sử dụng microphone -->
     <key>NSMicrophoneUsageDescription</key>
     <string>We need access to your microphone to record audio.</string>
+
+    <!-- Quyền truy cập thư mục Documents -->
     <key>NSDocumentsFolderUsageDescription</key>
     <string>Ứng dụng cần truy cập file trong thư mục Documents.</string>
+
+    <!-- Quyền truy cập thư mục Downloads -->
     <key>NSDownloadsFolderUsageDescription</key>
     <string>Ứng dụng cần truy cập file trong thư mục Downloads.</string>
+
+    <!-- Cho phép chia sẻ file qua iTunes -->
+    <key>UIFileSharingEnabled</key>
+    <true/>
+
+    <!-- Cho phép mở file trực tiếp từ thư mục của người dùng -->
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+
+    <!-- Cấu hình kết nối HTTP nếu cần -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
 
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
+
+    <!-- Cấu hình URL Scheme -->
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -65,6 +92,7 @@
             </array>
         </dict>
     </array>
+
     <key>GIDClientID</key>
     <string>79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu.apps.googleusercontent.com</string>
 </dict>

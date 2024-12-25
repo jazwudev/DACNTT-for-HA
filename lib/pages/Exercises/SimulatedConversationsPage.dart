@@ -4,7 +4,7 @@ import 'package:my_project/Api/ApiService.dart';
 class SimulatedConversationsPage extends StatefulWidget {
   final ApiService apiService;
 
-  SimulatedConversationsPage({required this.apiService});
+  const SimulatedConversationsPage({super.key, required this.apiService});
 
   @override
   _SimulatedConversationsPageState createState() => _SimulatedConversationsPageState();
@@ -39,10 +39,10 @@ class _SimulatedConversationsPageState extends State<SimulatedConversationsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Simulated Conversations'),
+        title: const Text('Simulated Conversations'),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
               itemCount: conversations.length,
               itemBuilder: (context, index) {

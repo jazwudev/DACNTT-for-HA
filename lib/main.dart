@@ -48,7 +48,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     isLoggedIn = widget.isLoggedIn;
-    // checkPermissions();
+    requestMultiplePermissions();
   }
 
   @override
@@ -77,31 +77,20 @@ class MyHomePage extends StatelessWidget {
   }
 }
 
-// Future<void> checkPermissions() async {
-//   // Kiểm tra quyền truy cập camera
-//   // if (await Permission.camera.request().isGranted) {
-//   //   print("Camera permission granted");
-//   // } else {
-//   //   print("Camera permission denied");
-//   //   if (await Permission.camera.isPermanentlyDenied) {
-//   //     openAppSettings();
-//   //   }
-//   // }
+Future<void> requestMultiplePermissions() async {
+  Map<Permission, PermissionStatus> statuses = await [
+    Permission.camera,
+    Permission.microphone,
+    Permission.photos,
+  ].request();
 
-//   // Kiểm tra quyền truy cập ảnh
-//   if (await Permission.photos.request().isGranted) {
-//     print("Photos permission granted");
-//   } else {
-//     print("Photos permission denied");
-//   }
-
-//   // Kiểm tra quyền truy cập file
-//   if (await Permission.storage.request().isGranted) {
-//     print("Storage permission granted");
-//   } else {
-//     print("Storage permission denied");
-//     if (await Permission.storage.isPermanentlyDenied) {
-//       openAppSettings();
-//     }
-//   }
-// }
+  if (statuses[Permission.camera]?.isGranted ?? false) {
+    print("Camera permission granted");
+  }
+  if (statuses[Permission.microphone]?.isGranted ?? false) {
+    print("Microphone permission granted");
+  }
+  if (statuses[Permission.photos]?.isGranted ?? false) {
+    print("Photos permission granted");
+  }
+}

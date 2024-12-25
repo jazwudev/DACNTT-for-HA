@@ -38,7 +38,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                const Text(
                                   "The language learning app that gets you talking",
                                   style: TextStyle(
                                     fontSize: 36,
@@ -47,15 +47,15 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   ),
                                   textAlign: TextAlign.left,
                                 ),
-                                SizedBox(height: 20),
-                                Text(
+                                const SizedBox(height: 20),
+                                const Text(
                                   "Talk out loud, get instant feedback, and become fluent with the world’s most advanced AI language tutor.",
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Color(0xff666666),
                                   ),
                                 ),
-                                SizedBox(height: 30),
+                                const SizedBox(height: 30),
                                 SizedBox(
                                   width:
                                       MediaQuery.of(context).size.width * 0.2,
@@ -105,13 +105,13 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   Container(
                     width: double.infinity,
                     height: MediaQuery.of(context).size.height * 0.8,
-                    color: Color(0xfff5f5f5),
+                    color: const Color(0xfff5f5f5),
                     child: Column(
                       children: [
-                        Expanded(
+                        const Expanded(
                           flex: 6, // Chiếm 60% chiều rộng
                           child: Padding(
-                            padding: const EdgeInsets.all(60.0),
+                            padding: EdgeInsets.all(60.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
@@ -152,12 +152,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     borderRadius: BorderRadius.circular(15),
                                   ),
                                   elevation: 0, // Xóa shadow
-                                  child: Container(
+                                  child: SizedBox(
                                     width: MediaQuery.of(context).size.width *
                                         0.4, // Chiều rộng 40%
                                     height: MediaQuery.of(context).size.height *
                                         0.6, // Điều chỉnh chiều cao
-                                    child: Center(
+                                    child: const Center(
                                       child: Text(
                                         "Card 1",
                                         style: TextStyle(
@@ -169,7 +169,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 8,
                                 ),
                                 Card(
@@ -178,12 +178,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     borderRadius: BorderRadius.circular(15),
                                   ),
                                   elevation: 0, // Xóa shadow
-                                  child: Container(
+                                  child: SizedBox(
                                     width: MediaQuery.of(context).size.width *
                                         0.4, // Chiều rộng 40%
                                     height: MediaQuery.of(context).size.height *
                                         0.6, // Điều chỉnh chiều cao
-                                    child: Center(
+                                    child: const Center(
                                       child: Text(
                                         "Card 2",
                                         style: TextStyle(
@@ -209,10 +209,10 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     color: Colors.white,
                     child: Column(
                       children: [
-                        Expanded(
+                        const Expanded(
                           flex: 6, // Chiếm 60% chiều cao
                           child: Padding(
-                            padding: const EdgeInsets.all(60.0),
+                            padding: EdgeInsets.all(60.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
@@ -249,7 +249,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   width: double.infinity,
                                   color: Colors.white,
                                   // padding: EdgeInsets.all(20.0),
-                                  child: Column(
+                                  child: const Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
                                     children: [
@@ -258,7 +258,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   ),
                                 ),
 
-                                Container(
+                                SizedBox(
                                   height: 200,
                                   width:
                                       MediaQuery.of(context).size.width * 0.8,
@@ -293,17 +293,17 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   for (int i = 0; i < 5; i++)
                     Container(
                       height: MediaQuery.of(context).size.height * 0.8,
-                      color: i % 2 == 0 ? Color(0xfff5f5f5) : Colors.white,
+                      color: i % 2 == 0 ? const Color(0xfff5f5f5) : Colors.white,
                     ),
                   Padding(
                     padding: const EdgeInsets.all(32.0),
                     child: Container(
                       height: MediaQuery.of(context).size.height * 0.5,
                       decoration: BoxDecoration(
-                        color: Color(0xff1c49ff),
+                        color: const Color(0xff1c49ff),
                         borderRadius: BorderRadius.circular(20.0),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           Column(
@@ -365,7 +365,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       icon: Iconsax.arrow_down_14,
                       onPressed: () {},
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     _buildButton(
                       label: "English",
                       color: const Color(0xfff5f5f5),
@@ -373,7 +373,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       icon: Iconsax.arrow_down_14,
                       onPressed: () {},
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     _buildButton(
                       label: "Get Started",
                       color: const Color(0xff1c49ff),
@@ -381,7 +381,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       icon: Iconsax.arrow_right_1,
                       onPressed: () {
                         Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => LogInChromeScreen()));
+                            builder: (context) => const LogInChromeScreen()));
                       },
                     ),
                   ],
@@ -421,7 +421,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           Icon(icon, color: textColor, size: 12),
         ],
       ),
@@ -432,7 +432,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
 // Hàm tạo Card widget
 Widget _buildCard(String text, Color color) {
   return Container(
-    margin: EdgeInsets.symmetric(horizontal: 10.0),
+    margin: const EdgeInsets.symmetric(horizontal: 10.0),
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(16),
@@ -441,14 +441,14 @@ Widget _buildCard(String text, Color color) {
           color: Colors.grey.withOpacity(0.5),
           spreadRadius: 2,
           blurRadius: 5,
-          offset: Offset(0, 3), // Bóng
+          offset: const Offset(0, 3), // Bóng
         ),
       ],
     ),
     child: Center(
       child: Text(
         text,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: Colors.white,
