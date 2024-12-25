@@ -152,12 +152,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     borderRadius: BorderRadius.circular(15),
                                   ),
                                   elevation: 0, // Xóa shadow
-                                  child: Container(
+                                  child: SizedBox(
                                     width: MediaQuery.of(context).size.width *
                                         0.4, 
                                     height: MediaQuery.of(context).size.height *
                                         0.6, // Điều chỉnh chiều cao
-                                    child: Center(
+                                    child: const Center(
                                       child: Text(
                                         "Card 1",
                                         style: TextStyle(
@@ -178,12 +178,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     borderRadius: BorderRadius.circular(15),
                                   ),
                                   elevation: 0, // Xóa shadow
-                                  child: Container(
+                                  child: SizedBox(
                                     width: MediaQuery.of(context).size.width *
                                         0.4, 
                                     height: MediaQuery.of(context).size.height *
                                         0.6, // Điều chỉnh chiều cao
-                                    child: Center(
+                                    child: const Center(
                                       child: Text(
                                         "Card 2",
                                         style: TextStyle(
@@ -209,7 +209,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     color: Colors.white,
                     child: Column(
                       children: [
-                        Expanded(
+                        const Expanded(
                           flex: 6, // Chiếm 60% chiều cao
                           child: Padding(
                             padding: EdgeInsets.all(60.0),
@@ -249,7 +249,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   width: double.infinity,
                                   color: Colors.white,
                                   // padding: EdgeInsets.all(20.0),
-                                  child: Column(
+                                  child: const Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
                                     children: [
