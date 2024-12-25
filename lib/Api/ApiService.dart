@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:http_parser/http_parser.dart'; // Thêm thư viện này
+import 'package:mime/mime.dart';
 class ApiService {
   static late String baseUrl;
   
@@ -696,24 +698,55 @@ Future<List<dynamic>> getAllLessons() async {
   }
 
   // Add a new listening exercise fsdafasffdsafsfasdfdasf
-  Future<void> addListeningExercise(Map<String, dynamic> exercise) async {
-    final uri = Uri.parse('$baseUrl/exercises/listening-exercises');
-
+Future<Map<String, dynamic>> addListeningExercise(
+    File file,
+    String title,
+    String level,
+    String transcript,
+    String questions,
+  ) async {
     try {
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode(exercise),
-      );
+      var uri = Uri.parse('$baseUrl/exercises/listening-exercises'); // Endpoint API thêm bài tập nghe
 
-      if (response.statusCode != 201) {
-        throw Exception('Failed to add listening exercise: ${response.body}');
+      // Tạo request multipart
+      var request = http.MultipartRequest('POST', uri);
+
+      // Thêm file vào request
+      var fileBytes = await file.readAsBytes();
+      var mimeType = lookupMimeType(file.path)?.split('/') ?? ['audio', 'mpeg'];
+      var multipartFile = http.MultipartFile.fromBytes(
+        'audio',
+        fileBytes,
+        filename: file.path.split('/').last,
+        contentType: MediaType(mimeType[0], mimeType[1]),
+      );
+      request.files.add(multipartFile);
+
+      // Thêm các trường dữ liệu khác vào request
+      request.fields['title'] = title;
+      request.fields['level'] = level;
+      request.fields['transcript'] = transcript;
+      request.fields['questions'] = questions;
+
+      // Gửi request
+      var response = await request.send();
+
+      // Kiểm tra kết quả phản hồi
+      if (response.statusCode == 200) {
+        // Nếu thành công, trả về dữ liệu JSON (nếu có)
+        var responseBody = await response.stream.bytesToString();
+        return jsonDecode(responseBody);
+      } else {
+        // Nếu có lỗi, trả về thông báo lỗi
+        return {
+          'error': 'Failed to upload file. Status code: ${response.statusCode}'
+        };
       }
     } catch (e) {
-      throw Exception('Error adding listening exercise: $e');
+      // Nếu có lỗi trong quá trình gửi yêu cầu
+      return {'error': 'An error occurred: $e'};
     }
   }
-
   // Fetch speaking exercises by level
   Future<List<Map<String, dynamic>>> getSpeakingExercises(String? level) async {
     final uri = Uri.parse('$baseUrl/exercises/speaking-exercises${level != null ? '?level=$level' : ''}');
