@@ -15,7 +15,7 @@ const bucket = admin.storage().bucket();
 const getUserData = async (userId) => {
   const userDoc = await db.collection('users').doc(userId).get();
   if (!userDoc.exists) {
-      throw new Error('User not found');
+    throw new Error('User not found');
   }
   return userDoc.data();
 };
@@ -24,14 +24,14 @@ const updateGoals = async (userId, goals) => {
   await db.collection('users').doc(userId).set({ goals }, { merge: true });
 };
 
-const uploadImage = async (filePath, destination) => {
+const uploadFile = async (filePath, destination, contentType) => {
   try {
     // Upload file from local path to Firebase Storage
     const [file] = await bucket.upload(filePath, {
       destination, // Specify the destination path in the bucket
       public: true, // Make the file publicly accessible
       metadata: {
-        contentType: 'image/jpeg', // Adjust content type based on file type
+        contentType, // Specify content type (e.g., 'image/jpeg', 'audio/mpeg')
       },
     });
 
@@ -39,14 +39,24 @@ const uploadImage = async (filePath, destination) => {
     const publicUrl = `https://storage.googleapis.com/${bucket.name}/${destination}`;
     return publicUrl;
   } catch (error) {
-    throw new Error(`Failed to upload image: ${error.message}`);
+    throw new Error(`Failed to upload file: ${error.message}`);
   }
 };
 
+// Helper functions for specific file types
+const uploadImage = async (filePath, destination) => {
+  return await uploadFile(filePath, destination, 'image/jpeg');
+};
+
+const uploadAudio = async (filePath, destination) => {
+  return await uploadFile(filePath, destination, 'audio/mpeg');
+};
 
 module.exports = {
   db,
   bucket,
   getUserData,
-  updateGoals
+  updateGoals,
+  uploadImage,
+  uploadAudio,
 };

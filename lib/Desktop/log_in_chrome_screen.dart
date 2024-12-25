@@ -37,7 +37,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
     );
 
     final double buttonWidth = MediaQuery.of(context).size.width * 0.3;
-    final double buttonHeight = 50;
+    const double buttonHeight = 50;
 
     return Scaffold(
       backgroundColor: const Color(0xffffffff),
@@ -106,9 +106,9 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Icon(EvaIcons.emailOutline, color: Colors.white, size: 25),
                 SizedBox(width: 10),
                 Text(
@@ -124,8 +124,8 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Row(
-          children: const [
+        const Row(
+          children: [
             Expanded(
               child: Divider(
                 color: Color(0xffcfcfcf),
@@ -205,7 +205,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
         SizedBox(
           width: textFieldWidth,
           child: TextField(
-            controller: emailController, // Assigning the email controller
+            controller: emailController,
             decoration: InputDecoration(
               labelText: 'Email',
               labelStyle: const TextStyle(color: Colors.grey, fontSize: 16),
@@ -239,7 +239,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
         SizedBox(
           width: textFieldWidth,
           child: TextField(
-            controller: passwordController, // Assigning the password controller
+            controller: passwordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
               labelText: 'Password',
@@ -297,9 +297,9 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Text(
                   'Sign in',
                   style: TextStyle(
@@ -317,7 +317,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
           alignment: Alignment.center,
           child: GestureDetector(
             onTap: () {},
-            child: Text(
+            child: const Text(
               'Forgot Password?',
               style: TextStyle(
                 color: Color(0xFF1c49ff),
@@ -339,7 +339,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _currentScreen = 'signup';
+                  _currentScreen = 'login';
                 });
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => const SignUpChromeScreen(),
