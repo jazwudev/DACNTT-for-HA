@@ -2,6 +2,7 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/Sign_up_chrome_screen.dart';
+import 'package:my_project/Desktop/home_page_desktop.dart';
 
 class LogInChromeScreen extends StatefulWidget {
   const LogInChromeScreen({super.key});
@@ -123,6 +124,43 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: buttonWidth,
+          height: buttonHeight,
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const HomePageDesktop(),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1c49ff),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+              ),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(EvaIcons.emailOutline, color: Colors.white, size: 25),
+                SizedBox(width: 10),
+                Text(
+                  'Home Page',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
         const SizedBox(height: 20),
         const Row(
           children: [
@@ -339,7 +377,7 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _currentScreen = 'login';
+                  _currentScreen = 'signup';
                 });
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => const SignUpChromeScreen(),
