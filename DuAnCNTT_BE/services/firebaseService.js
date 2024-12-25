@@ -1,7 +1,5 @@
 const admin = require('firebase-admin');
-const express = require('express');
 const multer = require('multer');
-const path = require('path');
 
 // Khởi tạo Firebase Admin SDK
 const serviceAccount = require('../finalsoa-fae05-firebase-adminsdk-w7pyy-9bdbae8806.json');
@@ -17,38 +15,43 @@ const bucket = admin.storage().bucket();
 
 // Cấu hình multer để xử lý tệp âm thanh
 const storage = multer.memoryStorage(); // Lưu trữ trong bộ nhớ
-const upload = multer({ storage: storage, limits: { fileSize: 50 * 1024 * 1024 } }); // Giới hạn dung lượng tệp tối đa 50MB
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 50 * 1024 * 1024 }, // Giới hạn dung lượng tệp tối đa 50MB
+});
 
-// Xử lý tải lên tệp âm thanh và lưu vào Firebase Storage
+// Hàm xử lý upload file lên Firebase Storage
 const uploadFileToFirebase = async (file) => {
+  if (!file) {
+    throw new Error('No file uploaded');
+  }
+
   try {
-    if (!file) {
-      throw new Error('No file uploaded');
-    }
-
-    const originalFileName = file.originalname;
-    const fileName = originalFileName;
-
-    const filePath = `audio/${fileName}`;
+    const originalFileName = file.originalname; // Lấy tên gốc của file
+    const filePath = `audio/${originalFileName}`; // Đường dẫn lưu trữ trong bucket
 
     const fileUpload = bucket.file(filePath);
+
+    // Tạo stream ghi dữ liệu lên Firebase Storage
     const stream = fileUpload.createWriteStream({
       metadata: {
-        contentType: file.mimetype,
+        contentType: file.mimetype, // Lưu loại file (MIME type)
       },
     });
 
     return new Promise((resolve, reject) => {
-      stream.on('finish', async () => {
+      stream.on('finish', () => {
+        // Tạo URL công khai sau khi upload hoàn tất
         const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
-        resolve(publicUrl);  // Return the public URL of the uploaded file
+        resolve(publicUrl);
       });
 
       stream.on('error', (error) => {
-        reject(error);  // Return error if upload fails
+        console.error('Error during upload:', error);
+        reject(error);
       });
 
-      stream.end(file.buffer);
+      stream.end(file.buffer); // Kết thúc stream và ghi dữ liệu vào
     });
   } catch (error) {
     console.error('Upload failed:', error);
@@ -56,9 +59,10 @@ const uploadFileToFirebase = async (file) => {
   }
 };
 
-
+// Export các module
 module.exports = {
-  db,
-  bucket,
-  uploadFileToFirebase,
+  db, // Firestore
+  bucket, // Storage Bucket
+  upload, // Multer instance
+  uploadFileToFirebase, // Hàm upload file
 };

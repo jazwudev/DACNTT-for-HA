@@ -681,70 +681,61 @@ Future<List<dynamic>> getAllLessons() async {
   }
 
   // Fetch listening exercises by level
-  Future<List<Map<String, dynamic>>> getListeningExercises(String? level) async {
-    final uri = Uri.parse('$baseUrl/exercises/listening-exercises${level != null ? '?level=$level' : ''}');
+ Future<List<dynamic>> getListeningExercises() async {
+    final response = await http.get(Uri.parse('$baseUrl/exercises/listening-exercises'));
 
-    try {
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        return List<Map<String, dynamic>>.from(json.decode(response.body));
-      } else {
-        throw Exception('Failed to fetch listening exercises: ${response.body}');
-      }
-    } catch (e) {
-      throw Exception('Error fetching listening exercises: $e');
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['exercises']; // Trả về danh sách bài tập nghe
+    } else {
+      throw Exception('Failed to load exercises');
     }
   }
 
-  // Add a new listening exercise fsdafasffdsafsfasdfdasf
-Future<Map<String, dynamic>> addListeningExercise(
-    File file,
-    String title,
-    String level,
-    String transcript,
-    String questions,
-  ) async {
-    try {
-      var uri = Uri.parse('$baseUrl/exercises/listening-exercises'); // Endpoint API thêm bài tập nghe
 
-      // Tạo request multipart
+  // Add a new listening exercise fsdafasffdsafsfasdfdasf
+static Future<Map<String, dynamic>> addListeningExercise({
+    required File audioFile,
+    required String title,
+    required String level,
+    required String transcript,
+    required List<Map<String, dynamic>> questions,
+  }) async {
+    try {
+      // Tạo URL cho API
+      final Uri uri = Uri.parse('$baseUrl/exercises/listening-exercises');
+
+      // Tạo request multipart/form-data
       var request = http.MultipartRequest('POST', uri);
 
-      // Thêm file vào request
-      var fileBytes = await file.readAsBytes();
-      var mimeType = lookupMimeType(file.path)?.split('/') ?? ['audio', 'mpeg'];
-      var multipartFile = http.MultipartFile.fromBytes(
-        'audio',
-        fileBytes,
-        filename: file.path.split('/').last,
-        contentType: MediaType(mimeType[0], mimeType[1]),
+      // Thêm file âm thanh vào request
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'audioFile',
+          audioFile.path,
+          contentType: MediaType('audio', 'mpeg'), // Hoặc loại file phù hợp
+        ),
       );
-      request.files.add(multipartFile);
 
-      // Thêm các trường dữ liệu khác vào request
+      // Thêm các trường khác
       request.fields['title'] = title;
       request.fields['level'] = level;
       request.fields['transcript'] = transcript;
-      request.fields['questions'] = questions;
+      request.fields['questions'] = jsonEncode(questions); // Chuyển câu hỏi thành JSON
 
-      // Gửi request
-      var response = await request.send();
+      // Gửi request và nhận response
+      final http.StreamedResponse response = await request.send();
 
-      // Kiểm tra kết quả phản hồi
+      // Kiểm tra response
       if (response.statusCode == 200) {
-        // Nếu thành công, trả về dữ liệu JSON (nếu có)
-        var responseBody = await response.stream.bytesToString();
-        return jsonDecode(responseBody);
+        final responseData = await http.Response.fromStream(response);
+        return jsonDecode(responseData.body);
       } else {
-        // Nếu có lỗi, trả về thông báo lỗi
-        return {
-          'error': 'Failed to upload file. Status code: ${response.statusCode}'
-        };
+        throw Exception('Failed to upload listening exercise');
       }
-    } catch (e) {
-      // Nếu có lỗi trong quá trình gửi yêu cầu
-      return {'error': 'An error occurred: $e'};
+    } catch (error) {
+      print('Error in uploadListeningExercise: $error');
+      rethrow;
     }
   }
   // Fetch speaking exercises by level

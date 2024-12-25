@@ -4,53 +4,59 @@ const admin = require('firebase-admin');
 
 // Get listening exercises by level
 exports.getListeningExercises = async (req, res) => {
-  const { level } = req.query;
-
   try {
-    let query = firebase.db.collection('listening_exercises');
-    if (level) query = query.where('level', '==', level);
+    // Truy vấn tất cả các bài tập nghe từ collection 'listening_exercises'
+    const snapshot = await firebase.db.collection('listening_exercises').get();
 
-    const exercisesSnapshot = await query.get();
-    const exercises = exercisesSnapshot.docs.map(doc => ({
+    if (snapshot.empty) {
+      return res.status(404).json({ message: 'No exercises found' });
+    }
+
+    // Lấy dữ liệu từ snapshot và chuyển thành dạng mảng
+    const exercises = snapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data(),
     }));
 
-    res.status(200).json(exercises);
+    // Trả về danh sách bài tập
+    res.status(200).json({ exercises });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch listening exercises', details: error.message });
+    console.error('Error retrieving exercises:', error);
+    res.status(500).json({ error: 'Failed to retrieve exercises' });
   }
 };
 
 // Add a new listening exercise
 exports.addListeningExercise = async (req, res) => {
   try {
-    // Kiểm tra nếu tệp không có
+    // Kiểm tra nếu không có file audio trong request
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    // Gọi hàm upload tệp lên Firebase Storage và lấy URL
+    // Gọi hàm upload file lên Firebase Storage
     const audioUrl = await firebase.uploadFileToFirebase(req.file);
 
     // Lưu thông tin bài tập vào Firestore
     await firebase.db.collection('listening_exercises').add({
-      title: req.body.title,
-      level: req.body.level,
-      transcript: req.body.transcript,
-      questions: req.body.questions,
-      audioUrl: audioUrl, // Lưu URL của tệp âm thanh
+      title: req.body.title, // Tiêu đề bài tập
+      level: req.body.level, // Mức độ bài tập
+      transcript: req.body.transcript, // Nội dung transcript
+      questions: req.body.questions, // Danh sách câu hỏi
+      audioUrl: audioUrl, // URL file audio đã upload
       timestamp: admin.firestore.FieldValue.serverTimestamp(), // Thời gian tạo
     });
 
-    // Trả về kết quả thành công và URL của file
-    res.status(200).json({ message: 'File uploaded successfully', url: audioUrl });
+    // Trả về thông tin thành công và URL của audio
+    res.status(200).json({
+      message: 'Listening exercise added successfully',
+      url: audioUrl,
+    });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Failed to upload file' });
+    console.error('Error adding listening exercise:', error);
+    res.status(500).json({ error: 'Failed to add listening exercise' });
   }
 };
-
 
 // Get speaking exercises by level
 exports.getSpeakingExercises = async (req, res) => {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/pages/Exercises/Listening/AddListeningExercisePage.dart';
-// Đảm bảo đã import thư viện này
+import 'package:my_project/pages/Exercises/Listening/ListeningExerciseDetailPage.dart'; // Thêm import này
 
 class ListeningExercisesPage extends StatefulWidget {
   const ListeningExercisesPage({super.key});
@@ -23,9 +23,9 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
 
   Future<void> fetchListeningExercises() async {
     try {
-      final data = await apiService.getListeningExercises(null);
+      final data = await apiService.getListeningExercises();
       setState(() {
-        exercises = data;
+        exercises = List<Map<String, dynamic>>.from(data);
         isLoading = false;
       });
     } catch (e) {
@@ -36,7 +36,6 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
           .showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -49,13 +48,12 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => UploadExercisePage(),
+                  builder: (context) => const AddListeningExercisePage(),
                 ),
               );
             },
             icon: const Icon(Icons.add),
           ),
-          
         ],
       ),
       body: isLoading
@@ -68,7 +66,15 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
                   title: Text(exercise['title'] ?? 'No Title'),
                   subtitle: Text('Level: ${exercise['level'] ?? 'Unknown'}'),
                   onTap: () {
-                    // Handle navigation to detailed exercise view
+                    // Chuyển đến trang chi tiết bài tập
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ListeningExerciseDetailPage(
+                          exercise: exercise,
+                        ),
+                      ),
+                    );
                   },
                 );
               },

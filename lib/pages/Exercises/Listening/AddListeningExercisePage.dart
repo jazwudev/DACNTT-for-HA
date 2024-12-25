@@ -1,62 +1,149 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart'; // Thư viện để chọn tệp
-import 'package:my_project/Api/ApiService.dart'; // Đường dẫn đến ApiService của bạn
 
-class UploadExercisePage extends StatefulWidget {
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:my_project/Api/ApiService.dart';
+
+class AddListeningExercisePage extends StatefulWidget {
+  const AddListeningExercisePage({super.key});
+
   @override
-  _UploadExercisePageState createState() => _UploadExercisePageState();
+  _AddListeningExercisePageState createState() =>
+      _AddListeningExercisePageState();
 }
 
-class _UploadExercisePageState extends State<UploadExercisePage> {
-  File? _audioFile; // Biến để lưu trữ tệp âm thanh đã chọn
+class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
+  File? _audioFile;
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _levelController = TextEditingController();
+  final TextEditingController _transcriptController = TextEditingController();
 
-  // Chọn tệp từ thiết bị
-  Future<void> _pickFile() async {
-    // Sử dụng FilePicker để chọn tệp âm thanh
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['mp3', 'wav', 'm4a'], // Chỉ cho phép các định dạng âm thanh
-    );
+  /// Danh sách câu hỏi
+  final List<Map<String, dynamic>> _questions = [];
 
-    if (result != null) {
+  bool _isUploading = false;
+
+  /// Hàm chọn file âm thanh
+  Future<void> _pickAudioFile() async {
+    final result = await FilePicker.platform.pickFiles(type: FileType.audio);
+
+    if (result != null && result.files.isNotEmpty) {
       setState(() {
-        _audioFile = File(result.files.single.path!); // Lưu trữ tệp đã chọn
+        _audioFile = File(result.files.first.path!);
       });
-    } else {
-      print('No file selected');
     }
   }
 
-  // Hàm tải tệp lên API
-  Future<void> _uploadFile() async {
-    if (_audioFile == null) {
-      print("No file selected");
+  /// Hàm thêm câu hỏi mới
+  void _addQuestion() {
+    final questionController = TextEditingController();
+    final optionAController = TextEditingController();
+    final optionBController = TextEditingController();
+    final optionCController = TextEditingController();
+    final optionDController = TextEditingController();
+    final answerController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Add Question'),
+        content: SingleChildScrollView(
+          child: Column(
+            children: [
+              TextField(
+                controller: questionController,
+                decoration: InputDecoration(labelText: 'Question'),
+              ),
+              TextField(
+                controller: optionAController,
+                decoration: InputDecoration(labelText: 'Option A'),
+              ),
+              TextField(
+                controller: optionBController,
+                decoration: InputDecoration(labelText: 'Option B'),
+              ),
+              TextField(
+                controller: optionCController,
+                decoration: InputDecoration(labelText: 'Option C'),
+              ),
+              TextField(
+                controller: optionDController,
+                decoration: InputDecoration(labelText: 'Option D'),
+              ),
+              TextField(
+                controller: answerController,
+                decoration: InputDecoration(labelText: 'Answer'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _questions.add({
+                  'question': questionController.text,
+                  'options': [
+                    optionAController.text,
+                    optionBController.text,
+                    optionCController.text,
+                    optionDController.text,
+                  ],
+                  'answer': answerController.text,
+                });
+              });
+              Navigator.pop(context);
+            },
+            child: Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Hàm upload bài tập nghe
+  Future<void> _uploadExercise() async {
+    if (_audioFile == null ||
+        _titleController.text.isEmpty ||
+        _levelController.text.isEmpty ||
+        _transcriptController.text.isEmpty ||
+        _questions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please fill all fields and select an audio file')),
+      );
       return;
     }
 
-    ApiService apiService = ApiService();
+    setState(() {
+      _isUploading = true;
+    });
 
-    var result = await apiService.addListeningExercise(
-      _audioFile!, // Tệp âm thanh
-      'Sample Title',  // Tiêu đề bài tập
-      'Intermediate',  // Mức độ bài tập
-      'Sample Transcript',  // Transcript bài tập
-      'What is the main idea?',  // Câu hỏi bài tập
-    );
+    try {
+      final response = await ApiService.addListeningExercise(
+        audioFile: _audioFile!,
+        title: _titleController.text,
+        level: _levelController.text,
+        transcript: _transcriptController.text,
+        questions: _questions,
+      );
 
-    if (result['error'] != null) {
-      // Hiển thị lỗi nếu có
-      print('Error: ${result['error']}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to upload file: ${result['error']}')),
+        SnackBar(content: Text('Upload successful: ${response['message']}')),
       );
-    } else {
-      // Hiển thị URL của file đã tải lên
-      print('File uploaded successfully, URL: ${result['url']}');
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('File uploaded successfully!')),
+        SnackBar(content: Text('Failed to upload exercise')),
       );
+    } finally {
+      setState(() {
+        _isUploading = false;
+      });
     }
   }
 
@@ -67,32 +154,53 @@ class _UploadExercisePageState extends State<UploadExercisePage> {
         title: Text('Upload Listening Exercise'),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Hiển thị tên tệp đã chọn
-              if (_audioFile != null) ...[
-                Text(
-                  'Selected file: ${_audioFile!.path.split('/').last}',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _titleController,
+              decoration: InputDecoration(labelText: 'Title'),
+            ),
+            SizedBox(height: 8),
+            TextField(
+              controller: _levelController,
+              decoration: InputDecoration(labelText: 'Level'),
+            ),
+            SizedBox(height: 8),
+            TextField(
+              controller: _transcriptController,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: 'Transcript'),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _pickAudioFile,
+              child: Text(_audioFile == null ? 'Select Audio File' : 'File Selected'),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _addQuestion,
+              child: Text('Add Question'),
+            ),
+            SizedBox(height: 16),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _questions.length,
+                itemBuilder: (context, index) => ListTile(
+                  title: Text(_questions[index]['question']),
+                  subtitle: Text(
+                      'Options: ${_questions[index]['options'].join(', ')}\nAnswer: ${_questions[index]['answer']}'),
                 ),
-                SizedBox(height: 20),
-              ],
-              // Nút chọn tệp
-              ElevatedButton(
-                onPressed: _pickFile,
-                child: Text('Pick Audio File'),
               ),
-              SizedBox(height: 20),
-              // Nút tải lên tệp
-              ElevatedButton(
-                onPressed: _uploadFile,
-                child: Text('Upload Exercise'),
-              ),
-            ],
-          ),
+            ),
+            ElevatedButton(
+              onPressed: _isUploading ? null : _uploadExercise,
+              child: _isUploading
+                  ? CircularProgressIndicator(color: Colors.white)
+                  : Text('Upload Exercise'),
+            ),
+          ],
         ),
       ),
     );
