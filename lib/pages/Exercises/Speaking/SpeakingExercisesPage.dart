@@ -188,7 +188,10 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const AddSpeakingExercisePage()),
-                );
+                ).then((_) {
+                  _fetchSpeakingExercises();
+                  setState(() {});
+                });
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
@@ -197,6 +200,7 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
               ),
               child: const Text('Add Speaking Exercise'),
             ),
+
           ),
         ],
       ),

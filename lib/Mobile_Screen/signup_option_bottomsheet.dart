@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Mobile_Screen/LoginOptionScreen%20.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/signup_email_bottomsheet.dart';
 import 'package:my_project/Mobile_Screen/signup_numberphone_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
+
 void signUpOptionScreen(BuildContext context) {
   final service_auth.AuthService authService = service_auth.AuthService();
+  
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -73,7 +76,9 @@ void signUpOptionScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    await _signupWithGoogle(context, authService);
+                  },
                   style: customGoogleButtonStyle,
                   child: const Text(
                     'Tiếp tục bằng Google',
@@ -140,4 +145,18 @@ void signUpOptionScreen(BuildContext context) {
       );
     },
   );
+}
+
+Future<void> _signupWithGoogle(BuildContext context, service_auth.AuthService authService) async {
+  try {
+    await authService.signupWithGoogle();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+    );
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Lỗi khi đăng ký bằng Google: $e')),
+    );
+  }
 }

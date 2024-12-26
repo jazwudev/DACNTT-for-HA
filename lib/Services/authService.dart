@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
+final GoogleSignIn _googleSignIn = GoogleSignIn();
 Future<UserCredential?> loginWithGoogle() async {
   try {
     final googleUser = await GoogleSignIn().signIn();
@@ -33,6 +33,30 @@ Future<UserCredential?> loginWithGoogle() async {
   return null;
 }
 
+Future<User?> signupWithGoogle() async {
+    try {
+      // Yêu cầu người dùng chọn tài khoản
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw 'User cancelled the sign-in';
+      }
+
+      // Lấy thông tin đăng nhập từ Google
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Đăng nhập vào Firebase với token Google
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Đăng nhập với credential
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
+      return userCredential.user;
+    } catch (e) {
+      throw 'Lỗi khi đăng nhập bằng Google: $e';
+    }
+  }
 
   Future<void> signUpWithPhone({
     required String phoneNumber,

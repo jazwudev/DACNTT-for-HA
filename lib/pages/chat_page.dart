@@ -11,7 +11,7 @@ class ChatPage extends StatefulWidget {
 }
 
 class _CongDongChuDePageState extends State<ChatPage> {
-  int _selectedIndex = 0; // Theo dõi tab hiện tại
+  int _selectedIndex = 0;
 
   void _onTabTapped(int index) {
     setState(() {
@@ -22,13 +22,13 @@ class _CongDongChuDePageState extends State<ChatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3), // Đổi màu nền của Scaffold
+      backgroundColor: const Color(0xFFF3F3F3),
       body: Column(
         children: [
           Container(
             height: MediaQuery.of(context).size.height * 0.13,
             decoration: const BoxDecoration(
-              color: Color(0xfff3f3f3), // Đổi màu nền của container
+              color: Color(0xfff3f3f3),
               border: Border(
                 bottom: BorderSide(
                   color: Color(0xffe0e0e0),

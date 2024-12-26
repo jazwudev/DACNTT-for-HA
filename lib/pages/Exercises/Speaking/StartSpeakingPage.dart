@@ -55,8 +55,8 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
               _accuracy = _calculateOverallAccuracy(_wordAccuracyList);
             });
           },
-          listenFor: Duration(seconds: 10),
-          pauseFor: Duration(seconds: 5),
+          listenFor: const Duration(seconds: 10),
+          pauseFor: const Duration(seconds: 5),
           localeId: 'en_US',
           cancelOnError: true,
           partialResults: true,
@@ -222,11 +222,11 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                       }).toList(),
                     ),
                     const SizedBox(height: 8),
-                    Divider(),
+                    const Divider(),
                     const SizedBox(height: 8),
                     Text(
                       'Accuracy: ${_accuracy.toStringAsFixed(2)}%',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
                     ),
                   ],
                 ),

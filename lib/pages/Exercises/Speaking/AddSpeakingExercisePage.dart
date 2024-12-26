@@ -15,7 +15,7 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _subtitleController = TextEditingController();
 
-  List<TextEditingController> _sampleSentenceControllers = [];
+  final List<TextEditingController> _sampleSentenceControllers = [];
 
   void _addSampleSentence() {
     setState(() {
@@ -35,6 +35,7 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
     try {
       final result = await _apiService.addSpeakingExercise(title, subtitle, sampleSentences);
       // ignore: use_build_context_synchronously
+      Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result)));
     } catch (e) {
       // ignore: use_build_context_synchronously
