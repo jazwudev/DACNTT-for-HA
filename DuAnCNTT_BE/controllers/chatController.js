@@ -1,7 +1,6 @@
 const firebase = require('../services/firebaseService');
 const admin = require('firebase-admin');
 
-// Get chat history between user and native speaker
 exports.getChatHistory = async (req, res) => {
   const { userId, nativeSpeakerId } = req.params;
 
@@ -19,7 +18,7 @@ exports.getChatHistory = async (req, res) => {
   }
 };
 
-// Send a message to a native speaker
+
 exports.sendMessage = async (req, res) => {
   const { userId, nativeSpeakerId, message } = req.body;
 
@@ -30,7 +29,7 @@ exports.sendMessage = async (req, res) => {
       .get();
 
     if (chatRef.empty) {
-      // Create a new chat session if none exists
+      
       chatRef = await db.collection('chats').add({
         userId,
         nativeSpeakerId,

@@ -12,12 +12,12 @@ const {
 
 const router = express.Router();
 
-router.get('/', authenticateUser, getVocabulary); // Lấy danh sách từ vựng có thể lọc theo topic/level
-router.post('/', authenticateUser, addVocabulary); // Thêm từ vựng mới
-router.put('/:id', authenticateUser, updateVocabulary); // Cập nhật từ vựng
-router.delete('/:id', authenticateUser, deleteVocabulary); // Xóa từ vựng
-router.get('/favorites', authenticateUser, getFavoriteVocabulary); // Lấy danh sách từ vựng yêu thích
-router.post('/favorites', authenticateUser, addToFavorites); // Thêm từ vựng vào danh sách yêu thích
-router.delete('/favorites/:id', authenticateUser, removeFromFavorites); // Xóa từ vựng khỏi danh sách yêu thích
+router.get('/', authenticateUser, getVocabulary); 
+router.post('/', authenticateUser, addVocabulary); 
+router.put('/:id', authenticateUser, updateVocabulary); 
+router.delete('/:id', authenticateUser, deleteVocabulary); 
+router.get('/favorites', authenticateUser, getFavoriteVocabulary);
+router.post('/favorites', authenticateUser, addToFavorites); 
+router.delete('/favorites/:id', authenticateUser, removeFromFavorites); 
 
 module.exports = router;

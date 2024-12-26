@@ -4,7 +4,7 @@ import 'package:my_project/pages/chat_page.dart';
 import 'package:my_project/pages/home_page.dart';
 import 'package:my_project/pages/challenge_page.dart';
 import 'package:my_project/pages/profile_page.dart';
-import 'package:my_project/practice_page.dart'; // Import the new Ôn tập page
+import 'package:my_project/practice_page.dart';
 
 void main() => runApp(const HomeScreen());
 
@@ -18,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int currentPageIndex = 0;
 
-  // Add the Ôn tập page to the pages list
   final List<Widget> pages = [
     const HomePage(),
     const ChatPage(),

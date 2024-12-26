@@ -14,13 +14,13 @@ class LogInChromeScreenState extends State<LogInChromeScreen> {
   String _currentScreen = 'login';
   bool _obscurePassword = true;
 
-  // Controllers for text fields
+  
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
   @override
   void dispose() {
-    // Dispose of controllers when the widget is disposed
+   
     emailController.dispose();
     passwordController.dispose();
     super.dispose();

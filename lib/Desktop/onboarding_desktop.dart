@@ -17,7 +17,6 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
       home: Scaffold(
         body: Stack(
           children: [
-            // Nội dung chính
             SingleChildScrollView(
               child: Column(
                 children: [
@@ -29,9 +28,8 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Phần bên trái
                         Expanded(
-                          flex: 6, // Chiếm 60% chiều rộng
+                          flex: 6,
                           child: Padding(
                             padding: const EdgeInsets.all(60.0),
                             child: Column(
@@ -86,7 +84,6 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                             ),
                           ),
                         ),
-
                         Expanded(
                           flex: 4,
                           child: Padding(
@@ -109,7 +106,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     child: Column(
                       children: [
                         const Expanded(
-                          flex: 6, // Chiếm 60% chiều rộng
+                          flex: 6,
                           child: Padding(
                             padding: EdgeInsets.all(60.0),
                             child: Column(
@@ -139,7 +136,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4, 
+                          flex: 4,
                           child: Padding(
                             padding: const EdgeInsets.only(
                                 left: 16.0, right: 16.0, bottom: 60),
@@ -151,12 +148,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0, 
+                                  elevation: 0,
                                   child: SizedBox(
-                                    width: MediaQuery.of(context).size.width *
-                                        0.4, 
+                                    width:
+                                        MediaQuery.of(context).size.width * 0.4,
                                     height: MediaQuery.of(context).size.height *
-                                        0.6, 
+                                        0.6,
                                     child: const Center(
                                       child: Text(
                                         "Card 1",
@@ -177,12 +174,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0, 
+                                  elevation: 0,
                                   child: SizedBox(
-                                    width: MediaQuery.of(context).size.width *
-                                        0.4, 
+                                    width:
+                                        MediaQuery.of(context).size.width * 0.4,
                                     height: MediaQuery.of(context).size.height *
-                                        0.6, 
+                                        0.6,
                                     child: const Center(
                                       child: Text(
                                         "Card 2",
@@ -210,7 +207,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     child: Column(
                       children: [
                         const Expanded(
-                          flex: 6, 
+                          flex: 6,
                           child: Padding(
                             padding: EdgeInsets.all(60.0),
                             child: Column(
@@ -240,11 +237,10 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4, 
+                          flex: 4,
                           child: SingleChildScrollView(
                             child: Column(
                               children: [
-                              
                                 Container(
                                   width: double.infinity,
                                   color: Colors.white,
@@ -256,7 +252,6 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     ],
                                   ),
                                 ),
-
                                 SizedBox(
                                   height: 200,
                                   width:
@@ -292,7 +287,8 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   for (int i = 0; i < 5; i++)
                     Container(
                       height: MediaQuery.of(context).size.height * 0.8,
-                      color: i % 2 == 0 ? const Color(0xfff5f5f5) : Colors.white,
+                      color:
+                          i % 2 == 0 ? const Color(0xfff5f5f5) : Colors.white,
                     ),
                   Padding(
                     padding: const EdgeInsets.all(32.0),

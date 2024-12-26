@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
@@ -20,9 +22,43 @@
     <string>$(FLUTTER_BUILD_NAME)</string>
     <key>CFBundleSignature</key>
     <string>????</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleVersion</key>
     <string>$(FLUTTER_BUILD_NUMBER)</string>
+    <key>GIDClientID</key>
+    <string>79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu.apps.googleusercontent.com</string>
     <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take photos or videos.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Ứng dụng cần truy cập file trong thư mục Documents.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Ứng dụng cần truy cập file trong thư mục Downloads.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>We need access to your microphone for speech recognition.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>We need access to speech recognition for voice commands and transcription.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload files.</string>
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UIFileSharingEnabled</key>
     <true/>
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>
@@ -41,63 +77,5 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
-
-    <!-- Quyền truy cập thư viện ảnh -->
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>We need access to your photo library to upload files.</string>
-
-    <!-- Quyền sử dụng camera -->
-    <key>NSCameraUsageDescription</key>
-    <string>We need access to your camera to take photos or videos.</string>
-
-    <!-- Quyền sử dụng microphone -->
-    <key>NSMicrophoneUsageDescription</key>
-    <string>We need access to your microphone to record audio.</string>
-
-    <!-- Quyền truy cập thư mục Documents -->
-    <key>NSDocumentsFolderUsageDescription</key>
-    <string>Ứng dụng cần truy cập file trong thư mục Documents.</string>
-
-    <!-- Quyền truy cập thư mục Downloads -->
-    <key>NSDownloadsFolderUsageDescription</key>
-    <string>Ứng dụng cần truy cập file trong thư mục Downloads.</string>
-
-    <!-- Cho phép chia sẻ file qua iTunes -->
-    <key>UIFileSharingEnabled</key>
-    <true/>
-
-    <!-- Cho phép mở file trực tiếp từ thư mục của người dùng -->
-    <key>LSSupportsOpeningDocumentsInPlace</key>
-    <true/>
-
-    <!-- Cấu hình kết nối HTTP nếu cần -->
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
-    </dict>
-
-    <key>CADisableMinimumFrameDurationOnPhone</key>
-    <true/>
-    <key>UIApplicationSupportsIndirectInputEvents</key>
-    <true/>
-
-    <key>NSMicrophoneUsageDescription</key>
-    <string>We need access to your microphone for speech recognition</string>
-
-
-    <!-- Cấu hình URL Scheme -->
-    <key>CFBundleURLTypes</key>
-    <array>
-        <dict>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>com.googleusercontent.apps.79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu</string>
-            </array>
-        </dict>
-    </array>
-
-    <key>GIDClientID</key>
-    <string>79853946102-ksc267n01913jlpqi5cqa8mpf9dbkptu.apps.googleusercontent.com</string>
 </dict>
 </plist>
