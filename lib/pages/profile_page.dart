@@ -460,7 +460,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       const SizedBox(height: 16),
 
-                      // Nút điểm danh
                       if (isTodaySelected)
                         Builder(
                           builder: (context) {
