@@ -151,10 +151,12 @@ Future<void> _signupWithGoogle(BuildContext context, service_auth.AuthService au
   try {
     await authService.signupWithGoogle();
     Navigator.pushReplacement(
+      // ignore: use_build_context_synchronously
       context,
       MaterialPageRoute(builder: (context) => const HomeScreen()),
     );
   } catch (e) {
+    // ignore: use_build_context_synchronously
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Lỗi khi đăng ký bằng Google: $e')),
     );

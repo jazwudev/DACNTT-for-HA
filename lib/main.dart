@@ -38,6 +38,7 @@ class MyApp extends StatefulWidget {
   const MyApp({super.key, required this.isLoggedIn});
 
   @override
+  // ignore: library_private_types_in_public_api
   _MyAppState createState() => _MyAppState();
 }
 
@@ -56,7 +57,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        fontFamily: 'Poppins', // Thiết lập font Poppins cho toàn bộ ứng dụng
+        fontFamily: 'Poppins',
         textTheme: const TextTheme(
           displayLarge: TextStyle(
               fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
@@ -76,6 +77,7 @@ class _MyAppState extends State<MyApp> {
           labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
         ),
       ),
+      // Kiểm tra trạng thái đăng nhập và điều hướng người dùng
       home: isLoggedIn ? const HomeScreen() : const MyHomePage(),
     );
   }
