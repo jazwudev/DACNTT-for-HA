@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/login_email_bottomsheet.dart';
 import 'package:my_project/Mobile_Screen/login_numberphone_bottomsheet.dart';
@@ -19,7 +20,7 @@ class LoginOptionScreen extends StatelessWidget {
       builder: (context, snapshot) {
         // Chờ kết quả kiểm tra trạng thái đăng nhập
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         } else if (snapshot.data == true) {
           // Nếu đã đăng nhập, chuyển tới màn hình chính
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,20 +131,31 @@ class LoginOptionScreen extends StatelessWidget {
     bool? isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
     return isLoggedIn;
   }
+Future<void> _loginWithGoogle(BuildContext context) async {
+  try {
+    await GoogleSignIn().signOut();
 
-  Future<void> _loginWithGoogle(BuildContext context) async {
-    try {
-      await authService.loginWithGoogle();
+    final result = await authService.loginWithGoogle();
+
+    if (result.success) {
       Navigator.pushReplacement(
+        // ignore: use_build_context_synchronously
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
-    } catch (e) {
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi đăng nhập bằng Google: $e')),
+        SnackBar(content: Text(result.message ?? 'Đăng nhập thất bại')),
       );
     }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Lỗi không xác định: $e')),
+    );
   }
+}
+
+
 }
 
 class LoginOptionButton extends StatelessWidget {

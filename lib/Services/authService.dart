@@ -4,58 +4,94 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class AuthResult {
+  final bool success;
+  final String? message;
+  final UserCredential? userCredential;
+
+  AuthResult({
+    required this.success,
+    this.message,
+    this.userCredential,
+  });
+}
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 final GoogleSignIn _googleSignIn = GoogleSignIn();
-Future<UserCredential?> loginWithGoogle() async {
-  try {
-    final googleUser = await GoogleSignIn().signIn();
-    final googleAuth = await googleUser?.authentication;
 
-    final cred = GoogleAuthProvider.credential(
-        idToken: googleAuth?.idToken, accessToken: googleAuth?.accessToken);
 
-    UserCredential userCredential = await _auth.signInWithCredential(cred);
+  Future<AuthResult> loginWithGoogle() async {
+    try {
+      final googleUser = await GoogleSignIn().signIn();
 
-    if (userCredential.user != null) {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setBool('isLoggedIn', true);
-      prefs.setString('userUID', userCredential.user?.uid ?? '');
-    }
+      if (googleUser == null) {
+        return AuthResult(
+          success: false,
+          message: 'Đăng nhập bị hủy',
+        );
+      }
 
-    return userCredential;
-  } catch (e) {
-    if (kDebugMode) {
-      print('Google Login Error: ${e.toString()}');
+      final googleAuth = await googleUser.authentication;
+
+      final cred = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+        accessToken: googleAuth.accessToken,
+      );
+
+      UserCredential userCredential = await _auth.signInWithCredential(cred);
+
+      if (userCredential.user != null) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true);
+        await prefs.setString('userUID', userCredential.user!.uid);
+
+        return AuthResult(
+          success: true,
+          userCredential: userCredential,
+          message: 'Đăng nhập thành công',
+        );
+      } else {
+        return AuthResult(
+          success: false,
+          message: 'Không nhận được thông tin người dùng',
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Google Login Error: ${e.toString()}');
+      }
+      return AuthResult(
+        success: false,
+        message: 'Lỗi đăng nhập: ${e.toString()}',
+      );
     }
   }
-  return null;
-}
+
+
 Future<User?> signupWithGoogle() async {
-  try {
-    // Yêu cầu người dùng chọn tài khoản
-    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-    if (googleUser == null) {
-      throw 'User cancelled the sign-in';
+    try {
+      // Yêu cầu người dùng chọn tài khoản
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw 'User cancelled the sign-in';
+      }
+
+      // Lấy thông tin đăng nhập từ Google
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Đăng nhập vào Firebase với token Google
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Đăng nhập với credential
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
+      return userCredential.user;
+    } catch (e) {
+      throw 'Lỗi khi đăng nhập bằng Google: $e';
     }
-
-    // Lấy thông tin đăng nhập từ Google
-    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-    // Đăng nhập vào Firebase với token Google
-    final OAuthCredential credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
-
-    // Đăng nhập với credential
-    final UserCredential userCredential = await _auth.signInWithCredential(credential);
-    return userCredential.user;
-  } catch (e) {
-    throw 'Lỗi khi đăng nhập hoặc đăng ký bằng Google: $e';
   }
-}
-
 
   Future<void> signUpWithPhone({
     required String phoneNumber,
@@ -63,7 +99,7 @@ Future<User?> signupWithGoogle() async {
     required String password,
     required String username,
     required Function(String?) onCodeSent,
-    required Function(User?) onVerificationCompleted,
+required Function(User?) onVerificationCompleted,
     required Function(String) onError,
   }) async {
     try {
@@ -157,8 +193,7 @@ Future<User?> signupWithGoogle() async {
           context, 'Email không hợp lệ! Vui lòng nhập email đúng định dạng.');
       return;
     }
-
-    if (password != confirmPassword) {
+if (password != confirmPassword) {
       print("Mật khẩu không khớp!");
       _showDialog(context, 'Mật khẩu và xác nhận mật khẩu không khớp!');
       return;
@@ -241,7 +276,7 @@ Future<User?> signupWithGoogle() async {
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    child: const Text(
+child: const Text(
                       'OK',
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.bold),

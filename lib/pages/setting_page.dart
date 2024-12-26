@@ -159,30 +159,28 @@ class _MyWidgetState extends State<SettingPage> {
                       },
                     ),
 
-                    // Nút đăng xuất
                     ReusableCard(
                       title: 'Đăng xuất',
                       color: Colors.redAccent,
                       onTap: () async {
                         await FirebaseAuth.instance.signOut();
-                        SharedPreferences prefs =
-                            await SharedPreferences.getInstance();
+                        SharedPreferences prefs = await SharedPreferences.getInstance();
+
                         await prefs.setBool('isLoggedIn', false);
+                        await prefs.remove('userUID');
 
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Đăng xuất thành công!')),
+                          const SnackBar(content: Text('Đăng xuất thành công!')),
                         );
 
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) =>
-                                LoginOptionScreen(authService: authService),
+                            builder: (context) => LoginOptionScreen(authService: authService),
                           ),
                         );
                       },
-                    ),
+                    )
                   ],
                 ),
               ),
