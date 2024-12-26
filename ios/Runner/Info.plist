@@ -82,6 +82,10 @@
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
 
+    <key>NSMicrophoneUsageDescription</key>
+    <string>We need access to your microphone for speech recognition</string>
+
+
     <!-- Cấu hình URL Scheme -->
     <key>CFBundleURLTypes</key>
     <array>

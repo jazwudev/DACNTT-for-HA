@@ -3,18 +3,23 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart'; // Thêm thư viện này
-import 'package:mime/mime.dart';
+import 'package:http_parser/http_parser.dart';
 class ApiService {
-  static late String baseUrl;
-  
+static late String baseUrl;
+
 static void initialize() {
   if (kIsWeb) {
-    baseUrl = 'http://localhost:8080/api'; // Đảm bảo sử dụng đúng URL cho Web
+    baseUrl = 'http://localhost:8080/api';
+  } else if (Platform.isAndroid) {
+    baseUrl = 'http://10.0.2.2:8080/api';
+    // baseUrl = 'http://192.168.1.6:8080/api';
+  } else if (Platform.isIOS) {
+    baseUrl = 'http://localhost:8080/api';
   } else {
-    baseUrl = 'http://10.0.2.2:8080/api'; // Đảm bảo sử dụng đúng URL cho Emulator Android
+    baseUrl = 'http://192.168.1.6:8080/api'; // Thay <YOUR_COMPUTER_IP> bằng địa chỉ IP của máy tính
   }
 }
+
 
 
 // 1. User Management APIs

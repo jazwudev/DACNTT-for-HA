@@ -1,6 +1,5 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/Sign_up_chrome_screen.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 

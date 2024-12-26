@@ -13,7 +13,7 @@ class ListeningExerciseDetailPage extends StatefulWidget {
 class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPage> {
   late AudioPlayer _audioPlayer;
   bool _isPlaying = false;
-  Map<int, String> _userAnswers = {};
+  final Map<int, String> _userAnswers = {};
   bool _showResults = false;
 
   @override

@@ -47,33 +47,33 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Add Question'),
+        title: const Text('Add Question'),
         content: SingleChildScrollView(
           child: Column(
             children: [
               TextField(
                 controller: questionController,
-                decoration: InputDecoration(labelText: 'Question'),
+                decoration: const InputDecoration(labelText: 'Question'),
               ),
               TextField(
                 controller: optionAController,
-                decoration: InputDecoration(labelText: 'Option A'),
+                decoration: const InputDecoration(labelText: 'Option A'),
               ),
               TextField(
                 controller: optionBController,
-                decoration: InputDecoration(labelText: 'Option B'),
+                decoration: const InputDecoration(labelText: 'Option B'),
               ),
               TextField(
                 controller: optionCController,
-                decoration: InputDecoration(labelText: 'Option C'),
+                decoration: const InputDecoration(labelText: 'Option C'),
               ),
               TextField(
                 controller: optionDController,
-                decoration: InputDecoration(labelText: 'Option D'),
+                decoration: const InputDecoration(labelText: 'Option D'),
               ),
               TextField(
                 controller: answerController,
-                decoration: InputDecoration(labelText: 'Answer'),
+                decoration: const InputDecoration(labelText: 'Answer'),
               ),
             ],
           ),
@@ -83,7 +83,7 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
             onPressed: () {
               Navigator.pop(context);
             },
-            child: Text('Cancel'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -101,7 +101,7 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
               });
               Navigator.pop(context);
             },
-            child: Text('Add'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
         _transcriptController.text.isEmpty ||
         _questions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please fill all fields and select an audio file')),
+        const SnackBar(content: Text('Please fill all fields and select an audio file')),
       );
       return;
     }
@@ -142,7 +142,7 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to upload exercise')),
+        const SnackBar(content: Text('Failed to upload exercise')),
       );
     } finally {
       setState(() {
@@ -155,39 +155,39 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Upload Listening Exercise'),
+        title: const Text('Upload Listening Exercise'),
       ),
       body: Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
               controller: _titleController,
-              decoration: InputDecoration(labelText: 'Title'),
+              decoration: const InputDecoration(labelText: 'Title'),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             TextField(
               controller: _levelController,
-              decoration: InputDecoration(labelText: 'Level'),
+              decoration: const InputDecoration(labelText: 'Level'),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             TextField(
               controller: _transcriptController,
               maxLines: 3,
-              decoration: InputDecoration(labelText: 'Transcript'),
+              decoration: const InputDecoration(labelText: 'Transcript'),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _pickAudioFile,
               child: Text(_audioFile == null ? 'Select Audio File' : 'File Selected'),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _addQuestion,
-              child: Text('Add Question'),
+              child: const Text('Add Question'),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Expanded(
               child: ListView.builder(
                 itemCount: _questions.length,
@@ -201,8 +201,8 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
             ElevatedButton(
               onPressed: _isUploading ? null : _uploadExercise,
               child: _isUploading
-                  ? CircularProgressIndicator(color: Colors.white)
-                  : Text('Upload Exercise'),
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Upload Exercise'),
             ),
           ],
         ),

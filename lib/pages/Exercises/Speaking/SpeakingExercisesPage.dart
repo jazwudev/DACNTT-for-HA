@@ -32,7 +32,6 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
       elevation: 4.0,
       child: ListTile(
         onTap: () {
-          // Khi người dùng nhấn vào một bài Speaking, chuyển tới trang chi tiết
           Navigator.push(
             context,
             MaterialPageRoute(

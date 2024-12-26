@@ -14,18 +14,30 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _subtitleController = TextEditingController();
-  final TextEditingController _sampleSentencesController = TextEditingController();
 
-  // Hàm để gửi bài tập speaking
+  List<TextEditingController> _sampleSentenceControllers = [];
+
+  void _addSampleSentence() {
+    setState(() {
+      _sampleSentenceControllers.add(TextEditingController());
+    });
+  }
+
   void _submitExercise() async {
     final String title = _titleController.text;
     final String subtitle = _subtitleController.text;
-    final List<String> sampleSentences = _sampleSentencesController.text.split(',');
+
+    final List<String> sampleSentences = _sampleSentenceControllers
+        .map((controller) => controller.text)
+        .where((text) => text.isNotEmpty)
+        .toList();
 
     try {
       final result = await _apiService.addSpeakingExercise(title, subtitle, sampleSentences);
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result)));
     } catch (e) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
@@ -46,9 +58,33 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
               controller: _subtitleController,
               decoration: const InputDecoration(labelText: 'Subtitle'),
             ),
-            TextField(
-              controller: _sampleSentencesController,
-              decoration: const InputDecoration(labelText: 'Sample Sentences (comma separated)'),
+            const SizedBox(height: 20),
+            const Text(
+              'Sample Sentences:',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _sampleSentenceControllers.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: TextField(
+                      controller: _sampleSentenceControllers[index],
+                      decoration: InputDecoration(
+                        labelText: 'Sentence ${index + 1}',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _addSampleSentence,
+              child: const Text('Add Sentence'),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
