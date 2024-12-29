@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/log_in_chrome_screen.dart';
 
 class OnboardingDesktop extends StatefulWidget {
   const OnboardingDesktop({super.key});
@@ -369,16 +368,16 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       onPressed: () {},
                     ),
                     const SizedBox(width: 10),
-                    _buildButton(
-                      label: "Get Started",
-                      color: const Color(0xff1c49ff),
-                      textColor: Colors.white,
-                      icon: Iconsax.arrow_right_1,
-                      onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => const LogInChromeScreen()));
-                      },
-                    ),
+                    // _buildButton(
+                    //   label: "Get Started",
+                    //   color: const Color(0xff1c49ff),
+                    //   textColor: Colors.white,
+                    //   icon: Iconsax.arrow_right_1,
+                    //   onPressed: () {
+                    //     Navigator.of(context).push(MaterialPageRoute(
+                    //         builder: (context) => const LogInChromeScreen()));
+                    //   },
+                    // ),
                   ],
                 ),
               ),

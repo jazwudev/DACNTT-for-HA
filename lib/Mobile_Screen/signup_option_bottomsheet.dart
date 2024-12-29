@@ -59,7 +59,12 @@ void signUpOptionScreen(BuildContext context) {
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
                   onPressed: () {
-                    emailSignUpScreen(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const EmailSignUpScreen(),
+                      ),
+                    );
                   },
                   style: customEmailButtonStyle,
                   child: const Text(
@@ -123,7 +128,7 @@ void signUpOptionScreen(BuildContext context) {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => LoginOptionScreen(authService: authService),
+                          builder: (context) => const LoginOptionScreen(),
                         ),
                       );
                     },

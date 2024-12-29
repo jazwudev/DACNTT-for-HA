@@ -1,11 +1,11 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/pages/Notifications/NotificationsPage.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_project/Services/authService.dart' as service_auth;
 
 import '../Mobile_Screen/LoginOptionScreen .dart';
 
@@ -19,7 +19,6 @@ class SettingPage extends StatefulWidget {
 class _MyWidgetState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
-    final service_auth.AuthService authService = service_auth.AuthService();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
@@ -64,21 +63,27 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Quản lý gói thành viên',
                       color: Colors.blueAccent,
                       onTap: () {
-                        print('Card 1 clicked');
+                        if (kDebugMode) {
+                          print('Card 1 clicked');
+                        }
                       },
                     ),
                     ReusableCard(
                       title: 'Xem lịch sử đăng ký',
                       color: Colors.greenAccent,
                       onTap: () {
-                        print('Card 2 clicked');
+                        if (kDebugMode) {
+                          print('Card 2 clicked');
+                        }
                       },
                     ),
                     ReusableCard(
                       title: 'Quản lý tài khoản',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        print('Card 3 clicked');
+                        if (kDebugMode) {
+                          print('Card 3 clicked');
+                        }
                       },
                     ),
                   ],
@@ -110,7 +115,9 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Xoá bộ nhớ đệm',
                       color: Colors.greenAccent,
                       onTap: () {
-                        print('Card 2 clicked');
+                        if (kDebugMode) {
+                          print('Card 2 clicked');
+                        }
                       },
                     ),
                   ],
@@ -131,7 +138,9 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Trung tâm hỗ trợ',
                       color: Colors.blueAccent,
                       onTap: () {
-                        print('Card 1 clicked');
+                        if (kDebugMode) {
+                          print('Card 1 clicked');
+                        }
                       },
                     ),
 
@@ -139,7 +148,9 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Ngôn ngữ trên ứng dụng',
                       color: Colors.greenAccent,
                       onTap: () {
-                        print('Card 2 clicked');
+                        if (kDebugMode) {
+                          print('Card 2 clicked');
+                        }
                       },
                     ),
 
@@ -147,7 +158,9 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Khoá học Ngoại ngữ',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        print('Card 3 clicked');
+                        if (kDebugMode) {
+                          print('Card 3 clicked');
+                        }
                       },
                     ),
 
@@ -155,7 +168,9 @@ class _MyWidgetState extends State<SettingPage> {
                       title: 'Giới thiệu',
                       color: Colors.pinkAccent,
                       onTap: () {
-                        print('Card 3 clicked');
+                        if (kDebugMode) {
+                          print('Card 3 clicked');
+                        }
                       },
                     ),
 
@@ -169,14 +184,16 @@ class _MyWidgetState extends State<SettingPage> {
                         await prefs.setBool('isLoggedIn', false);
                         await prefs.remove('userUID');
 
+                        // ignore: use_build_context_synchronously
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Đăng xuất thành công!')),
                         );
 
                         Navigator.pushReplacement(
+                          // ignore: use_build_context_synchronously
                           context,
                           MaterialPageRoute(
-                            builder: (context) => LoginOptionScreen(authService: authService),
+                            builder: (context) => const LoginOptionScreen(),
                           ),
                         );
                       },

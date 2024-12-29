@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
@@ -29,6 +30,7 @@ void main() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   ApiService.initialize();
+  UserService.initialize();
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 
@@ -78,7 +80,7 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       // Kiểm tra trạng thái đăng nhập và điều hướng người dùng
-      home: isLoggedIn ? const HomeScreen() : const MyHomePage(),
+      home: isLoggedIn ? const HomeScreen() : const MobileOnboarding(),
     );
   }
 }
