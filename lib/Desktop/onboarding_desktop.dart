@@ -436,7 +436,7 @@ Widget _buildCard(String text, Color color) {
           color: Colors.grey.withOpacity(0.5),
           spreadRadius: 2,
           blurRadius: 5,
-          offset: const Offset(0, 3), // Bóng
+          offset: const Offset(0, 3),
         ),
       ],
     ),

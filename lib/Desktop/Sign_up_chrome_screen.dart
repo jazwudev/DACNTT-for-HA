@@ -1,5 +1,6 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/log_in_chrome_screen.dart';
 import 'package:my_project/Services/authService.dart';
 
@@ -26,8 +27,14 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
   String? confirmPasswordError;
 
   @override
+  @override
   Widget build(BuildContext context) {
-    final double textFieldWidth = MediaQuery.of(context).size.width * 0.3;
+    final double screenWidth = MediaQuery.of(context).size.width;
+
+    final bool isSmallScreen = screenWidth < 800;
+
+    final double textFieldWidth =
+        isSmallScreen ? screenWidth * 0.7 : screenWidth * 0.4;
 
     return Scaffold(
       backgroundColor: const Color(0xffffffff),
@@ -36,33 +43,20 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'LOGO',
-              style: TextStyle(fontSize: 40),
-            ),
-            const SizedBox(height: 20),
             Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Container(
-                      height: MediaQuery.of(context).size.height * 0.8,
-                      decoration: BoxDecoration(
-                        color: const Color(0xffcce7eb),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+              child: isSmallScreen
+                  ? _buildSingleColumnLayout(textFieldWidth)
+                  : Row(
+                      children: [
+                        const SizedBox(width: 20),
+                        Expanded(
+                          flex: 1,
+                          child: _currentScreen == 'signup'
+                              ? _buildSignUpScreen(textFieldWidth)
+                              : _buildEmailScreen(textFieldWidth),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    flex: 1,
-                    child: _currentScreen == 'signup'
-                        ? _buildLoginScreen(textFieldWidth)
-                        : _buildEmailScreen(),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -70,15 +64,30 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
     );
   }
 
-  Widget _buildLoginScreen(double buttonWidth) {
+// Layout cho màn hình nhỏ
+  Widget _buildSingleColumnLayout(double textFieldWidth) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20),
+          _currentScreen == 'signup'
+              ? _buildSignUpScreen(textFieldWidth)
+              : _buildEmailScreen(textFieldWidth),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSignUpScreen(double buttonWidth) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Text(
           'Create an account to get started',
           style: TextStyle(
-            fontSize: 40,
-            fontWeight: FontWeight.bold,
+            fontSize: 30,
+            fontWeight: FontWeight.w600,
           ),
           textAlign: TextAlign.center,
         ),
@@ -98,16 +107,18 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(EvaIcons.emailOutline, color: Colors.white, size: 25),
-                SizedBox(width: 10),
-                Text(
+                const Icon(EvaIcons.emailOutline,
+                    color: Colors.white, size: 20),
+                SizedBox(
+                  width: 10,
+                ),
+                const Text(
                   'Continue with email',
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
                 ),
@@ -122,7 +133,7 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
               child: Divider(
                 color: Color(0xffcfcfcf),
                 thickness: 2,
-                indent: 50,
+                indent: 100,
               ),
             ),
             Text(
@@ -133,18 +144,17 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
               child: Divider(
                 color: Color(0xffcfcfcf),
                 thickness: 2,
-                endIndent: 50,
+                endIndent: 100,
               ),
             ),
           ],
         ),
         const SizedBox(height: 20),
-        // Đăng nhập bằng các phương thức khác
         _buildSizedOutlinedButton(
           EvaIcons.facebook,
           'Continue with Facebook',
           buttonWidth,
-          Colors.blue,
+          Color(0xFF1c49ff),
         ),
         _buildSizedOutlinedButton(
           EvaIcons.google,
@@ -152,12 +162,13 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
           buttonWidth,
           Colors.red,
         ),
+        const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
               "Already have an account? ",
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+              style: TextStyle(fontSize: 11, color: Colors.grey),
             ),
             GestureDetector(
               onTap: () {
@@ -167,9 +178,8 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
               child: const Text(
                 ' Sign in',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 11,
                   color: Color(0xFF1c49ff),
-                  fontWeight: FontWeight.bold,
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -195,8 +205,7 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
           label: Text(
             label,
             style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontSize: 14,
               color: Color(0xff191919),
             ),
           ),
@@ -211,15 +220,16 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
     );
   }
 
-  Widget _buildEmailScreen() {
-    final double textFieldWidth = MediaQuery.of(context).size.width * 0.3;
-
+  Widget _buildEmailScreen(double textFieldWidth) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Text(
           'Create an account to get started',
-          style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w600,
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 30),
@@ -227,26 +237,26 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
           setState(() {
             nameError = value;
           });
-        }, nameError),
+        }, nameError, textFieldWidth),
         const SizedBox(height: 10),
         _buildTextField('Email', false, emailController, (value) {
           setState(() {
             emailError = value;
           });
-        }, emailError),
+        }, emailError, textFieldWidth),
         const SizedBox(height: 10),
         _buildTextField('Password', true, passwordController, (value) {
           setState(() {
             passwordError = value;
           });
-        }, passwordError),
+        }, passwordError, textFieldWidth),
         const SizedBox(height: 10),
         _buildTextField('Confirm Password', true, confirmPasswordController,
             (value) {
           setState(() {
             confirmPasswordError = value;
           });
-        }, confirmPasswordError),
+        }, confirmPasswordError, textFieldWidth),
         const SizedBox(height: 30),
         SizedBox(
           width: textFieldWidth,
@@ -303,39 +313,10 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
               'Sign up',
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),
           ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              "Already have a account?",
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  _currentScreen = 'signup';
-                });
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => const LogInChromeScreen(),
-                ));
-              },
-              child: const Text(
-                ' Sign in',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF1c49ff),
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ],
         ),
       ],
     );
@@ -347,40 +328,51 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
     TextEditingController controller,
     Function(String?)? onChanged,
     String? errorText,
+    double textFieldWidth,
   ) {
     return SizedBox(
-      width: MediaQuery.of(context).size.width * 0.3,
+      width: textFieldWidth,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
             controller: controller,
             obscureText: isPassword && _obscurePassword,
-            onChanged: onChanged,
             decoration: InputDecoration(
               labelText: label,
-              labelStyle: const TextStyle(color: Colors.grey, fontSize: 16),
+              labelStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+              errorText: errorText,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade300,
+                  width: 1.5,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
+                borderSide: BorderSide(
+                  color: Colors.grey.shade500,
+                  width: 1.5,
+                ),
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 16,
+                horizontal: 12,
+              ),
               suffixIcon: isPassword
                   ? IconButton(
                       icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                        _obscurePassword ? Iconsax.eye_slash5 : Iconsax.eye4,
                         color: Colors.grey,
+                        size: 20,
                       ),
                       onPressed: () {
                         setState(() {
@@ -389,42 +381,21 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
                       },
                     )
                   : null,
-              errorText: errorText,
             ),
+            onChanged: onChanged,
           ),
         ],
       ),
     );
   }
 
+  // Đoạn mã này sẽ được sử dụng cho dialog thông báo
   void _showDialog(BuildContext context, String message) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
-          ),
+        return AlertDialog(
+          content: Text(message),
         );
       },
     );

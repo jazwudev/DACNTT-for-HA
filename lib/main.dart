@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Desktop/log_in_chrome_screen.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
@@ -49,7 +50,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     isLoggedIn = widget.isLoggedIn;
-    requestMultiplePermissions();
+    // requestMultiplePermissions();
   }
 
   @override
@@ -100,20 +101,20 @@ class MyHomePage extends StatelessWidget {
   }
 }
 
-Future<void> requestMultiplePermissions() async {
-  Map<Permission, PermissionStatus> statuses = await [
-    Permission.camera,
-    Permission.microphone,
-    Permission.photos,
-  ].request();
+// Future<void> requestMultiplePermissions() async {
+//   Map<Permission, PermissionStatus> statuses = await [
+//     Permission.camera,
+//     Permission.microphone,
+//     Permission.photos,
+//   ].request();
 
-  if (statuses[Permission.camera]?.isGranted ?? false) {
-    print("Camera permission granted");
-  }
-  if (statuses[Permission.microphone]?.isGranted ?? false) {
-    print("Microphone permission granted");
-  }
-  if (statuses[Permission.photos]?.isGranted ?? false) {
-    print("Photos permission granted");
-  }
-}
+//   if (statuses[Permission.camera]?.isGranted ?? false) {
+//     print("Camera permission granted");
+//   }
+//   if (statuses[Permission.microphone]?.isGranted ?? false) {
+//     print("Microphone permission granted");
+//   }
+//   if (statuses[Permission.photos]?.isGranted ?? false) {
+//     print("Photos permission granted");
+//   }
+// }
