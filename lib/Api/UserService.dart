@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,7 +20,7 @@ class UserService {
       baseUrl = 'http://192.168.1.6:3004/api';
     } else {
       baseUrl =
-          'http://192.168.1.6:3004/api'; // Thay <YOUR_COMPUTER_IP> bằng địa chỉ IP của máy tính
+          'http://192.168.1.6:3004/api';
     }
   }
   
@@ -41,11 +42,9 @@ class UserService {
         }),
       );
 
-      // Kiểm tra phản hồi
       if (response.statusCode == 201) {
         return jsonDecode(response.body);
       } else {
-        // Xử lý lỗi
         final errorBody = jsonDecode(response.body);
         throw Exception(errorBody['message'] ?? 'Đăng ký thất bại');
       }
@@ -54,7 +53,6 @@ class UserService {
     }
   }
 
-  // Phương thức xác thực mã code
   Future<Map<String, dynamic>> verifyCode(String email, String verificationCode) async {
     try {
       final response = await http.post(
@@ -66,11 +64,9 @@ class UserService {
         }),
       );
 
-      // Kiểm tra phản hồi
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        // Xử lý lỗi
         final errorBody = jsonDecode(response.body);
         throw Exception(errorBody['message'] ?? 'Xác thực thất bại');
       }
@@ -79,15 +75,19 @@ class UserService {
     }
   }
 
-  // Đăng nhập
   Future<void> loginWithCustomToken(String token) async {
     try {
       UserCredential userCredential = await _auth.signInWithCustomToken(token);
-      print("User logged in: ${userCredential.user?.email}");
+      if (kDebugMode) {
+        print("User logged in: ${userCredential.user?.email}");
+      }
     } catch (e) {
-      print("Error logging in with custom token: $e");
+      if (kDebugMode) {
+        print("Error logging in with custom token: $e");
+      }
     }
   }
+
   Future<Map<String, dynamic>> login(String email, String password) async {
     final Uri apiUri = Uri.parse('$baseUrl/users/login');
     final response = await http.post(
@@ -100,6 +100,34 @@ class UserService {
       return jsonDecode(response.body);
     } else {
       throw Exception('Login failed: ${response.body}');
+    }
+  }
+
+  Future<void> saveUserInfo({
+    required String uid,
+    required String displayName,
+    required String email,
+    String? photoURL,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/users/saveUserInfo'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'uid': uid,
+          'displayName': displayName,
+          'email': email,
+          'photoURL': photoURL,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        print('Thông tin người dùng đã được lưu thành công');
+      } else {
+        print('Lỗi khi lưu thông tin người dùng: ${response.body}');
+      }
+    } catch (error) {
+      print('Lỗi kết nối: $error');
     }
   }
 
@@ -183,45 +211,7 @@ Future<Map<String, dynamic>> resetPassword({
       'message': errorMessage
     };
   }
-
-  Future<Map<String, dynamic>> googleLogin(String idToken) async {
-  final url = Uri.parse('$baseUrl/users/google-login');
-  try {
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'idToken': idToken,
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      return {
-        'success': true,
-        'message': data['message'],
-        'token': data['token'],
-        'user': data['user'],
-      };
-    } else {
-      final errorData = jsonDecode(response.body);
-      return {
-        'success': false,
-        'message': errorData['message'] ?? 'Đã xảy ra lỗi',
-      };
-    }
-  } catch (error) {
-    return {
-      'success': false,
-      'message': 'Không thể kết nối tới máy chủ',
-      'error': error.toString(),
-    };
-  }
-}
-
-
+   
   Future<Map<String, dynamic>> getUserProfile(String token) async {
     final response = await http.get(
       Uri.parse('$baseUrl/users/profile'),

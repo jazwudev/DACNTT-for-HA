@@ -14,7 +14,7 @@ admin.initializeApp({
 
 // Khởi tạo bucket
 const bucket = admin.storage().bucket();
-const storage = multer.memoryStorage(); // Lưu trữ trong bộ nhớ
+const storage = multer.memoryStorage();
 const upload = multer({
   storage: storage,
   limits: { fileSize: 100 * 1024 * 1024 }, // Giới hạn dung lượng tệp tối đa 50MB

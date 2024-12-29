@@ -1,14 +1,15 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:my_project/Mobile_Screen/GoogleLoginScreen.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/EmailLogin.dart';
 import 'package:my_project/Mobile_Screen/login_numberphone_bottomsheet.dart';
 import 'package:my_project/Mobile_Screen/signup_option_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_project/Api/UserService.dart';
 
 class LoginOptionScreen extends StatelessWidget {
   const LoginOptionScreen({super.key});
@@ -67,8 +68,11 @@ class LoginOptionScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   LoginOptionButton(
                     text: 'Tiếp tục bằng Google',
-                    onPressed: () async {
-                      await _loginWithGoogle(context);
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => GoogleLoginScreen()),
+                      );
                     },
                     buttonStyle: customGoogleButtonStyle,
                     textStyle: const TextStyle(
@@ -126,44 +130,6 @@ class LoginOptionScreen extends StatelessWidget {
   Future<bool> _checkLoginStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     return prefs.getBool('isLoggedIn') ?? false;
-  }
-
-  Future<void> _loginWithGoogle(BuildContext context) async {
-    try {
-      await GoogleSignIn().signOut();
-
-      final googleSignIn = GoogleSignIn();
-      final googleUser = await googleSignIn.signIn();
-
-      if (googleUser == null) {
-        return;
-      }
-
-      final googleAuth = await googleUser.authentication;
-      final idToken = googleAuth.idToken;
-
-      if (idToken != null) {
-        final response = await UserService().googleLogin(idToken);
-
-        if (response['success'] == true) {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('isLoggedIn', true);
-
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(response['message'] ?? 'Đăng nhập thất bại')),
-          );
-        }
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi không xác định: $e')),
-      );
-    }
   }
 
 }

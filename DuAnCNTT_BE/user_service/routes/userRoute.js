@@ -8,7 +8,7 @@ const router = express.Router();
 
 // Login Controller
 router.post('/login', LoginController.login);
-router.post('/google-login', LoginController.googleLogin);
+router.post('/saveUserInfo', LoginController.saveUserInfo);
 
 // Auth Controller
 router.post('/register', AuthController.register);

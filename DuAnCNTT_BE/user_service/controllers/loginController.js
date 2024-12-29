@@ -1,6 +1,5 @@
 const { admin, database } = require('../../services/firebaseService');
-const nodemailer = require('nodemailer');
-
+const bcrypt = require('bcryptjs');
 class LoginController {
     static async login(req, res) {
         const { email, password } = req.body;
@@ -41,63 +40,27 @@ class LoginController {
             res.status(500).json({ message: 'Login failed', error: error.message });
         }
     }
-    
-  static async googleLogin(req, res) {
-    const { idToken } = req.body;  // Lấy idToken từ request body
 
-    try {
-      // Xác thực idToken từ Google
-      const decodedToken = await admin.auth().verifyIdToken(idToken);
-      const { email, name, picture, uid: googleUid } = decodedToken;
-  
-      // Kiểm tra xem người dùng đã tồn tại trong Firebase Database chưa
-      const userRef = admin.database().ref(`users/${googleUid}`);
-      const userSnapshot = await userRef.once('value');
-  
-      let user;
-      if (!userSnapshot.exists()) {
-        // Nếu người dùng chưa tồn tại, tạo mới tài khoản
-        user = {
-          uid: googleUid,
-          email: email,
-          username: name,
-          fullName: name,
-          profilePicture: picture,
-          createdAt: admin.database.ServerValue.TIMESTAMP,
-          role: 'user',  // Bạn có thể thay đổi role nếu cần
-          loginMethod: 'google',
-        };
-  
-        // Lưu thông tin người dùng vào Firebase Realtime Database
-        await userRef.set(user);
-      } else {
-        // Nếu người dùng đã tồn tại, lấy thông tin người dùng
-        user = userSnapshot.val();
-      }
-  
-      // Tạo custom token để trả về cho client
-      const token = await admin.auth().createCustomToken(googleUid);
-  
-      // Trả về thông tin người dùng và token
-      res.status(200).json({
-        message: 'Google login successful',
-        token: token,
-        user: {
-          uid: googleUid,
-          email: user.email,
-          username: user.username,
-          profilePicture: user.profilePicture,
-        },
-      });
-    } catch (error) {
-      // Xử lý lỗi nếu có
-      console.error('Google login error:', error);
-      res.status(500).json({
-        message: 'Google login failed',
-        error: error.message,
-      });
+    static async saveUserInfo(req, res) {
+        const { uid, displayName, email, photoURL } = req.body;
+
+        if (!uid || !displayName || !email) {
+            return res.status(400).send('Thiếu thông tin người dùng');
+        }
+
+        try {
+            // Lưu thông tin người dùng vào Realtime Database
+            await admin.database().ref('users/' + uid).set({
+            displayName,
+            email,
+            photoURL,
+            });
+
+            res.status(200).send('Thông tin người dùng đã được lưu thành công');
+        } catch (error) {
+            res.status(500).send('Lỗi khi lưu thông tin người dùng: ' + error.message);
+        }
     }
-  }
 }
 
 module.exports = LoginController;

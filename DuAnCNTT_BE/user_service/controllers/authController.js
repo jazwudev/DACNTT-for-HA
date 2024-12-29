@@ -7,6 +7,7 @@ const transporter = nodemailer.createTransport({
       pass: 'qtnp mtzy ukvq mklr',
     },
 });
+const bcrypt = require('bcryptjs');
 class AuthController {
     static async register(req, res) {
         const { email, password, username, fullName } = req.body;
