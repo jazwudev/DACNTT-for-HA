@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:my_project/Mobile_Screen/LoginOptionScreen%20.dart';
 import 'package:my_project/Mobile_Screen/signup_option_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
-import 'package:my_project/Services/authService.dart' as service_auth;
 
 class MobileOnboarding extends StatelessWidget {
   
@@ -10,7 +9,6 @@ class MobileOnboarding extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service_auth.AuthService authService = service_auth.AuthService();
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF), 
       body: Column(
@@ -48,7 +46,7 @@ class MobileOnboarding extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => LoginOptionScreen(authService: authService),
+                      builder: (context) => LoginOptionScreen(),
                     ),
                   );
                 },

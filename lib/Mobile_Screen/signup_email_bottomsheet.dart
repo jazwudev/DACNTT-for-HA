@@ -1,197 +1,232 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Mobile_Screen/login_email_bottomsheet.dart';
+import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Mobile_Screen/EmailVerificationSheet.dart';
 import 'package:my_project/reuseable_items.dart';
-import 'package:my_project/Services/authService.dart';
 
-void emailSignUpScreen(BuildContext context) {
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+class EmailSignUpScreen extends StatefulWidget {
+  const EmailSignUpScreen({super.key});
 
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(10),
-        topRight: Radius.circular(10),
-      ),
-    ),
-    builder: (BuildContext context) {
-      return SizedBox(
-        height: MediaQuery.of(context).size.height * 0.9,
-        width: MediaQuery.of(context).size.width,
-        child: Padding(
-          padding: const EdgeInsets.all(14.0),
-          child: Column(
-            children: <Widget>[
-              const SizedBox(height: 10),
-              const Text(
-                'Đăng ký bằng email',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: nameController,
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Tên',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: emailController,
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Nhập email của bạn',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: passwordController,
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Nhập mật khẩu',
-                  ),
-                  obscureText: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: confirmPasswordController,
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Xác nhận mật khẩu',
-                  ),
-                  obscureText: true,
-                ),
-              ),
-              const SizedBox(height: 15),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: ElevatedButton(
-                  onPressed: () {
-                    String name = nameController.text.trim();
-                    String email = emailController.text.trim();
-                    String password = passwordController.text.trim();
-                    String confirmPassword =
-                        confirmPasswordController.text.trim();
-
-                    if (name.isEmpty ||
-                        email.isEmpty ||
-                        password.isEmpty ||
-                        confirmPassword.isEmpty) {
-                      _showDialog(context, 'Vui lòng điền đầy đủ thông tin!');
-                      return;
-                    }
-
-                    if (password != confirmPassword) {
-                      _showDialog(
-                          context, 'Mật khẩu và xác nhận mật khẩu không khớp!');
-                      return;
-                    }
-
-                    AuthService.signUpWithEmail(
-                      context: context,
-                      name: name,
-                      email: email,
-                      password: password,
-                      confirmPassword: confirmPassword,
-                    ).then((_) {
-                      Navigator.pop(context);
-                      emailLoginScreen(context);
-                      _showDialog(context,
-                          'Đăng ký thành công! Hãy xác thực email và đăng nhập ngay nhé!');
-                    }).catchError((error) {
-                      _showDialog(
-                          context, 'Đã xảy ra lỗi: ${error.toString()}');
-                    });
-                  },
-                  style: customElevatedButtonStyle,
-                  child: const Text(
-                    'Đăng ký',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFFFFF),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
+  @override
+  // ignore: library_private_types_in_public_api
+  _EmailSignUpScreenState createState() => _EmailSignUpScreenState();
 }
 
-void _showDialog(BuildContext context, String message) {
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+class _EmailSignUpScreenState extends State<EmailSignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _fullNameController = TextEditingController();
+  
+  bool _isLoading = false;
+  bool _obscurePassword = true;
+
+  void _showVerificationBottomSheet(String email) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
-        elevation: 16,
+      ),
+      builder: (BuildContext context) {
+        return EmailVerificationSheet(
+          email: email,
+          onVerificationSuccess: () {
+            // Xử lý khi xác thực thành công
+            Navigator.of(context).pop();
+            _showSuccessDialog();
+          },
+        );
+      },
+    );
+  }
+
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Đăng Ký Thành Công'),
+        content: const Text('Tài khoản của bạn đã được tạo. Bạn có thể đăng nhập ngay bây giờ.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _register() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
+
+      try {
+        await UserService().register(
+          _emailController.text.trim(), 
+          _passwordController.text.trim(), 
+          _usernameController.text.trim(), 
+          _fullNameController.text.trim()
+        );
+
+        // Đóng bottom sheet đăng ký và mở sheet xác thực
+        Navigator.pop(context);
+        _showVerificationBottomSheet(_emailController.text.trim());
+      } catch (error) {
+        _showErrorDialog(error.toString());
+      } finally {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Lỗi'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(
-                Icons.error_outline,
-                color: Colors.red,
-                size: 40,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Đăng Ký Tài Khoản',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
+                const SizedBox(height: 20),
+                
+                // Tên người dùng
+                TextFormField(
+                  controller: _usernameController,
+                  decoration: customTextFieldDecoration.copyWith(
+                    hintText: 'Tên người dùng',
+                    prefixIcon: const Icon(Icons.person),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Vui lòng nhập tên người dùng';
+                    }
+                    return null;
                   },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    backgroundColor: const Color(0xFF1c49ff),
-                  ),
-                  child: const Text(
-                    'OK',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
-                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 15),
+
+                // Email
+                TextFormField(
+                  controller: _emailController,
+                  decoration: customTextFieldDecoration.copyWith(
+                    hintText: 'Địa chỉ Email',
+                    prefixIcon: const Icon(Icons.email),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Vui lòng nhập email';
+                    }
+                    // Kiểm tra định dạng email
+                    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                    if (!emailRegex.hasMatch(value)) {
+                      return 'Email không đúng định dạng';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+
+                // Mật khẩu
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: customTextFieldDecoration.copyWith(
+                    hintText: 'Mật khẩu',
+                    prefixIcon: const Icon(Icons.lock),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword 
+                          ? Icons.visibility_off 
+                          : Icons.visibility
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                    ),
+                  ),
+                  obscureText: _obscurePassword,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Vui lòng nhập mật khẩu';
+                    }
+                    if (value.length < 6) {
+                      return 'Mật khẩu phải có ít nhất 6 ký tự';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+
+                // Tên đầy đủ
+                TextFormField(
+                  controller: _fullNameController,
+                  decoration: customTextFieldDecoration.copyWith(
+                    hintText: 'Tên đầy đủ',
+                    prefixIcon: const Icon(Icons.person_outline),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Vui lòng nhập tên đầy đủ';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+
+                // Nút đăng ký
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _register,
+                  style: customElevatedButtonStyle,
+                  child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        'Đăng Ký',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

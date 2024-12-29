@@ -7,6 +7,7 @@ class WebHomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
+      // width: MediaQuery.of(context).size.width*0,
       child: Center(
         child: Row(
           children: [
@@ -16,8 +17,8 @@ class WebHomeTab extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color: Colors.black.withOpacity(0.1), 
-                      width: 1.0, 
+                      color: Colors.black.withOpacity(0.1),
+                      width: 1.0,
                     ),
                   ),
                 ),
@@ -30,19 +31,22 @@ class WebHomeTab extends StatelessWidget {
                           courseTitle: 'Flutter Development',
                           courseDescription:
                               'Learn how to build beautiful apps with Flutter.',
-                          courseImage: 'assets/images/CardCourseImage/CC001.png',
+                          courseImage:
+                              'assets/images/CardCourseImage/CC001.png',
                         ),
                         _CourseCard(
                           courseTitle: 'Dart Programming',
                           courseDescription:
                               'Master Dart language for Flutter development.',
-                          courseImage: 'assets/images/CardCourseImage/CC001.png',
+                          courseImage:
+                              'assets/images/CardCourseImage/CC001.png',
                         ),
                         _CourseCard(
                           courseTitle: 'Web Development',
                           courseDescription:
                               'Learn web development with modern technologies.',
-                          courseImage: 'assets/images/CardCourseImage/CC001.png',
+                          courseImage:
+                              'assets/images/CardCourseImage/CC001.png',
                         ),
                       ],
                     ),
@@ -75,51 +79,85 @@ class WebHomeTab extends StatelessWidget {
     required String courseDescription,
     required String courseImage,
   }) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      elevation: 5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+    return Container(
+      constraints: const BoxConstraints(
+        minHeight: 150,
+        maxHeight: 200,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 10),
+        elevation: 5,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        color: const Color.fromARGB(255, 220, 219, 219),
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(12.0),
+              // Nội dung bên trái
+              Expanded(
+                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      courseTitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          courseTitle,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          courseDescription,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[700],
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      courseDescription,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[700],
+                    OutlinedButton(
+                      onPressed: () {
+                        // Hành động khi bấm nút
+                        print('Button clicked for $courseTitle');
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: Color(0xFF1c49ff),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        'Details',
+                        style: TextStyle(
+                          color: Color(0xFF1c49ff),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
+
+              Expanded(
+                flex: 1,
+                child: Text(
+                  'Pic',
+                  style: TextStyle(
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
             ],
           ),
-          ClipRRect(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-            child: Image.asset(
-              courseImage,
-              width: 100,
-            height: 100,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

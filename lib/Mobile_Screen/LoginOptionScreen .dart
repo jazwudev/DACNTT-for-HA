@@ -1,37 +1,35 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:my_project/Mobile_Screen/GoogleLoginScreen.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/Mobile_Screen/login_email_bottomsheet.dart';
+import 'package:my_project/Mobile_Screen/EmailLogin.dart';
 import 'package:my_project/Mobile_Screen/login_numberphone_bottomsheet.dart';
 import 'package:my_project/Mobile_Screen/signup_option_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
-import 'package:my_project/Services/authService.dart' as service_auth;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginOptionScreen extends StatelessWidget {
-  final service_auth.AuthService authService;
-
-  const LoginOptionScreen({super.key, required this.authService});
+  const LoginOptionScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
       future: _checkLoginStatus(),
       builder: (context, snapshot) {
-        // Chờ kết quả kiểm tra trạng thái đăng nhập
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.data == true) {
-          // Nếu đã đăng nhập, chuyển tới màn hình chính
+        } else if (snapshot.hasData && snapshot.data == true) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => const HomeScreen()),
             );
           });
-          return Container(); // Trả về một widget trống trong lúc chờ
+          return Container();
         } else {
-          // Nếu chưa đăng nhập, hiển thị màn hình đăng nhập
           return Scaffold(
             body: Center(
               child: Column(
@@ -70,8 +68,11 @@ class LoginOptionScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   LoginOptionButton(
                     text: 'Tiếp tục bằng Google',
-                    onPressed: () async {
-                      await _loginWithGoogle(context);
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => GoogleLoginScreen()),
+                      );
                     },
                     buttonStyle: customGoogleButtonStyle,
                     textStyle: const TextStyle(
@@ -96,7 +97,7 @@ class LoginOptionScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text(
-                        'Bạn chưa tài khoản?',
+                        'Bạn chưa có tài khoản?',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -128,33 +129,8 @@ class LoginOptionScreen extends StatelessWidget {
 
   Future<bool> _checkLoginStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool? isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    return isLoggedIn;
+    return prefs.getBool('isLoggedIn') ?? false;
   }
-Future<void> _loginWithGoogle(BuildContext context) async {
-  try {
-    await GoogleSignIn().signOut();
-
-    final result = await authService.loginWithGoogle();
-
-    if (result.success) {
-      Navigator.pushReplacement(
-        // ignore: use_build_context_synchronously
-        context,
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.message ?? 'Đăng nhập thất bại')),
-      );
-    }
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lỗi không xác định: $e')),
-    );
-  }
-}
-
 
 }
 

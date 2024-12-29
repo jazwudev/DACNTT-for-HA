@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/log_in_chrome_screen.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
@@ -30,6 +31,7 @@ void main() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   ApiService.initialize();
+  UserService.initialize();
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 

@@ -1,19 +1,22 @@
 const admin = require('firebase-admin');
 
-const authenticateUser = async (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1]; // Lấy token từ header
+const authMiddleware = async (req, res, next) => {
+    const idToken = req.headers.authorization?.split('Bearer ')[1];
 
-  if (!token) {
-    return res.status(401).json({ message: 'Token is required' });
-  }
+    if (!idToken) {
+        return res.status(403).json({ message: 'No token provided' });
+    }
 
-  try {
-    const decodedToken = await admin.auth().verifyIdToken(token);
-    req.user = decodedToken;  // Lưu thông tin người dùng đã xác thực
-    next();  // Tiếp tục xử lý yêu cầu
-  } catch (error) {
-    return res.status(401).json({ message: 'Invalid or expired token', error });
-  }
+    try {
+        const decodedToken = await admin.auth().verifyIdToken(idToken);
+        req.user = decodedToken;
+        next();
+    } catch (error) {
+        res.status(401).json({ 
+            message: 'Unauthorized', 
+            error: error.message 
+        });
+    }
 };
 
-module.exports = {authenticateUser}
+module.exports = authMiddleware;

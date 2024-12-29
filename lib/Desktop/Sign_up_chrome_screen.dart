@@ -281,27 +281,27 @@ class SignUpChromeScreenState extends State<SignUpChromeScreen> {
                         : null);
               });
 
-              if (nameError == null &&
-                  emailError == null &&
-                  passwordError == null &&
-                  confirmPasswordError == null) {
-                // Gọi phương thức đăng ký
-                AuthService.signUpWithEmail(
-                  context: context,
-                  name: name,
-                  email: email,
-                  password: password,
-                  confirmPassword: confirmPassword,
-                ).then((_) {
-                  // Đăng ký thành công
-                  Navigator.pop(context);
-                  _showDialog(context,
-                      'Đăng ký thành công! Hãy xác thực email và đăng nhập ngay nhé!');
-                }).catchError((error) {
-                  // Xử lý lỗi
-                  _showDialog(context, 'Đã xảy ra lỗi: ${error.toString()}');
-                });
-              }
+              // if (nameError == null &&
+              //     emailError == null &&
+              //     passwordError == null &&
+              //     confirmPasswordError == null) {
+              //   // Gọi phương thức đăng ký
+              //   AuthService.signUpWithEmail(
+              //     context: context,
+              //     name: name,
+              //     email: email,
+              //     password: password,
+              //     confirmPassword: confirmPassword,
+              //   ).then((_) {
+              //     // Đăng ký thành công
+              //     Navigator.pop(context);
+              //     _showDialog(context,
+              //         'Đăng ký thành công! Hãy xác thực email và đăng nhập ngay nhé!');
+              //   }).catchError((error) {
+              //     // Xử lý lỗi
+              //     _showDialog(context, 'Đã xảy ra lỗi: ${error.toString()}');
+              //   });
+              // }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1c49ff),

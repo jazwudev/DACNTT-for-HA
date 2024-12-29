@@ -1,78 +1,81 @@
-const admin = require('firebase-admin');
+const admin = require("firebase-admin");
+const { Storage } = require('@google-cloud/storage');
+
 const multer = require('multer');
-const { v4: uuidv4 } = require('uuid'); // Import uuid
-
-// Khởi tạo Firebase Admin SDK
-const serviceAccount = require('../finalsoa-fae05-firebase-adminsdk-w7pyy-9bdbae8806.json');
-
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-  databaseURL: 'https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/',
-  storageBucket: 'gs://finalsoa-fae05.appspot.com', // Đảm bảo bucket đúng
+    credential: admin.credential.cert({
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL
+    }),
+    databaseURL: process.env.FIREBASE_DATABASE_URL,
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET
 });
 
-const db = admin.firestore();
+// Khởi tạo bucket
 const bucket = admin.storage().bucket();
-
-// Cấu hình multer để xử lý tệp âm thanh
-const storage = multer.memoryStorage(); // Lưu trữ trong bộ nhớ
+const storage = multer.memoryStorage();
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // Giới hạn dung lượng tệp tối đa 50MB
+  limits: { fileSize: 100 * 1024 * 1024 }, // Giới hạn dung lượng tệp tối đa 50MB
 });
 
-// Hàm xử lý upload file lên Firebase Storage
 const uploadFileToFirebase = async (file) => {
-  if (!file) {
-    throw new Error('No file uploaded');
-  }
+    if (!file) {
+        throw new Error('No file uploaded');
+    }
 
-  console.log('File received:', file); // Thêm log kiểm tra
+    try {
+        // Tạo tên file duy nhất
+        const originalFileName = file.originalname;
+        const uniqueFileName = `audio/${Date.now()}_${originalFileName}`;
 
-  try {
-    const originalFileName = file.originalname;
-    const filePath = `audio/${originalFileName}`;
+        // Tạo đối tượng file trong Firebase Storage
+        const fileUpload = bucket.file(uniqueFileName);
 
-    const fileUpload = bucket.file(filePath);
+        // Tạo stream để tải file lên Firebase Storage
+        const stream = fileUpload.createWriteStream({
+            metadata: {
+                contentType: file.mimetype,
+            },
+        });
 
-    // Tạo stream để tải file lên Firebase Storage
-    const stream = fileUpload.createWriteStream({
-      metadata: {
-        contentType: file.mimetype,
-      },
-    });
+        return new Promise((resolve, reject) => {
+            stream.on('finish', async () => {
+                try {
+                    // Tạo signed URL
+                    const [url] = await fileUpload.getSignedUrl({
+                        action: 'read',
+                        expires: '03-09-2491', // Thời gian hết hạn của signed URL
+                    });
 
-    return new Promise((resolve, reject) => {
-      stream.on('finish', async () => {
-        // Tạo signed URL cho file đã upload
-        try {
-          const [url] = await fileUpload.getSignedUrl({
-            action: 'read',
-            expires: '03-09-2491', // Chỉ định thời gian hết hạn của signed URL
-          });
-          resolve(url); // Trả về signed URL có thể truy cập
-        } catch (error) {
-          console.error('Error generating signed URL:', error);
-          reject(error);
-        }
-      });
+                    resolve({
+                        url: url,
+                        fileName: uniqueFileName,
+                    });
+                } catch (error) {
+                    console.error('Error generating signed URL:', error);
+                    reject(new Error('Error generating signed URL'));
+                }
+            });
 
-      stream.on('error', (error) => {
-        console.error('Error during upload:', error);
-        reject(error);
-      });
+            stream.on('error', (error) => {
+                console.error('Error during upload:', error);
+                reject(new Error('Error during upload to Firebase Storage'));
+            });
 
-      stream.end(file.buffer); // Ghi dữ liệu vào Firebase Storage
-    });
-  } catch (error) {
-    console.error('Upload failed:', error);
-    throw new Error('Failed to upload file to Firebase');
-  }
+            stream.end(file.buffer); // Ghi dữ liệu vào Firebase Storage
+        });
+    } catch (error) {
+        console.error('Upload failed:', error);
+        throw new Error('Failed to upload file to Firebase');
+    }
 };
 
+
 module.exports = {
-  db, // Firestore
-  bucket, // Storage Bucket
-  upload, // Multer instance
-  uploadFileToFirebase, // Hàm upload file
+    admin,
+    database: admin.database(),
+    uploadFileToFirebase,
+    upload
 };
