@@ -8,7 +8,6 @@ import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 class FacebookLoginService {
   final BuildContext context;
 
@@ -19,30 +18,34 @@ class FacebookLoginService {
       final LoginResult result = await FacebookAuth.instance.login(
         permissions: ['email', 'public_profile'],
       );
-      print('Facebook login result: $result');
+      if (kDebugMode) {
+        print('Facebook login result: $result');
+      }
 
       if (result.status == LoginStatus.success) {
-        // Get user data from Facebook
+        // Lấy thông tin người dùng từ Facebook
         final userData = await FacebookAuth.instance.getUserData(
           fields: "id,name,email,picture.width(720)",
         );
-        print('Facebook user data: $userData');
+        if (kDebugMode) {
+          print('Facebook user data: $userData');
+        }
 
-        // Save user info using your service
+        // Lưu thông tin người dùng vào backend hoặc local storage
         await UserService().saveUserInfo(
-          uid: userData['id'] ?? '', // Facebook ID as uid
+          uid: userData['id'] ?? '',
           displayName: userData['name'] ?? '',
           email: userData['email'] ?? '',
           photoURL: userData['picture']?['data']?['url'],
           userType: "FacebookUser",
         );
 
-        // Set login status
+        // Thiết lập trạng thái đăng nhập trong SharedPreferences
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('isLoggedIn', true);
-        // Optionally store the Facebook user ID
+        await prefs.setBool('isLoggedIn', true); // Set isLoggedIn thành true
         await prefs.setString('userId', userData['id'] ?? '');
 
+        // Điều hướng đến màn hình phù hợp
         if (kIsWeb) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const HomePageDesktop()),
@@ -52,18 +55,21 @@ class FacebookLoginService {
             MaterialPageRoute(builder: (context) => const HomeScreen()),
           );
         } else {
-          // Default case, nếu cần
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const HomePageDesktop()),
           );
         }
       } else {
+        // Hiển thị thông báo nếu đăng nhập thất bại
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Đăng nhập thất bại: ${result.message}')),
         );
       }
     } catch (e) {
-      print('Facebook login error: $e');
+      // Xử lý lỗi và hiển thị thông báo
+      if (kDebugMode) {
+        print('Facebook login error: $e');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Có lỗi xảy ra: $e')),
       );

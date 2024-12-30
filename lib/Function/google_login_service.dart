@@ -7,7 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GoogleLoginService {
   final BuildContext context;
@@ -37,6 +37,7 @@ class GoogleLoginService {
       final User? firebaseUser = userCredential.user;
 
       if (firebaseUser != null) {
+        // Lưu thông tin người dùng vào backend hoặc local storage
         await UserService().saveUserInfo(
           uid: firebaseUser.uid,
           displayName: firebaseUser.displayName ?? '',
@@ -45,6 +46,12 @@ class GoogleLoginService {
           userType: "GoogleUser",
         );
 
+        // Lưu trạng thái đăng nhập trong SharedPreferences
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true); // Set isLoggedIn thành true
+        await prefs.setString('userId', firebaseUser.uid);
+
+        // Điều hướng đến màn hình phù hợp
         if (kIsWeb) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const HomePageDesktop()),

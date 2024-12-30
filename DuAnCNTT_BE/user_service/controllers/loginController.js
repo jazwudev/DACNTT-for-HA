@@ -42,7 +42,7 @@ class LoginController {
     }
 
     static async saveUserInfo(req, res) {
-        const { uid, displayName, email, photoURL } = req.body;
+        const { uid, displayName, email, photoURL, userType } = req.body;
 
         if (!uid || !displayName || !email) {
             return res.status(400).send('Thiếu thông tin người dùng');
@@ -54,6 +54,7 @@ class LoginController {
             displayName,
             email,
             photoURL,
+            userType
             });
 
             res.status(200).send('Thông tin người dùng đã được lưu thành công');
