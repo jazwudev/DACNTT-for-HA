@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 
@@ -39,10 +43,20 @@ class FacebookLoginService {
         // Optionally store the Facebook user ID
         await prefs.setString('userId', userData['id'] ?? '');
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-        );
+        if (kIsWeb) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+          );
+        } else if (Platform.isAndroid || Platform.isIOS) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        } else {
+          // Default case, nếu cần
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+          );
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Đăng nhập thất bại: ${result.message}')),

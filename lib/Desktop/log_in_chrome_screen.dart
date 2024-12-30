@@ -170,11 +170,11 @@ class _LogInChromeScreenState extends State<LogInChromeScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        Align(
+        const Align(
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: _handleForgotPassword,
-            child: const Text(
+            child: Text(
               'Forgot Password?',
               style: TextStyle(
                 color: Color(0xFF1c49ff),

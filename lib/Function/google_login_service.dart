@@ -1,8 +1,12 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
 
 
 class GoogleLoginService {
@@ -41,9 +45,20 @@ class GoogleLoginService {
           userType: "GoogleUser",
         );
 
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-        );
+        if (kIsWeb) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+          );
+        } else if (Platform.isAndroid || Platform.isIOS) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        } else {
+          // Default case, nếu cần
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+          );
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Đăng nhập không thành công.')),
