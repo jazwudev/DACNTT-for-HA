@@ -99,7 +99,7 @@ class MyHomePage extends StatelessWidget {
     double screenWidth = MediaQuery.of(context).size.width;
 
     if (screenWidth > 760) {
-      return const WebHomeTab();
+      return const OnboardingDesktop();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
     } else {

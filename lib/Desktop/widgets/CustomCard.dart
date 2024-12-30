@@ -1,5 +1,3 @@
-// lib/widgets/course_card.dart
-
 import 'package:flutter/material.dart';
 
 class CourseCard extends StatelessWidget {
@@ -18,8 +16,10 @@ class CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(
-        minHeight: 150,
-        maxHeight: 200,
+        minHeight: 250,
+        maxHeight: 250,
+        minWidth: 200,
+        maxWidth: 200,
       ),
       child: Card(
         margin: const EdgeInsets.symmetric(vertical: 10),
@@ -82,14 +82,13 @@ class CourseCard extends StatelessWidget {
                 ),
               ),
 
-              // Hình ảnh bên phải
               Expanded(
                 flex: 1,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
                     courseImage,
-                    fit: BoxFit.cover, // Đảm bảo hình ảnh phù hợp với không gian
+                    fit: BoxFit.contain,
                     height: double.infinity,
                   ),
                 ),
