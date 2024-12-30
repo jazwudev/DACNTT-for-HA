@@ -83,7 +83,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Iconsax.play,
                                 color: Colors.white,
                               )),
@@ -251,7 +251,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                             scrollDirection: Axis.vertical,
                             itemCount: 3,
                             itemBuilder: (context, index) {
-                              return Stack(
+                              return const Stack(
                                 alignment: Alignment.center,
                                 children: [],
                               );
@@ -315,7 +315,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
   }
 
   Widget _buildLargeScreenScrollView() {
-    return SingleChildScrollView();
+    return const SingleChildScrollView();
   }
 
   Widget _buildNavigationBar(BuildContext context) {

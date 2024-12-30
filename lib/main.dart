@@ -3,12 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/log_in_chrome_screen.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {

@@ -4,7 +4,9 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Mobile_Screen/LoginOptionScreen%20.dart';
 import 'package:my_project/pages/setting_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
 import 'package:my_project/Api/ApiService.dart';
@@ -249,16 +251,36 @@ class _ProfilePageState extends State<ProfilePage> {
         _selectedDay!.day == today.day;
 
     final User? user = FirebaseAuth.instance.currentUser;
-    final service_auth.AuthService authService = service_auth.AuthService();
 
-    if (user == null) {
-      return const Center(
-        child: Text(
-          'Bạn chưa đăng nhập!',
-          style: TextStyle(fontSize: 18, color: Colors.red),
-        ),
-      );
-    }
+if (user == null) {
+  return Center(
+    child: ElevatedButton(
+      onPressed: () async {
+        await FirebaseAuth.instance.signOut();
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+
+        await prefs.setBool('isLoggedIn', false);
+        await prefs.remove('userUID');
+
+        // Sử dụng context an toàn sau khi hoàn thành các tác vụ không đồng bộ
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Đăng xuất thành công!')),
+          );
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const LoginOptionScreen(),
+            ),
+          );
+        }
+      },
+      child: const Text('Đăng xuất'),
+    ),
+  );
+}
+
 
     return Scaffold(
         appBar: AppBar(

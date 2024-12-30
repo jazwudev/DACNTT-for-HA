@@ -32,6 +32,11 @@ target 'Runner' do
   use_modular_headers!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  pod 'FBSDKCoreKit'
+  pod 'FBSDKLoginKit'
+  pod 'FBSDKShareKit'
+
   target 'RunnerTests' do
     inherit! :search_paths
   end
@@ -54,4 +59,3 @@ post_install do |installer|
     end
   end
 end
-

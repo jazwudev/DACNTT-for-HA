@@ -59,7 +59,7 @@ class WebHomeTab extends StatelessWidget {
               flex: 1,
               child: Container(
                 color: Colors.black,
-                child: Center(
+                child: const Center(
                   child: Text(
                     'Phần Phải',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -128,7 +128,7 @@ class WebHomeTab extends StatelessWidget {
                         print('Button clicked for $courseTitle');
                       },
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(
+                        side: const BorderSide(
                           color: Color(0xFF1c49ff),
                         ),
                         shape: RoundedRectangleBorder(
@@ -146,7 +146,7 @@ class WebHomeTab extends StatelessWidget {
                 ),
               ),
 
-              Expanded(
+              const Expanded(
                 flex: 1,
                 child: Text(
                   'Pic',

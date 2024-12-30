@@ -13,8 +13,8 @@ class UserService {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3004/api';
     } else if (Platform.isAndroid) {
-      baseUrl = 'http://10.0.2.2:3004/api';
-      // baseUrl = 'http://192.168.1.6:8080/api';
+      // baseUrl = 'http://10.0.2.2:3004/api';
+      baseUrl = 'http://192.168.1.3:3004/api';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api';
       baseUrl = 'http://192.168.1.6:3004/api';
@@ -107,7 +107,8 @@ class UserService {
     required String uid,
     required String displayName,
     required String email,
-    String? photoURL,
+    String? photoURL, 
+    required String userType,
   }) async {
     try {
       final response = await http.post(
@@ -118,6 +119,7 @@ class UserService {
           'displayName': displayName,
           'email': email,
           'photoURL': photoURL,
+          'userType': userType
         }),
       );
 
