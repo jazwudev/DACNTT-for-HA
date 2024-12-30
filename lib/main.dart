@@ -2,6 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/CourseService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
@@ -30,6 +33,9 @@ void main() async {
   bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   ApiService.initialize();
   UserService.initialize();
+  LessonService.initialize();
+  ExerciseService.initialize();
+  CourseService.initialize();
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 

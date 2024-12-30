@@ -1,8 +1,7 @@
-// ignore: file_names
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/pages/Exercises/Speaking/AddSpeakingExercisePage.dart';
 import 'package:my_project/pages/Exercises/Speaking/SpeakingExerciseDetailPage.dart';
 
@@ -18,10 +17,9 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
   String selectedButton = 'Hot';
   Map<int, int> likes = {};
 
-  final ApiService apiService = ApiService();
 
   Future<List<Map<String, dynamic>>> _fetchSpeakingExercises() async {
-    return await apiService.getSpeakingExercises();
+    return await ExerciseService().getSpeakingExercises();
   }
 
   Widget _buildCard(Map<String, dynamic> item, int index) {

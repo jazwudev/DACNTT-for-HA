@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/pages/Exercises/Listening/AddListeningExercisePage.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExerciseDetailPage.dart';
 
@@ -13,7 +13,6 @@ class ListeningExercisesPage extends StatefulWidget {
 class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
   List<Map<String, dynamic>> exercises = [];
   bool isLoading = true;
-  final ApiService apiService = ApiService();
 
   @override
   void initState() {
@@ -28,7 +27,7 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
 
   Future<void> fetchListeningExercises() async {
     try {
-      final data = await apiService.getListeningExercises();
+      final data = await ExerciseService().getListeningExercises();
       if (!mounted) return; // Avoid setState if the widget is not mounted
       setState(() {
         exercises = List<Map<String, dynamic>>.from(data);

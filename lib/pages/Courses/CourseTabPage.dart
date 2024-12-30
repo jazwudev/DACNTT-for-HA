@@ -1,6 +1,11 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/CourseService.dart';
+import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/pages/Courses/AddCourseDialog.dart';
 import 'package:my_project/pages/Courses/CourseDetailPage.dart';
+import 'package:my_project/pages/home_page.dart';
 import 'package:my_project/reusable_card.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -8,13 +13,15 @@ class CourseTabPage extends StatefulWidget {
   const CourseTabPage({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _CourseTabPageState createState() => _CourseTabPageState();
 }
 
 class _CourseTabPageState extends State<CourseTabPage> {
+  late Future<List> courses;
   late Future<List<dynamic>> lessons;
-  late Future<dynamic> courses;
   final _formKey = GlobalKey<FormState>();
+  
   String courseName = '';
   String courseDescription = '';
   String courseLevel = 'Beginner';
@@ -25,31 +32,57 @@ class _CourseTabPageState extends State<CourseTabPage> {
   @override
   void initState() {
     super.initState();
-    courses = ApiService().getCourses();
-    lessons = ApiService().getAllLessons();
+    courses = CourseService().getAllCourses();
+    lessons = LessonService().getAllLessons();
   }
 
-  void _addNewCourse() async {
-    if (_formKey.currentState!.validate()) {
-      Map<String, dynamic> courseData = {
-        'name': courseName,
-        'description': courseDescription,
-        'level': courseLevel,
-        'price': coursePrice,
-        'duration': courseDuration,
-        'lessons': selectedLessons.map((lessonDocId) => {'lessonId': lessonDocId}).toList(),
-      };
+  void _addNewCourse(Map<String, dynamic> courseData) async {
+    try {
+      await CourseService().createCourse(courseData);
+      setState(() {
+        courses = CourseService().getAllCourses();
+      });
 
-      try {
-        var response = await ApiService().addCourse(courseData);
-        setState(() {
-          courses = ApiService().getCourses();
-        });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Course added successfully!')));
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to add course: $e')));
+      if (Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const HomePage(),
+          ),
+        );
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Course added successfully!'))
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to add course: $e'))
+      );
     }
+  }
+
+  void _showAddCourseDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AddCourseDialog(
+        lessons: lessons,
+        formKey: _formKey,
+        onAddCourse: (name, desc, level, price, duration, selectedLessons) {
+          Map<String, dynamic> courseData = {
+            'title': name.isNotEmpty ? name : 'Untitled Course',
+            'description': desc.isNotEmpty ? desc : 'No description provided',
+            'level': level.isNotEmpty ? level : 'Beginner',
+            'price': price.isNotEmpty ? price : 'Free',
+            'duration': duration.isNotEmpty ? duration : '30 days',
+            'lessons': selectedLessons.map((lessonDocId) => {'lessonId': lessonDocId}).toList(),
+          };
+
+          _addNewCourse(courseData);
+        },
+      ),
+    );
   }
 
   @override
@@ -63,46 +96,59 @@ class _CourseTabPageState extends State<CourseTabPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Khoá học đã hoàn thành',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Color(0xff090909),
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Khoá học đã hoàn thành',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Color(0xff090909),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Iconsax.add_circle,
+                      color: Color(0xFF1c49ff),
+                    ),
+                    onPressed: _showAddCourseDialog,
+                    tooltip: 'Add New Course',
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               ReusableCard(
-                        title: 'Trời se lạnh.',
-                        subtitle: "It's chilly.",
-                        iconData: Iconsax.profile_circle,
-                        iconColor: Colors.orange,
-                        iconBgColor: Colors.orange,
-                        onTap: () {},
+                title: 'Trời se lạnh.',
+                subtitle: "It's chilly.",
+                iconData: Iconsax.profile_circle,
+                iconColor: Colors.orange,
+                iconBgColor: Colors.orange,
+                onTap: () {},
               ),
               const SizedBox(height: 20),
               const Padding(
                 padding: EdgeInsets.only(left: 16.0),
-                  child: Text(
-                    'Khoá học mới',
-                    style: TextStyle(
+                child: Text(
+                  'Khoá học mới',
+                  style: TextStyle(
                     fontSize: 18,
                     color: Color(0xff090909),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              FutureBuilder<dynamic>(
+              FutureBuilder<List>(
                 future: courses,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
                     return Center(child: Text('Error: ${snapshot.error}'));
-                  } else if (!snapshot.hasData || snapshot.data.isEmpty) {
+                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                     return const Center(child: Text('No courses available.'));
                   } else {
-                    var courseList = snapshot.data as List;
+                    var courseList = snapshot.data!;
                     return SizedBox(
                       height: MediaQuery.of(context).size.height * 0.5,
                       child: ListView.builder(
@@ -112,8 +158,8 @@ class _CourseTabPageState extends State<CourseTabPage> {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: ReusableCard(
-                              title: course['name'],
-                              subtitle: course['description'],
+                              title: course['name'] ?? 'Untitled Course',
+                              subtitle: course['description'] ?? 'No description provided',
                               iconData: Iconsax.book,
                               iconColor: const Color(0xFF1c49ff),
                               iconBgColor: const Color(0xFF1c49ff),
@@ -132,91 +178,6 @@ class _CourseTabPageState extends State<CourseTabPage> {
                     );
                   }
                 },
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        title: const Text('Add New Course'),
-                        content: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              TextFormField(
-                                decoration: const InputDecoration(labelText: 'Course Name'),
-                                onChanged: (value) => courseName = value,
-                                validator: (value) => value!.isEmpty ? 'Please enter course name' : null,
-                              ),
-                              TextFormField(
-                                decoration: const InputDecoration(labelText: 'Description'),
-                                onChanged: (value) => courseDescription = value,
-                                validator: (value) => value!.isEmpty ? 'Please enter description' : null,
-                              ),
-                              TextFormField(
-                                decoration: const InputDecoration(labelText: 'Course Level'),
-                                onChanged: (value) => courseLevel = value,
-                                validator: (value) => value!.isEmpty ? 'Please enter course level' : null,
-                              ),
-                              TextFormField(
-                                decoration: const InputDecoration(labelText: 'Course Price'),
-                                onChanged: (value) => coursePrice = value,
-                                validator: (value) => value!.isEmpty ? 'Please enter course price' : null,
-                              ),
-                              TextFormField(
-                                decoration: const InputDecoration(labelText: 'Course Duration'),
-                                onChanged: (value) => courseDuration = value,
-                                validator: (value) => value!.isEmpty ? 'Please enter course duration' : null,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text('Select Lessons'),
-                              FutureBuilder<List<dynamic>>(
-                                future: lessons,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
-                                    return const CircularProgressIndicator();
-                                  } else if (snapshot.hasError) {
-                                    return Text('Error: ${snapshot.error}');
-                                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                                    return const Text('No lessons available.');
-                                  } else {
-                                    var lessonList = snapshot.data!;
-                                    return Column(
-                                      children: lessonList.map((lesson) {
-                                        return CheckboxListTile(
-                                          title: Text(lesson['title']),
-                                          value: selectedLessons.contains(lesson['id']),
-                                          onChanged: (bool? value) {
-                                            setState(() {
-                                              if (value == true) {
-                                                selectedLessons.add(lesson['id']);
-                                              } else {
-                                                selectedLessons.remove(lesson['id']);
-                                              }
-                                            });
-                                          },
-                                        );
-                                      }).toList(),
-                                    );
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              ElevatedButton(
-                                onPressed: _addNewCourse,
-                                child: const Text('Add Course'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-                child: const Text('Add New Course'),
               ),
             ],
           ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 
 class AddSpeakingExercisePage extends StatefulWidget {
   const AddSpeakingExercisePage({super.key});
@@ -10,7 +10,6 @@ class AddSpeakingExercisePage extends StatefulWidget {
 }
 
 class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
-  final ApiService _apiService = ApiService();
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _subtitleController = TextEditingController();
@@ -33,7 +32,7 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
         .toList();
 
     try {
-      final result = await _apiService.addSpeakingExercise(title, subtitle, sampleSentences);
+      final result = await ExerciseService().addSpeakingExercise(title, subtitle, sampleSentences);
       // ignore: use_build_context_synchronously
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result)));

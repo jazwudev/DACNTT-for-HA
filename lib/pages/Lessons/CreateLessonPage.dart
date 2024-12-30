@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/LessonService.dart';
 
 class CreateLessonPage extends StatefulWidget {
   const CreateLessonPage({super.key});
@@ -12,8 +12,7 @@ class CreateLessonPage extends StatefulWidget {
 class _CreateLessonPageState extends State<CreateLessonPage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final TextEditingController _additionalInfoController =
-      TextEditingController();
+  final TextEditingController _additionalInfoController = TextEditingController();
 
   final List<Map<String, dynamic>> _exercises = [];
   final List<Map<String, dynamic>> _quizzes = [];
@@ -42,7 +41,6 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
     final String title = _titleController.text.trim();
     final String content = _contentController.text.trim();
     final String additionalInfo = _additionalInfoController.text.trim();
-    final ApiService apiService = ApiService();
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -60,13 +58,12 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
     };
 
     try {
-      final response = await apiService.createLesson(lessonData);
+      final response = await  LessonService().createLesson(lessonData);
       if (response != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Lesson created successfully!')),
         );
 
-        // Clear the form after successful submission
         _titleController.clear();
         _contentController.clear();
         _additionalInfoController.clear();
@@ -300,14 +297,14 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
               onPressed: _submitLesson,
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12), // Bo tròn hơn
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 backgroundColor: const Color(0xFF1c49ff),
                 foregroundColor: const Color(0xFFfefefe),
-                minimumSize: const Size(200, 50), // Đặt kích thước nút
+                minimumSize: const Size(200, 50),
 
                 padding: const EdgeInsets.symmetric(
-                    vertical: 12, horizontal: 24), // Thêm khoảng cách trong nút
+                    vertical: 12, horizontal: 24),
               ),
               child: const Text(
                 'Save Lesson',

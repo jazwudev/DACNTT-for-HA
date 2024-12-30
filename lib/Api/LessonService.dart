@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class LessonApiService {
+class LessonService {
   final Dio _dio = Dio();
   final _storage = const FlutterSecureStorage();
 
@@ -12,25 +12,23 @@ class LessonApiService {
 
   static void initialize() {
     if (kIsWeb) {
-      baseUrl = 'http://localhost:8080/api';
+      baseUrl = 'http://localhost:3002/api/lessons';
     } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:8080/api';
-      baseUrl = 'http://192.168.1.3:3002/api';
+      // baseUrl = 'http://10.0.2.2:3002/api/lessons';
+      baseUrl = 'http://192.168.1.3:3002/api/lessons';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:8080/api';
-      baseUrl = 'http://192.168.1.6:8080/api';
+      // baseUrl = 'http://localhost:3002/api/lessons';
+      baseUrl = 'http://192.168.1.3:3002/api/lessons';
     } else {
       baseUrl =
-          'http://192.168.1.6:8080/api';
+          'http://192.168.1.3:3002/api/lessons';
     }
   }
 
-  // Lấy token từ storage
   Future<String?> _getToken() async {
     return await _storage.read(key: 'auth_token');
   }
 
-  // Cấu hình header cho request
   Future<Map<String, String>> _getHeaders() async {
     final token = await _getToken();
     return {
@@ -39,7 +37,6 @@ class LessonApiService {
     };
   }
 
-  // Lấy danh sách bài học
   Future<List<dynamic>> getAllLessons({
     int page = 1, 
     int limit = 10
@@ -47,7 +44,7 @@ class LessonApiService {
     try {
       final headers = await _getHeaders();
       final response = await _dio.get(
-        '$baseUrl/lessons',
+        '$baseUrl/',
         queryParameters: {
           'page': page,
           'limit': limit
@@ -62,28 +59,28 @@ class LessonApiService {
     }
   }
 
-  // Lấy chi tiết bài học theo ID
-  Future<dynamic> getLessonById(String lessonId) async {
-    try {
-      final headers = await _getHeaders();
-      final response = await _dio.get(
-        '$baseUrl/lessons/$lessonId',
-        options: Options(headers: headers)
-      );
-
+  Future<Map<String, dynamic>?> getLessonById(String lessonId) async {
+  try {
+    var response = await _dio.get('$baseUrl/$lessonId');
+    
+    if (response.statusCode == 200) {
       return response.data;
-    } on DioException catch (e) {
-      _handleError(e);
-      rethrow;
+    } else {
+      return null;
     }
+  } catch (e) {
+    if (kDebugMode) {
+      print("Error fetching lesson: $e");
+    }
+    return null;
   }
+}
 
-  // Tạo bài học mới
   Future<dynamic> createLesson(Map<String, dynamic> lessonData) async {
     try {
       final headers = await _getHeaders();
       final response = await _dio.post(
-        '$baseUrl/lessons',
+        '$baseUrl/',
         data: lessonData,
         options: Options(headers: headers)
       );
@@ -95,12 +92,11 @@ class LessonApiService {
     }
   }
 
-  // Cập nhật bài học
   Future<dynamic> updateLesson(String lessonId, Map<String, dynamic> updates) async {
     try {
       final headers = await _getHeaders();
       final response = await _dio.put(
-        '$baseUrl/lessons/$lessonId',
+        '$baseUrl/$lessonId',
         data: updates,
         options: Options(headers: headers)
       );
@@ -112,12 +108,11 @@ class LessonApiService {
     }
   }
 
-  // Xóa bài học
   Future<dynamic> deleteLesson(String lessonId) async {
     try {
       final headers = await _getHeaders();
       final response = await _dio.delete(
-        '$baseUrl/lessons/$lessonId',
+        '$baseUrl/$lessonId',
         options: Options(headers: headers)
       );
 
@@ -128,12 +123,11 @@ class LessonApiService {
     }
   }
 
-  // Đánh dấu hoàn thành bài học
   Future<dynamic> completeLesson(String lessonId) async {
     try {
       final headers = await _getHeaders();
       final response = await _dio.post(
-        '$baseUrl/lessons/$lessonId/complete',
+        '$baseUrl/$lessonId/complete',
         options: Options(headers: headers)
       );
 
@@ -144,12 +138,11 @@ class LessonApiService {
     }
   }
 
-  // Lấy danh sách bài học đã hoàn thành
   Future<List<dynamic>> getCompletedLessons() async {
     try {
       final headers = await _getHeaders();
       final response = await _dio.get(
-        '$baseUrl/lessons/completed',
+        '$baseUrl/completed',
         options: Options(headers: headers)
       );
 
@@ -160,7 +153,6 @@ class LessonApiService {
     }
   }
 
-  // Xử lý lỗi
   void _handleError(DioException error) {
     String errorMessage = 'Unknown error occurred';
     
@@ -171,7 +163,6 @@ class LessonApiService {
           break;
         case 401:
           errorMessage = 'Unauthorized';
-          // Có thể thực hiện đăng xuất hoặc refresh token
           break;
         case 403:
           errorMessage = 'Forbidden';
@@ -183,47 +174,17 @@ class LessonApiService {
           errorMessage = 'Internal Server Error';
           break;
       }
-      
-      // In ra log hoặc hiển thị thông báo lỗi
-      print('API Error: $errorMessage');
-      print('Error details: ${error.response?.data}');
+
+      if (kDebugMode) {
+        print('API Error: $errorMessage');
+      }
+      if (kDebugMode) {
+        print('Error details: ${error.response?.data}');
+      }
     } else {
-      // Lỗi kết nối
-      print('Network Error: ${error.message}');
-    }
-  }
-}
-
-// Ví dụ sử dụng
-class LessonService {
-  final LessonApiService _apiService = LessonApiService();
-
-  Future<void> fetchLessons() async {
-    try {
-      final lessons = await _apiService.getAllLessons();
-      // Xử lý danh sách bài học
-      print(lessons);
-    } catch (e) {
-      // Xử lý lỗi
-      print('Failed to fetch lessons: $e');
-    }
-  }
-
-  Future<void> createNewLesson() async {
-    try {
-      final newLesson = {
-        'title': 'New Lesson',
-        'content': 'Lesson content here',
-        'exercises': [],
-        'quizzes': []
-      };
-
-      final result = await _apiService.createLesson(newLesson);
-      // Xử lý kết quả tạo bài học
-      print(result);
-    } catch (e) {
-      // Xử lý lỗi
-      print('Failed to create lesson: $e');
+      if (kDebugMode) {
+        print('Network Error: ${error.message}');
+      }
     }
   }
 }

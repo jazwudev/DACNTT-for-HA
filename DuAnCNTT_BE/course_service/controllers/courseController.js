@@ -1,5 +1,4 @@
 const { admin, database } = require('../../services/firebaseService');
-const { v4: uuidv4 } = require('uuid');
 
 class CourseController {
     static async createCourse(req, res) {

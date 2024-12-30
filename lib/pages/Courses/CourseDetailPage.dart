@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
-import 'package:my_project/Api/ApiService.dart';
 
 class CourseDetailPage extends StatelessWidget {
   final Map<String, dynamic> course;
@@ -9,7 +9,6 @@ class CourseDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ApiService apiService = ApiService();
 
     if (course.isEmpty) {
       return Scaffold(
@@ -26,7 +25,7 @@ class CourseDetailPage extends StatelessWidget {
     if (lessons == null || lessons.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(course['name'] ?? 'Unknown Course'),
+          title: Text(course['title'] ?? 'Unknown Course'),
         ),
         body: const Center(
           child: Text('No lessons available'),
@@ -36,7 +35,7 @@ class CourseDetailPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(course['name'] ?? 'Unknown Course'),
+        title: Text(course['title'] ?? 'Unknown Course'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -44,7 +43,7 @@ class CourseDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              course['name'] ?? 'No name available',
+              course['title'] ?? 'No name available',
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -66,7 +65,7 @@ class CourseDetailPage extends StatelessWidget {
                   var lesson = lessons[index];
 
                   return FutureBuilder<Map<String, dynamic>?>(
-                    future: apiService.getLessonById(lesson['lessonId']),
+                    future: LessonService().getLessonById(lesson['lessonId']),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const ListTile(

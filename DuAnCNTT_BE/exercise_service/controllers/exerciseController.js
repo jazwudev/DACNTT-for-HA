@@ -79,7 +79,7 @@ class ExerciseController {
   }
 
   static async addSpeakingExercise(req, res) {
-    const { title, subtitle, sample_sentences } = req.body;
+    const { title, subtitle, sample_sentences, favorite } = req.body;
 
     if (!title || !subtitle || !sample_sentences || sample_sentences.length === 0) {
       return res.status(400).json({ error: 'Missing required fields: title, subtitle, and sample_sentences' });
@@ -90,6 +90,7 @@ class ExerciseController {
         title,
         subtitle,
         sample_sentences,
+        favorite,
       };
 
       const ref = database.ref('speaking_exercises').push();

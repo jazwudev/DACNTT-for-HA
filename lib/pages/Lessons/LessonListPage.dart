@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
 import 'package:my_project/pages/Lessons/CreateLessonPage.dart';
 import 'package:my_project/reusable_card.dart';
@@ -13,7 +13,6 @@ class LessonListPage extends StatefulWidget {
 }
 
 class _LessonListPageState extends State<LessonListPage> {
-  final ApiService apiService = ApiService(); // Khởi tạo instance ApiService
   bool isLoading = true;
   List<Map<String, dynamic>> lessons = [];
 
@@ -29,11 +28,14 @@ class _LessonListPageState extends State<LessonListPage> {
       isLoading = true;
     });
     try {
-      final fetchedLessons =
-          await apiService.getAllLessons(); // Gọi phương thức instance
-      setState(() {
-        lessons = List<Map<String, dynamic>>.from(fetchedLessons);
-      });
+      final fetchedLessons = await LessonService().getAllLessons();
+      if (fetchedLessons is List) {
+        setState(() {
+          lessons = List<Map<String, dynamic>>.from(fetchedLessons);
+        });
+      } else {
+        throw Exception('Invalid data format');
+      }
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching lessons: $error')),
@@ -48,11 +50,11 @@ class _LessonListPageState extends State<LessonListPage> {
   // Xóa bài học
   Future<void> _deleteLesson(String lessonId) async {
     try {
-      await apiService.deleteLesson(lessonId); // Gọi phương thức instance
+      await LessonService().deleteLesson(lessonId);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Lesson deleted successfully')),
       );
-      _fetchLessons(); // Cập nhật danh sách sau khi xóa
+      _fetchLessons();
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error deleting lesson: $error')),
@@ -88,7 +90,7 @@ class _LessonListPageState extends State<LessonListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1c49ff), // Màu xanh dương cho AppBar
+        backgroundColor: const Color(0xFF1c49ff),
         title: const Text('Lessons', style: TextStyle(color: Colors.white)),
       ),
       body: isLoading
@@ -108,26 +110,33 @@ class _LessonListPageState extends State<LessonListPage> {
                       iconColor: const Color(0xFF1c49ff),
                       iconBgColor: const Color(0xFF1c49ff).withOpacity(0.2),
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                LessonDetailPage(lessonData: lesson),
-                          ),
-                        );
+                        if (lesson.containsKey('title') &&
+                            lesson['exercises'] is List) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  LessonDetailPage(lessonData: lesson),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Invalid lesson data')),
+                          );
+                        }
                       },
                     );
                   },
                 ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF1c49ff), // Màu xanh dương cho nút thêm
+        backgroundColor: const Color(0xFF1c49ff),
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const CreateLessonPage()),
           );
           if (createdLesson != null) {
-            _fetchLessons(); // Cập nhật danh sách sau khi tạo
+            _fetchLessons();
           }
         },
         tooltip: 'Create New Lesson',

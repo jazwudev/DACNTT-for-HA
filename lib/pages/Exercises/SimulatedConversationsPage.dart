@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 
 class SimulatedConversationsPage extends StatefulWidget {
-  final ApiService apiService;
 
-  const SimulatedConversationsPage({super.key, required this.apiService});
+  const SimulatedConversationsPage({super.key});
 
   @override
   _SimulatedConversationsPageState createState() => _SimulatedConversationsPageState();
@@ -22,7 +21,7 @@ class _SimulatedConversationsPageState extends State<SimulatedConversationsPage>
 
   Future<void> fetchConversations() async {
     try {
-      final data = await widget.apiService.getSimulatedConversations();
+      final data = await ExerciseService().getSimulatedConversations();
       setState(() {
         conversations = data;
         isLoading = false;

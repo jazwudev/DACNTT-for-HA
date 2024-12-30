@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Mobile_Screen/LoginOptionScreen%20.dart';
 import 'package:my_project/pages/setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:my_project/Services/authService.dart' as service_auth;
 import 'package:my_project/Api/ApiService.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AttendanceModel {
   final String userId;
@@ -52,6 +55,19 @@ class _ProfilePageState extends State<ProfilePage> {
   DateTime? _selectedDay;
   List<String> _checkedInDays = [];
   int _attendanceStreak = 0;
+  String? _userId;
+  bool isLoading = true;
+  Map<String, dynamic>? userData;
+
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleDailyNotification();
+    loadUserInfo();
+  _loadAttendanceData();
+  }
+
 
   final Map<String, List<String>> _events = {
     '2024-12-10': ['Học toán', 'Làm bài tập Flutter'],
@@ -109,7 +125,6 @@ class _ProfilePageState extends State<ProfilePage> {
       print('Không có người dùng đăng nhập');
     }
   }
-
 
   void _calculateAttendanceStreak(List<AttendanceModel> attendances) {
     if (attendances.isEmpty) {
@@ -212,13 +227,6 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _loadAttendanceData();
-    _scheduleDailyNotification();
-  }
-
   void _scheduleDailyNotification() {
     final now = DateTime.now();
     final eightPM = DateTime(now.year, now.month, now.day, 20);
@@ -241,6 +249,78 @@ class _ProfilePageState extends State<ProfilePage> {
       await ApiService().sendNotification(notification);
     });
   }
+  final User? user = FirebaseAuth.instance.currentUser;
+  Map<String, dynamic>? userToMap(User? user) {
+    if (user == null) return null;
+
+    return {
+      'uid': user.uid,
+      'email': user.email,
+      'displayName': user.displayName,
+      'photoURL': user.photoURL,
+      'phoneNumber': user.phoneNumber,
+      'isAnonymous': user.isAnonymous,
+      'providerData': user.providerData.map((e) => {
+        'providerId': e.providerId,
+        'uid': e.uid,
+        'displayName': e.displayName,
+        'email': e.email,
+        'photoURL': e.photoURL,
+      }).toList(),
+    };
+  }
+
+  Future<void> loadUserInfo() async {
+  setState(() {
+    isLoading = true;
+  });
+
+  try {
+    // Thực hiện công việc bất đồng bộ trước
+    Map<String, dynamic>? userInfo;
+    if (user == null) {
+      userInfo = await getUserInfoFromSharedPreferences();
+    } else {
+      userInfo = userToMap(user);
+    }
+
+    // Sau khi công việc bất đồng bộ hoàn thành, cập nhật lại giao diện
+    setState(() {
+      userData = userInfo;
+      isLoading = false;
+    });
+  } catch (e) {
+    print('Error loading user info: $e');
+    setState(() {
+      isLoading = false;
+    });
+  }
+}
+
+
+
+  Future<Map<String, dynamic>?> getUserInfoFromSharedPreferences() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // Kiểm tra trạng thái đăng nhập
+    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+    if (!isLoggedIn) {
+      print(' Người dùng chưa đăng nhập.');
+      return null;
+    }
+
+    // Lấy thông tin người dùng dưới dạng chuỗi JSON
+    String? userInfoJson = prefs.getString('userInfo');
+    if (userInfoJson != null) {
+      // Chuyển đổi chuỗi JSON thành Map
+      Map<String, dynamic> userInfo = jsonDecode(userInfoJson);
+      return userInfo;
+    }
+
+    print(' Không tìm thấy thông tin người dùng.');
+    return null;
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -249,38 +329,6 @@ class _ProfilePageState extends State<ProfilePage> {
         _selectedDay!.year == today.year &&
         _selectedDay!.month == today.month &&
         _selectedDay!.day == today.day;
-
-    final User? user = FirebaseAuth.instance.currentUser;
-
-if (user == null) {
-  return Center(
-    child: ElevatedButton(
-      onPressed: () async {
-        await FirebaseAuth.instance.signOut();
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-
-        await prefs.setBool('isLoggedIn', false);
-        await prefs.remove('userUID');
-
-        // Sử dụng context an toàn sau khi hoàn thành các tác vụ không đồng bộ
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Đăng xuất thành công!')),
-          );
-
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const LoginOptionScreen(),
-            ),
-          );
-        }
-      },
-      child: const Text('Đăng xuất'),
-    ),
-  );
-}
-
 
     return Scaffold(
         appBar: AppBar(
@@ -299,7 +347,10 @@ if (user == null) {
             ),
           ],
         ),
-        body: SizedBox(
+        body:
+        isLoading
+            ? const Center(child: CircularProgressIndicator())
+            :SizedBox(
           child: Container(
             color: Colors.white,
             child: Padding(
@@ -309,10 +360,10 @@ if (user == null) {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       // Phần avatar và thông tin người dùng
-                      if (user.photoURL != null)
+                      if (userData?["photoURL"] != null)
                         CircleAvatar(
                           radius: 30,
-                          backgroundImage: NetworkImage(user.photoURL!),
+                          backgroundImage: NetworkImage(userData?["photoURL"]),
                         )
                       else
                         const CircleAvatar(
@@ -326,7 +377,7 @@ if (user == null) {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            user.displayName ?? 'Không có tên hiển thị',
+                            userData?['displayName'] ?? 'Không có tên hiển thị',
                             style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
@@ -344,7 +395,7 @@ if (user == null) {
 
                       const SizedBox(height: 8),
                       Text(
-                        user.email ?? 'Không có email',
+                        userData?["email"]  ?? 'Không có email',
                         style:
                             const TextStyle(fontSize: 16, color: Colors.grey),
                       ),

@@ -1,5 +1,7 @@
+// ignore: file_names
 import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class ListeningExerciseDetailPage extends StatefulWidget {
@@ -7,6 +9,7 @@ class ListeningExerciseDetailPage extends StatefulWidget {
   const ListeningExerciseDetailPage({required this.exercise, super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _ListeningExerciseDetailPageState createState() => _ListeningExerciseDetailPageState();
 }
 
@@ -20,6 +23,9 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
   void initState() {
     super.initState();
     _audioPlayer = AudioPlayer();
+    if (kDebugMode) {
+      print('Exercise data: ${widget.exercise}');
+    }
   }
 
   @override
@@ -29,10 +35,17 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
   }
 
   void _toggleAudio() async {
+    final audioUrl = widget.exercise['audioUrl']['url'];
+    if (audioUrl is! String) {
+      if (kDebugMode) {
+        print('Error: audioUrl is not a string');
+      }
+      return;
+    }
     if (_isPlaying) {
       await _audioPlayer.pause();
     } else {
-      await _audioPlayer.play(UrlSource(widget.exercise['audioUrl']));
+      await _audioPlayer.play(UrlSource(audioUrl));
     }
     setState(() {
       _isPlaying = !_isPlaying;
@@ -47,13 +60,26 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
 
   @override
   Widget build(BuildContext context) {
-    List<dynamic> questionsList = widget.exercise['questions'] is String
-        ? jsonDecode(widget.exercise['questions'])
-        : widget.exercise['questions'];
+    List<dynamic> questionsList = [];
+    if (widget.exercise['questions'] is String) {
+      try {
+        questionsList = jsonDecode(widget.exercise['questions']);
+      } catch (e) {
+        if (kDebugMode) {
+          print('Error decoding questions: $e');
+        }
+      }
+    } else if (widget.exercise['questions'] is List) {
+      questionsList = widget.exercise['questions'];
+    } else {
+      if (kDebugMode) {
+        print('Error: questions is not a valid format');
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.exercise['title']),
+        title: Text(widget.exercise['title'] ?? 'Listening Exercise'),
         actions: [
           IconButton(
             icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
@@ -83,7 +109,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
                         const SizedBox(height: 12),
                         ...List.generate(
                           question['options'].length,
-                              (optionIndex) => RadioListTile<String>(
+                          (optionIndex) => RadioListTile<String>(
                             title: Text(question['options'][optionIndex]),
                             value: question['options'][optionIndex],
                             groupValue: _userAnswers[questionIndex],
@@ -95,10 +121,10 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
                             selected: true,
                             tileColor: _showResults
                                 ? _getAnswerColor(
-                                question['options'][optionIndex],
-                                question['answer'],
-                                _userAnswers[questionIndex]
-                            )
+                                    question['options'][optionIndex],
+                                    question['answer'],
+                                    _userAnswers[questionIndex],
+                                  )
                                 : null,
                           ),
                         ),
@@ -138,19 +164,19 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
                         Text(
                           'Transcript',
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Theme.of(context).primaryColor,
-                            fontWeight: FontWeight.bold,
-                          ),
+                                color: Theme.of(context).primaryColor,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                       ],
                     ),
                     const Divider(height: 24),
                     Text(
-                      widget.exercise['transcript'],
+                      widget.exercise['transcript'] ?? 'No transcript available',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        height: 1.5,
-                        letterSpacing: 0.3,
-                      ),
+                            height: 1.5,
+                            letterSpacing: 0.3,
+                          ),
                     ),
                   ],
                 ),
