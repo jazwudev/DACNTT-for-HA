@@ -134,11 +134,11 @@ class _SignInFormState extends State<SignInForm> {
           ),
         ),
         const SizedBox(height: 10),
-        const Align(
+        Align(
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: _handleForgotPassword,
-            child: Text(
+            child: const Text(
               'Forgot Password?',
               style: TextStyle(
                 color: Color(0xFF1c49ff),

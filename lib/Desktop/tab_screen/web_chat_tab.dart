@@ -45,26 +45,7 @@ class WebChatTab extends StatelessWidget {
                           right: 32.0,
                           top: 16.0,
                         ),
-                        child: SingleChildScrollView(
-                          child: GridView.builder(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              crossAxisSpacing: 16.0,
-                              mainAxisSpacing: 16.0,
-                            ),
-                            itemCount: 15,
-                            itemBuilder: (context, index) {
-                              return Wordbutton(
-                                title: 'Từ vựng ${index + 1}',
-                                description: 'Mô tả ${index + 1}',
-                                onPressed: () {},
-                              );
-                            },
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                          ),
-                        ),
+                        child: SingleChildScrollView(child: Text('sfadf')),
                       ),
                     ),
                   ],

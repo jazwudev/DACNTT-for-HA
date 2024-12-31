@@ -26,14 +26,14 @@ class Wordbutton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: Color(0xffe5e5e5), width: 2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(4),
           ),
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.symmetric(vertical: 2, horizontal: 6),
         ).copyWith(
           backgroundColor: MaterialStateProperty.resolveWith<Color>(
             (Set<MaterialState> states) {
               if (states.contains(MaterialState.hovered)) {
-                return Colors.white.withOpacity(0.2);
+                return Color(0xFF1c49ff).withOpacity(0.1);
               }
               return Colors.white;
             },
@@ -45,16 +45,18 @@ class Wordbutton extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                  color: Color(0xff4b4b4b),
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold),
+                color: Color(0xff4b4b4b),
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Text(
               description,
               style: TextStyle(
-                  color: Color(0xffafafaf),
-                  fontSize: 8,
-                  fontWeight: FontWeight.bold),
+                color: Color(0xffafafaf),
+                fontSize: 8,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
