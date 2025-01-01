@@ -5,40 +5,41 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
+
 class UserService {
   static late String baseUrl;
   final Dio _dio = Dio();
   final FirebaseAuth _auth = FirebaseAuth.instance;
   static void initialize() {
     if (kIsWeb) {
-      baseUrl = 'http://localhost:3004/api';
+      baseUrl = 'http://localhost:3004/api/users';
     } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3004/api';
-      baseUrl = 'http://192.168.1.3:3004/api';
+      // baseUrl = 'http://10.0.2.2:3004/api/users';
+      baseUrl = 'http://192.168.1.3:3004/api/users';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:8080/api';
-      baseUrl = 'http://192.168.1.6:3004/api';
+      // baseUrl = 'http://localhost:8080/api/users';
+      baseUrl = 'http://192.168.1.6:3004/api/users';
     } else {
       baseUrl =
-          'http://192.168.1.6:3004/api';
+          'http://192.168.1.6:3004/api/users';
     }
   }
-  
+
   Future<Map<String, dynamic>> register(
     String email, 
     String password, 
     String username, 
-    String fullName
+    String displayName
   ) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/users/register'),
+        Uri.parse('$baseUrl/register'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'email': email,
           'password': password,
           'username': username,
-          'fullName': fullName,
+          'displayName': displayName,
         }),
       );
 
@@ -56,7 +57,7 @@ class UserService {
   Future<Map<String, dynamic>> verifyCode(String email, String verificationCode) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/users/verify-email'),
+        Uri.parse('$baseUrl/verify-email'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'email': email,
@@ -87,21 +88,34 @@ class UserService {
       }
     }
   }
+Future<Map<String, dynamic>> login(String email, String password) async {
+  final url = Uri.parse('$baseUrl/login');
 
-  Future<Map<String, dynamic>> login(String email, String password) async {
-    final Uri apiUri = Uri.parse('$baseUrl/users/login');
+  try {
     final response = await http.post(
-      apiUri,
-      body: jsonEncode({'email': email, 'password': password}),
+      url,
       headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'email': email,
+        'password': password,
+      }),
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      final data = json.decode(response.body);
+      if (data['token'] == null) {
+        throw Exception('Login response does not contain token');
+      }
+      return data;
     } else {
-      throw Exception('Login failed: ${response.body}');
+      throw Exception('Login failed: ${json.decode(response.body)['message']}');
     }
+  } catch (error) {
+    rethrow;
   }
+}
+
+
 
   Future<void> saveUserInfo({
     required String uid,
@@ -112,7 +126,7 @@ class UserService {
   }) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/users/saveUserInfo'),
+        Uri.parse('$baseUrl/saveUserInfo'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'uid': uid,
@@ -136,7 +150,7 @@ class UserService {
   Future<Map<String, dynamic>> requestResetPassword(String email) async {
   try {
     final response = await _dio.post(
-      '$baseUrl/users/request-reset-password',
+      '$baseUrl/request-reset-password',
       data: {
         'email': email,
       },
@@ -157,7 +171,7 @@ Future<Map<String, dynamic>> verifyResetPasswordCode({
 }) async {
   try {
     final response = await _dio.post(
-      '$baseUrl/users/verify-reset-code',
+      '$baseUrl/verify-reset-code',
       data: {
         'email': email,
         'resetCode': resetCode,
@@ -180,7 +194,7 @@ Future<Map<String, dynamic>> resetPassword({
 }) async {
   try {
     final response = await _dio.post(
-      '$baseUrl/users/reset-password',
+      '$baseUrl/reset-password',
       data: {
         'userId': userId,
         'newPassword': newPassword,
@@ -214,25 +228,25 @@ Future<Map<String, dynamic>> resetPassword({
     };
   }
    
-  Future<Map<String, dynamic>> getUserProfile(String token) async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/users/profile'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
+Future<Map<String, dynamic>> getUserProfile(String userId) async {
+    final url = Uri.parse('$baseUrl/profile/$userId');
 
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception('Failed to fetch user profile: ${response.body}');
+    try {
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to load user profile');
+      }
+    } catch (error) {
+      rethrow;
     }
   }
 
   Future<Map<String, dynamic>> updateUserProfile(String token, String fullName, String username) async {
     final response = await http.put(
-      Uri.parse('$baseUrl/users/profile'),
+      Uri.parse('$baseUrl/profile'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -252,7 +266,7 @@ Future<Map<String, dynamic>> resetPassword({
 
   Future<Map<String, dynamic>> sendNotification(List<String> userIds, String title, String body, Map<String, dynamic> data) async {
     final response = await http.post(
-      Uri.parse('$baseUrl/users/send-notification'),
+      Uri.parse('$baseUrl/send-notification'),
       headers: {'Content-Type': 'application/json'},
       body: json.encode({
         'userIds': userIds,
@@ -268,4 +282,63 @@ Future<Map<String, dynamic>> resetPassword({
       throw Exception('Failed to send notification: ${response.body}');
     }
   }
+
+  static Future<Map<String, dynamic>> checkIn(String uid) async {
+    final url = Uri.parse('$baseUrl/attendance/check-in');
+    try {
+      final response = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'uid': uid}),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': jsonDecode(response.body),
+        };
+      } else {
+        return {
+          'success': false,
+          'message': jsonDecode(response.body)['message'] ?? 'Điểm danh thất bại.',
+        };
+      }
+    } catch (error) {
+      return {
+        'success': false,
+        'message': 'Không thể kết nối đến server.',
+        'error': error.toString(),
+      };
+    }
+  }
+
+  static Future<Map<String, dynamic>> getAttendanceHistory(String uid) async {
+    final url = Uri.parse('$baseUrl/attendance/history/$uid');
+    try {
+      final response = await http.get(
+        url,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': jsonDecode(response.body),
+        };
+      } else {
+        return {
+          'success': false,
+          'message': jsonDecode(response.body)['message'] ?? 'Không lấy được lịch sử điểm danh.',
+        };
+      }
+    } catch (error) {
+      return {
+        'success': false,
+        'message': 'Không thể kết nối đến server.',
+        'error': error.toString(),
+      };
+    }
+  }
+
+
 }

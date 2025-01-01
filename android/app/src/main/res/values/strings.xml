@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Facebook SDK -->
     <string name="facebook_app_id">1252053459184425</string>
     <string name="facebook_client_token">b6d279b20b4f379b54c5637b26c6ee0c</string>
+    
+    <!-- Google API -->
+    <string name="default_web_client_id">79853946102-f1bbei70h1v27iabjkj95anha05t1a5r.apps.googleusercontent.com</string>
+    <string name="google_client_id">79853946102-6ce43o9toei33kjqnp20f4s2tgppmkm9.apps.googleusercontent.com</string>
+    <string name="google_sign_in_api_key">79853946102-f1bbei70h1v27iabjkj95anha05t1a5r.apps.googleusercontent.com</string>
 </resources>

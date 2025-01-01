@@ -3,7 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/chat_page.dart';
 import 'package:my_project/pages/home_page.dart';
 import 'package:my_project/pages/challenge_page.dart';
-import 'package:my_project/pages/profile_page.dart';
+import 'package:my_project/pages/Profile/profile_page.dart';
 import 'package:my_project/practice_page.dart';
 
 void main() => runApp(const HomeScreen());

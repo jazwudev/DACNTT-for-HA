@@ -29,14 +29,10 @@ class _LessonListPageState extends State<LessonListPage> {
     });
     try {
       final fetchedLessons = await LessonService().getAllLessons();
-      if (fetchedLessons is List) {
-        setState(() {
-          lessons = List<Map<String, dynamic>>.from(fetchedLessons);
-        });
-      } else {
-        throw Exception('Invalid data format');
-      }
-    } catch (error) {
+      setState(() {
+        lessons = List<Map<String, dynamic>>.from(fetchedLessons);
+      });
+        } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching lessons: $error')),
       );

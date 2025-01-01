@@ -1,9 +1,7 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
@@ -11,8 +9,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class GoogleLoginService {
   final BuildContext context;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    scopes: <String>[
+      'email',
+      'https://www.googleapis.com/auth/contacts.readonly',
+    ],
+  );
+
 
   GoogleLoginService(this.context);
 
@@ -21,60 +24,65 @@ class GoogleLoginService {
 
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
       if (googleUser == null) {
-        return; // Login was canceled
+        return;
       }
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
+      String? idToken = googleAuth.idToken;
+      String? accessToken = googleAuth.accessToken;
 
-      final UserCredential userCredential = await _auth.signInWithCredential(credential);
-      final User? firebaseUser = userCredential.user;
+      if (idToken != null && accessToken != null) {
+        await _saveUserInfo(googleUser);
 
-      if (firebaseUser != null) {
-        // Lưu thông tin người dùng vào backend hoặc local storage
-        await UserService().saveUserInfo(
-          uid: firebaseUser.uid,
-          displayName: firebaseUser.displayName ?? '',
-          email: firebaseUser.email ?? '',
-          photoURL: firebaseUser.photoURL,
-          userType: "GoogleUser",
-        );
+        await _saveUserPreferences(googleUser, idToken);
 
-        // Lưu trạng thái đăng nhập trong SharedPreferences
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('isLoggedIn', true); // Set isLoggedIn thành true
-        await prefs.setString('userId', firebaseUser.uid);
-
-        // Điều hướng đến màn hình phù hợp
-        if (kIsWeb) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-          );
-        } else if (Platform.isAndroid || Platform.isIOS) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-          );
-        } else {
-          // Default case, nếu cần
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-          );
-        }
+        _navigateToHomePage();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đăng nhập không thành công.')),
-        );
+        _showError('Không thể lấy thông tin từ Google.');
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi không xác định: ${e.toString()}')),
+      _showError('Lỗi không xác định: ${e.toString()}');
+    }
+  }
+
+  Future<void> _saveUserInfo(GoogleSignInAccount googleUser) async {
+    await UserService().saveUserInfo(
+      uid: googleUser.id,
+      displayName: googleUser.displayName ?? '',
+      email: googleUser.email,
+      photoURL: googleUser.photoUrl,
+      userType: "GoogleUser",
+    );
+  }
+
+  Future<void> _saveUserPreferences(GoogleSignInAccount googleUser, String idToken) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', true);
+    await prefs.setString('userId', googleUser.id);
+    await prefs.setString('token', idToken);
+  }
+
+  void _navigateToHomePage() {
+    if (kIsWeb) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+      );
+    } else if (Platform.isAndroid || Platform.isIOS) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomePageDesktop()),
       );
     }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 }

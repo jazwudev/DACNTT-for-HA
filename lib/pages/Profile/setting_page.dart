@@ -7,7 +7,7 @@ import 'package:my_project/pages/Notifications/NotificationsPage.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../Mobile_Screen/LoginOptionScreen .dart';
+import '../../Mobile_Screen/LoginOptionScreen.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});

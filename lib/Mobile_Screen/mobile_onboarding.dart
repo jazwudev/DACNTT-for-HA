@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Mobile_Screen/LoginOptionScreen%20.dart';
+import 'package:my_project/Mobile_Screen/LoginOptionScreen.dart';
 import 'package:my_project/Mobile_Screen/signup_option_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
 

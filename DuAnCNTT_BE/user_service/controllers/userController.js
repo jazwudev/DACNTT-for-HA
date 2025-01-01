@@ -5,28 +5,28 @@ require('dotenv').config();
 
 class UserController {
     static async getUserProfile(req, res) {
-        const userId = req.user.uid;
+        const { userId } = req.params;
 
         try {
             const userSnapshot = await admin.database()
                 .ref(`users/${userId}`)
                 .once('value');
-
+    
             const user = userSnapshot.val();
             if (!user) {
-                return res.status(404).json({ 
-                    message: 'User not found' 
+                return res.status(404).json({
+                    message: 'User not found',
                 });
             }
 
             const { password, ...safeUserData } = user;
-
+    
             res.status(200).json(safeUserData);
         } catch (error) {
             console.error('Get profile error:', error);
-            res.status(500).json({ 
-                message: 'Failed to fetch user profile', 
-                error: error.message 
+            res.status(500).json({
+                message: 'Failed to fetch user profile',
+                error: error.message,
             });
         }
     }

@@ -8,10 +8,9 @@
     
     <!-- Quyền sử dụng camera -->
     <uses-permission android:name="android.permission.CAMERA"/>
-
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     
-    <!-- Quyền quản lý bộ nhớ ngoài (dành cho Android 11 trở lên nếu cần quyền truy cập toàn bộ bộ nhớ ngoài) -->
+    <!-- Quyền quản lý bộ nhớ ngoài (Android 11 trở lên nếu cần quyền truy cập toàn bộ bộ nhớ ngoài) -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" android:required="false"/>
 
     <application
@@ -20,12 +19,20 @@
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true"
         android:requestLegacyExternalStorage="true"> <!-- Sử dụng legacy storage cho Android 10 trở xuống -->
+        
+        <!-- Cấu hình Facebook SDK -->
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id"/>
         <meta-data
             android:name="com.facebook.sdk.ClientToken"
             android:value="@string/facebook_client_token"/>
+        
+        <!-- Cấu hình Google Sign In -->
+        <meta-data
+            android:name="com.google.android.gms.auth.api.signin.DEPRECATED_API_KEY"
+            android:value="@string/google_sign_in_api_key"/>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,10 +44,9 @@
             android:windowSoftInputMode="adjustResize">
             
             <meta-data
-              android:name="io.flutter.embedding.android.NormalTheme"
-              android:resource="@style/NormalTheme"
-              />
-              
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme"/>
+            
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

@@ -2,6 +2,7 @@ const express = require('express');
 const UserController = require('../controllers/userController');
 const AuthController = require('../controllers/authController');
 const LoginController = require('../controllers/loginController');
+const AttendanceController = require('../controllers/attendanceController');
 const authMiddleware = require('../../middleware/authMiddleware');
 
 const router = express.Router();
@@ -17,13 +18,17 @@ router.post('/forgot-password', AuthController.forgotPassword);
 router.post('/request-reset-password', AuthController.requestResetPassword);
 router.post('/verify-reset-code', AuthController.verifyResetPasswordCode);
 router.post('/reset-password', AuthController.resetPassword);
-router.post('/change-password', authMiddleware, AuthController.changePassword);
+router.post('/change-password', authMiddleware.authenticateJWT, AuthController.changePassword);
 
 // User Controller
-router.get('/profile', authMiddleware, UserController.getUserProfile);
-router.put('/profile', authMiddleware, UserController.updateUserProfile);
+router.get('/profile/:userId', UserController.getUserProfile);
+router.put('/profile', authMiddleware.authenticateJWT, UserController.updateUserProfile);
 router.post('/send-notification', UserController.sendNotification);
-router.post('/logout', authMiddleware, UserController.logout);
+router.post('/logout', authMiddleware.authenticateJWT, UserController.logout);
 router.get('/users', UserController.listUsers);
+
+// Attendance Controller
+router.post('/attendance/check-in', AttendanceController.checkIn);
+router.get('/attendance/history/:uid', AttendanceController.getAttendanceHistory);
 
 module.exports = router;

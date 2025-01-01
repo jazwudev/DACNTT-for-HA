@@ -7,11 +7,12 @@ const transporter = nodemailer.createTransport({
       pass: 'qtnp mtzy ukvq mklr',
     },
 });
+
 const bcrypt = require('bcryptjs');
 class AuthController {
     static async register(req, res) {
-        const { email, password, username, fullName } = req.body;
-    
+        const { email, password, username, displayName } = req.body;
+      
         try {
           const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -20,34 +21,29 @@ class AuthController {
             .orderByChild('email')
             .equalTo(email)
             .once('value');
-    
+      
           if (existingUserSnapshot.exists()) {
             return res.status(400).json({ 
               message: 'Email already exists' 
             });
           }
 
-          const userRecord = await admin.auth().createUser({
-            email: email,
-            password: password,
-            displayName: username
-          });
-
           const verificationCode = Math.floor(100000 + Math.random() * 900000);
 
-          const newUserRef = admin.database().ref('users').child(userRecord.uid);
+          const newUserRef = admin.database().ref('users').push();
+      
           await newUserRef.set({
-            uid: userRecord.uid,
             email: email,
             username: username,
-            fullName: fullName,
+            displayName: displayName,
             password: hashedPassword,
             createdAt: admin.database.ServerValue.TIMESTAMP,
             role: 'user',
             verificationCode: verificationCode,
             isVerified: false,
           });
-
+      
+          // Gửi email xác thực
           const mailOptions = {
             from: process.env.Admin_Email,
             to: email,
@@ -55,12 +51,12 @@ class AuthController {
             text: `Xin chào,\n\nMã xác thực của bạn là: ${verificationCode}\n\nVui lòng nhập mã này để hoàn tất quá trình đăng ký.\n\nCảm ơn!`,
             html: `<p>Xin chào,</p><p>Mã xác thực của bạn là: <strong>${verificationCode}</strong></p><p>Vui lòng nhập mã này để hoàn tất quá trình đăng ký.</p><p>Cảm ơn!</p>`,
           };
-
+      
           await transporter.sendMail(mailOptions);
-    
+      
           res.status(201).json({ 
             message: 'User registered successfully. Please check your email for verification code.',
-            userId: userRecord.uid 
+            userId: newUserId 
           });
         } catch (error) {
           console.error('Registration error:', error);
@@ -70,6 +66,7 @@ class AuthController {
           });
         }
       }
+      
 
       static async verifyEmail(req, res) {
         const { email, verificationCode } = req.body;

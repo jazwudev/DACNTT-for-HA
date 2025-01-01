@@ -1,5 +1,6 @@
 const { admin, database } = require('../../services/firebaseService');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 class LoginController {
     static async login(req, res) {
         const { email, password } = req.body;
@@ -12,27 +13,37 @@ class LoginController {
                 .once('value');
     
             const users = userSnapshot.val();
+
             if (!users) {
                 return res.status(401).json({ message: 'Invalid email or password' });
             }
-    
+
             const userId = Object.keys(users)[0];
             const user = users[userId];
-    
+
             const isMatch = await bcrypt.compare(password, user.password);
             if (!isMatch) {
                 return res.status(401).json({ message: 'Invalid email or password' });
             }
 
-            const customToken = await admin.auth().createCustomToken(userId);
-    
-            res.status(200).json({
-                token: customToken,
-                user: {
+            const token = jwt.sign(
+                {
                     uid: userId,
                     email: user.email,
-                    username: user.username
-                }
+                    username: user.username,
+                    role: user.role,
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: '1h' }
+            );
+
+            res.status(200).json({
+                token: token,
+                uid: userId,
+                email: user.email,
+                username: user.username,
+                role: user.role,
+                isVerified: user.isVerified,
             });
     
         } catch (error) {
@@ -49,7 +60,6 @@ class LoginController {
         }
 
         try {
-            // Lưu thông tin người dùng vào Realtime Database
             await admin.database().ref('users/' + uid).set({
             displayName,
             email,
@@ -62,6 +72,9 @@ class LoginController {
             res.status(500).send('Lỗi khi lưu thông tin người dùng: ' + error.message);
         }
     }
+    
 }
+
+
 
 module.exports = LoginController;

@@ -1,6 +1,5 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
@@ -66,39 +65,37 @@ void emailLoginScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
-                  onPressed: () async {
-              String email = emailController.text.trim();
-              String password = passwordController.text.trim();
+                onPressed: () async {
+                  String email = emailController.text.trim();
+                  String password = passwordController.text.trim();
 
-              if (email.isEmpty || password.isEmpty) {
-                _showDialog(context, 'Vui lòng nhập đầy đủ thông tin');
-                return;
-              }
+                  if (email.isEmpty || password.isEmpty) {
+                    _showDialog(context, 'Vui lòng nhập đầy đủ thông tin');
+                    return;
+                  }
 
-              try {
-                final response = await UserService().login(email, password);
+                  try {
+                    final response = await UserService().login(email, password);
 
-                if (response['token'] != null) {
-                  final String token = response['token'];
-                  await FirebaseAuth.instance.signInWithCustomToken(token);
+                    if (response['token'] != null) {
+                      final String token = response['token'];
 
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                  await prefs.setBool('isLoggedIn', true);
-                  await prefs.setString('userId', response['user']['uid']);
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('isLoggedIn', true);
+                      await prefs.setString('userId', response['uid']);
+                      await prefs.setString('token', token);
 
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const HomeScreen()),
-                  );
-                } else if (response['user'] != null && !response['user']['isVerified']) {
-                  _showDialog(context, 'Tài khoản chưa được xác thực');
-                } else {
-                  _showDialog(context, 'Đăng nhập thất bại');
-                }
-              } catch (error) {
-                _showDialog(context, 'Đăng nhập thất bại: $error');
-              }
-            },
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => const HomeScreen()),
+                      );
+                    } else {
+                      _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
+                    }
+                  } catch (error) {
+                    _showDialog(context, 'Đăng nhập thất bại: $error');
+                  }
+                },
 
                   style: customElevatedButtonStyle,
                   child: const Text(
@@ -113,10 +110,11 @@ void emailLoginScreen(BuildContext context) {
               const SizedBox(height: 15),
               TextButton(
                 onPressed: () {
+                  // Chuyển tới màn hình quên mật khẩu
                   Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(builder: (context) => const ResetPasswordScreen()),
-                        );
+                    context,
+                    MaterialPageRoute(builder: (context) => const ResetPasswordScreen()),
+                  );
                 },
                 child: const Text(
                   'Quên mật khẩu?',
