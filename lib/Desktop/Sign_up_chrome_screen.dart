@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:my_project/Desktop/log_in_chrome_screen.dart';
+import 'package:my_project/Desktop/SignInScreenWeb.dart';
 import 'package:my_project/Desktop/widgets/social_login_button.dart';
 
 import 'SignUpEmail.dart';

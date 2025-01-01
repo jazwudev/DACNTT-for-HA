@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/log_in_chrome_screen.dart';
+import 'package:my_project/Desktop/SignInScreenWeb.dart';
 
 class OnboardingDesktopSmall extends StatefulWidget {
   const OnboardingDesktopSmall({super.key});

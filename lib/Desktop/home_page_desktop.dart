@@ -50,7 +50,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     return Container(
       width: 80,
       color: Colors.white,
-      
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -119,7 +118,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                     width: 2.0,
                   ),
                   borderRadius: BorderRadius.circular(10),
-                  
                 )
               : null,
           child: Row(
