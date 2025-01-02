@@ -22,10 +22,10 @@ class WebChatTab extends StatelessWidget {
                     left: BorderSide(color: Color(0xffe5e5e5), width: 2.0),
                   ),
                 ),
-                child: Column(
+                child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Padding(
+                    Padding(
                       padding:
                           EdgeInsets.only(left: 128.0, top: 32.0, bottom: 16),
                       child: Text(
@@ -40,7 +40,7 @@ class WebChatTab extends StatelessWidget {
                     // Đặt GridView vào một SingleChildScrollView để có thể cuộn
                     Flexible(
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 128.0,
                           right: 32.0,
                           top: 16.0,

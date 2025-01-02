@@ -1,35 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 import 'package:my_project/Desktop/widgets/social_login_button.dart';
+import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Function/facebook_login_service.dart';
 import 'package:my_project/Function/google_login_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'sign_up_chrome_screen.dart';
 import 'home_page_desktop.dart';
 
-class LogInChromeScreen extends StatefulWidget {
-  const LogInChromeScreen({super.key});
+class SignInForm extends StatefulWidget {
+  const SignInForm({super.key});
 
   @override
-  State<LogInChromeScreen> createState() => _LogInChromeScreenState();
+  State<SignInForm> createState() => _SignInFormState();
 }
 
-class _LogInChromeScreenState extends State<LogInChromeScreen> {
+class _SignInFormState extends State<SignInForm> {
   String _currentScreen = 'login';
   bool _obscurePassword = true;
   bool _isLoading = false;
 
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
-  Map<String, dynamic>? _userData;
 
   @override
   void dispose() {
@@ -273,56 +266,23 @@ class _LogInChromeScreenState extends State<LogInChromeScreen> {
   }
 
   void _handleSignIn() async {
-  setState(() {
-    _isLoading = true;
-  });
-
-  String email = emailController.text.trim();
-  String password = passwordController.text.trim();
-
-  if (email.isEmpty || password.isEmpty) {
-    _showDialog(context, 'Vui lòng nhập đầy đủ thông tin');
     setState(() {
-      _isLoading = false;
+      _isLoading = true;
     });
-    return;
+
+    String email = emailController.text.trim();
+    String password = passwordController.text.trim();
+
+    await EmailLoginService().handleSignIn(context, email, password);
   }
-
-  try {
-    final response = await UserService().login(email, password);
-
-    if (response['token'] != null) {
-      final String token = response['token'];
-      await FirebaseAuth.instance.signInWithCustomToken(token);
-
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('isLoggedIn', true);
-      await prefs.setString('userId', response['user']['uid']);
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-      );
-    } else if (response['user'] != null && !response['user']['isVerified']) {
-      _showDialog(context, 'Tài khoản chưa được xác thực');
-    } else {
-      _showDialog(context, 'Đăng nhập thất bại');
-    }
-  } catch (error) {
-    _showDialog(context, 'Đăng nhập thất bại: $error');
-  } finally {
-    setState(() {
-      _isLoading = false;
-    });
-  }
-}
 
 
   void _handleFacebookLogin() async {
     FacebookLoginService(context).handleFacebookLogin();
   }
 
-  void _handleGoogleLogin() async {
+
+  void _handleGoogleLogin() {
     GoogleLoginService(context).handleGoogleLogin();
   }
 }

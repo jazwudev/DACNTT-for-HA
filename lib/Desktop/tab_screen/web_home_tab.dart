@@ -182,7 +182,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                         child: SingleChildScrollView(
                           child: GridView.builder(
                             gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
+                                const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 3,
                               crossAxisSpacing: 16.0,
                               mainAxisSpacing: 20.0,

@@ -6,11 +6,11 @@ class Wordbutton extends StatelessWidget {
   final VoidCallback onPressed;
 
   const Wordbutton({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,16 +24,16 @@ class Wordbutton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Color(0xffe5e5e5), width: 2),
+          side: const BorderSide(color: Color(0xffe5e5e5), width: 2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
           ),
-          padding: EdgeInsets.symmetric(vertical: 2, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 6),
         ).copyWith(
-          backgroundColor: MaterialStateProperty.resolveWith<Color>(
-            (Set<MaterialState> states) {
-              if (states.contains(MaterialState.hovered)) {
-                return Color(0xFF1c49ff).withOpacity(0.1);
+          backgroundColor: WidgetStateProperty.resolveWith<Color>(
+            (Set<WidgetState> states) {
+              if (states.contains(WidgetState.hovered)) {
+                return const Color(0xFF1c49ff).withOpacity(0.1);
               }
               return Colors.white;
             },
@@ -44,7 +44,7 @@ class Wordbutton extends StatelessWidget {
           children: [
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xff4b4b4b),
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -52,7 +52,7 @@ class Wordbutton extends StatelessWidget {
             ),
             Text(
               description,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xffafafaf),
                 fontSize: 8,
                 fontWeight: FontWeight.bold,

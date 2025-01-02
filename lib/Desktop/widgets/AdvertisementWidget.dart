@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 class AdvertisementWidget extends StatefulWidget {
+  const AdvertisementWidget({super.key});
+
   @override
   _AdvertisementWidgetState createState() => _AdvertisementWidgetState();
 }
@@ -25,7 +27,7 @@ class _AdvertisementWidgetState extends State<AdvertisementWidget> {
   }
 
   void _startColorChange() {
-    Timer.periodic(Duration(seconds: 2), (timer) {
+    Timer.periodic(const Duration(seconds: 2), (timer) {
       setState(() {
         _colorIndex = (_colorIndex + 1) % _colors.length;
         _currentColor = _colors[_colorIndex];
@@ -40,9 +42,9 @@ class _AdvertisementWidgetState extends State<AdvertisementWidget> {
       body: Padding(
         padding: const EdgeInsets.all(32.0),
         child: ClipRRect(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           child: AnimatedContainer(
-            duration: Duration(seconds: 1), 
+            duration: const Duration(seconds: 1), 
             color: _currentColor, 
             width: double.infinity,
             height: double.infinity,

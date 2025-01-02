@@ -9,7 +9,7 @@ class WebProfileTab extends StatefulWidget {
 }
 
 class _WebProfileTabState extends State<WebProfileTab> {
-  String _current = 'profile';
+  final String _current = 'profile';
 
   @override
   Widget build(BuildContext context) {
@@ -49,17 +49,17 @@ class _WebProfileTabState extends State<WebProfileTab> {
                                 CircleAvatar(
                                   radius: 50,
                                   backgroundColor: Colors.blueAccent,
-                                  child: const Icon(Icons.person,
+                                  child: Icon(Icons.person,
                                       size: 60, color: Colors.white),
                                 ),
-                                const SizedBox(height: 16),
-                                const Text(
+                                SizedBox(height: 16),
+                                Text(
                                   'Tên người dùng',
                                   style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold),
                                 ),
-                                const Text(
+                                Text(
                                   'email@domain.com',
                                   style: TextStyle(
                                       fontSize: 16, color: Colors.grey),

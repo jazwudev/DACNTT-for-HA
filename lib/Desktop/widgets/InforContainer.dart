@@ -8,7 +8,7 @@ class InforContainer extends StatelessWidget {
   final VoidCallback onButtonPressed;
 
   // Constructor nhận các giá trị cần thiết
-  InforContainer({
+  const InforContainer({super.key, 
     required this.title,
     required this.buttonText,
     required this.imagePath,
@@ -19,11 +19,11 @@ class InforContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Color(0xffe5e5e5),
+          color: const Color(0xffe5e5e5),
           width: 2,
         ),
       ),
@@ -36,7 +36,7 @@ class InforContainer extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(
+                style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Color(0xff4f4f4f)),
@@ -45,7 +45,7 @@ class InforContainer extends StatelessWidget {
                 onPressed: onButtonPressed,
                 child: Text(
                   buttonText,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Color(0xff1c49ff)),
@@ -53,7 +53,7 @@ class InforContainer extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           // Hàng 2
           Row(
             children: [
@@ -62,11 +62,11 @@ class InforContainer extends StatelessWidget {
                 width: 50,
                 height: 50,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   description,
-                  style: TextStyle(fontSize: 12, color: Color(0xff777777)),
+                  style: const TextStyle(fontSize: 12, color: Color(0xff777777)),
                 ),
               ),
             ],

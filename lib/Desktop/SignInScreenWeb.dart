@@ -3,7 +3,7 @@ import 'package:my_project/Desktop/SignInForm.dart';
 import 'package:my_project/Desktop/widgets/AdvertisementWidget.dart';
 
 class LogInChromeScreen extends StatelessWidget {
-  const LogInChromeScreen({Key? key}) : super(key: key);
+  const LogInChromeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

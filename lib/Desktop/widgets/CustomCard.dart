@@ -7,12 +7,12 @@ class CourseCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const CourseCard({
-    Key? key,
+    super.key,
     required this.courseTitle,
     required this.courseDescription,
     required this.courseImage,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

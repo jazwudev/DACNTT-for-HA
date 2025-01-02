@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
@@ -8,7 +9,6 @@ import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
-import 'package:my_project/Desktop/tab_screen/web_home_tab.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,6 +37,14 @@ void main() async {
   LessonService.initialize();
   ExerciseService.initialize();
   CourseService.initialize();
+  if (kIsWeb) {
+    await FacebookAuth.instance.webAndDesktopInitialize(
+      appId: "1252053459184425", // App ID của bạn
+      cookie: true,
+      xfbml: true,
+      version: "v18.0",
+    );
+  }
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 

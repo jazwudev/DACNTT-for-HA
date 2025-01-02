@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -9,80 +9,152 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class GoogleLoginService {
   final BuildContext context;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: <String>[
-      'email',
-      'https://www.googleapis.com/auth/contacts.readonly',
-    ],
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+   final GoogleSignIn _googleSignIn = GoogleSignIn(
+    clientId: '79853946102-f1bbei70h1v27iabjkj95anha05t1a5r.apps.googleusercontent.com',
   );
-
 
   GoogleLoginService(this.context);
 
   Future<void> handleGoogleLogin() async {
-    await _googleSignIn.signOut();
+    try {
+      await _googleSignIn.signOut();
+      if (kIsWeb) {
+        await _handleWebLogin();
+      } else {
+        await _handleMobileLogin();
+      }
+    } catch (e) {
+      _handleLoginError(e);
+    }
+  }
 
+  Future<void> _handleWebLogin() async {
+    try {
+      GoogleAuthProvider googleProvider = GoogleAuthProvider();
+
+      googleProvider.addScope('email');
+      googleProvider.addScope('profile');
+
+      final UserCredential userCredential = await _auth.signInWithPopup(googleProvider);
+
+      await _processFirebaseUser(userCredential.user);
+    } catch (e) {
+      _handleLoginError(e);
+    }
+  }
+
+  Future<void> _handleMobileLogin() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        return;
-      }
+      if (googleUser == null) return;
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
-      String? idToken = googleAuth.idToken;
-      String? accessToken = googleAuth.accessToken;
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
 
-      if (idToken != null && accessToken != null) {
-        await _saveUserInfo(googleUser);
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
 
-        await _saveUserPreferences(googleUser, idToken);
-
-        _navigateToHomePage();
-      } else {
-        _showError('Không thể lấy thông tin từ Google.');
-      }
+      await _processFirebaseUser(userCredential.user);
     } catch (e) {
-      _showError('Lỗi không xác định: ${e.toString()}');
+      _handleLoginError(e);
     }
   }
 
-  Future<void> _saveUserInfo(GoogleSignInAccount googleUser) async {
-    await UserService().saveUserInfo(
-      uid: googleUser.id,
-      displayName: googleUser.displayName ?? '',
-      email: googleUser.email,
-      photoURL: googleUser.photoUrl,
-      userType: "GoogleUser",
-    );
+  Future<void> _processFirebaseUser(User? user) async {
+    if (user == null) {
+      _showError('Đăng nhập không thành công');
+      return;
+    }
+
+    try {
+      await UserService().saveUserInfo(
+        uid: user.uid,
+        displayName: user.displayName ?? '',
+        email: user.email ?? '',
+        photoURL: user.photoURL,
+        userType: "GoogleUser",
+      );
+
+      await _saveLoginPreferences(
+        user.uid,
+        user.email ?? '',
+        user.displayName,
+      );
+
+      _navigateToHomePage();
+    } catch (e) {
+      _handleLoginError(e);
+    }
   }
 
-  Future<void> _saveUserPreferences(GoogleSignInAccount googleUser, String idToken) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', true);
-    await prefs.setString('userId', googleUser.id);
-    await prefs.setString('token', idToken);
+  Future<void> _saveLoginPreferences(String userId, String email, String? userName) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('isLoggedIn', true);
+      await prefs.setString('userId', userId);
+      await prefs.setString('userEmail', email);
+      await prefs.setString('userName', userName ?? '');
+    } catch (e) {
+      print('Lỗi lưu thông tin đăng nhập: $e');
+    }
   }
 
   void _navigateToHomePage() {
-    if (kIsWeb) {
+    try {
+      Widget targetPage = _selectHomePageByPlatform();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+        MaterialPageRoute(builder: (context) => targetPage),
       );
-    } else if (Platform.isAndroid || Platform.isIOS) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-      );
+    } catch (e) {
+      print('Lỗi chuyển trang: $e');
     }
+  }
+
+  Widget _selectHomePageByPlatform() {
+    if (kIsWeb) return const HomePageDesktop();
+    return const HomeScreen();
   }
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+      ),
     );
+  }
+
+  void _handleLoginError(dynamic error) {
+    String errorMessage = 'Lỗi không xác định';
+
+    print('Chi tiết lỗi Google Sign In: $error');
+
+    if (error.toString().contains('network')) {
+      errorMessage = 'Lỗi kết nối mạng';
+    } else if (error.toString().contains('canceled')) {
+      errorMessage = 'Đăng nhập bị hủy';
+    }
+
+    _showError(errorMessage);
+  }
+
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+      await _googleSignIn.signOut();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.remove('isLoggedIn');
+      await prefs.remove('userId');
+      await prefs.remove('userEmail');
+      await prefs.remove('userName');
+    } catch (e) {
+      print('Lỗi đăng xuất: $e');
+    }
   }
 }

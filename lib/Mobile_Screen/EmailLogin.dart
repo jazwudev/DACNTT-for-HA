@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/reuseable_items.dart';
@@ -69,32 +70,7 @@ void emailLoginScreen(BuildContext context) {
                   String email = emailController.text.trim();
                   String password = passwordController.text.trim();
 
-                  if (email.isEmpty || password.isEmpty) {
-                    _showDialog(context, 'Vui lòng nhập đầy đủ thông tin');
-                    return;
-                  }
-
-                  try {
-                    final response = await UserService().login(email, password);
-
-                    if (response['token'] != null) {
-                      final String token = response['token'];
-
-                      SharedPreferences prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('isLoggedIn', true);
-                      await prefs.setString('userId', response['uid']);
-                      await prefs.setString('token', token);
-
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (context) => const HomeScreen()),
-                      );
-                    } else {
-                      _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
-                    }
-                  } catch (error) {
-                    _showDialog(context, 'Đăng nhập thất bại: $error');
-                  }
+                  await EmailLoginService().handleSignIn(context, email, password);
                 },
 
                   style: customElevatedButtonStyle,
