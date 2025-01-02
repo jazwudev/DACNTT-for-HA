@@ -1,7 +1,7 @@
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html; // Thêm import này
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
@@ -19,12 +19,11 @@ class EmailLoginService {
 
       if (response['token'] != null) {
         final String token = response['token'];
-
+        const FlutterSecureStorage secureStorage = FlutterSecureStorage();
         if (kIsWeb) {
-          // Lưu trữ vào localStorage nếu là web
-          html.window.localStorage['isLoggedIn'] = 'true';
-          html.window.localStorage['userId'] = response['uid'];
-          html.window.localStorage['token'] = token;
+          await secureStorage.write(key: 'isLoggedIn', value: 'true');
+          await secureStorage.write(key: 'userId', value: response['uid']);
+          await secureStorage.write(key: 'token', value: token);
 
           // Điều hướng đến giao diện desktop
           Navigator.pushReplacement(

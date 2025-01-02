@@ -1,8 +1,11 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/SignInForm.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
-import 'dart:html' as html;
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -22,8 +25,8 @@ class _WebProfileTabState extends State<WebProfileTab> {
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
-      // Lấy userId từ localStorage
-      String? userId = html.window.localStorage['userId'];
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      String? userId = await secureStorage.read(key: 'userId');
       if (userId == null) {
         throw 'User not found';
       }
@@ -37,6 +40,22 @@ class _WebProfileTabState extends State<WebProfileTab> {
     }
   }
 
+  Future<void> _logout() async {
+    try {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      await secureStorage.delete(key: 'userId');
+      await secureStorage.delete(key: 'isLoggedIn');
+
+      Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => const SignInForm()),
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error logging out: $e');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
@@ -46,7 +65,15 @@ class _WebProfileTabState extends State<WebProfileTab> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Center(
+          return 
+                                  //           ElevatedButton(
+                                  //   onPressed: _logout,
+                                  //   child: const Text('Đăng xuất'),
+                                  //   style: ElevatedButton.styleFrom(
+                                  //     backgroundColor: Colors.red,
+                                  //   ),
+                                  // );
+          Center(
             child: Text(
               'Lỗi khi tải thông tin người dùng: ${snapshot.error}',
               style: const TextStyle(color: Colors.red),
@@ -114,6 +141,15 @@ class _WebProfileTabState extends State<WebProfileTab> {
                                       fontSize: 16,
                                       color: Colors.grey,
                                     ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // Nút đăng xuất
+                                  ElevatedButton(
+                                    onPressed: _logout,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                    ),
+                                    child: const Text('Đăng xuất'),
                                   ),
                                 ],
                               ),
@@ -209,7 +245,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
                       description:
                           'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                       onButtonPressed: () {
-                        print('Button pressed');
+                        if (kDebugMode) {
+                          print('Button pressed');
+                        }
                       },
                     ),
                     const SizedBox(height: 20),
@@ -220,7 +258,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
                       description:
                           'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                       onButtonPressed: () {
-                        print('Button pressed');
+                        if (kDebugMode) {
+                          print('Button pressed');
+                        }
                       },
                     ),
                   ],

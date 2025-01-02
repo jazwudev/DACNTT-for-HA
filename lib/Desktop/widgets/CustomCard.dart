@@ -5,7 +5,7 @@ class CourseCard extends StatelessWidget {
   final String courseDescription;
   final String courseImage;
   final VoidCallback onTap;
-
+  
   const CourseCard({
     super.key,
     required this.courseTitle,

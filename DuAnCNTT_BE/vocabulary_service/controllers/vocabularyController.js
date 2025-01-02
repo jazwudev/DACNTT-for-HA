@@ -1,89 +1,101 @@
 const { admin, database } = require('../../services/firebaseService');
-
+const axios = require('axios');
 class VocabController {
     static async getVocabulary(req, res) {
-        const { topic, level } = req.query;
-
         try {
-            const vocabRef = database.ref('vocabularies');
+            const page = parseInt(req.query.page) || 1;
+            const limit = parseInt(req.query.limit) || 10;
+            const startAt = (page - 1) * limit;
+            const endAt = startAt + limit;
+    
+            const vocabRef = database.ref('words');
             const vocabSnapshot = await vocabRef.once('value');
             const allVocab = vocabSnapshot.val() || {};
-
-            const vocabList = Object.keys(allVocab)
-                .filter(key => {
-                    const vocab = allVocab[key];
-                    return (!topic || vocab.topic === topic) &&
-                           (!level || vocab.level === level);
-                })
-                .map(key => ({
-                    id: key,
-                    ...allVocab[key]
-                }));
-
-            res.status(200).json(vocabList);
-        } catch (error) {
-            res.status(500).json({ 
-                error: 'Failed to fetch vocabularies', 
-                details: error.message 
-            });
-        }
-    }
-
-    static async addVocabulary(req, res) {
-        const { word, topic, level, pronunciation, meaning, examples } = req.body;
-
-        try {
-            const vocabRef = database.ref('vocabularies').push();
-            await vocabRef.set({
-                word,
-                topic,
-                level,
-                pronunciation,
-                meaning,
-                examples,
-                createdAt: admin.database.ServerValue.TIMESTAMP
-            });
-
-            res.status(201).json({ 
-                message: 'Vocabulary added', 
-                id: vocabRef.key 
+    
+            // Get unique categories with pagination
+            const uniqueCategories = Object.keys(allVocab)
+                .map(key => allVocab[key].category)
+                .filter(category => category && category !== 'unknown')
+                .filter((value, index, self) => self.indexOf(value) === index)
+                .slice(startAt, endAt);
+    
+            res.status(200).json({
+                categories: uniqueCategories,
+                hasMore: endAt < uniqueCategories.length
             });
         } catch (error) {
             res.status(500).json({ 
-                error: 'Failed to add vocabulary', 
-                details: error.message 
+                error: 'Failed to fetch categories', 
+                details: error.message,
             });
         }
     }
-
-    static async updateVocabulary(req, res) {
-        const { id } = req.params;
-        const updates = req.body;
-
+    
+    
+    static async getVocabularyByCategory(req, res) {
+        const { category } = req.params;
+        const limit = parseInt(req.query.limit) || 10;
+        const startAfter = req.query.startAfter; 
+    
         try {
-            const vocabRef = database.ref(`vocabularies/${id}`);
-            const vocabSnapshot = await vocabRef.once('value');
-
-            if (!vocabSnapshot.exists()) {
-                return res.status(404).json({ message: 'Vocabulary not found' });
+            const db = admin.database();
+            const vocabRef = db.ref('words');
+    
+            let query = vocabRef
+                .orderByChild('category')
+                .equalTo(category);
+    
+            if (startAfter) {
+                // Fetch the start point first
+                const startPointRef = vocabRef.child(startAfter);
+                const startPointSnapshot = await startPointRef.once('value');
+                
+                if (!startPointSnapshot.exists()) {
+                    return res.status(400).json({ message: 'Invalid startAfter key' });
+                }
+    
+                // Create a query that starts after the last item's category and key
+                query = vocabRef
+                    .orderByChild('category')
+                    .startAfter(
+                        startPointSnapshot.val().category, 
+                        startAfter
+                    )
+                    .limitToFirst(limit);
+            } else {
+                // If no startAfter, just limit the first results
+                query = query.limitToFirst(limit);
             }
-
-            await vocabRef.update({
-                ...updates,
-                updatedAt: admin.database.ServerValue.TIMESTAMP
-            });
-
-            res.status(200).json({ 
-                message: 'Vocabulary updated successfully' 
+    
+            const snapshot = await query.once('value');
+    
+            if (!snapshot.exists()) {
+                return res.status(404).json({ message: 'No vocabulary found for this category' });
+            }
+    
+            // Convert snapshot to array
+            const vocabList = snapshot.val();
+            const vocabArray = Object.keys(vocabList).map(key => ({
+                id: key,
+                ...vocabList[key]
+            }));
+    
+            // Determine the last key for pagination
+            const lastKey = vocabArray.length > 0 
+                ? vocabArray[vocabArray.length - 1].id 
+                : null;
+    
+            res.status(200).json({
+                data: vocabArray,
+                lastKey: lastKey,
             });
         } catch (error) {
-            res.status(500).json({ 
-                error: 'Failed to update vocabulary', 
-                details: error.message 
-            });
+            console.error(error);
+            res.status(500).json({ message: 'Server Error', error: error.message });
         }
     }
-
+    
+      
     static async deleteVocabulary(req, res) {
         const { id } = req.params;
 
@@ -198,6 +210,47 @@ class VocabController {
             });
         }
     }
+
+    static async DictionaryApi(req, res) {
+        try {
+            const word = req.params.word;
+    
+            // Gọi API từ dictionaryapi.dev
+            const response = await axios.get(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+    
+            // Kiểm tra dữ liệu trả về
+            if (!response.data || response.data.length === 0) {
+                throw new Error('No data found');
+            }
+    
+            const wordData = response.data[0];
+    
+            // Xử lý dữ liệu trả về
+            const result = {
+                word: wordData.word || 'N/A',
+                phonetic: wordData.phonetic || 'N/A',
+                meanings: wordData.meanings
+                    ? wordData.meanings.map(meaning => ({
+                        partOfSpeech: meaning.partOfSpeech || 'N/A',
+                        definitions: meaning.definitions
+                            ? meaning.definitions.map(def => def.definition || 'N/A')
+                            : []
+                    }))
+                    : []
+            };
+    
+            res.json(result);
+    
+        } catch (error) {
+            // Kiểm tra lỗi từ phía API hoặc lỗi khác
+            if (error.response && error.response.status === 404) {
+                res.status(404).json({ error: 'Từ không tìm thấy' });
+            } else {
+                res.status(500).json({ error: 'Lỗi máy chủ hoặc API không hoạt động' });
+            }
+        }
+    }
+    
 }
 
 module.exports = VocabController;

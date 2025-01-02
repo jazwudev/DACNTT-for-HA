@@ -2,51 +2,61 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   if (kIsWeb) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-          apiKey: "AIzaSyAfVbWWeKM7gO4Wb3hsHP12RXnsGjNJJq8",
-          authDomain: "finalsoa-fae05.firebaseapp.com",
-          projectId: "finalsoa-fae05",
-          storageBucket: "finalsoa-fae05.appspot.com",
-          messagingSenderId: "79853946102",
-          appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
-          measurementId: "G-5QF5YT3B3R"),
+        apiKey: "AIzaSyAfVbWWeKM7gO4Wb3hsHP12RXnsGjNJJq8",
+        authDomain: "finalsoa-fae05.firebaseapp.com",
+        projectId: "finalsoa-fae05",
+        storageBucket: "finalsoa-fae05.appspot.com",
+        messagingSenderId: "79853946102",
+        appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
+        measurementId: "G-5QF5YT3B3R",
+      ),
     );
   } else {
     await Firebase.initializeApp();
   }
+
   bool isLoggedIn = false;
   SharedPreferences prefs = await SharedPreferences.getInstance();
+  const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+
   if (kIsWeb) {
-    String? isLoggedInStr = html.window.localStorage['isLoggedIn'];
-    isLoggedIn = isLoggedInStr == 'true';
+    try {
+      // Lưu giá trị vào FlutterSecureStorage
+      await secureStorage.write(key: 'isLoggedIn', value: 'true');
+      isLoggedIn = await secureStorage.read(key: 'isLoggedIn') == 'true';
+    } catch (e) {
+      debugPrint("Error accessing secureStorage: $e");
+    }
   } else {
     isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   }
-
-  
-  
 
   ApiService.initialize();
   UserService.initialize();
   LessonService.initialize();
   ExerciseService.initialize();
   CourseService.initialize();
+  VocabService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
       appId: "1252053459184425",
@@ -55,6 +65,7 @@ void main() async {
       version: "v18.0",
     );
   }
+
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 
@@ -64,7 +75,6 @@ class MyApp extends StatefulWidget {
   const MyApp({super.key, required this.isLoggedIn});
 
   @override
-  // ignore: library_private_types_in_public_api
   _MyAppState createState() => _MyAppState();
 }
 
@@ -75,7 +85,6 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     isLoggedIn = widget.isLoggedIn;
-    // requestMultiplePermissions();
   }
 
   @override
@@ -103,12 +112,9 @@ class _MyAppState extends State<MyApp> {
           labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
         ),
       ),
-      // Kiểm tra trạng thái đăng nhập và điều hướng người dùng
-      home: isLoggedIn 
-    ? (kIsWeb 
-        ? const HomePageDesktop() 
-        : const HomeScreen()) 
-    : const MyHomePage(),
+      home: isLoggedIn
+          ? (kIsWeb ? const HomePageDesktop() : const HomeScreen())
+          : const MyHomePage(),
     );
   }
 }
@@ -129,21 +135,3 @@ class MyHomePage extends StatelessWidget {
     }
   }
 }
-
-// Future<void> requestMultiplePermissions() async {
-//   Map<Permission, PermissionStatus> statuses = await [
-//     Permission.camera,
-//     Permission.microphone,
-//     Permission.photos,
-//   ].request();
-
-//   if (statuses[Permission.camera]?.isGranted ?? false) {
-//     print("Camera permission granted");
-//   }
-//   if (statuses[Permission.microphone]?.isGranted ?? false) {
-//     print("Microphone permission granted");
-//   }
-//   if (statuses[Permission.photos]?.isGranted ?? false) {
-//     print("Photos permission granted");
-//   }
-// }

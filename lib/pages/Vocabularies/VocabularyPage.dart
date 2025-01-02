@@ -17,7 +17,7 @@ class _VocabularyPageState extends State<VocabularyPage> {
   void initState() {
     super.initState();
     ApiService.initialize();
-    vocab = ApiService().getVocabulary(); // Lấy danh sách từ vựng từ API
+    // vocab = ApiService().getVocabulary();
   }
 
   Future<void> addVocabulary() async {
@@ -62,12 +62,12 @@ class _VocabularyPageState extends State<VocabularyPage> {
 
       // Gọi API để thêm từ vựng
       for (var vocabData in vocabDataList) {
-        var response = await ApiService().addVocabulary(vocabData);
+        // var response = await ApiService().addVocabulary(vocabData);
 
         // Kiểm tra kết quả trả về
         print("Vocabulary added successfully: ${vocabData['word']}");
         setState(() {
-          vocab = ApiService().getVocabulary(); // Reload danh sách
+          // vocab = ApiService().getVocabulary();
         });
             }
     } catch (e) {

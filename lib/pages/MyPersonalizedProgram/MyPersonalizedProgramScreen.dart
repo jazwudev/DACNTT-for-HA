@@ -27,13 +27,13 @@ class _MyPersonalizedProgramScreenState extends State<MyPersonalizedProgramScree
     try {
       final profile = await apiService.getUserProfile('user123');
       final progress = await apiService.getUserProgress('user123');
-      final vocab = await apiService.getVocabulary();
+      // final vocab = await apiService.getVocabulary();
       final lessonList = await apiService.getAllLessons();
 
       setState(() {
         userProfile = profile;
         userProgress = progress;
-        vocabulary = vocab;
+        // vocabulary = vocab;
         lessons = lessonList;
         isLoading = false;
       });
