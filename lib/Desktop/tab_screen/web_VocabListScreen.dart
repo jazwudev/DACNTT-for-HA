@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/VocabService.dart';
-import 'package:my_project/Desktop/widgets/Wordbutton.dart';
 import 'package:my_project/Desktop/tab_screen/web_VocabDetailScreen.dart';
 
 class VocabListScreen extends StatefulWidget {

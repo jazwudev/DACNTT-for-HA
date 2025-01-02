@@ -41,8 +41,6 @@ void main() async {
 
   if (kIsWeb) {
     try {
-      // Lưu giá trị vào FlutterSecureStorage
-      await secureStorage.write(key: 'isLoggedIn', value: 'true');
       isLoggedIn = await secureStorage.read(key: 'isLoggedIn') == 'true';
     } catch (e) {
       debugPrint("Error accessing secureStorage: $e");
@@ -50,6 +48,7 @@ void main() async {
   } else {
     isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
   }
+
 
   ApiService.initialize();
   UserService.initialize();

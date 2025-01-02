@@ -27,6 +27,7 @@ class EmailLoginService {
 
           // Điều hướng đến giao diện desktop
           Navigator.pushReplacement(
+            // ignore: use_build_context_synchronously
             context,
             MaterialPageRoute(builder: (context) => const HomePageDesktop()),
           );
