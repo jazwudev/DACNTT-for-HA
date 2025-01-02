@@ -47,7 +47,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
       await secureStorage.delete(key: 'isLoggedIn');
 
       Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => const SignInForm()),
+        MaterialPageRoute(builder: (context) => const SignInForm()),
       );
     } catch (e) {
       if (kDebugMode) {
@@ -65,14 +65,13 @@ class _WebProfileTabState extends State<WebProfileTab> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return 
-                                  //           ElevatedButton(
-                                  //   onPressed: _logout,
-                                  //   child: const Text('Đăng xuất'),
-                                  //   style: ElevatedButton.styleFrom(
-                                  //     backgroundColor: Colors.red,
-                                  //   ),
-                                  // );
+          return ElevatedButton(
+            onPressed: _logout,
+            child: const Text('Đăng xuất'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+          );
           Center(
             child: Text(
               'Lỗi khi tải thông tin người dùng: ${snapshot.error}',
@@ -83,7 +82,8 @@ class _WebProfileTabState extends State<WebProfileTab> {
           final userInfo = snapshot.data!;
           return _buildProfileScreen(width, userInfo);
         } else {
-          return const Center(child: Text('Không tìm thấy thông tin người dùng'));
+          return const Center(
+              child: Text('Không tìm thấy thông tin người dùng'));
         }
       },
     );
@@ -129,7 +129,8 @@ class _WebProfileTabState extends State<WebProfileTab> {
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
-                                    userInfo['displayName'] ?? 'Tên không xác định',
+                                    userInfo['displayName'] ??
+                                        'Tên không xác định',
                                     style: const TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,

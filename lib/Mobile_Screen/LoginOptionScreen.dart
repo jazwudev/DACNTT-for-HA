@@ -37,6 +37,7 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
 
   Widget _buildLoginScreen(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),

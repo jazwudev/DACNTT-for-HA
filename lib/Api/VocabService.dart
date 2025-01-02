@@ -13,62 +13,61 @@ class VocabService {
       // baseUrl = 'http://10.0.2.2:3001/api/vocabulary';
       baseUrl = 'http://192.168.1.3:3001/api/vocabulary';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:3001/api/vocabulary';
+      // baseUrl = 'http://localhost:8080/api/users';
+      // baseUrl = 'http://192.168.1.6:3004/api/users';
+      baseUrl = 'http://192.168.1.4:3004/api/users';
+    } else {
       baseUrl = 'http://192.168.1.6:3001/api/vocabulary';
-    } else {
-      baseUrl =
-          'http://192.168.1.6:3001/api/vocabulary';
     }
   }
 
-static Future<Map<String, dynamic>> getVocabularyByCategory(
-    String category, {int limit = 10, String? startAfter}) async {
-  try {
-    // Tạo URL với query parameters
-    String url = '$baseUrl/category/$category?limit=$limit';
-    if (startAfter != null) {
-      url += '&startAfter=$startAfter';
+  static Future<Map<String, dynamic>> getVocabularyByCategory(String category,
+      {int limit = 10, String? startAfter}) async {
+    try {
+      // Tạo URL với query parameters
+      String url = '$baseUrl/category/$category?limit=$limit';
+      if (startAfter != null) {
+        url += '&startAfter=$startAfter';
+      }
+
+      // Gửi GET request
+      final response = await http.get(Uri.parse(url));
+
+      // Kiểm tra nếu phản hồi thành công
+      if (response.statusCode == 200) {
+        // Phân tích dữ liệu JSON
+        final data = json.decode(response.body);
+        return data;
+      } else {
+        // Nếu không thành công, trả về thông báo lỗi
+        print('Error: ${response.statusCode} - ${response.body}');
+        throw Exception(
+            'Failed to load vocabulary. HTTP Status: ${response.statusCode}');
+      }
+    } catch (e) {
+      // In chi tiết lỗi khi có exception
+      print('Error: $e');
+      throw Exception('Error fetching vocabulary data: $e');
     }
-    
-    // Gửi GET request
-    final response = await http.get(Uri.parse(url));
-    
-    // Kiểm tra nếu phản hồi thành công
+  }
+
+  Future<Map<String, dynamic>> getVocabulary(int page, int limit) async {
+    final response =
+        await http.get(Uri.parse('$baseUrl?page=$page&limit=$limit'));
+
     if (response.statusCode == 200) {
-      // Phân tích dữ liệu JSON
-      final data = json.decode(response.body);
-      return data;
+      final Map<String, dynamic> data = json.decode(response.body);
+
+      return {
+        'categories': List<String>.from(data['categories']),
+        'hasMore': data['hasMore']
+      };
     } else {
-      // Nếu không thành công, trả về thông báo lỗi
-      print('Error: ${response.statusCode} - ${response.body}');
-      throw Exception('Failed to load vocabulary. HTTP Status: ${response.statusCode}');
+      throw Exception('Failed to load vocabulary');
     }
-  } catch (e) {
-    // In chi tiết lỗi khi có exception
-    print('Error: $e');
-    throw Exception('Error fetching vocabulary data: $e');
   }
-}
 
-
-
-Future<Map<String, dynamic>> getVocabulary(int page, int limit) async {
-  final response = await http.get(Uri.parse('$baseUrl?page=$page&limit=$limit'));
-  
-  if (response.statusCode == 200) {
-    final Map<String, dynamic> data = json.decode(response.body);
-    
-    return {
-      'categories': List<String>.from(data['categories']),
-      'hasMore': data['hasMore']
-    };
-  } else {
-    throw Exception('Failed to load vocabulary');
-  }
-}
-
-
-static Future<List<Map<String, dynamic>>> fetchWordDetail(String url) async {
+  static Future<List<Map<String, dynamic>>> fetchWordDetail(String url) async {
     final response = await http.get(Uri.parse(url));
 
     if (response.statusCode == 200) {
@@ -79,7 +78,7 @@ static Future<List<Map<String, dynamic>>> fetchWordDetail(String url) async {
     }
   }
 
-   Future<List<Map<String, dynamic>>> getUserVocabulary(String userId) async {
+  Future<List<Map<String, dynamic>>> getUserVocabulary(String userId) async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/vocabulary/$userId'));
 
@@ -154,5 +153,4 @@ static Future<List<Map<String, dynamic>>> fetchWordDetail(String url) async {
         await http.delete(Uri.parse('$baseUrl/vocabulary/$wordId'));
     return response.statusCode == 200;
   }
-
 }
