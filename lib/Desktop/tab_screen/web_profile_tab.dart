@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/SignInForm.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -40,21 +41,22 @@ class _WebProfileTabState extends State<WebProfileTab> {
     }
   }
 
-  Future<void> _logout() async {
-    try {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      await secureStorage.delete(key: 'userId');
-      await secureStorage.delete(key: 'isLoggedIn');
-
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => const SignInForm()),
-      );
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error logging out: $e');
-      }
+Future<void> _logout() async {
+  try {
+    const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+    await secureStorage.delete(key: 'userId');
+    await secureStorage.write(key: 'isLoggedIn', value: 'false');
+    await secureStorage.delete(key: 'token');
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const SignInForm()),
+    );
+  } catch (e) {
+    if (kDebugMode) {
+      print('Error logging out: $e');
     }
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -65,19 +67,20 @@ class _WebProfileTabState extends State<WebProfileTab> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return ElevatedButton(
-            onPressed: _logout,
-            child: const Text('Đăng xuất'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-          );
-          Center(
-            child: Text(
-              'Lỗi khi tải thông tin người dùng: ${snapshot.error}',
-              style: const TextStyle(color: Colors.red),
-            ),
-          );
+          return 
+                                            ElevatedButton(
+                                    onPressed: _logout,
+                                    child: const Text('Đăng xuất'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+          // Center(
+          //   child: Text(
+          //     'Lỗi khi tải thông tin người dùng: ${snapshot.error}',
+          //     style: const TextStyle(color: Colors.red),
+          //   ),
+          // );
         } else if (snapshot.hasData) {
           final userInfo = snapshot.data!;
           return _buildProfileScreen(width, userInfo);

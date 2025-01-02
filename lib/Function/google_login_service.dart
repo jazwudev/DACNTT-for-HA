@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
@@ -91,17 +92,27 @@ class GoogleLoginService {
     }
   }
 
-  Future<void> _saveLoginPreferences(String userId, String email, String? userName) async {
-    try {
+Future<void> _saveLoginPreferences(String userId, String email, String? userName) async {
+  try {
+    if (kIsWeb) {
+      // Sử dụng FlutterSecureStorage cho web
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      await secureStorage.write(key: 'isLoggedIn', value: 'true');
+      await secureStorage.write(key: 'userId', value: userId);
+      await secureStorage.write(key: 'userEmail', value: email);
+      await secureStorage.write(key: 'userName', value: userName ?? '');
+    } else {
+      // Sử dụng SharedPreferences cho các nền tảng khác
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setBool('isLoggedIn', true);
       await prefs.setString('userId', userId);
       await prefs.setString('userEmail', email);
       await prefs.setString('userName', userName ?? '');
-    } catch (e) {
-      print('Lỗi lưu thông tin đăng nhập: $e');
     }
+  } catch (e) {
+    print('Lỗi lưu thông tin đăng nhập: $e');
   }
+}
 
   void _navigateToHomePage() {
     try {
