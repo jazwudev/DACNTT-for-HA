@@ -1,12 +1,9 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/reuseable_items.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void emailLoginScreen(BuildContext context) {
   final TextEditingController emailController = TextEditingController();

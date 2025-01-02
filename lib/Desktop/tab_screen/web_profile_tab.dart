@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
+import 'dart:html' as html;
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -9,15 +12,57 @@ class WebProfileTab extends StatefulWidget {
 }
 
 class _WebProfileTabState extends State<WebProfileTab> {
-  final String _current = 'profile';
+  late Future<Map<String, dynamic>> _userInfo;
+
+  @override
+  void initState() {
+    super.initState();
+    _userInfo = _loadUserInfo();
+  }
+
+  Future<Map<String, dynamic>> _loadUserInfo() async {
+    try {
+      // Lấy userId từ localStorage
+      String? userId = html.window.localStorage['userId'];
+      if (userId == null) {
+        throw 'User not found';
+      }
+      // Gọi API để lấy thông tin user
+      return await UserService().getUserProfile(userId);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading user info: $e');
+      }
+      rethrow;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-    return _buildProfileScreen(width);
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _userInfo,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Lỗi khi tải thông tin người dùng: ${snapshot.error}',
+              style: const TextStyle(color: Colors.red),
+            ),
+          );
+        } else if (snapshot.hasData) {
+          final userInfo = snapshot.data!;
+          return _buildProfileScreen(width, userInfo);
+        } else {
+          return const Center(child: Text('Không tìm thấy thông tin người dùng'));
+        }
+      },
+    );
   }
 
-  Widget _buildProfileScreen(double width) {
+  Widget _buildProfileScreen(double width, Map<String, dynamic> userInfo) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(
@@ -37,93 +82,107 @@ class _WebProfileTabState extends State<WebProfileTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                        child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Avatar và thông tin cá nhân
-                          const Center(
-                            child: Column(
-                              children: [
-                                CircleAvatar(
-                                  radius: 50,
-                                  backgroundColor: Colors.blueAccent,
-                                  child: Icon(Icons.person,
-                                      size: 60, color: Colors.white),
-                                ),
-                                SizedBox(height: 16),
-                                Text(
-                                  'Tên người dùng',
-                                  style: TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  'email@domain.com',
-                                  style: TextStyle(
-                                      fontSize: 16, color: Colors.grey),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Divider(height: 32, thickness: 1),
-
-                          // Thành tích
-                          const Text(
-                            'Thành tích',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: List.generate(
-                              5,
-                              (index) => Column(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Avatar và thông tin cá nhân
+                            Center(
+                              child: Column(
                                 children: [
-                                  Container(
-                                    width: 60,
-                                    height: 60,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.blue.withOpacity(0.1),
+                                  const CircleAvatar(
+                                    radius: 50,
+                                    backgroundColor: Colors.blueAccent,
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 60,
+                                      color: Colors.white,
                                     ),
-                                    child: const Icon(Icons.star,
-                                        color: Colors.blue, size: 30),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text('Hạng ${index + 1}'),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    userInfo['displayName'] ?? 'Tên không xác định',
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    userInfo['email'] ?? 'Email không xác định',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                          const Divider(height: 32, thickness: 1),
+                            const Divider(height: 32, thickness: 1),
 
-                          // Lịch học tập
-                          const Text(
-                            'Lịch học tập',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 16),
-                          Container(
-                            height: 400,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: Center(
-                              child: Text(
-                                'Lịch học sẽ được hiển thị ở đây',
-                                style: TextStyle(color: Colors.grey.shade600),
+                            // Thành tích
+                            const Text(
+                              'Thành tích',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: List.generate(
+                                5,
+                                (index) => Column(
+                                  children: [
+                                    Container(
+                                      width: 60,
+                                      height: 60,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.blue.withOpacity(0.1),
+                                      ),
+                                      child: const Icon(
+                                        Icons.star,
+                                        color: Colors.blue,
+                                        size: 30,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text('Hạng ${index + 1}'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const Divider(height: 32, thickness: 1),
+
+                            // Lịch học tập
+                            const Text(
+                              'Lịch học tập',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Container(
+                              height: 400,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Lịch học sẽ được hiển thị ở đây',
+                                  style: TextStyle(color: Colors.grey.shade600),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    )),
+                    ),
                   ],
                 ),
               ),

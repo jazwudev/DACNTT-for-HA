@@ -1,4 +1,5 @@
-// auth_service.dart
+// ignore: avoid_web_libraries_in_flutter
+import 'dart:html' as html; // Thêm import này
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
@@ -19,22 +20,30 @@ class EmailLoginService {
       if (response['token'] != null) {
         final String token = response['token'];
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('isLoggedIn', true);
-        await prefs.setString('userId', response['uid']);
-        await prefs.setString('token', token);
         if (kIsWeb) {
+          // Lưu trữ vào localStorage nếu là web
+          html.window.localStorage['isLoggedIn'] = 'true';
+          html.window.localStorage['userId'] = response['uid'];
+          html.window.localStorage['token'] = token;
+
+          // Điều hướng đến giao diện desktop
           Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-        );
+            context,
+            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+          );
         } else {
+          // Lưu trữ vào SharedPreferences nếu không phải web
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('isLoggedIn', true);
+          await prefs.setString('userId', response['uid']);
+          await prefs.setString('token', token);
+
+          // Điều hướng đến giao diện mobile
           Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
         }
-        
       } else {
         _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
       }

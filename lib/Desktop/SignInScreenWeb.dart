@@ -16,7 +16,7 @@ class LogInChromeScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (screenWidth > 600)
-              Expanded(
+              const Expanded(
                 child: Center(
                   child: AdvertisementWidget(),
                 ),

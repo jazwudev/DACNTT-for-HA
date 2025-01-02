@@ -56,7 +56,7 @@ class _AdvertisementWidgetState extends State<AdvertisementWidget> {
 }
 
 void main() {
-  runApp(MaterialApp(
+  runApp(const MaterialApp(
     debugShowCheckedModeBanner: false,
     home: AdvertisementWidget(),
   ));

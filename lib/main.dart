@@ -7,12 +7,13 @@ import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'dart:html' as html;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) {
@@ -29,9 +30,18 @@ void main() async {
   } else {
     await Firebase.initializeApp();
   }
-
+  bool isLoggedIn = false;
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+  if (kIsWeb) {
+    String? isLoggedInStr = html.window.localStorage['isLoggedIn'];
+    isLoggedIn = isLoggedInStr == 'true';
+  } else {
+    isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+  }
+
+  
+  
+
   ApiService.initialize();
   UserService.initialize();
   LessonService.initialize();
@@ -39,7 +49,7 @@ void main() async {
   CourseService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
-      appId: "1252053459184425", // App ID của bạn
+      appId: "1252053459184425",
       cookie: true,
       xfbml: true,
       version: "v18.0",
@@ -94,7 +104,11 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       // Kiểm tra trạng thái đăng nhập và điều hướng người dùng
-      home: isLoggedIn ? const HomeScreen() : const MyHomePage(),
+      home: isLoggedIn 
+    ? (kIsWeb 
+        ? const HomePageDesktop() 
+        : const HomeScreen()) 
+    : const MyHomePage(),
     );
   }
 }

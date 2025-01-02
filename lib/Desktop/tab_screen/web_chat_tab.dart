@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
-import 'package:my_project/Desktop/widgets/WordButton.dart';
 
 class WebChatTab extends StatelessWidget {
   const WebChatTab({super.key});
