@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/CourseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
-import 'package:my_project/Desktop/widgets/InforContainer.dart';
-import 'package:my_project/Desktop/widgets/CustomCard.dart';
-import 'package:my_project/Desktop/widgets/loading_overlay.dart';
+import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 
 class WebHomeTab extends StatefulWidget {
@@ -21,12 +22,14 @@ class _WebHomeTabState extends State<WebHomeTab> {
   int _currentPage = 1;
   int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
+  late Future<List<dynamic>> courses;
+  Map<String, dynamic>? _selectedCourse;
 
   @override
   void initState() {
     super.initState();
     _fetchCategories();
-
+    courses = CourseService().getAllCourses();
     _scrollController.addListener(() {
       if (_scrollController.position.pixels ==
           _scrollController.position.maxScrollExtent) {
@@ -79,14 +82,43 @@ class _WebHomeTabState extends State<WebHomeTab> {
     final formWidth = MediaQuery.of(context).size.width * 0.6;
     switch (_current) {
       case 'topic':
-        currentScreen = _buildTopicScreen();
+        currentScreen = TopicScreen(
+          categories: _categories,
+          isLoading: _isLoading,
+          hasMore: _hasMore,
+          scrollController: _scrollController,
+          onCategoryTap: (index) {
+            setState(() {
+              _current = 'vocab';
+              _selectedCategoryIndex = index;
+            });
+          },
+        );
         break;
       case 'course':
-        currentScreen = _buildCourseScreen();
+        currentScreen = CourseScreen(
+          courses: courses,
+          onCourseTap: (course) {
+            setState(() {
+              _selectedCourse = course;
+              _current = 'courseDetail';
+            });
+          },
+        );
+        break;
+      case 'courseDetail':
+        currentScreen = CourseDetailScreen(
+          course: _selectedCourse!,
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+              _selectedCourse = null;
+            });
+          },
+        );
         break;
       case 'vocab':
-        if (_selectedCategoryIndex != null &&
-            _selectedCategoryIndex! < _categories.length) {
+        if (_selectedCategoryIndex != null && _selectedCategoryIndex! < _categories.length) {
           currentScreen = VocabListScreen(
             formWidth: formWidth,
             category: _categories[_selectedCategoryIndex!],
@@ -110,212 +142,10 @@ class _WebHomeTabState extends State<WebHomeTab> {
     );
   }
 
-  @override
   Widget _buildHomeScreen() {
     return HomeScreen(
       onTopicPressed: () => setState(() => _current = 'topic'),
       onCoursePressed: () => setState(() => _current = 'course'),
-    );
-  }
-
-  Widget _buildTopicScreen() {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(0),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Danh sách chủ đề',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xffafafaf),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: _categories.isEmpty && !_isLoading
-                          ? const Center(
-                              child: Text('Không có dữ liệu',
-                                  style: TextStyle(color: Colors.grey)),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              itemCount: _categories.length +
-                                  ((_hasMore && _isLoading) ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index < _categories.length) {
-                                  final category = _categories[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: CourseCard(
-                                      courseTitle: category,
-                                      courseDescription:
-                                          'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
-                                      onTap: () {
-                                        setState(() => _current = 'vocab');
-                                        _selectedCategoryIndex = index;
-                                      },
-                                    ),
-                                  );
-                                } else {
-                                  return const Center(
-                                      child: CircularProgressIndicator());
-                                }
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                    const SizedBox(height: 20),
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCourseScreen() {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(0.0),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Text(
-                        'Danh sách khóa học',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xffafafaf),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: _categories.isEmpty && !_isLoading
-                          ? const Center(
-                              child: Text('Không có dữ liệu',
-                                  style: TextStyle(color: Colors.grey)),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              itemCount: _categories.length +
-                                  ((_hasMore && _isLoading) ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index < _categories.length) {
-                                  final category = _categories[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.all(32),
-                                    child: CourseCard(
-                                      courseTitle: category,
-                                      courseDescription:
-                                          'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
-                                      onTap: () {
-                                        setState(() => _current = 'vocab');
-                                        _selectedCategoryIndex = index;
-                                      },
-                                    ),
-                                  );
-                                } else {
-                                  return const Center(
-                                    child: LoadingOverlay(isLoading: true),
-                                  );
-                                }
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-                child: Column(
-                  children: [
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                    const SizedBox(height: 20),
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

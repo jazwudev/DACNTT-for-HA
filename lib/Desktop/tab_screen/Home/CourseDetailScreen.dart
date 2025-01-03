@@ -140,7 +140,7 @@ class CourseDetailScreen extends StatelessWidget {
           );
         } else if (snapshot.hasError) {
           return Card(
-            margin: EdgeInsets.symmetric(vertical: 8.0),
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
             child: ListTile(
               title: Text('Error: ${snapshot.error}'),
             ),

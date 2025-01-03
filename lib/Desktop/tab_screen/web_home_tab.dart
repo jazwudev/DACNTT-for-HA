@@ -120,17 +120,17 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             });
                           },
                           style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Color(0xFF1c49ff)),
+                            side: const BorderSide(color: Color(0xFF1c49ff)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
                             overlayColor:
-                                Color(0xFF1c49ff), // Màu nền khi hover
+                                const Color(0xFF1c49ff), // Màu nền khi hover
                             foregroundColor: Colors.black, // Màu chữ mặc định
                           ).copyWith(
                             // Thay đổi màu chữ khi hover
                             overlayColor:
-                                MaterialStateProperty.all(Colors.transparent),
+                                WidgetStateProperty.all(Colors.transparent),
                           ),
                           child: const Text(
                             'Topic',
@@ -142,7 +142,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                           ),
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 20,
                       ),
                       SizedBox(
@@ -155,17 +155,17 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             });
                           },
                           style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Color(0xFF1c49ff)),
+                            side: const BorderSide(color: Color(0xFF1c49ff)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
                             overlayColor:
-                                Color(0xFF1c49ff), // Màu nền khi hover
+                                const Color(0xFF1c49ff), // Màu nền khi hover
                             foregroundColor: Colors.black, // Màu chữ mặc định
                           ).copyWith(
                             // Thay đổi màu chữ khi hover
                             overlayColor:
-                                MaterialStateProperty.all(Colors.transparent),
+                                WidgetStateProperty.all(Colors.transparent),
                           ),
                           child: const Text(
                             'Course',
@@ -260,7 +260,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                 if (index < _categories.length) {
                                   final category = _categories[index];
                                   return Padding(
-                                    padding: EdgeInsets.all(32),
+                                    padding: const EdgeInsets.all(32),
                                     child: CourseCard(
                                       courseTitle: category,
                                       courseDescription:
@@ -359,7 +359,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                 if (index < _categories.length) {
                                   final category = _categories[index];
                                   return Padding(
-                                    padding: EdgeInsets.all(32),
+                                    padding: const EdgeInsets.all(32),
                                     child: CourseCard(
                                       courseTitle: category,
                                       courseDescription:

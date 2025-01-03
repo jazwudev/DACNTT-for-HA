@@ -1,4 +1,3 @@
-// home_screen.dart
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
@@ -7,10 +6,10 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onCoursePressed;
 
   const HomeScreen({
-    Key? key,
+    super.key,
     required this.onTopicPressed,
     required this.onCoursePressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
