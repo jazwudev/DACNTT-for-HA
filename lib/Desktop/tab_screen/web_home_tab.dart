@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Desktop/tab_screen/VocabListScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/loading_overlay.dart';
+import 'package:my_project/Function/VocabFetch.dart';
 
 class WebHomeTab extends StatefulWidget {
   const WebHomeTab({super.key});
@@ -37,15 +37,13 @@ class _WebHomeTabState extends State<WebHomeTab> {
   Future<void> _fetchCategories() async {
     setState(() => _isLoading = true);
     try {
-      final result = await VocabService().getVocabulary(_currentPage, 10);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories = result['categories'];
         _hasMore = result['hasMore'];
         _currentPage++;
       });
-    } catch (error) {
-      setState(() => _isLoading = false);
-      _showErrorSnackBar('Error loading categories: $error');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -56,23 +54,20 @@ class _WebHomeTabState extends State<WebHomeTab> {
 
     setState(() => _isLoading = true);
     try {
-      final result = await VocabService().getVocabulary(_currentPage, 10);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories.addAll(result['categories']);
         _hasMore = result['hasMore'];
         _currentPage++;
       });
-    } catch (error) {
-      _showErrorSnackBar('Error loading more categories: $error');
     } finally {
       setState(() => _isLoading = false);
     }
   }
 
   void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    CategoryHelper.showErrorSnackBar(context, message);
   }
 
   @override
@@ -97,126 +92,129 @@ class _WebHomeTabState extends State<WebHomeTab> {
   }
 
   @override
-Widget _buildHomeScreen() {
-  return Scaffold(
-    backgroundColor: Colors.white,
-    body: Padding(
-      padding: const EdgeInsets.all(0.0),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+  Widget _buildHomeScreen() {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: const EdgeInsets.all(0.0),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.4,
+                        height: MediaQuery.of(context).size.height * 0.2,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _current = 'topic';
+                            });
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Color(0xFF1c49ff)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            overlayColor:
+                                Color(0xFF1c49ff), // Màu nền khi hover
+                            foregroundColor: Colors.black, // Màu chữ mặc định
+                          ).copyWith(
+                            // Thay đổi màu chữ khi hover
+                            overlayColor:
+                                MaterialStateProperty.all(Colors.transparent),
+                          ),
+                          child: const Text(
+                            'Topic',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 20,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.4,
+                        height: MediaQuery.of(context).size.height * 0.2,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _current = 'course';
+                            });
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Color(0xFF1c49ff)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            overlayColor:
+                                Color(0xFF1c49ff), // Màu nền khi hover
+                            foregroundColor: Colors.black, // Màu chữ mặc định
+                          ).copyWith(
+                            // Thay đổi màu chữ khi hover
+                            overlayColor:
+                                MaterialStateProperty.all(Colors.transparent),
+                          ),
+                          child: const Text(
+                            'Course',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+            ),
+            Expanded(
+              flex: 1,
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.4,
-                      height: MediaQuery.of(context).size.height * 0.2,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          setState(() {
-                            _current = 'topic';
-                          });
-                        },
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Color(0xFF1c49ff)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          overlayColor: Color(0xFF1c49ff), // Màu nền khi hover
-                          foregroundColor: Colors.black, // Màu chữ mặc định
-                        ).copyWith(
-                          // Thay đổi màu chữ khi hover
-                          overlayColor: MaterialStateProperty.all(Colors.transparent),
-                        ),
-                        child: const Text(
-                          'Topic',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
+                    InforContainer(
+                      title: 'Title',
+                      buttonText: 'Xem thêm',
+                      imagePath: 'assets/images/cardcourseimage/CC001.png',
+                      description:
+                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                      onButtonPressed: () {},
                     ),
-                    SizedBox(
-                      height: 20,
-                    ),
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.4,
-                      height: MediaQuery.of(context).size.height * 0.2,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          setState(() {
-                            _current = 'course';
-                          });
-                        },
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Color(0xFF1c49ff)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          overlayColor: Color(0xFF1c49ff), // Màu nền khi hover
-                          foregroundColor: Colors.black, // Màu chữ mặc định
-                        ).copyWith(
-                          // Thay đổi màu chữ khi hover
-                          overlayColor: MaterialStateProperty.all(Colors.transparent),
-                        ),
-                        child: const Text(
-                          'Course',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: 20),
+                    InforContainer(
+                      title: 'Title',
+                      buttonText: 'Xem thêm',
+                      imagePath: 'assets/images/cardcourseimage/CC001.png',
+                      description:
+                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                      onButtonPressed: () {},
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-              child: Column(
-                children: [
-                  InforContainer(
-                    title: 'Title',
-                    buttonText: 'Xem thêm',
-                    imagePath: 'assets/images/cardcourseimage/CC001.png',
-                    description:
-                        'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                    onButtonPressed: () {},
-                  ),
-                  const SizedBox(height: 20),
-                  InforContainer(
-                    title: 'Title',
-                    buttonText: 'Xem thêm',
-                    imagePath: 'assets/images/cardcourseimage/CC001.png',
-                    description:
-                        'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                    onButtonPressed: () {},
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   Widget _buildTopicScreen() {
     return Scaffold(
@@ -236,13 +234,17 @@ Widget _buildHomeScreen() {
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(32),
-                      child: Text(
-                        'Danh sách khóa học',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xffafafaf),
-                        ),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Danh sách chủ đề',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xffafafaf),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Expanded(
