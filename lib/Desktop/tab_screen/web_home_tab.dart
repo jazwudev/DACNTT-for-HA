@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Desktop/tab_screen/VocabListScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
+import 'package:my_project/Function/VocabFetch.dart';
 
 class WebHomeTab extends StatefulWidget {
   const WebHomeTab({super.key});
@@ -35,15 +35,12 @@ class _WebHomeTabState extends State<WebHomeTab> {
   Future<void> _fetchCategories() async {
     setState(() => _isLoading = true);
     try {
-      final result = await VocabService().getVocabulary(_currentPage, 10);
+      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories = result['categories'];
         _hasMore = result['hasMore'];
         _currentPage++;
       });
-    } catch (error) {
-      setState(() => _isLoading = false);
-      _showErrorSnackBar('Error loading categories: $error');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -54,27 +51,23 @@ class _WebHomeTabState extends State<WebHomeTab> {
 
     setState(() => _isLoading = true);
     try {
-      final result = await VocabService().getVocabulary(_currentPage, 10);
+      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories.addAll(result['categories']);
         _hasMore = result['hasMore'];
         _currentPage++;
       });
-    } catch (error) {
-      _showErrorSnackBar('Error loading more categories: $error');
     } finally {
       setState(() => _isLoading = false);
     }
   }
 
   void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    CategoryHelper.showErrorSnackBar(context, message);
   }
 
-@override
-Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final formWidth = MediaQuery.of(context).size.width * 0.6;
     return Scaffold(
       body: _current == 'home'
@@ -90,11 +83,9 @@ Widget build(BuildContext context) {
                     });
                   }
                 )
-              : _buildHomeScreen(), // Fallback nếu có lỗi
+              : _buildHomeScreen(),
     );
-}
-
-
+  }
 
   Widget _buildHomeScreen() {
     return Scaffold(

@@ -15,14 +15,14 @@ class LessonService {
       baseUrl = 'http://localhost:3002/api/lessons';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3002/api/lessons';
-      baseUrl = 'http://192.168.1.3:3002/api/lessons';
+      baseUrl = 'http://192.168.1.12:3002/api/lessons';
     } else if (Platform.isIOS) {
     // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://192.168.1.4:3004/api/users';
+      baseUrl = 'http://192.168.1.4:3002/api/users';
     } else {
       baseUrl =
-          'http://192.168.1.3:3002/api/lessons';
+          'http://192.168.1.12:3002/api/lessons';
     }
   }
 

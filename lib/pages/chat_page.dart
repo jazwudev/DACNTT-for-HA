@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
-import 'package:my_project/pages/topics_page.dart';
+import 'package:my_project/pages/Vocabularies/topics_page.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
