@@ -178,7 +178,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                   );
                                 } else {
                                   return const Center(
-                                      child: LoadingOverlay(isLoading: true));
+                                      child: CircularProgressIndicator());
                                 }
                               },
                             ),
@@ -260,16 +260,14 @@ class _WebHomeTabState extends State<WebHomeTab> {
                               itemBuilder: (context, index) {
                                 if (index < _categories.length) {
                                   final category = _categories[index];
-                                  final courseImage =
-                                      _getImageForCategory(category);
-
                                   return Padding(
                                     padding: const EdgeInsets.all(32),
                                     child: CourseCard(
                                       courseTitle: category,
                                       courseDescription:
                                           'Learn web development with modern technologies.',
-                                      courseImage: courseImage,
+                                      courseImage:
+                                          'assets/images/CardCourseImage/CC001.png',
                                       onTap: () {
                                         setState(() => _current = 'vocab');
                                         _selectedCategoryIndex = index;
@@ -306,7 +304,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                     InforContainer(
                       title: 'Title',
                       buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC002.png',
+                      imagePath: 'assets/images/cardcourseimage/CC001.png',
                       description:
                           'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                       onButtonPressed: () {},
@@ -319,17 +317,5 @@ class _WebHomeTabState extends State<WebHomeTab> {
         ),
       ),
     );
-  }
-
-  /// Returns an image path based on the category name.
-  String _getImageForCategory(String category) {
-    final imageMap = {
-      'Web Development': 'assets/images/CardCourseImage/CC001.png',
-      'Data Science': 'assets/images/CardCourseImage/CC002.png',
-      'Machine Learning': 'assets/images/CardCourseImage/CC003.png',
-      'Mobile Development': 'assets/images/CardCourseImage/CC004.png',
-    };
-
-    return imageMap[category] ?? 'assets/images/CardCourseImage/default.png';
   }
 }
