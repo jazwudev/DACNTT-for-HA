@@ -158,7 +158,7 @@ class _CourseTabPageState extends State<CourseTabPage> {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: ReusableCard(
-                              title: course['name'] ?? 'Untitled Course',
+                              title: course['title'] ?? 'Untitled Course',
                               subtitle: course['description'] ?? 'No description provided',
                               iconData: Iconsax.book,
                               iconColor: const Color(0xFF1c49ff),
