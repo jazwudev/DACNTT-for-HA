@@ -221,115 +221,115 @@ class _WebHomeTabState extends State<WebHomeTab> {
   }
 
   Widget _buildCourseScreen() {
-  return Scaffold(
-    backgroundColor: Colors.white,
-    body: Padding(
-      padding: const EdgeInsets.all(0.0),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Text(
-                      'Danh sách khóa học',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xffafafaf),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: const EdgeInsets.all(0.0),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Text(
+                        'Danh sách khóa học',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xffafafaf),
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: _categories.isEmpty && !_isLoading
-                        ? const Center(
-                            child: Text('Không có dữ liệu',
-                                style: TextStyle(color: Colors.grey)),
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            itemCount: _categories.length +
-                                ((_hasMore && _isLoading) ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index < _categories.length) {
-                                final category = _categories[index];
-                                final courseImage = _getImageForCategory(category);
+                    Expanded(
+                      child: _categories.isEmpty && !_isLoading
+                          ? const Center(
+                              child: Text('Không có dữ liệu',
+                                  style: TextStyle(color: Colors.grey)),
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              itemCount: _categories.length +
+                                  ((_hasMore && _isLoading) ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index < _categories.length) {
+                                  final category = _categories[index];
+                                  final courseImage =
+                                      _getImageForCategory(category);
 
-                                return Padding(
-                                  padding: const EdgeInsets.all(32),
-                                  child: CourseCard(
-                                    courseTitle: category,
-                                    courseDescription:
-                                        'Learn web development with modern technologies.',
-                                    courseImage: courseImage,
-                                    onTap: () {
-                                      setState(() => _current = 'vocab');
-                                      _selectedCategoryIndex = index;
-                                    },
-                                  ),
-                                );
-                              } else {
-                                return const Center(
-                                  child: LoadingOverlay(isLoading: true),
-                                );
-                              }
-                            },
-                          ),
-                  ),
-                ],
+                                  return Padding(
+                                    padding: const EdgeInsets.all(32),
+                                    child: CourseCard(
+                                      courseTitle: category,
+                                      courseDescription:
+                                          'Learn web development with modern technologies.',
+                                      courseImage: courseImage,
+                                      onTap: () {
+                                        setState(() => _current = 'vocab');
+                                        _selectedCategoryIndex = index;
+                                      },
+                                    ),
+                                  );
+                                } else {
+                                  return const Center(
+                                    child: LoadingOverlay(isLoading: true),
+                                  );
+                                }
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-              child: Column(
-                children: [
-                  InforContainer(
-                    title: 'Title',
-                    buttonText: 'Xem thêm',
-                    imagePath: 'assets/images/cardcourseimage/CC001.png',
-                    description:
-                        'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                    onButtonPressed: () {},
-                  ),
-                  const SizedBox(height: 20),
-                  InforContainer(
-                    title: 'Title',
-                    buttonText: 'Xem thêm',
-                    imagePath: 'assets/images/cardcourseimage/CC002.png',
-                    description:
-                        'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                    onButtonPressed: () {},
-                  ),
-                ],
+            Expanded(
+              flex: 1,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+                child: Column(
+                  children: [
+                    InforContainer(
+                      title: 'Title',
+                      buttonText: 'Xem thêm',
+                      imagePath: 'assets/images/cardcourseimage/CC001.png',
+                      description:
+                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                      onButtonPressed: () {},
+                    ),
+                    const SizedBox(height: 20),
+                    InforContainer(
+                      title: 'Title',
+                      buttonText: 'Xem thêm',
+                      imagePath: 'assets/images/cardcourseimage/CC002.png',
+                      description:
+                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                      onButtonPressed: () {},
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
-/// Returns an image path based on the category name.
-String _getImageForCategory(String category) {
-  final imageMap = {
-    'Web Development': 'assets/images/CardCourseImage/CC001.png',
-    'Data Science': 'assets/images/CardCourseImage/CC002.png',
-    'Machine Learning': 'assets/images/CardCourseImage/CC003.png',
-    'Mobile Development': 'assets/images/CardCourseImage/CC004.png',
-  };
+  /// Returns an image path based on the category name.
+  String _getImageForCategory(String category) {
+    final imageMap = {
+      'Web Development': 'assets/images/CardCourseImage/CC001.png',
+      'Data Science': 'assets/images/CardCourseImage/CC002.png',
+      'Machine Learning': 'assets/images/CardCourseImage/CC003.png',
+      'Mobile Development': 'assets/images/CardCourseImage/CC004.png',
+    };
 
-  return imageMap[category] ?? 'assets/images/CardCourseImage/default.png';
-}
-
+    return imageMap[category] ?? 'assets/images/CardCourseImage/default.png';
+  }
 }
