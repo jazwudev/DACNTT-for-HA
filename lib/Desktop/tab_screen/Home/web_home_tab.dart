@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/loading_overlay.dart';
@@ -20,7 +21,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
   int _currentPage = 1;
   int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
-  
+
   @override
   void initState() {
     super.initState();
@@ -37,7 +38,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
   Future<void> _fetchCategories() async {
     setState(() => _isLoading = true);
     try {
-      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories = result['categories'];
         _hasMore = result['hasMore'];
@@ -53,7 +55,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
 
     setState(() => _isLoading = true);
     try {
-      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories.addAll(result['categories']);
         _hasMore = result['hasMore'];
@@ -82,7 +85,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
         currentScreen = _buildCourseScreen();
         break;
       case 'vocab':
-        if (_selectedCategoryIndex != null && _selectedCategoryIndex! < _categories.length) {
+        if (_selectedCategoryIndex != null &&
+            _selectedCategoryIndex! < _categories.length) {
           currentScreen = VocabListScreen(
             formWidth: formWidth,
             category: _categories[_selectedCategoryIndex!],
@@ -96,7 +100,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
         } else {
           currentScreen = _buildHomeScreen();
         }
-  break;
+        break;
       default:
         currentScreen = _buildHomeScreen();
     }
@@ -106,123 +110,11 @@ class _WebHomeTabState extends State<WebHomeTab> {
     );
   }
 
+  @override
   Widget _buildHomeScreen() {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(0.0),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.4,
-                        height: MediaQuery.of(context).size.height * 0.2,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            setState(() {
-                              _current = 'topic';
-                            });
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF1c49ff)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            overlayColor: const Color(0xFF1c49ff),
-                            foregroundColor: Colors.black,
-                          ).copyWith(
-                            overlayColor:
-                                WidgetStateProperty.all(Colors.transparent),
-                          ),
-                          child: const Text(
-                            'Topic',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 20,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.4,
-                        height: MediaQuery.of(context).size.height * 0.2,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            setState(() {
-                              _current = 'course';
-                            });
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF1c49ff)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            overlayColor: const Color(0xFF1c49ff),
-                            foregroundColor: Colors.black,
-                          ).copyWith(
-                            overlayColor:
-                                WidgetStateProperty.all(Colors.transparent),
-                          ),
-                          child: const Text(
-                            'Course',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-                child: Column(
-                  children: [
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                    const SizedBox(height: 20),
-                    InforContainer(
-                      title: 'Title',
-                      buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
-                      description:
-                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                      onButtonPressed: () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return HomeScreen(
+      onTopicPressed: () => setState(() => _current = 'topic'),
+      onCoursePressed: () => setState(() => _current = 'course'),
     );
   }
 
@@ -230,7 +122,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(
-        padding: const EdgeInsets.all(0.0),
+        padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
             Expanded(
@@ -243,7 +135,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.all(32),
+                      padding: EdgeInsets.all(0),
                       child: Row(
                         children: [
                           Text(
@@ -260,20 +152,24 @@ class _WebHomeTabState extends State<WebHomeTab> {
                     Expanded(
                       child: _categories.isEmpty && !_isLoading
                           ? const Center(
-                              child: Text('Không có dữ liệu', style: TextStyle(color: Colors.grey)),
+                              child: Text('Không có dữ liệu',
+                                  style: TextStyle(color: Colors.grey)),
                             )
                           : ListView.builder(
                               controller: _scrollController,
-                              itemCount: _categories.length + ((_hasMore && _isLoading) ? 1 : 0),
+                              itemCount: _categories.length +
+                                  ((_hasMore && _isLoading) ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index < _categories.length) {
                                   final category = _categories[index];
                                   return Padding(
-                                    padding: const EdgeInsets.only(left: 128.0, top: 16, right: 32),
+                                    padding: const EdgeInsets.all(16),
                                     child: CourseCard(
                                       courseTitle: category,
-                                      courseDescription: 'Learn web development with modern technologies.',
-                                      courseImage: 'assets/images/CardCourseImage/CC001.png',
+                                      courseDescription:
+                                          'Learn web development with modern technologies.',
+                                      courseImage:
+                                          'assets/images/CardCourseImage/CC001.png',
                                       onTap: () {
                                         setState(() => _current = 'vocab');
                                         _selectedCategoryIndex = index;
@@ -281,7 +177,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                     ),
                                   );
                                 } else {
-                                  return const Center(child: CircularProgressIndicator());
+                                  return const Center(
+                                      child: LoadingOverlay(isLoading: true));
                                 }
                               },
                             ),
@@ -293,7 +190,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
             Expanded(
               flex: 1,
               child: Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
                     InforContainer(
@@ -363,14 +260,16 @@ class _WebHomeTabState extends State<WebHomeTab> {
                               itemBuilder: (context, index) {
                                 if (index < _categories.length) {
                                   final category = _categories[index];
+                                  final courseImage =
+                                      _getImageForCategory(category);
+
                                   return Padding(
                                     padding: const EdgeInsets.all(32),
                                     child: CourseCard(
                                       courseTitle: category,
                                       courseDescription:
                                           'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
+                                      courseImage: courseImage,
                                       onTap: () {
                                         setState(() => _current = 'vocab');
                                         _selectedCategoryIndex = index;
@@ -407,7 +306,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                     InforContainer(
                       title: 'Title',
                       buttonText: 'Xem thêm',
-                      imagePath: 'assets/images/cardcourseimage/CC001.png',
+                      imagePath: 'assets/images/cardcourseimage/CC002.png',
                       description:
                           'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                       onButtonPressed: () {},
@@ -420,5 +319,17 @@ class _WebHomeTabState extends State<WebHomeTab> {
         ),
       ),
     );
+  }
+
+  /// Returns an image path based on the category name.
+  String _getImageForCategory(String category) {
+    final imageMap = {
+      'Web Development': 'assets/images/CardCourseImage/CC001.png',
+      'Data Science': 'assets/images/CardCourseImage/CC002.png',
+      'Machine Learning': 'assets/images/CardCourseImage/CC003.png',
+      'Mobile Development': 'assets/images/CardCourseImage/CC004.png',
+    };
+
+    return imageMap[category] ?? 'assets/images/CardCourseImage/default.png';
   }
 }

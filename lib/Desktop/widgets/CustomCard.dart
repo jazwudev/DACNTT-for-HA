@@ -17,7 +17,7 @@ class CourseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap, // Xử lý sự kiện tap
+      onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(
           minHeight: 250,
@@ -32,7 +32,7 @@ class CourseCard extends StatelessWidget {
           ),
           color: const Color(0xfff7f7f7),
           child: Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(2.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

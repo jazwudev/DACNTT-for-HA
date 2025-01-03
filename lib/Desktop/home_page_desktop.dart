@@ -120,7 +120,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         });
       },
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.only(right: 8.0, left: 8, top: 2),
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 2.0),
           padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
@@ -145,15 +145,12 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                 color: isSelected ? const Color(0xFF1c49ff) : Colors.black54,
               ),
               if (!isSmallScreen)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color:
-                          isSelected ? const Color(0xFF1c49ff) : Colors.black54,
-                    ),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color:
+                        isSelected ? const Color(0xFF1c49ff) : Colors.black54,
                   ),
                 ),
             ],

@@ -56,60 +56,63 @@ class _VocabListScreenState extends State<VocabListScreen> {
   Widget _buildVocabList() {
     return Expanded(
       flex: 2,
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(left: BorderSide(color: Color(0xffe5e5e5), width: 2.0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (scrollInfo) {
-                  if (!_categoryHelper.isLoading &&
-                      scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
-                    _fetchMoreData();
-                  }
-                  return true;
-                },
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
-                    crossAxisSpacing: 8.0,
-                    mainAxisSpacing: 8.0,
-                    childAspectRatio: 1.0,
-                  ),
-                  itemCount: _categoryHelper.vocabList.length + (_categoryHelper.isLoading ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == _categoryHelper.vocabList.length) {
-                      return const Center(child: CircularProgressIndicator());
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Container(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (scrollInfo) {
+                    if (!_categoryHelper.isLoading &&
+                        scrollInfo.metrics.pixels ==
+                            scrollInfo.metrics.maxScrollExtent) {
+                      _fetchMoreData();
                     }
-                    final vocab = _categoryHelper.vocabList[index];
-
-                    return SizedBox(
-                      width: 40,
-                      child: WordButton(
-                        title: vocab['word'] ?? 'Từ vựng ${index + 1}',
-                        description: vocab['definition'] ?? 'Mô tả ${index + 1}',
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return VocabDetailDialog(
-                                word: vocab['word'] ?? 'unknown',
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    );
+                    return true;
                   },
+                  child: GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 8.0,
+                      mainAxisSpacing: 8.0,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: _categoryHelper.vocabList.length +
+                        (_categoryHelper.isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == _categoryHelper.vocabList.length) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final vocab = _categoryHelper.vocabList[index];
+
+                      return SizedBox(
+                        width: 40,
+                        child: WordButton(
+                          title: vocab['word'] ?? 'Từ vựng ${index + 1}',
+                          description:
+                              vocab['definition'] ?? 'Mô tả ${index + 1}',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => VocabDetailDialog(
+                                  word: vocab['word'] ?? 'unknown',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
