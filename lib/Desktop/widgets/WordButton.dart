@@ -30,9 +30,9 @@ class WordButton extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 6),
         ).copyWith(
-          backgroundColor: MaterialStateProperty.resolveWith<Color>(
-            (Set<MaterialState> states) {
-              if (states.contains(MaterialState.hovered)) {
+          backgroundColor: WidgetStateProperty.resolveWith<Color>(
+            (Set<WidgetState> states) {
+              if (states.contains(WidgetState.hovered)) {
                 return const Color(0xFF1c49ff).withOpacity(0.1);
               }
               return Colors.white;

@@ -11,12 +11,12 @@ class VocabService {
       baseUrl = 'http://localhost:3001/api/vocabulary';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3001/api/vocabulary';
-      baseUrl = 'http://192.168.1.12:3001/api/vocabulary';
+      baseUrl = 'http://192.168.1.13:3001/api/vocabulary';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://192.168.1.12:3001/api/users';
+      baseUrl = 'http://192.168.1.13:3001/api/users';
     } else {
-      baseUrl = 'http://192.168.1.12:3001/api/vocabulary';
+      baseUrl = 'http://192.168.1.13:3001/api/vocabulary';
     }
   }
 

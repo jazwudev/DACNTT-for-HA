@@ -84,8 +84,7 @@ class _VocabDetailDialogState extends State<VocabDetailDialog> {
                               onPressed: () => Navigator.pop(context),
                               child: const Text(
                                 'Close',
-                                style: TextStyle(
-                                  color: Color(0xFFFFFFFF),
+                                style: TextStyle(color: Color(0xFFFFFFFF),
                                   fontSize: 14.0,
                                 ),
                               ),

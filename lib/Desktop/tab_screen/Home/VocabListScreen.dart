@@ -94,13 +94,13 @@ class _VocabListScreenState extends State<VocabListScreen> {
                         title: vocab['word'] ?? 'Từ vựng ${index + 1}',
                         description: vocab['definition'] ?? 'Mô tả ${index + 1}',
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => VocabDetailDialog(
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return VocabDetailDialog(
                                 word: vocab['word'] ?? 'unknown',
-                              ),
-                            ),
+                              );
+                            },
                           );
                         },
                       ),

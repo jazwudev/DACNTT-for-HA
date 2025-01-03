@@ -9,7 +9,7 @@ class LoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return isLoading
-        ? Stack(
+        ? const Stack(
             children: [
               Opacity(
                 opacity: 0.7,
@@ -22,7 +22,7 @@ class LoadingOverlay extends StatelessWidget {
                 child: SizedBox(
                   width: 50, 
                   height: 50, 
-                  child: const LoadingIndicator(
+                  child: LoadingIndicator(
                     indicatorType: Indicator.ballScale, 
                     colors: [Color(0xFF1c49ff), Colors.white],
                     strokeWidth: 2,

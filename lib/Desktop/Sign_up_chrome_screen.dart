@@ -70,7 +70,7 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
   }
 
   Widget _buildSignUpScreen(double buttonWidth) {
-    final double buttonHeight = 45;
+    const double buttonHeight = 45;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,

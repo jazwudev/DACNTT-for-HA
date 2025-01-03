@@ -70,7 +70,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
     );
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     Widget currentScreen;
     final formWidth = MediaQuery.of(context).size.width * 0.6;
@@ -176,7 +176,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             foregroundColor: Colors.black,
                           ).copyWith(
                             overlayColor:
-                                MaterialStateProperty.all(Colors.transparent),
+                                WidgetStateProperty.all(Colors.transparent),
                           ),
                           child: const Text(
                             'Course',
