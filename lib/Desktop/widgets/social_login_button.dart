@@ -21,8 +21,8 @@ class SocialLoginButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.6,
-        height: 45,
+        width: buttonWidth, // Áp dụng buttonWidth được truyền vào
+        height: 45, // Chiều cao cố định
         child: OutlinedButton.icon(
           onPressed: onPressed ?? () {},
           icon: Icon(icon, size: 25, color: iconColor),

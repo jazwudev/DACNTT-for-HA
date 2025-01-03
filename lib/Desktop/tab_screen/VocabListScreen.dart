@@ -7,13 +7,19 @@ import 'package:my_project/Desktop/tab_screen/web_VocabDetailScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/WordButton.dart';
 import 'package:my_project/Api/VocabService.dart';
+import 'package:loading_indicator/loading_indicator.dart';
+import 'package:my_project/Desktop/widgets/loading_overlay.dart';
 
 class VocabListScreen extends StatefulWidget {
   final double formWidth;
   final String category;
   final Function(String) setState;
 
-  const VocabListScreen({super.key, required this.formWidth, required this.setState, required this.category});
+  const VocabListScreen(
+      {super.key,
+      required this.formWidth,
+      required this.setState,
+      required this.category});
 
   @override
   State<VocabListScreen> createState() => _VocabListScreenState();
@@ -31,15 +37,14 @@ class _VocabListScreenState extends State<VocabListScreen> {
     _fetchInitialData();
   }
 
-Future<void> _fetchInitialData() async {
+  Future<void> _fetchInitialData() async {
     setState(() => _isLoading = true);
     try {
-      final result = await VocabService.getVocabularyByCategory(
-        widget.category, 
-        limit: _limit
-      );
+      final result = await VocabService.getVocabularyByCategory(widget.category,
+          limit: _limit);
       setState(() {
-        _vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+        _vocabList =
+            (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
         _lastKey = result['lastKey'];
         _isEnd = _vocabList.isEmpty;
       });
@@ -52,7 +57,7 @@ Future<void> _fetchInitialData() async {
     } finally {
       setState(() => _isLoading = false);
     }
-}
+  }
 
   Future<void> _fetchMoreData() async {
     if (_isLoading || _isEnd) return;
@@ -64,7 +69,8 @@ Future<void> _fetchInitialData() async {
         limit: _limit,
         startAfter: _lastKey,
       );
-      final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final newData =
+          (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       setState(() {
         _vocabList.addAll(newData);
         _lastKey = result['lastKey'];
@@ -77,7 +83,7 @@ Future<void> _fetchInitialData() async {
     } finally {
       setState(() => _isLoading = false);
     }
-}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,63 +101,71 @@ Future<void> _fetchInitialData() async {
   Widget _buildVocabList() {
     return Expanded(
       flex: 2,
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(left: BorderSide(color: Color(0xffe5e5e5), width: 2.0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (scrollInfo) {
-                  if (!_isLoading &&
-                      scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
-                    _fetchMoreData();
-                  }
-                  return true;
-                },
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
-                    crossAxisSpacing: 8.0,
-                    mainAxisSpacing: 8.0,
-                    childAspectRatio: 1.0,
-                  ),
-                  itemCount: _vocabList.length + (_isLoading ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == _vocabList.length) {
-                      return const Center(child: CircularProgressIndicator());
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (scrollInfo) {
+                    if (!_isLoading &&
+                        scrollInfo.metrics.pixels ==
+                            scrollInfo.metrics.maxScrollExtent) {
+                      _fetchMoreData();
                     }
-                    final vocab = _vocabList[index];
-
-                    return SizedBox(
-                      width: 40,
-                      child: Wordbutton(
-                        title: vocab['word'] ?? 'Từ vựng ${index + 1}',
-                        description: vocab['definition'] ?? 'Mô tả ${index + 1}',
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => VocabDetailScreen(
-                                word: vocab['word'] ?? 'unknown',
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
+                    return true;
                   },
-                ),
+                  child: GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 16.0,
+                      mainAxisSpacing: 16.0,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: _vocabList.length + (_isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == _vocabList.length) {
+                        return const Center(
+                          child: LoadingOverlay(isLoading: true),
+                        );
+                      }
+                      final vocab = _vocabList[index];
 
+                      return SizedBox(
+                        width: 40,
+                        child: Wordbutton(
+                          title: vocab['word'] ?? 'Từ vựng ${index + 1}',
+                          description:
+                              vocab['definition'] ?? 'Mô tả ${index + 1}',
+                          onPressed: () {
+                            _showVocabDialog(
+                                context, vocab['word'] ?? 'unknown');
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  void _showVocabDialog(BuildContext context, String word) {
+    showDialog(
+      context: context,
+      builder: (context) => VocabDetailDialog(word: word),
     );
   }
 

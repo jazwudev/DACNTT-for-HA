@@ -93,15 +93,15 @@ class _SignInFormState extends State<SignInForm> {
         ),
         const SizedBox(height: 20),
         _buildContinueButton(
-          commonWidth, 
-          icon: EvaIcons.emailOutline, 
+          commonWidth,
+          icon: EvaIcons.emailOutline,
           label: 'Continue with email',
           onPressed: () => setState(() => _currentScreen = 'email'),
         ),
         const SizedBox(height: 20),
         _buildContinueButton(
-          commonWidth, 
-          icon: EvaIcons.emailOutline, 
+          commonWidth,
+          icon: EvaIcons.emailOutline,
           label: 'Home Page',
           onPressed: () => Navigator.push(
             context,
@@ -118,7 +118,7 @@ class _SignInFormState extends State<SignInForm> {
           iconColor: const Color(0xFF1c49ff),
           onPressed: _handleFacebookLogin,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 5),
         SocialLoginButton(
           icon: EvaIcons.google,
           label: 'Continue with Google',
@@ -159,7 +159,8 @@ class _SignInFormState extends State<SignInForm> {
               color: Colors.grey,
               size: 20,
             ),
-            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+            onPressed: () =>
+                setState(() => _obscurePassword = !_obscurePassword),
           ),
         ),
         const SizedBox(height: 10),
@@ -188,15 +189,15 @@ class _SignInFormState extends State<SignInForm> {
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            child: _isLoading 
-              ? const CircularProgressIndicator(color: Colors.white)
-              : const Text(
-                  'Sign in',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
+            child: _isLoading
+                ? const CircularProgressIndicator(color: Colors.white)
+                : const Text(
+                    'Sign in',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
           ),
         ),
         const SizedBox(height: 20),
@@ -206,39 +207,37 @@ class _SignInFormState extends State<SignInForm> {
   }
 
   Widget _buildContinueButton(
-    double width, {
-    required IconData icon, 
-    required String label, 
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: width,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1c49ff),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.white,
-              ),
-            ),
-          ],
+  double buttonWidth, {
+  required IconData icon,
+  required String label,
+  required VoidCallback onPressed,
+}) {
+  return SizedBox(
+    width: buttonWidth, 
+    height: 45, 
+    child: ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF1c49ff),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(50),
         ),
       ),
-    );
-  }
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: Colors.white, size: 20),
+          const SizedBox(width: 10),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 
   Widget _buildSignUpLink() {
     return Row(
@@ -276,37 +275,36 @@ class _SignInFormState extends State<SignInForm> {
     await EmailLoginService().handleSignIn(context, email, password);
   }
 
-
   void _handleFacebookLogin() async {
     FacebookLoginService(context).handleFacebookLogin();
   }
-
 
   void _handleGoogleLogin() {
     GoogleLoginService(context).handleGoogleLogin();
   }
 }
 
-  void _handleForgotPassword() {
-    // Implement forgot password logic
-    // _showDialog(context, 'Forgot password not implemented');
-  }
+void _handleForgotPassword() {
+  // Implement forgot password logic
+  // _showDialog(context, 'Forgot password not implemented');
+}
 
-  void _showDialog(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Notification'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
+void _showDialog(BuildContext context, String message) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Notification'),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+}
+
 class _OrDivider extends StatelessWidget {
   const _OrDivider();
 

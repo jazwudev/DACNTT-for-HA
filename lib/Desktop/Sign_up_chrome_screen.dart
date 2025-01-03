@@ -19,7 +19,8 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isSmallScreen = screenWidth < 800;
-    final double textFieldWidth = isSmallScreen ? screenWidth * 0.7 : screenWidth * 0.4;
+    final double textFieldWidth =
+        isSmallScreen ? screenWidth * 0.7 : screenWidth * 0.4;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -39,7 +40,8 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
                           child: _currentScreen == 'signup'
                               ? _buildSignUpScreen(textFieldWidth)
                               : SignUpEmailScreen(
-                                  onBack: () => setState(() => _currentScreen = 'signup'),
+                                  onBack: () =>
+                                      setState(() => _currentScreen = 'signup'),
                                 ),
                         ),
                       ],
@@ -68,6 +70,8 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
   }
 
   Widget _buildSignUpScreen(double buttonWidth) {
+    final double buttonHeight = 45;
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -82,7 +86,7 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
         const SizedBox(height: 20),
         SizedBox(
           width: buttonWidth,
-          height: 50,
+          height: buttonHeight,
           child: ElevatedButton(
             onPressed: () => setState(() => _currentScreen = 'email'),
             style: ElevatedButton.styleFrom(

@@ -48,8 +48,15 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   // Sidebar cho màn hình nhỏ
   Widget _buildSmallScreen() {
     return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          right: BorderSide(
+            color: Color(0xFFe5e5e5),
+            width: 1.0,
+          ),
+        ),
+      ),
       width: 80,
-      color: Colors.white,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -73,8 +80,15 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   // Sidebar cho màn hình lớn
   Widget _buildLargeScreen() {
     return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          right: BorderSide(
+            color: Color(0xFFe5e5e5),
+            width: 1.0,
+          ),
+        ),
+      ),
       width: 200,
-      color: Colors.white,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [

@@ -59,7 +59,7 @@ dependencies:
   firebase_database: ^11.2.0
   flutter_facebook_auth: ^7.1.1
   google_sign_in_web: ^0.12.4+3
-  
+  loading_indicator: ^3.0.0
 
 dev_dependencies:
   flutter_test:
