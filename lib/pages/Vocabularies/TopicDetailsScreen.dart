@@ -1,7 +1,7 @@
 // lib/screens/TopicDetailsScreen.dart
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/web_VocabDetailScreen.dart';
-import 'package:my_project/Desktop/widgets/Wordbutton.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_VocabDetailScreen.dart';
+import 'package:my_project/Desktop/widgets/WordButton.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 
 class TopicDetailsScreen extends StatefulWidget {
@@ -104,7 +104,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                               child: CircularProgressIndicator());
                         }
                         final vocab = _categoryHelper.vocabList[index];
-                        return Wordbutton(
+                        return WordButton(
                           title: vocab['word'] ?? 'Từ vựng ${index + 1}',
                           description:
                               vocab['definition'] ?? 'Mô tả ${index + 1}',

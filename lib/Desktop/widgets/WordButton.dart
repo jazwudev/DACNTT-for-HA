@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-class Wordbutton extends StatelessWidget {
+class WordButton extends StatelessWidget {
   final String title;
   final String description;
   final VoidCallback onPressed;
 
-  const Wordbutton({
+  const WordButton({
     super.key,
     required this.title,
     required this.description,
@@ -30,9 +30,9 @@ class Wordbutton extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 6),
         ).copyWith(
-          backgroundColor: WidgetStateProperty.resolveWith<Color>(
-            (Set<WidgetState> states) {
-              if (states.contains(WidgetState.hovered)) {
+          backgroundColor: MaterialStateProperty.resolveWith<Color>(
+            (Set<MaterialState> states) {
+              if (states.contains(MaterialState.hovered)) {
                 return const Color(0xFF1c49ff).withOpacity(0.1);
               }
               return Colors.white;

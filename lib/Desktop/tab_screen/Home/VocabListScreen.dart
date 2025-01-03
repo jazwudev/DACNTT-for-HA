@@ -1,9 +1,6 @@
-// ignore: file_names
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/tab_screen/web_VocabDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_VocabDetailScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/WordButton.dart';
 import 'package:my_project/Function/VocabFetch.dart';
@@ -49,8 +46,8 @@ class _VocabListScreenState extends State<VocabListScreen> {
       backgroundColor: Colors.white,
       body: Row(
         children: [
-          _buildVocabList(), // Xây dựng danh sách từ vựng
-          _buildInfoSidebar(), // Xây dựng phần sidebar
+          _buildVocabList(),
+          _buildInfoSidebar(),
         ],
       ),
     );
@@ -67,7 +64,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(), // Xây dựng tiêu đề
+            _buildHeader(),
             Expanded(
               child: NotificationListener<ScrollNotification>(
                 onNotification: (scrollInfo) {
@@ -93,7 +90,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
 
                     return SizedBox(
                       width: 40,
-                      child: Wordbutton(
+                      child: WordButton(
                         title: vocab['word'] ?? 'Từ vựng ${index + 1}',
                         description: vocab['definition'] ?? 'Mô tả ${index + 1}',
                         onPressed: () {
@@ -118,20 +115,13 @@ class _VocabListScreenState extends State<VocabListScreen> {
     );
   }
 
-  void _showVocabDialog(BuildContext context, String word) {
-    showDialog(
-      context: context,
-      builder: (context) => VocabDetailDialog(word: word),
-    );
-  }
-
   Widget _buildHeader() {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, top: 32.0, bottom: 16),
       child: Row(
         children: [
           IconButton(
-            onPressed: () => widget.setState('home'),
+            onPressed: () => widget.setState('topic'),
             icon: const Icon(
               Iconsax.arrow_left,
               size: 16,
@@ -158,7 +148,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: List.generate(
-            3, // Giới hạn số lượng phần sidebar (3 mục)
+            3,
             (index) => Padding(
               padding: const EdgeInsets.only(bottom: 20.0),
               child: InforContainer(

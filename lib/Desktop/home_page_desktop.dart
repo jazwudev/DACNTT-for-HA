@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/tab_screen/web_challenge_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_chat_tab.dart';
-import 'package:my_project/Desktop/tab_screen/web_home_tab.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_practice_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_profile_tab.dart';
 
@@ -14,7 +14,7 @@ class HomePageDesktop extends StatefulWidget {
 }
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
-  int _selectedIndex = 0; // Lưu trạng thái tab được chọn
+  int _selectedIndex = 0;
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
@@ -26,7 +26,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   @override
   Widget build(BuildContext context) {
-    // Kiểm tra chiều rộng màn hình
     bool isSmallScreen = MediaQuery.of(context).size.width <= 1000;
 
     return MaterialApp(
@@ -48,7 +47,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   // Sidebar cho màn hình nhỏ
   Widget _buildSmallScreen() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
           right: BorderSide(
             color: Color(0xFFe5e5e5),
@@ -80,7 +79,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   // Sidebar cho màn hình lớn
   Widget _buildLargeScreen() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
           right: BorderSide(
             color: Color(0xFFe5e5e5),
@@ -128,6 +127,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           decoration: isSelected
               ? BoxDecoration(
                   border: Border.all(
+                    // ignore: deprecated_member_use
                     color: const Color(0xFF1c49ff).withOpacity(0.2),
                     width: 2.0,
                   ),
