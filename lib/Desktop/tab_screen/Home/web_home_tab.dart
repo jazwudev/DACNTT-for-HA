@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/CourseService.dart';
+import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
@@ -20,11 +23,15 @@ class _WebHomeTabState extends State<WebHomeTab> {
   int _currentPage = 1;
   int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
-  
+  late Future<List<dynamic>> courses;
+  late Future<List<dynamic>> lessons;
+
   @override
   void initState() {
     super.initState();
     _fetchCategories();
+    courses = CourseService().getAllCourses();
+    lessons = LessonService().getAllLessons();
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels ==
@@ -39,8 +46,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
     try {
       final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
-        _categories = result['categories'];
-        _hasMore = result['hasMore'];
+        _categories = result['categories'] ?? [];
+        _hasMore = result['hasMore'] ?? false;
         _currentPage++;
       });
     } finally {
@@ -55,8 +62,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
     try {
       final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
-        _categories.addAll(result['categories']);
-        _hasMore = result['hasMore'];
+        _categories.addAll(result['categories'] ?? []);
+        _hasMore = result['hasMore'] ?? false;
         _currentPage++;
       });
     } finally {
@@ -81,6 +88,17 @@ class _WebHomeTabState extends State<WebHomeTab> {
       case 'course':
         currentScreen = _buildCourseScreen();
         break;
+      case 'courseDetail':
+        currentScreen = CourseDetailScreen(
+          course: _selectedCourse!,
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+              _selectedCourse = null;
+            });
+          },
+        );
+        break;
       case 'vocab':
         if (_selectedCategoryIndex != null && _selectedCategoryIndex! < _categories.length) {
           currentScreen = VocabListScreen(
@@ -96,7 +114,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
         } else {
           currentScreen = _buildHomeScreen();
         }
-  break;
+        break;
       default:
         currentScreen = _buildHomeScreen();
     }
@@ -143,7 +161,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             foregroundColor: Colors.black,
                           ).copyWith(
                             overlayColor:
-                                WidgetStateProperty.all(Colors.transparent),
+                                MaterialStateProperty.all(Colors.transparent),
                           ),
                           child: const Text(
                             'Topic',
@@ -176,7 +194,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             foregroundColor: Colors.black,
                           ).copyWith(
                             overlayColor:
-                                WidgetStateProperty.all(Colors.transparent),
+                                MaterialStateProperty.all(Colors.transparent),
                           ),
                           child: const Text(
                             'Course',
@@ -267,7 +285,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                               itemCount: _categories.length + ((_hasMore && _isLoading) ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index < _categories.length) {
-                                  final category = _categories[index];
+                                  final category = _categories[index] ?? 'Không có danh mục';
                                   return Padding(
                                     padding: const EdgeInsets.only(left: 128.0, top: 16, right: 32),
                                     child: CourseCard(
@@ -275,8 +293,10 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                       courseDescription: 'Learn web development with modern technologies.',
                                       courseImage: 'assets/images/CardCourseImage/CC001.png',
                                       onTap: () {
-                                        setState(() => _current = 'vocab');
-                                        _selectedCategoryIndex = index;
+                                        setState(() {
+                                          _current = 'vocab';
+                                          _selectedCategoryIndex = index;
+                                        });
                                       },
                                     ),
                                   );
@@ -323,6 +343,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
     );
   }
 
+  Map<String, dynamic>? _selectedCourse;
+
   Widget _buildCourseScreen() {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -351,39 +373,40 @@ class _WebHomeTabState extends State<WebHomeTab> {
                       ),
                     ),
                     Expanded(
-                      child: _categories.isEmpty && !_isLoading
-                          ? const Center(
-                              child: Text('Không có dữ liệu',
-                                  style: TextStyle(color: Colors.grey)),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              itemCount: _categories.length +
-                                  ((_hasMore && _isLoading) ? 1 : 0),
+                      child: FutureBuilder<List<dynamic>>(
+                        future: courses,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Center(child: CircularProgressIndicator());
+                          } else if (snapshot.hasError) {
+                            return Center(child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const Center(child: Text('No courses available.'));
+                          } else {
+                            var courseList = snapshot.data!;
+                            return ListView.builder(
+                              itemCount: courseList.length,
                               itemBuilder: (context, index) {
-                                if (index < _categories.length) {
-                                  final category = _categories[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.all(32),
-                                    child: CourseCard(
-                                      courseTitle: category,
-                                      courseDescription:
-                                          'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
-                                      onTap: () {
-                                        setState(() => _current = 'vocab');
-                                        _selectedCategoryIndex = index;
-                                      },
-                                    ),
-                                  );
-                                } else {
-                                  return const Center(
-                                    child: LoadingOverlay(isLoading: true),
-                                  );
-                                }
+                                var course = courseList[index];
+                                return Padding(
+                                  padding: const EdgeInsets.all(32),
+                                  child: CourseCard(
+                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
+                                    courseDescription: course['description'] ?? 'Không có mô tả',
+                                    courseImage: 'assets/images/CardCourseImage/CC001.png',
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedCourse = course;
+                                        _current = 'courseDetail';
+                                      });
+                                    },
+                                  ),
+                                );
                               },
-                            ),
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ],
                 ),
