@@ -70,10 +70,10 @@ Future<void> _logout() async {
           return 
                                             ElevatedButton(
                                     onPressed: _logout,
-                                    child: const Text('Đăng xuất'),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.red,
                                     ),
+                                    child: const Text('Đăng xuất'),
                                   );
           // Center(
           //   child: Text(

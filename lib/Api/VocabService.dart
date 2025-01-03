@@ -24,29 +24,27 @@ class VocabService {
   static Future<Map<String, dynamic>> getVocabularyByCategory(String category,
       {int limit = 10, String? startAfter}) async {
     try {
-      // Tạo URL với query parameters
       String url = '$baseUrl/category/$category?limit=$limit';
       if (startAfter != null) {
         url += '&startAfter=$startAfter';
       }
 
-      // Gửi GET request
       final response = await http.get(Uri.parse(url));
 
-      // Kiểm tra nếu phản hồi thành công
       if (response.statusCode == 200) {
-        // Phân tích dữ liệu JSON
         final data = json.decode(response.body);
         return data;
       } else {
-        // Nếu không thành công, trả về thông báo lỗi
-        print('Error: ${response.statusCode} - ${response.body}');
+        if (kDebugMode) {
+          print('Error: ${response.statusCode} - ${response.body}');
+        }
         throw Exception(
             'Failed to load vocabulary. HTTP Status: ${response.statusCode}');
       }
     } catch (e) {
-      // In chi tiết lỗi khi có exception
-      print('Error: $e');
+      if (kDebugMode) {
+        print('Error: $e');
+      }
       throw Exception('Error fetching vocabulary data: $e');
     }
   }

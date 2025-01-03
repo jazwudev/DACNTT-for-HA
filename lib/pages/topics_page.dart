@@ -122,7 +122,7 @@ class _TopicsPageState extends State<TopicsPage> {
                 padding: const EdgeInsets.all(16),
                 child: SingleChildScrollView(
                   child: GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       crossAxisSpacing: 16.0,
                       mainAxisSpacing: 20.0,
