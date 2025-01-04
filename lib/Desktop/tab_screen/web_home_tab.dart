@@ -124,11 +124,9 @@ class _WebHomeTabState extends State<WebHomeTab> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
-                            overlayColor:
-                                const Color(0xFF1c49ff), // Màu nền khi hover
-                            foregroundColor: Colors.black, // Màu chữ mặc định
+                            overlayColor: const Color(0xFF1c49ff),
+                            foregroundColor: Colors.black,
                           ).copyWith(
-                            // Thay đổi màu chữ khi hover
                             overlayColor:
                                 WidgetStateProperty.all(Colors.transparent),
                           ),
