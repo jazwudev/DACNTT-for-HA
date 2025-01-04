@@ -1,4 +1,5 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class FillBlankGame extends StatefulWidget {
@@ -18,7 +19,9 @@ class _FillBlankGameState extends State<FillBlankGame> {
   bool isFooterChanged = false;
 
   void handleAnswer(int order, String answer) {
-    print("Selected Answer: Order $order - $answer");
+    if (kDebugMode) {
+      print("Selected Answer: Order $order - $answer");
+    }
   }
 
   void changeFooter() {
@@ -46,14 +49,16 @@ class _FillBlankGameState extends State<FillBlankGame> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    onPressed: () {},
-                    icon: Icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(
                       EvaIcons.close,
                       color: Color(0xffafafaf),
                     ),
                   ),
                   Container(
-                    margin: EdgeInsets.symmetric(horizontal: 10),
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
                     width: progressBarWidth,
                     height: 10,
                     decoration: BoxDecoration(
@@ -62,7 +67,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: LinearProgressIndicator(
+                      child: const LinearProgressIndicator(
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
                         backgroundColor: Colors.transparent,
                         value: 0.5, // Example value for progress
@@ -71,7 +76,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                   ),
                   IconButton(
                     onPressed: () {},
-                    icon: Icon(
+                    icon: const Icon(
                       EvaIcons.heart,
                       color: Colors.red,
                     ),
@@ -82,7 +87,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
             // Question and Answer Section
             Column(
               children: [
-                Text(
+                const Text(
                   'Chọn nghĩa đúng',
                   style: TextStyle(
                     fontSize: 18,
@@ -90,7 +95,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                     color: Colors.black87,
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -103,13 +108,13 @@ class _FillBlankGameState extends State<FillBlankGame> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(
-                          color: Color(0xFFe5e5e5),
+                          color: const Color(0xFFe5e5e5),
                           width: 2.0,
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
+                      child: const Padding(
+                        padding: EdgeInsets.all(16.0),
                         child: Center(
                           child: Text(
                             "Câu hỏi",
@@ -125,7 +130,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                     )
                   ],
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 // Dynamically generate buttons
                 ...answers.map((answer) {
                   return Padding(
@@ -138,7 +143,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                             handleAnswer(answer['order'], answer['answer']),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          side: BorderSide(
+                          side: const BorderSide(
                             color: Color(0xffe5e5e5),
                             width: 1,
                           ),
@@ -148,7 +153,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                         ),
                         child: Text(
                           "(${answer['order']}) ${answer['answer']}",
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xffafafaf),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
@@ -157,7 +162,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                       ),
                     ),
                   );
-                }).toList(),
+                }),
               ],
             ),
             // Footer
@@ -172,14 +177,14 @@ class _FillBlankGameState extends State<FillBlankGame> {
               ),
               child: isFooterChanged
                   ? Container(
-                      color: Color(0xffd7ffb8),
+                      color: const Color(0xffd7ffb8),
                       child: Padding(
                         padding: const EdgeInsets.all(32.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             Container(
-                              child: Row(
+                              child: const Row(
                                 children: [
                                   Icon(
                                     EvaIcons.checkmarkCircle2,
@@ -200,12 +205,12 @@ class _FillBlankGameState extends State<FillBlankGame> {
                             ElevatedButton(
                               onPressed: changeFooter,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xff58cc06),
+                                backgroundColor: const Color(0xff58cc06),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              child: Text(
+                              child: const Text(
                                 "Tếp tục",
                                 style: TextStyle(
                                   color: Colors.white,
@@ -227,7 +232,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              side: BorderSide(
+                              side: const BorderSide(
                                 color: Color(0xffe5e5e5),
                                 width: 1,
                               ),
@@ -235,7 +240,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: Text(
+                            child: const Text(
                               "Bỏ qua",
                               style: TextStyle(
                                 color: Color(0xffafafaf),
@@ -247,12 +252,12 @@ class _FillBlankGameState extends State<FillBlankGame> {
                           ElevatedButton(
                             onPressed: changeFooter,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xffe5e5e5),
+                              backgroundColor: const Color(0xffe5e5e5),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: Text(
+                            child: const Text(
                               "Kiểm tra",
                               style: TextStyle(
                                 color: Color(0xffafafaf),

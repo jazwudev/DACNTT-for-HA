@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/list_game_level.dart';
+import 'package:my_project/Api/GameService.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/fill_blank_game.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/multi_choice_game.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
 
@@ -13,18 +13,49 @@ class WebPracticeTab extends StatefulWidget {
 }
 
 class _WebPracticeTabState extends State<WebPracticeTab> {
-  void onFillBlankGamePressed() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => FillBlankGame()),
-    );
+  List<String> gameTypes = [];
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    GameService.initialize();
+    _loadGameTypes();
   }
 
-  void onMultiChoiceGamePressed() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ListGameLevel()),
-    );
+  Future<void> _loadGameTypes() async {
+    try {
+      final types = await GameService.getGameTypes();
+      setState(() {
+        gameTypes = types;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Failed to load game types: $e';
+        isLoading = false;
+      });
+    }
+  }
+
+  void _navigateToGame(BuildContext context, String gameType) {
+    switch (gameType) {
+      case 'fill_in_the_blank':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const FillBlankGame()),
+        );
+        break;
+      case 'multiple_choice':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const MultipleChoiceGameLevel()),
+        );
+        break;
+      default:
+        break;
+    }
   }
 
   @override
@@ -47,7 +78,7 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Ôn tập dưới dạng',
                         style: TextStyle(
                           fontSize: 14,
@@ -55,21 +86,36 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                           color: Colors.black,
                         ),
                       ),
-                      GameButton(
-                        title: 'Người giỏi điền',
-                        description: 'Description of Game 1',
-                        imagePath: 'assets/images/gamebuttonimages/GB001.png',
-                        onPressed:
-                            onFillBlankGamePressed, 
-                      ),
-                      const SizedBox(height: 20),
-                      GameButton(
-                        title: 'Người giỏi chọn',
-                        description: 'Description of Game 2',
-                        imagePath: 'assets/images/gamebuttonimages/GB002.png',
-                        onPressed:
-                            onMultiChoiceGamePressed, 
-                      ),
+                      const SizedBox(height: 16),
+                      if (isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (errorMessage.isNotEmpty)
+                        Center(
+                          child: Text(
+                            errorMessage,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        )
+                      else
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: gameTypes.length,
+                            itemBuilder: (context, index) {
+                              final gameType = gameTypes[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: GameButton(
+                                  title: gameType.replaceAll('_', ' ').toUpperCase(),
+                                  description: 'Chơi game ${gameType.replaceAll('_', ' ')}',
+                                  imagePath: 'assets/images/gamebuttonimages/GB00${index + 1}.png',
+                                  onPressed: () {
+                                    _navigateToGame(context, gameType);
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                     ],
                   ),
                 ),

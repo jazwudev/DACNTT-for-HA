@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/list_game_level.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
 
 class WrongAnswerWidget extends StatefulWidget {
   final double progressBarWidth;
   final Function onNext;
 
   const WrongAnswerWidget({
-    Key? key,
+    super.key,
     required this.progressBarWidth,
     required this.onNext,
-  }) : super(key: key);
+  });
 
   @override
   State<WrongAnswerWidget> createState() => _WrongAnswerWidgetState();
@@ -42,7 +42,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
           child: Container(
             width: 400,
             height: 300,
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -51,8 +51,8 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                   height: 100,
                   width: 100,
                 ),
-                SizedBox(height: 20),
-                Text(
+                const SizedBox(height: 20),
+                const Text(
                   'Đợi chút, đừng đi mà! Bạn sẽ mất hết tiến trình của bài học này nếu thoát bây giờ',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -61,7 +61,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.8,
                   child: ElevatedButton(
@@ -69,13 +69,13 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xff1cb0f6),
+                      backgroundColor: const Color(0xff1cb0f6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8.0),
                       ),
-                      minimumSize: Size(120, 40),
+                      minimumSize: const Size(120, 40),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Tiếp tục học',
                       style: TextStyle(
                         fontSize: 12,
@@ -85,14 +85,14 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.8,
                   child: ElevatedButton(
                     onPressed: () {
                      Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => ListGameLevel()),
+      MaterialPageRoute(builder: (context) => const MultipleChoiceGameLevel()),
     );
                     },
                     style: ElevatedButton.styleFrom(
@@ -100,9 +100,9 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8.0),
                       ),
-                      minimumSize: Size(120, 40),
+                      minimumSize: const Size(120, 40),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Dừng lại',
                       style: TextStyle(
                         color: Colors.red,
@@ -141,13 +141,13 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                   IconButton(
                     onPressed:
                         _showExitDialog, 
-                    icon: Icon(
+                    icon: const Icon(
                       EvaIcons.close,
                       color: Color(0xffafafaf),
                     ),
                   ),
                   Container(
-                    margin: EdgeInsets.symmetric(horizontal: 10),
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
                     width: progressBarWidth,
                     height: 10,
                     decoration: BoxDecoration(
@@ -156,7 +156,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: LinearProgressIndicator(
+                      child: const LinearProgressIndicator(
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
                         backgroundColor: Colors.transparent,
                         value: 0.5, // Example value for progress
@@ -165,7 +165,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                   ),
                   IconButton(
                     onPressed: () {},
-                    icon: Icon(
+                    icon: const Icon(
                       EvaIcons.heart,
                       color: Colors.red,
                     ),
@@ -176,7 +176,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
             // Question and Answer Section
             Column(
               children: [
-                Text(
+                const Text(
                   'Chọn nghĩa đúng',
                   style: TextStyle(
                     fontSize: 18,
@@ -184,7 +184,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                     color: Colors.black87,
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -197,13 +197,13 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(
-                          color: Color(0xFFe5e5e5),
+                          color: const Color(0xFFe5e5e5),
                           width: 2.0,
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
+                      child: const Padding(
+                        padding: EdgeInsets.all(16.0),
                         child: Center(
                           child: Text(
                             "Câu hỏi",
@@ -219,7 +219,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                     )
                   ],
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 // Dynamically generate buttons
                 ...answers.map((answer) {
                   return Padding(
@@ -232,7 +232,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                             handleAnswer(answer['order'], answer['answer']),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          side: BorderSide(
+                          side: const BorderSide(
                             color: Color(0xffe5e5e5),
                             width: 1,
                           ),
@@ -242,7 +242,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                         ),
                         child: Text(
                           "(${answer['order']}) ${answer['answer']}",
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xffafafaf),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
@@ -251,7 +251,7 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                       ),
                     ),
                   );
-                }).toList(),
+                }),
               ],
             ),
             // Footer
@@ -265,14 +265,14 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                   ),
                 ),
                 child: Container(
-                  color: Color(0xffffdfdf),
+                  color: const Color(0xffffdfdf),
                   child: Padding(
                     padding: const EdgeInsets.all(32.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         Container(
-                          child: Row(
+                          child: const Row(
                             children: [
                               Icon(
                                 EvaIcons.closeCircleOutline,
@@ -293,12 +293,12 @@ class _WrongAnswerWidgetState extends State<WrongAnswerWidget> {
                         ElevatedButton(
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xff5ff4c4b),
+                            backgroundColor: const Color(0xff5ff4c4b),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Text(
+                          child: const Text(
                             "Tếp tục",
                             style: TextStyle(
                               color: Colors.white,
