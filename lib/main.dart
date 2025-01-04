@@ -12,6 +12,9 @@ import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/finish_game.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/list_game_level.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/multi_choice_game.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,6 +129,7 @@ class MyHomePage extends StatelessWidget {
 
     if (screenWidth > 760) {
       return const OnboardingDesktop();
+      // return FinishGame();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
     } else {
@@ -133,5 +137,3 @@ class MyHomePage extends StatelessWidget {
     }
   }
 }
-
-

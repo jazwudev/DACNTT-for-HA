@@ -87,6 +87,7 @@ flutter:
     - assets/fonts/
     - assets/images/
     - assets/images/cardcourseimage/
+    - assets/images/gamebuttonimages/
   fonts:
     - family: Poppins
       fonts:
