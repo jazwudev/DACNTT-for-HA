@@ -13,17 +13,35 @@ class _FillBlankGameState extends State<FillBlankGame> {
     {"order": 1, "answer": "Answer 1"},
     {"order": 2, "answer": "Answer 2"},
     {"order": 3, "answer": "Answer 3"},
+    {"order": 4, "answer": "Answer 4"},
   ];
 
+  final int correctAnswer = 2; 
+  int? selectedAnswer;
   bool isFooterChanged = false;
+  bool? isCorrect; 
 
-  void handleAnswer(int order, String answer) {
-    print("Selected Answer: Order $order - $answer");
+  void handleAnswer(int order) {
+    setState(() {
+      selectedAnswer = order;
+      isCorrect = (order == correctAnswer);
+      isFooterChanged = true;
+    });
+    print("Selected Answer: Order $order, Correct: $isCorrect");
   }
 
-  void changeFooter() {
+  String getQuestionText() {
+    if (selectedAnswer != null) {
+      final selected = answers.firstWhere((a) => a['order'] == selectedAnswer);
+      return "Question: ${selected['answer']} is what?";
+    }
+    return "Question: ______ is what?";
+  }
+
+  void resetFooter() {
     setState(() {
-      isFooterChanged = !isFooterChanged;
+      isFooterChanged = false;
+      selectedAnswer = null; // Reset selected answer
     });
   }
 
@@ -65,7 +83,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                       child: LinearProgressIndicator(
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
                         backgroundColor: Colors.transparent,
-                        value: 0.5, // Example value for progress
+                        value: 0.5,
                       ),
                     ),
                   ),
@@ -83,7 +101,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
             Column(
               children: [
                 Text(
-                  'Chọn nghĩa đúng',
+                  'Fill in the blank!',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -95,10 +113,11 @@ class _FillBlankGameState extends State<FillBlankGame> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      'assets/images/gamebuttonimages/GI001.png',
+                      'assets/images/gamebuttonimages/fillblank.png',
                       width: 100,
                       height: 100,
                     ),
+                    SizedBox(width: 10,),
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -112,7 +131,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                         padding: const EdgeInsets.all(16.0),
                         child: Center(
                           child: Text(
-                            "Câu hỏi",
+                            getQuestionText(),
                             style: TextStyle(
                               color: Color(0xff4b4b4b),
                               fontSize: 14,
@@ -126,40 +145,37 @@ class _FillBlankGameState extends State<FillBlankGame> {
                   ],
                 ),
                 SizedBox(height: 20),
-                // Dynamically generate buttons
-                ...answers.map((answer) {
-                  return Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.4,
-                      height: 40,
-                      child: ElevatedButton(
-                        onPressed: () =>
-                            handleAnswer(answer['order'], answer['answer']),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: BorderSide(
-                            color: Color(0xffe5e5e5),
-                            width: 1,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: answers.map((answer) {
+                    bool isSelected = selectedAnswer == answer["order"];
+                    return ElevatedButton(
+                      onPressed: () => handleAnswer(answer["order"]),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isSelected ? Colors.green : Colors.white,
+                        side: BorderSide(
+                          color: isSelected ? Colors.green : Color(0xffafafaf),
+                          width: 1.5,
                         ),
-                        child: Text(
-                          "(${answer['order']}) ${answer['answer']}",
-                          style: TextStyle(
-                            color: Color(0xffafafaf),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                      child: Text(
+                        answer["answer"],
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : Color(0xffafafaf),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ],
             ),
+
             // Footer
             Container(
               decoration: const BoxDecoration(
@@ -172,48 +188,69 @@ class _FillBlankGameState extends State<FillBlankGame> {
               ),
               child: isFooterChanged
                   ? Container(
-                      color: Color(0xffd7ffb8),
+                      color: isCorrect! ? Color(0xffd7ffb8) : Color(0xffffd1d1),
                       child: Padding(
                         padding: const EdgeInsets.all(32.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        child: Column(
                           children: [
-                            Container(
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    EvaIcons.checkmarkCircle2,
-                                    size: 40,
-                                    color: Color(0xff59a700),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      isCorrect!
+                                          ? EvaIcons.checkmarkCircle2
+                                          : EvaIcons.closeCircle,
+                                      size: 40,
+                                      color: isCorrect!
+                                          ? Color(0xff59a700)
+                                          : Color(0xffd9534f),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      isCorrect! ? "Great!" : "Try Again!",
+                                      style: TextStyle(
+                                        color: isCorrect!
+                                            ? Color(0xff59a700)
+                                            : Color(0xffd9534f),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                ElevatedButton(
+                                  onPressed: resetFooter,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: isCorrect!
+                                        ? Color(0xff58cc06)
+                                        : Color(0xffff4c4b),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
-                                  Text(
-                                    "Tuyệt vời",
+                                  child: Text(
+                                     "Tiếp tục",
                                     style: TextStyle(
-                                      color: Color(0xff59a700),
+                                      color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: changeFooter,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xff58cc06),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                              ),
-                              child: Text(
-                                "Tếp tục",
+                              ],
+                            ),
+                            if (!isCorrect!) 
+                              Text(
+                                "Correct Answer: ${answers.firstWhere((a) => a['order'] == correctAnswer)['answer']}",
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: Color(0xffd9534f),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
                                 ),
+                                textAlign: TextAlign.center,
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -245,7 +282,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                             ),
                           ),
                           ElevatedButton(
-                            onPressed: changeFooter,
+                            onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xffe5e5e5),
                               shape: RoundedRectangleBorder(
