@@ -23,8 +23,8 @@ class _FinishGameState extends State<FinishGame> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Header
-            Padding(
-              padding: const EdgeInsets.all(16.0),
+            const Padding(
+              padding: EdgeInsets.all(16.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [],
@@ -38,7 +38,7 @@ class _FinishGameState extends State<FinishGame> {
                   width: 500,
                   height: 500,
                 ),
-                Text(
+                const Text(
                   'Hoàn thành bài học!',
                   style: TextStyle(
                     fontSize: 20,
@@ -46,7 +46,7 @@ class _FinishGameState extends State<FinishGame> {
                     color: Colors.yellow,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
               ],
             ),
             // Footer
@@ -68,7 +68,7 @@ class _FinishGameState extends State<FinishGame> {
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        side: BorderSide(
+                        side: const BorderSide(
                           color: Color(0xffe5e5e5),
                           width: 1,
                         ),
@@ -76,7 +76,7 @@ class _FinishGameState extends State<FinishGame> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(
+                      child: const Text(
                         "Xem lại bài học",
                         style: TextStyle(
                           color: Color(0xffafafaf),
@@ -90,16 +90,16 @@ class _FinishGameState extends State<FinishGame> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => WebPracticeTab()),
+                              builder: (context) => const WebPracticeTab()),
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xff61e001),
+                        backgroundColor: const Color(0xff61e001),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(
+                      child: const Text(
                         "Tiếp tục",
                         style: TextStyle(
                           color: Colors.white,

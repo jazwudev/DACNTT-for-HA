@@ -1,0 +1,365 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
+import 'package:my_project/Desktop/widgets/InforContainer.dart';
+
+class WebProfileTab extends StatefulWidget {
+  const WebProfileTab({super.key});
+
+  @override
+  State<WebProfileTab> createState() => _WebProfileTabState();
+}
+
+class _WebProfileTabState extends State<WebProfileTab> {
+  late Future<Map<String, dynamic>> _userInfo;
+  final ProfileService _profileService = ProfileService();
+  final TextEditingController _displayNameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
+  Uint8List? _webImage;
+  dynamic _imageFile;
+
+
+  @override
+  void initState() {
+    super.initState();
+    _userInfo = _loadUserInfo();
+  }
+
+  @override
+  void dispose() {
+    _displayNameController.dispose();
+    _usernameController.dispose();
+    super.dispose();
+  }
+
+  Future<Map<String, dynamic>> _loadUserInfo() async {
+    try {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      String? userId = await secureStorage.read(key: 'userId');
+      if (userId == null) {
+        throw 'User not found';
+      }
+      return await UserService().getUserProfile(userId);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading user info: $e');
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      if (kIsWeb) {
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        if (image != null) {
+          final bytes = await image.readAsBytes();
+          setState(() {
+            _imageFile = bytes;
+          });
+          await _uploadImage();
+        }
+      } else {
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        if (image != null) {
+          setState(() {
+            _imageFile = File(image.path);
+          });
+          await _uploadImage();
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error picking image: $e');
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
+      );
+    }
+  }
+
+    Future<void> _uploadImage() async {
+      try {
+        bool success = await UserService().uploadAvatar(_imageFile);
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Cập nhật avatar thành công!')),
+          );
+          setState(() {
+            _userInfo = _loadUserInfo();
+          });
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Cập nhật avatar thất bại!')),
+          );
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          print('Error uploading image: $e');
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
+        );
+      }
+    }
+
+  void _showAvatarOptions(Map<String, dynamic> userInfo) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Tùy chọn Avatar'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_webImage != null)
+                Image.memory(
+                  _webImage!,
+                  width: 200,
+                  height: 200,
+                  fit: BoxFit.cover,
+                )
+              else if (_imageFile != null)
+                Image.file(
+                  _imageFile!,
+                  width: 200,
+                  height: 200,
+                  fit: BoxFit.cover,
+                )
+              else
+                const Text('Chưa chọn ảnh'),
+
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: (){
+                  _pickImage();
+                },
+                child: const Text('Chọn Ảnh'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditProfileDialog(Map<String, dynamic> userInfo) {
+    _displayNameController.text = userInfo['displayName'] ?? '';
+    _usernameController.text = userInfo['username'] ?? '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Chỉnh sửa thông tin'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _displayNameController,
+                  decoration: const InputDecoration(labelText: 'Tên hiển thị'),
+                ),
+                TextField(
+                  controller: _usernameController,
+                  decoration: const InputDecoration(labelText: 'Tên người dùng'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Hủy'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await _profileService.updateProfile(
+                  context: context,
+                  displayName: _displayNameController.text,
+                  username: _usernameController.text,
+                );
+
+                if (mounted) {
+                  _loadUserInfo(); // Reload user info after updating
+                }
+              },
+              child: const Text('Lưu'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _userInfo,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return _buildErrorButton();
+          } else if (snapshot.hasData) {
+            final userInfo = snapshot.data!;
+            return _buildProfileScreen(userInfo);
+          } else {
+            return const Center(child: Text('Không tìm thấy thông tin người dùng'));
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildErrorButton() {
+    return Center(
+      child: ElevatedButton(
+        onPressed: () => _profileService.logout(context),
+        style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+        child: const Text('Đăng xuất'),
+      ),
+    );
+  }
+
+  Widget _buildProfileScreen(Map<String, dynamic> userInfo) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: const EdgeInsets.all(0.0),
+        child: Row(
+          children: [
+            _buildProfileLeftColumn(userInfo),
+            _buildProfileRightColumn(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Expanded _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
+    return Expanded(
+      flex: 2,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            left: BorderSide(color: Color(0xffe5e5e5), width: 2.0),
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UserProfileHeader(
+                userInfo: userInfo,
+                onEditProfile: () => _showEditProfileDialog(userInfo),
+                onLogout: () => _profileService.logout(context),
+                onAvatarTap: () => _showAvatarOptions(userInfo),
+                onPickImage: _pickImage,
+              ),
+              const Divider(height: 32, thickness: 1),
+              const Text(
+                'Thành tích',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              _buildAchievements(),
+              const Divider(height: 32, thickness: 1),
+              const Text(
+                'Lịch học tập',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              _buildStudySchedule(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Expanded _buildProfileRightColumn() {
+    return Expanded(
+      flex: 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+        child: Column(
+          children: [
+            _buildInforContainer(),
+            const SizedBox(height: 20),
+            _buildInforContainer(),
+            const SizedBox(height: 20),
+            _buildInforContainer(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Row _buildAchievements() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: List.generate(
+        5,
+        (index) => Column(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                // ignore: deprecated_member_use
+                color: Colors.blue.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.star, color: Colors.blue, size: 30),
+            ),
+            const SizedBox(height: 8),
+            Text('Hạng ${index + 1}'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Container _buildStudySchedule() {
+    return Container(
+      height: 400,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Center(
+        child: Text(
+          'Lịch học sẽ được hiển thị ở đây',
+          style: TextStyle(color: Colors.grey.shade600),
+        ),
+      ),
+    );
+  }
+
+  InforContainer _buildInforContainer() {
+    return InforContainer(
+      title: 'Title',
+      buttonText: 'Xem thêm',
+      imagePath: 'assets/images/cardcourseimage/CC001.png',
+      description:
+          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+      onButtonPressed: () {},
+    );
+  }
+}

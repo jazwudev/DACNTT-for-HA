@@ -1,7 +1,6 @@
 const { admin, database } = require('../../services/firebaseService');
-
+const { uploadImageToFirebase } = require('../../services/firebaseService'); // Import hàm uploadImageToFirebase
 require('dotenv').config();
-
 
 class UserController {
     static async getUserProfile(req, res) {
@@ -33,28 +32,79 @@ class UserController {
 
     static async updateUserProfile(req, res) {
         const userId = req.user.uid;
-        const { fullName, username } = req.body;
-
+        const { displayName, username } = req.body;
+    
+        // Kiểm tra giá trị nhận được từ client
+        console.log('Received displayName:', displayName);
+        console.log('Received username:', username);
+    
+        if (!displayName && !username) {
+            return res.status(400).json({ 
+                message: 'Ít nhất một trường (displayName hoặc username) phải được cung cấp' 
+            });
+        }
+    
         try {
             const userRef = admin.database().ref(`users/${userId}`);
-            
-            await userRef.update({
-                fullName,
-                username,
+            const updateData = {
+                ...(displayName && { displayName }), // Chỉ thêm nếu có giá trị
+                ...(username && { username }),       // Chỉ thêm nếu có giá trị
+                updatedAt: admin.database.ServerValue.TIMESTAMP,
+            };
+    
+            await userRef.update(updateData);
+    
+            res.status(200).json({ 
+                message: 'Cập nhật thông tin thành công',
+                data: updateData,
+            });
+        } catch (error) {
+            console.error('Lỗi khi cập nhật thông tin:', error);
+            res.status(500).json({ 
+                message: 'Cập nhật thông tin thất bại', 
+                error: error.message 
+            });
+        }
+    }
+
+    static async uploadAvatar(req, res) {
+        const userId = req.user.uid;
+        const avatarFile = req.file;
+
+        try {
+            if (!avatarFile) {
+                return res.status(400).json({ 
+                    success: false,
+                    message: 'No avatar file uploaded' 
+                });
+            }
+
+            const { url } = await uploadImageToFirebase(avatarFile);
+
+            const userRef = admin.database().ref(`users/${userId}`);
+            await userRef.update({ 
+                photoUrl: url,
                 updatedAt: admin.database.ServerValue.TIMESTAMP
             });
 
-            await admin.auth().updateUser(userId, {
-                displayName: username
-            });
-
             res.status(200).json({ 
-                message: 'Profile updated successfully' 
+                success: true,
+                message: 'Avatar uploaded successfully',
+                photoUrl: url,
             });
         } catch (error) {
-            console.error('Update profile error:', error);
+            console.error('Upload avatar error:', error);
+
+            if (error.message.includes('File size limit')) {
+                return res.status(400).json({ 
+                    success: false,
+                    message: 'File size exceeds 5MB limit' 
+                });
+            }
+
             res.status(500).json({ 
-                message: 'Failed to update profile', 
+                success: false,
+                message: 'Failed to upload avatar', 
                 error: error.message 
             });
         }
@@ -130,7 +180,6 @@ class UserController {
     const userId = req.user.uid;
 
     try {
-        // (Tùy chọn) Xóa token của người dùng khỏi database nếu bạn lưu nó
         await admin.database().ref(`users/${userId}/fcmToken`).remove();
 
         res.status(200).json({

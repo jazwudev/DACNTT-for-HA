@@ -12,12 +12,13 @@ admin.initializeApp({
     storageBucket: process.env.FIREBASE_STORAGE_BUCKET
 });
 
-// Khởi tạo bucket
 const bucket = admin.storage().bucket();
 const storage = multer.memoryStorage();
 const upload = multer({
-  storage: storage,
-  limits: { fileSize: 100 * 1024 * 1024 }, // Giới hạn dung lượng tệp tối đa 50MB
+    storage: storage,
+    limits: { 
+        fileSize: 5 * 1024 * 1024
+    },
 });
 
 const uploadFileToFirebase = async (file) => {
@@ -26,14 +27,11 @@ const uploadFileToFirebase = async (file) => {
     }
 
     try {
-        // Tạo tên file duy nhất
         const originalFileName = file.originalname;
         const uniqueFileName = `audio/${Date.now()}_${originalFileName}`;
 
-        // Tạo đối tượng file trong Firebase Storage
         const fileUpload = bucket.file(uniqueFileName);
 
-        // Tạo stream để tải file lên Firebase Storage
         const stream = fileUpload.createWriteStream({
             metadata: {
                 contentType: file.mimetype,
@@ -43,10 +41,9 @@ const uploadFileToFirebase = async (file) => {
         return new Promise((resolve, reject) => {
             stream.on('finish', async () => {
                 try {
-                    // Tạo signed URL
                     const [url] = await fileUpload.getSignedUrl({
                         action: 'read',
-                        expires: '03-09-2491', // Thời gian hết hạn của signed URL
+                        expires: '03-09-2491',
                     });
 
                     resolve({
@@ -64,7 +61,7 @@ const uploadFileToFirebase = async (file) => {
                 reject(new Error('Error during upload to Firebase Storage'));
             });
 
-            stream.end(file.buffer); // Ghi dữ liệu vào Firebase Storage
+            stream.end(file.buffer);
         });
     } catch (error) {
         console.error('Upload failed:', error);
@@ -72,10 +69,58 @@ const uploadFileToFirebase = async (file) => {
     }
 };
 
+const uploadImageToFirebase = async (file) => {
+    if (!file) {
+        throw new Error('No file uploaded');
+    }
+
+    try {
+        const originalFileName = file.originalname;
+        const uniqueFileName = `avatar/${Date.now()}_${originalFileName}`;
+
+        const fileUpload = bucket.file(uniqueFileName);
+
+        const stream = fileUpload.createWriteStream({
+            metadata: {
+                contentType: file.mimetype,
+            },
+        });
+
+        return new Promise((resolve, reject) => {
+            stream.on('finish', async () => {
+                try {
+                    const [url] = await fileUpload.getSignedUrl({
+                        action: 'read',
+                        expires: '03-09-2491',
+                    });
+
+                    resolve({
+                        url: url,
+                        fileName: uniqueFileName,
+                    });
+                } catch (error) {
+                    console.error('Error generating signed URL:', error);
+                    reject(new Error('Error generating signed URL'));
+                }
+            });
+
+            stream.on('error', (error) => {
+                console.error('Error during upload:', error);
+                reject(new Error('Error during upload to Firebase Storage'));
+            });
+
+            stream.end(file.buffer);
+        });
+    } catch (error) {
+        console.error('Upload failed:', error);
+        throw new Error('Failed to upload file to Firebase');
+    }
+};
 
 module.exports = {
     admin,
     database: admin.database(),
     uploadFileToFirebase,
-    upload
+    upload,
+    uploadImageToFirebase
 };

@@ -2,6 +2,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/pages/Profile/setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +17,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late Future<Map<String, dynamic>> _userInfo;
+  dynamic _imageFile;
 
   @override
   void initState() {
@@ -22,7 +25,6 @@ class _ProfilePageState extends State<ProfilePage> {
     _userInfo = _loadUserInfo();
   }
 
-  // Tải thông tin người dùng từ SharedPreferences và API
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -39,8 +41,37 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  // Xử lý điểm danh
-  void handleCheckIn(Map<String, dynamic> userData) async {
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      if (kIsWeb) {
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        if (image != null) {
+          final bytes = await image.readAsBytes();
+          setState(() {
+            _imageFile = bytes;
+          });
+          await _uploadImage();
+        }
+      } else {
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        if (image != null) {
+          setState(() {
+            _imageFile = File(image.path);
+          });
+          await _uploadImage();
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error picking image: $e');
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
+      );
+    }
+  }
+   void handleCheckIn(Map<String, dynamic> userData) async {
     // Lấy userId từ SharedPreferences
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -66,6 +97,31 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _uploadImage() async {
+  try {
+    bool success = await UserService().uploadAvatar(_imageFile);
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cập nhật avatar thành công!')),
+      );
+      setState(() {
+        _userInfo = _loadUserInfo();
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cập nhật avatar thất bại!')),
+      );
+    }
+  } catch (e) {
+    if (kDebugMode) {
+      print('Error uploading image: $e');
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
+    );
+  }
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,23 +142,14 @@ class _ProfilePageState extends State<ProfilePage> {
       body: FutureBuilder<Map<String, dynamic>>(
         future: _userInfo,
         builder: (context, snapshot) {
-          // Trạng thái đang tải
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          // Trạng thái lỗi
           if (snapshot.hasError) {
-            return Center(
-              child: Text('Lỗi: ${snapshot.error}'),
-            );
+            return Center(child: Text('Lỗi: ${snapshot.error}'));
           }
-
-          // Nếu không có dữ liệu người dùng
           if (!snapshot.hasData || snapshot.data == null) {
-            return const Center(
-              child: Text('Lỗi: Không có dữ liệu người dùng.'),
-            );
+            return const Center(child: Text('Lỗi: Không có dữ liệu người dùng.'));
           }
 
           final userData = snapshot.data;
@@ -112,14 +159,17 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundImage: userData?["photoURL"] != null
-                        ? NetworkImage(userData?["photoURL"])
-                        : null,
-                    child: userData?["photoURL"] == null
-                        ? const Icon(Icons.person, size: 50)
-                        : null,
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundImage: userData?["photoUrl"] != null
+                          ? NetworkImage(userData?["photoUrl"])
+                          : null,
+                      child: userData?["photoUrl"] == null
+                          ? const Icon(Icons.person, size: 50)
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(

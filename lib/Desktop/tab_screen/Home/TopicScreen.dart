@@ -10,13 +10,13 @@ class TopicScreen extends StatelessWidget {
   final Function(int) onCategoryTap;
 
   const TopicScreen({
-    Key? key,
+    super.key,
     required this.categories,
     required this.isLoading,
     required this.hasMore,
     required this.scrollController,
     required this.onCategoryTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
