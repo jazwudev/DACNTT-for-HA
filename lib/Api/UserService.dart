@@ -1,21 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserService {
   static late String baseUrl;
   final Dio _dio = Dio();
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+
   static void initialize() {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3004/api/users';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3004/api/users';
-      baseUrl = 'http://192.168.1.13:3004/api/users';
+      baseUrl = 'http://192.168.1.14:3004/api/users';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
@@ -25,7 +28,77 @@ class UserService {
           'http://192.168.1.13:3004/api/users';
     }
   }
+Future<bool> uploadAvatar(dynamic imageFile) async {
+    try { 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token;
+      if (kIsWeb) {
+        token = await _secureStorage.read(key: 'token');
+      } else {
+        token = prefs.getString('token');
+      }
 
+
+
+      var request = http.MultipartRequest(
+        'POST', 
+        Uri.parse('$baseUrl/upload-avatar')
+      );
+
+      request.headers['Authorization'] = 'Bearer $token';
+
+      if (kIsWeb) {
+        if (imageFile is! Uint8List) {
+          throw ArgumentError('Web image must be Uint8List');
+        }
+        
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'avatar', 
+            imageFile,
+            filename: 'avatar.jpg',
+            contentType: MediaType('image', 'jpeg')
+          )
+        );
+      } else {
+        if (imageFile is! File) {
+          throw ArgumentError('Mobile image must be File');
+        }
+        
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'avatar', 
+            imageFile.path,
+            contentType: MediaType('image', 'jpeg')
+          )
+        );
+      }
+
+      var response = await request.send();
+
+      if (response.statusCode == 200) {
+        var responseBody = await response.stream.bytesToString();
+        if (kDebugMode) {
+          print('Upload thành công: $responseBody');
+        }
+        return true;
+      } else {
+        var errorBody = await response.stream.bytesToString();
+        if (kDebugMode) {
+          print('Lỗi upload: $errorBody');
+        }
+        return false;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Lỗi upload ảnh: $e');
+      }
+      return false;
+    }
+  }
+  Future<bool> uploadAvatarWeb(Uint8List imageBytes, String? fileName) async {
+    return await uploadAvatar(imageBytes);
+  }
   Future<Map<String, dynamic>> register(
     String email, 
     String password, 
@@ -76,20 +149,7 @@ class UserService {
       throw Exception('Lỗi kết nối: $e');
     }
   }
-
-  Future<void> loginWithCustomToken(String token) async {
-    try {
-      UserCredential userCredential = await _auth.signInWithCustomToken(token);
-      if (kDebugMode) {
-        print("User logged in: ${userCredential.user?.email}");
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error logging in with custom token: $e");
-      }
-    }
-  }
-Future<Map<String, dynamic>> login(String email, String password) async {
+  Future<Map<String, dynamic>> login(String email, String password) async {
   final url = Uri.parse('$baseUrl/login');
 
   try {
@@ -115,8 +175,6 @@ Future<Map<String, dynamic>> login(String email, String password) async {
     rethrow;
   }
 }
-
-
 
   Future<void> saveUserInfo({
     required String uid,
@@ -166,7 +224,7 @@ Future<Map<String, dynamic>> login(String email, String password) async {
   }
 }
 
-Future<Map<String, dynamic>> verifyResetPasswordCode({
+  Future<Map<String, dynamic>> verifyResetPasswordCode({
   required String email, 
   required String resetCode
 }) async {
@@ -189,7 +247,7 @@ Future<Map<String, dynamic>> verifyResetPasswordCode({
   }
 }
 
-Future<Map<String, dynamic>> resetPassword({
+  Future<Map<String, dynamic>> resetPassword({
   required String userId, 
   required String newPassword
 }) async {
@@ -211,7 +269,6 @@ Future<Map<String, dynamic>> resetPassword({
   }
 }
 
-
   Map<String, dynamic> _handleError(DioException e) {
     String errorMessage = 'Đã xảy ra lỗi không xác định';
     
@@ -229,7 +286,7 @@ Future<Map<String, dynamic>> resetPassword({
     };
   }
    
-Future<Map<String, dynamic>> getUserProfile(String userId) async {
+  Future<Map<String, dynamic>> getUserProfile(String userId) async {
     final url = Uri.parse('$baseUrl/profile/$userId');
 
     try {
@@ -245,25 +302,47 @@ Future<Map<String, dynamic>> getUserProfile(String userId) async {
     }
   }
 
-  Future<Map<String, dynamic>> updateUserProfile(String token, String fullName, String username) async {
-    final response = await http.put(
-      Uri.parse('$baseUrl/profile'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: json.encode({
-        'fullName': fullName,
-        'username': username,
-      }),
-    );
+Future<Map<String, dynamic>> updateUserProfile({
+    required String userId,
+    required String token,
+    String? displayName,
+    String? username,
+}) async {
+    try {
+        // Sử dụng http.put thay vì MultipartRequest
+        var url = Uri.parse('$baseUrl/profile');
+        var headers = {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+        };
+        var body = json.encode({
+            'displayName': displayName,
+            'username': username,
+        });
 
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception('Failed to update profile: ${response.body}');
+        var response = await http.put(url, headers: headers, body: body);
+        var jsonResponse = json.decode(response.body);
+
+        if (response.statusCode == 200) {
+            return {
+                'success': true,
+                'data': jsonResponse,
+            };
+        } else {
+            return {
+                'success': false,
+                'message': jsonResponse['message'] ?? 'Cập nhật thông tin thất bại',
+            };
+        }
+    } catch (error) {
+        debugPrint('Lỗi khi cập nhật thông tin: $error');
+        return {
+            'success': false,
+            'message': 'Đã xảy ra lỗi khi cập nhật thông tin: $error',
+        };
     }
-  }
+}
+
 
   Future<Map<String, dynamic>> sendNotification(List<String> userIds, String title, String body, Map<String, dynamic> data) async {
     final response = await http.post(

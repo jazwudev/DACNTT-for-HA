@@ -4,7 +4,7 @@ const AuthController = require('../controllers/authController');
 const LoginController = require('../controllers/loginController');
 const AttendanceController = require('../controllers/attendanceController');
 const authMiddleware = require('../../middleware/authMiddleware');
-
+const { upload } = require('../../services/firebaseService');
 const router = express.Router();
 
 // Login Controller
@@ -23,6 +23,12 @@ router.post('/change-password', authMiddleware.authenticateJWT, AuthController.c
 // User Controller
 router.get('/profile/:userId', UserController.getUserProfile);
 router.put('/profile', authMiddleware.authenticateJWT, UserController.updateUserProfile);
+router.post(
+    '/upload-avatar', 
+    upload.single('avatar'),
+    authMiddleware.authenticateJWT,
+    UserController.uploadAvatar
+);
 router.post('/send-notification', UserController.sendNotification);
 router.post('/logout', authMiddleware.authenticateJWT, UserController.logout);
 router.get('/users', UserController.listUsers);

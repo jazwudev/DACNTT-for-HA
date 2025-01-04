@@ -60,6 +60,9 @@ dependencies:
   flutter_facebook_auth: ^7.1.1
   google_sign_in_web: ^0.12.4+3
   loading_indicator: ^3.0.0
+  mime_type: ^1.0.1
+  cached_network_image: ^3.4.1
+  firebase_storage: ^12.3.7
 
 dev_dependencies:
   flutter_test:

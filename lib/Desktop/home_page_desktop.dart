@@ -4,7 +4,7 @@ import 'package:my_project/Desktop/tab_screen/web_challenge_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_chat_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_practice_tab.dart';
-import 'package:my_project/Desktop/tab_screen/web_profile_tab.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 
 class HomePageDesktop extends StatefulWidget {
   const HomePageDesktop({super.key});
