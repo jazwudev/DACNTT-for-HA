@@ -4,6 +4,7 @@ import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceG
 import 'package:my_project/Desktop/tab_screen/practice_games/fill_blank_game.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
+import 'package:my_project/Desktop/widgets/test_button.dart';
 
 class WebPracticeTab extends StatefulWidget {
   const WebPracticeTab({super.key});
@@ -50,7 +51,8 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
       case 'multiple_choice':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MultipleChoiceGameLevel()),
+          MaterialPageRoute(
+              builder: (context) => const MultipleChoiceGameLevel()),
         );
         break;
       default:
@@ -81,9 +83,26 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                       const Text(
                         'Ôn tập dưới dạng',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Chơi trò chơi',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -105,9 +124,13 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16.0),
                                 child: GameButton(
-                                  title: gameType.replaceAll('_', ' ').toUpperCase(),
-                                  description: 'Chơi game ${gameType.replaceAll('_', ' ')}',
-                                  imagePath: 'assets/images/gamebuttonimages/GB00${index + 1}.png',
+                                  title: gameType
+                                      .replaceAll('_', ' ')
+                                      .toUpperCase(),
+                                  description:
+                                      'Chơi game ${gameType.replaceAll('_', ' ')}',
+                                  imagePath:
+                                      'assets/images/gamebuttonimages/GB00${index + 1}.png',
                                   onPressed: () {
                                     _navigateToGame(context, gameType);
                                   },
@@ -116,6 +139,63 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                             },
                           ),
                         ),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Làm bài kiểm tra',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Hai cột button
+                      Expanded(
+                        child: GridView.count(
+                          crossAxisCount: 2, 
+                          crossAxisSpacing: 16.0, 
+                          mainAxisSpacing: 16.0, 
+                          childAspectRatio: 1.5, 
+                          children: [
+                            TestButton(
+                              title: "Kiểm tra IELTS",
+                               onPressed: () {}, description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Kiểm tra Tiếng Anh chuẩn CEFR",
+                              onPressed: () {},description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Kiểm tra TOEIC",
+                              onPressed: () {}, description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Test kiến thức Ngữ Âm Tiếng Anh",
+                              onPressed: () {}, description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Test Kỹ Năng Phỏng Vấn Tiếng Anh",
+                             onPressed: () {}, description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Tiếng Anh cơ bản",
+                              onPressed: () {},description: 'Test ngay',
+                            ),
+                            TestButton(
+                              title: "Tiếng Anhvăn phòng",
+                             
+                              onPressed: () {}, description: 'Test ngay',
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
