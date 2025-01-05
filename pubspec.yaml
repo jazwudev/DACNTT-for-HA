@@ -63,6 +63,7 @@ dependencies:
   mime_type: ^1.0.1
   cached_network_image: ^3.4.1
   firebase_storage: ^12.3.7
+  flutter_tts: ^4.2.1
 
 dev_dependencies:
   flutter_test:

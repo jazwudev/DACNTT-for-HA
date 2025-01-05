@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/GameService.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/fill_blank_game.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
 import 'package:my_project/Desktop/widgets/test_button.dart';
@@ -45,7 +45,7 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
       case 'fill_in_the_blank':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const FillBlankGame()),
+          MaterialPageRoute(builder: (context) => const FillTheBlankGameLevel()),
         );
         break;
       case 'multiple_choice':
@@ -89,8 +89,8 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
+                      const Padding(
+                        padding: EdgeInsets.all(16.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -139,8 +139,8 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                             },
                           ),
                         ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
+                      const Padding(
+                        padding: EdgeInsets.all(16.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [

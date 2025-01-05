@@ -6,16 +6,16 @@ class TestButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   const TestButton({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Color(0xfffafafa),
+      color: const Color(0xfffafafa),
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -38,7 +38,7 @@ class TestButton extends StatelessWidget {
             ),
             child: Text(
               description,
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 12, fontWeight: FontWeight.bold, color: Colors.red),
             ),
           ),

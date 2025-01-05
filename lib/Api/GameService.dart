@@ -26,9 +26,6 @@ class GameService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        if (kDebugMode) {
-          print('API Response: $data');
-        }
 
         if (data is List) {
           return List<String>.from(data);
@@ -51,9 +48,6 @@ class GameService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        if (kDebugMode) {
-          print('Game Type Info: $data');
-        }
         return data;
       } else {
         throw Exception('Failed to load game type info: ${response.statusCode}');
