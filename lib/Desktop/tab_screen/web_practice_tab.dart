@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/GameService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
@@ -53,6 +54,13 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
           context,
           MaterialPageRoute(
               builder: (context) => const MultipleChoiceGameLevel()),
+        );
+        break;
+      case 'matching':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (context) => const MatchingGameLevel()),
         );
         break;
       default:
