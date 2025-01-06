@@ -3,6 +3,7 @@ import 'package:my_project/Api/GameService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
 import 'package:my_project/Desktop/widgets/test_button.dart';
@@ -165,44 +166,8 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                       ),
                       const SizedBox(height: 16),
                       // Hai cột button
-                      Expanded(
-                        child: GridView.count(
-                          crossAxisCount: 2, 
-                          crossAxisSpacing: 16.0, 
-                          mainAxisSpacing: 16.0, 
-                          childAspectRatio: 1.5, 
-                          children: [
-                            TestButton(
-                              title: "Kiểm tra IELTS",
-                               onPressed: () {}, description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Kiểm tra Tiếng Anh chuẩn CEFR",
-                              onPressed: () {},description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Kiểm tra TOEIC",
-                              onPressed: () {}, description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Test kiến thức Ngữ Âm Tiếng Anh",
-                              onPressed: () {}, description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Test Kỹ Năng Phỏng Vấn Tiếng Anh",
-                             onPressed: () {}, description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Tiếng Anh cơ bản",
-                              onPressed: () {},description: 'Test ngay',
-                            ),
-                            TestButton(
-                              title: "Tiếng Anhvăn phòng",
-                             
-                              onPressed: () {}, description: 'Test ngay',
-                            ),
-                          ],
-                        ),
+                      const Expanded(
+                        child: TestScreen(),
                       ),
                     ],
                   ),
