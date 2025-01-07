@@ -7,6 +7,7 @@ import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
@@ -56,6 +57,7 @@ void main() async {
   ExerciseService.initialize();
   CourseService.initialize();
   VocabService.initialize();
+  TestService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
       appId: "1252053459184425",
@@ -74,6 +76,7 @@ class MyApp extends StatefulWidget {
   const MyApp({super.key, required this.isLoggedIn});
 
   @override
+  // ignore: library_private_types_in_public_api
   _MyAppState createState() => _MyAppState();
 }
 
