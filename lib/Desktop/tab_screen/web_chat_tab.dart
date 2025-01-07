@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/republic.dart';
+import 'package:my_project/Desktop/tab_screen/forum.dart';
 
 class WebChatTab extends StatelessWidget {
   const WebChatTab({super.key});
