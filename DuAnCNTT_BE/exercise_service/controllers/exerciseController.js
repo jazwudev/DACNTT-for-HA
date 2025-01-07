@@ -137,6 +137,38 @@ class ExerciseController {
       res.status(500).json({ error: error.message });
     }
   }
+
+  static async getReadingExercises(req, res) {
+    try {
+      const snapshot = await database.ref("reading").once("value");
+
+      if (!snapshot.exists()) {
+        return res.status(404).json({ message: "No exercises found" });
+      }
+
+      const readings = snapshot.val();
+      res.json(readings);
+    } catch (error) {
+      res.status(500).json({ error: "Không thể đọc dữ liệu bài reading" });
+    }
+  }
+
+  static async getReadingExerciseById(req, res) {
+    try {
+      const readingId = req.params.id;
+
+      const snapshot = await database.ref(`reading/${readingId}`).once("value");
+
+      if (!snapshot.exists()) {
+        return res.status(404).json({ error: "Bài reading không tồn tại" });
+      }
+
+      const reading = snapshot.val();
+      res.json(reading);
+    } catch (error) {
+      res.status(500).json({ error: "Không thể đọc dữ liệu bài reading" });
+    }
+  }
 }
 
 module.exports = ExerciseController;

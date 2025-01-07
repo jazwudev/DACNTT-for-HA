@@ -6,21 +6,21 @@ class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _TestScreenState createState() => _TestScreenState();
 }
 
 class _TestScreenState extends State<TestScreen> {
-  Map<String, dynamic>? tests; // Danh sách bài kiểm tra
-  bool isLoading = false; // Trạng thái loading
-  String errorMessage = ''; // Thông báo lỗi
+  Map<String, dynamic>? tests;
+  bool isLoading = false;
+  String errorMessage = '';
 
   @override
   void initState() {
     super.initState();
-    fetchTests(); // Gọi API khi màn hình được khởi tạo
+    fetchTests();
   }
 
-  // Lấy danh sách bài kiểm tra từ API
   Future<void> fetchTests() async {
     setState(() {
       isLoading = true;

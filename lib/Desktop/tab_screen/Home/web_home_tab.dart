@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/CourseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ListeningDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ListeningExerciseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ReadingDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
@@ -25,6 +30,14 @@ class _WebHomeTabState extends State<WebHomeTab> {
   late Future<List<dynamic>> courses;
   Map<String, dynamic>? _selectedCourse;
 
+  Map<String, dynamic>? readingExercises;
+  Map<String, dynamic>? _selectedReading;
+
+  List<Map<String, dynamic>>? listeningExercises;
+  Map<String, dynamic>? _selectedListening;
+
+  String errorMessage = "";
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +49,37 @@ class _WebHomeTabState extends State<WebHomeTab> {
         _fetchMoreCategories();
       }
     });
+    fetchReadingExercises();
+    fetchListeningExercises();
+  }
+
+  Future<void> fetchReadingExercises() async {
+    try {
+      final data = await ExerciseService.getReadingExercises();
+      setState(() {
+        readingExercises = data;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = e.toString();
+      });
+    }
+  }
+
+  Future<void> fetchListeningExercises() async {
+    try {
+      final data = await ExerciseService().getListeningExercises();
+      if (!mounted) return; // Avoid setState if the widget is not mounted
+      setState(() {
+        listeningExercises = List<Map<String, dynamic>>.from(data);
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error fetching exercises: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _fetchCategories() async {
@@ -106,6 +150,59 @@ class _WebHomeTabState extends State<WebHomeTab> {
           },
         );
         break;
+      case 'reading':
+        currentScreen = ReadingExerciseScreen(
+          reading: readingExercises,
+          onReadingTap: (reading) {
+            setState(() {
+              _selectedReading = reading;
+              _current = 'readingDetail';
+            });
+          },
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+            });
+          },
+        );
+        break;
+      case 'readingDetail':
+        currentScreen = ReadingDetailScreen(
+          reading: _selectedReading!,
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+              _selectedReading = null;
+            });
+          },
+        );
+        break;
+      case 'listening':
+        currentScreen = ListeningExerciseScreen(
+          onListeningTap: (listening) {
+            setState(() {
+              _selectedListening = listening;
+              _current = 'listeningDetail';
+            });
+          },
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+            });
+          },
+        );
+        break;
+      case 'listeningDetail':
+        currentScreen = ListeningDetailScreen(
+          listening: _selectedListening!,
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+              _selectedListening = null;
+            });
+          },
+        );
+        break;
       case 'courseDetail':
         currentScreen = CourseDetailScreen(
           course: _selectedCourse!,
@@ -146,6 +243,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
     return HomeScreen(
       onTopicPressed: () => setState(() => _current = 'topic'),
       onCoursePressed: () => setState(() => _current = 'course'),
+      onReadingPressed: () => setState(() => _current = 'reading'),
+      onListeningPressed: () => setState(() => _current = 'listening'),
     );
   }
 }

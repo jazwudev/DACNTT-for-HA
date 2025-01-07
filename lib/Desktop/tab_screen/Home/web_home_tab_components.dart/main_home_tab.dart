@@ -4,11 +4,15 @@ import 'package:my_project/Desktop/widgets/InforContainer.dart';
 class HomeScreen extends StatelessWidget {
   final VoidCallback onTopicPressed;
   final VoidCallback onCoursePressed;
+  final VoidCallback onReadingPressed;
+  final VoidCallback onListeningPressed;
 
   const HomeScreen({
     super.key,
     required this.onTopicPressed,
-    required this.onCoursePressed,
+    required this.onCoursePressed, 
+    required this.onReadingPressed, 
+    required this.onListeningPressed,
   });
 
   @override
@@ -27,6 +31,10 @@ class HomeScreen extends StatelessWidget {
                   _buildOutlinedButton(context, 'Topic', onTopicPressed),
                   const SizedBox(height: 20),
                   _buildOutlinedButton(context, 'Course', onCoursePressed),
+                  const SizedBox(height: 20),
+                  _buildOutlinedButton(context, 'Reading', onReadingPressed),
+                  const SizedBox(height: 20),
+                  _buildOutlinedButton(context, 'Listening', onListeningPressed),
                 ],
               ),
             ),
