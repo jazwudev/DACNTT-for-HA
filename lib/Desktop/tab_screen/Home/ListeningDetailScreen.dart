@@ -73,12 +73,12 @@ class _ListeningDetailScreenState extends State<ListeningDetailScreen> {
         style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 16),
-      QuestionWidget(
+      const QuestionWidget(
         question: "What is the main topic of the video?",
         options: ["Weather", "Food", "Travel"],
         correctAnswer: "Weather",
       ),
-      QuestionWidget(
+      const QuestionWidget(
         question: "Where are the speakers?",
         options: ["At home", "In a restaurant", "At the airport"],
         correctAnswer: "In a restaurant",
@@ -92,7 +92,7 @@ class QuestionWidget extends StatefulWidget {
   final List<String> options;
   final String correctAnswer;
 
-  const QuestionWidget({
+  const QuestionWidget({super.key, 
     required this.question,
     required this.options,
     required this.correctAnswer,
@@ -134,7 +134,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
             },
             title: Text(option),
           );
-        }).toList(),
+        }),
       ],
     );
   }

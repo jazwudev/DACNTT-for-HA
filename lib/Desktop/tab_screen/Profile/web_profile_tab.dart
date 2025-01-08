@@ -54,6 +54,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
       rethrow;
     }
   }
+  
 
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();

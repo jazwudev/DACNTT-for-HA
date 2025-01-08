@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 class VideoTestScreen extends StatefulWidget {
-  const VideoTestScreen({Key? key}) : super(key: key);
+  const VideoTestScreen({super.key});
 
   @override
   _VideoTestScreenState createState() => _VideoTestScreenState();

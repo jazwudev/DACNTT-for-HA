@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 class WritingEvaluationScreen extends StatefulWidget {
+  const WritingEvaluationScreen({super.key});
+
   @override
   _WritingEvaluationScreenState createState() => _WritingEvaluationScreenState();
 }
@@ -35,8 +37,9 @@ LanguageTool Issues: ${languageToolResult['matches'].length}
   int evaluateWritingManually(String text) {
     int score = 0;
     int wordCount = text.split(" ").length;
-    if (wordCount >= 100) score += 3;
-    else if (wordCount >= 50) score += 2;
+    if (wordCount >= 100) {
+      score += 3;
+    } else if (wordCount >= 50) score += 2;
     else score += 1;
 
     final uniqueWords = text.split(" ").toSet();
