@@ -7,8 +7,7 @@ class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _TestScreenState createState() => _TestScreenState();
+  State<TestScreen> createState() => _TestScreenState();
 }
 
 class _TestScreenState extends State<TestScreen> {
@@ -52,9 +51,9 @@ class _TestScreenState extends State<TestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: isLoading
+    return SizedBox(
+      height: 200,
+      child: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage.isNotEmpty
               ? Center(
@@ -71,31 +70,26 @@ class _TestScreenState extends State<TestScreen> {
                       ),
                     )
                   : ListView.builder(
-                      // scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.all(16.0),
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.all(8.0),
                       itemCount: tests!.length,
                       itemBuilder: (context, index) {
                         final entry = tests!.entries.elementAt(index);
                         final test = entry.value;
                         return Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: SizedBox(
-                            width: MediaQuery.of(context).size.width*0.2,
-                            child: GameButton(
-                              
-                              title: test["title"],
-                              description: test["description"],
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        TestDetailScreen(testId: entry.key),
-                                  ),
-                                );
-                              },
-                              imagePath: 'assets/images/testimages/TI${index}.png',
-                            ),
+                          child: GameButton(
+                            title: test["title"],
+                            description: test["description"],
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      TestDetailScreen(testId: entry.key),
+                                ),
+                              );
+                            }, imagePath: '',
                           ),
                         );
                       },

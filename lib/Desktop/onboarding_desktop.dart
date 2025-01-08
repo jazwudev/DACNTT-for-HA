@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
 
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+// import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class OnboardingDesktop extends StatefulWidget {
   const OnboardingDesktop({super.key});
@@ -13,25 +13,16 @@ class OnboardingDesktop extends StatefulWidget {
 }
 
 class _OnboardingDesktopState extends State<OnboardingDesktop> {
-  late YoutubePlayerController _controller;
   bool _isHovered = false;
 
   @override
   void initState() {
     super.initState();
-    // Chèn ID video YouTube vào đây
-    _controller = YoutubePlayerController(
-      initialVideoId: 'ryxF-Ld2OoE', // ID video YouTube
-      flags: YoutubePlayerFlags(
-        autoPlay: true, // Chọn có tự động phát hay không
-        mute: false, // Chọn có tắt tiếng không
-      ),
-    );
+    // Chèn ID video YouTube vào đâ
   }
 
   @override
   void dispose() {
-    _controller.dispose();
     super.dispose();
   }
 
@@ -364,40 +355,40 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                 bottomRight: Radius.circular(50),
                               ),
                             ),
-                            child: MouseRegion(
-                              onEnter: (_) {
-                                setState(() {
-                                  _controller.play();
-                                });
-                              },
-                              onExit: (_) {
-                                setState(() {
-                                  _controller.pause();
-                                });
-                              },
-                              child: Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Opacity(
-                                  opacity:
-                                      1.0, // Vì video YouTube sẽ không bị mờ
-                                  child: YoutubePlayer(
-                                    controller: _controller,
-                                    showVideoProgressIndicator: true,
-                                  ),
-                                ),
-                              ),
-                            ),
+                            // child: MouseRegion(
+                            //   onEnter: (_) {
+                            //     setState(() {
+                            //       _controller.play();
+                            //     });
+                            //   },
+                            //   onExit: (_) {
+                            //     setState(() {
+                            //       _controller.pause();
+                            //     });
+                            //   },
+                            //   child: Container(
+                            //     width: 100,
+                            //     height: 100,
+                            //     decoration: BoxDecoration(
+                            //       borderRadius: BorderRadius.circular(20),
+                            //       boxShadow: [
+                            //         BoxShadow(
+                            //           color: Colors.black.withOpacity(0.2),
+                            //           blurRadius: 8,
+                            //           offset: Offset(0, 4),
+                            //         ),
+                            //       ],
+                            //     ),
+                            //     child: Opacity(
+                            //       opacity:
+                            //           1.0, // Vì video YouTube sẽ không bị mờ
+                            //       child: YoutubePlayer(
+                            //         controller: _controller,
+                            //         showVideoProgressIndicator: true,
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
                           ),
                         )
                       ],

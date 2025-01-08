@@ -29,7 +29,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
   int _currentPage = 1;
   int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
-  late Future<List<dynamic>> courses;
+  
   Map<String, dynamic>? _selectedCourse;
 
   Map<String, dynamic>? readingExercises;
@@ -46,7 +46,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
   void initState() {
     super.initState();
     _fetchCategories();
-    courses = CourseService().getAllCourses();
+    
     _scrollController.addListener(_onScroll);
     fetchReadingExercises();
     fetchListeningExercises();
@@ -144,17 +144,17 @@ class _WebHomeTabState extends State<WebHomeTab> {
           },
         );
         break;
-      case 'course':
-        currentScreen = CourseScreen(
-          courses: courses,
-          onCourseTap: (course) {
-            setState(() {
-              _selectedCourse = course;
-              _current = 'courseDetail';
-            });
-          },
-        );
-        break;
+      // case 'course':
+      //   currentScreen = CourseScreen(
+      //     courses: courses,
+      //     onCourseTap: (course) {
+      //       setState(() {
+      //         _selectedCourse = course;
+      //         _current = 'courseDetail';
+      //       });
+      //     },
+      //   );
+      //   break;
       case 'reading':
         currentScreen = ReadingExerciseScreen(
           reading: readingExercises,

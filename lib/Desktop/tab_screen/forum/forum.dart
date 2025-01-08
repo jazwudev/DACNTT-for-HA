@@ -6,14 +6,14 @@ import 'package:my_project/Desktop/tab_screen/forum/RepublicAppBar.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicBody.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicFloatingButton.dart';
 
-class Republic extends StatefulWidget {
-  const Republic({super.key});
+class Forum extends StatefulWidget {
+  const Forum({super.key});
 
   @override
-  State<Republic> createState() => _RepublicState();
+  State<Forum> createState() => _ForumState();
 }
 
-class _RepublicState extends State<Republic> {
+class _ForumState extends State<Forum> {
   late Future<Map<String, dynamic>> _userInfo;
 
   @override

@@ -10,7 +10,7 @@ class WebChatTab extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-            child: Republic(),
+            child: Forum(),
           ),
         ],
       ),

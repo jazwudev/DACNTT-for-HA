@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class ListeningDetailScreen extends StatefulWidget {
   final Map<String, dynamic> video;
@@ -16,19 +15,7 @@ class ListeningDetailScreen extends StatefulWidget {
 }
 
 class _ListeningDetailScreenState extends State<ListeningDetailScreen> {
-  late YoutubePlayerController _controller;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = YoutubePlayerController(
-      initialVideoId: widget.video["videoId"],
-      flags: const YoutubePlayerFlags(
-        autoPlay: false,
-        mute: false,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,18 +28,6 @@ class _ListeningDetailScreenState extends State<ListeningDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            YoutubePlayer(
-              controller: _controller,
-              showVideoProgressIndicator: true,
-              progressIndicatorColor: Colors.blueAccent,
-              progressColors: const ProgressBarColors(
-                playedColor: Colors.blue,
-                handleColor: Colors.blueAccent,
-              ),
-              onReady: () {
-                print("Video is ready to play.");
-              },
-            ),
             const SizedBox(height: 16),
             Text(
               widget.video["description"],

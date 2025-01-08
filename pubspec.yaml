@@ -65,6 +65,9 @@ dependencies:
   firebase_storage: ^12.3.7
   flutter_tts: ^4.2.1
   flutter_animate: ^4.5.2
+  font_awesome_flutter: ^10.8.0
+  card_swiper: ^3.0.1
+  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:

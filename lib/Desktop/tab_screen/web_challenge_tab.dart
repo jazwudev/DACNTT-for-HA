@@ -122,7 +122,7 @@ class _WebChallengeTabState extends State<WebChallengeTab> {
                               final gameType = gameTypes[index];
                               return Padding(
                                 padding: const EdgeInsets.all(
-                                    8.0), // Padding đều 8px cho mọi cạnh
+                                    8.0),
                                 child: GameButton(
                                   title: gameType
                                       .replaceAll('_', ' ')
@@ -139,25 +139,6 @@ class _WebChallengeTabState extends State<WebChallengeTab> {
                             },
                           ),
                         ),
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Làm bài kiểm tra',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Expanded(
-                        child: TestScreen(),
-                      ),
                     ],
                   ),
                 ),
