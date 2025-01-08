@@ -23,7 +23,7 @@ class VideoService {
 
   static Future<List<Map<String, dynamic>>> getTranscript(String transcriptId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$transcriptId'));
+      final response = await http.get(Uri.parse('$baseUrl/transcript/$transcriptId'));
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
@@ -38,6 +38,24 @@ class VideoService {
         throw Exception('Transcript not found');
       } else {
         throw Exception('Failed to load transcript');
+      }
+    } catch (e) {
+      throw Exception('Error: $e');
+    }
+  }
+
+  static Future<Map<String, dynamic>> getVideoTopics() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/video-topics'));
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+
+        return data['topicData'];
+      } else if (response.statusCode == 404) {
+        throw Exception('Video topics not found');
+      } else {
+        throw Exception('Failed to load video topics');
       }
     } catch (e) {
       throw Exception('Error: $e');

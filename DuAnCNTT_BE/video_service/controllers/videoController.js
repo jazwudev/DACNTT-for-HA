@@ -37,6 +37,25 @@ class VideoController {
             res.status(500).json({ message: 'Internal server error' });
         }
     }
+
+    static async getVideoTopic(req, res) {
+        try {
+            const TopicRef = database.ref('video_topics');
+
+            const snapshot = await TopicRef.once('value');
+
+            if (!snapshot.exists()) {
+                return res.status(404).json({ message: 'TopicRef not found' });
+            }
+
+            const VideoTopicData = snapshot.val();
+
+            res.status(200).json({ topicData: VideoTopicData });
+        } catch (error) {
+            console.error('Error fetching VideoTopic:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
 }
 
 module.exports = VideoController;
