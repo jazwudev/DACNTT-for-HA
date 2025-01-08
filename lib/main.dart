@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Api/UserService.dart';
@@ -60,6 +61,7 @@ void main() async {
   VocabService.initialize();
   TestService.initialize();
   YoutubeService.initialize();
+  ForumService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
       appId: "1252053459184425",

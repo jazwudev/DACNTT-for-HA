@@ -69,6 +69,57 @@ const uploadFileToFirebase = async (file) => {
     }
 };
 
+const uploadPost = async (file, destinationPath) => {
+    if (!file) {
+        throw new Error('No file uploaded');
+    }
+
+    try {
+        const originalFileName = file.originalname;
+        const uniqueFileName = `${destinationPath}`;
+
+        const fileUpload = bucket.file(uniqueFileName);
+
+        const stream = fileUpload.createWriteStream({
+            metadata: {
+                contentType: file.mimetype,
+            },
+        });
+
+        const buffer = Buffer.from(file.buffer);
+
+        return new Promise((resolve, reject) => {
+            stream.on('finish', async () => {
+                try {
+                    const [url] = await fileUpload.getSignedUrl({
+                        action: 'read',
+                        expires: '03-09-2491',
+                    });
+
+                    resolve({
+                        url: url,
+                        fileName: uniqueFileName,
+                    });
+                } catch (error) {
+                    console.error('Error generating signed URL:', error);
+                    reject(new Error('Error generating signed URL'));
+                }
+            });
+
+            stream.on('error', (error) => {
+                console.error('Error during upload:', error);
+                reject(new Error('Error during upload to Firebase Storage'));
+            });
+
+            // Sử dụng buffer đã chuyển đổi
+            stream.end(buffer);
+        });
+    } catch (error) {
+        console.error('Upload failed:', error);
+        throw new Error('Failed to upload file to Firebase');
+    }
+};
+
 const uploadImageToFirebase = async (file) => {
     if (!file) {
         throw new Error('No file uploaded');
@@ -122,5 +173,6 @@ module.exports = {
     database: admin.database(),
     uploadFileToFirebase,
     upload,
-    uploadImageToFirebase
+    uploadImageToFirebase,
+    uploadPost
 };

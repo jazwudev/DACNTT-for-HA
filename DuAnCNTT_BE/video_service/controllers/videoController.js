@@ -1,0 +1,42 @@
+const { admin, database } = require('../../services/firebaseService');
+
+class VideoController {
+    static async getTranscript(req, res) {
+        try {
+            const { transcriptId } = req.params;
+
+            if (!transcriptId) {
+                return res.status(400).json({ message: 'transcriptId is required' });
+            }
+
+            const transcriptRef = database.ref(`transcript/${transcriptId}`);
+
+            const snapshot = await transcriptRef.once('value');
+
+            if (!snapshot.exists()) {
+                return res.status(404).json({ message: 'Transcript not found' });
+            }
+
+            const transcriptData = snapshot.val();
+
+            if (!Array.isArray(transcriptData)) {
+                return res.status(404).json({ 
+                    message: 'Transcript data is invalid',
+                    details: 'The transcript data is not an array.'
+                });
+            }
+
+            const formattedTranscript = transcriptData.map(item => ({
+                time: item.time,
+                text: item.text,
+            }));
+
+            res.status(200).json({ transcript: formattedTranscript });
+        } catch (error) {
+            console.error('Error fetching transcript:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
+}
+
+module.exports = VideoController;

@@ -38,8 +38,6 @@ Future<bool> uploadAvatar(dynamic imageFile) async {
         token = prefs.getString('token');
       }
 
-
-
       var request = http.MultipartRequest(
         'POST', 
         Uri.parse('$baseUrl/upload-avatar')
