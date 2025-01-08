@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/YoutubeService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ListeningDetailScreen.dart';
 
 class ListeningExerciseScreen extends StatefulWidget {
   final Function(Map<String, dynamic>) onListeningTap;
@@ -16,35 +17,34 @@ class ListeningExerciseScreen extends StatefulWidget {
 }
 
 class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
-  List<Map<String, dynamic>>? listeningExercises;
-  bool _isLoading = false;
-  String _errorMessage = "";
+  List<Map<String, dynamic>> videos = [];
+  bool isLoading = true;
+  String errorMessage = "";
 
   @override
   void initState() {
     super.initState();
-    _fetchListeningExercises();
+    _fetchVideos();
   }
 
-  Future<void> _fetchListeningExercises() async {
+  Future<void> _fetchVideos() async {
     setState(() {
-      _isLoading = true;
-      _errorMessage = "";
+      isLoading = true;
+      errorMessage = "";
     });
 
     try {
-      // Tìm kiếm video từ YouTube (ví dụ: tìm kiếm video về "English listening practice")
-      final videos = await YoutubeService.searchVideos("English listening practice");
+      final data = await YoutubeService.searchVideos("English listening practice");
       setState(() {
-        listeningExercises = videos;
+        videos = data;
       });
     } catch (e) {
       setState(() {
-        _errorMessage = "Failed to load listening exercises: $e";
+        errorMessage = "Failed to load videos: $e";
       });
     } finally {
       setState(() {
-        _isLoading = false;
+        isLoading = false;
       });
     }
   }
@@ -55,44 +55,65 @@ class _ListeningExerciseScreenState extends State<ListeningExerciseScreen> {
       appBar: AppBar(
         title: const Text("Listening Exercises"),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _errorMessage.isNotEmpty
-              ? Center(child: Text(_errorMessage))
-              : listeningExercises == null || listeningExercises!.isEmpty
-                  ? const Center(child: Text("No listening exercises available."))
-                  : ListView.builder(
-                      itemCount: listeningExercises!.length,
-                      itemBuilder: (context, index) {
-                        final exercise = listeningExercises![index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          child: ListTile(
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                exercise["thumbnail"],
-                                width: 80,
-                                height: 80,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            title: Text(
-                              exercise["title"] ?? "No Title",
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(
-                              exercise["description"] ?? "No Description",
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                            onTap: () => widget.onListeningTap(exercise),
-                          ),
-                        );
-                      },
-                    ),
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (errorMessage.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              errorMessage,
+              style: const TextStyle(fontSize: 16, color: Colors.red),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _fetchVideos,
+              child: const Text("Retry"),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (videos.isEmpty) {
+      return const Center(
+        child: Text(
+          "No listening exercises available.",
+          style: TextStyle(fontSize: 16, color: Colors.grey),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: videos.length,
+      itemBuilder: (context, index) {
+        final video = videos[index];
+        return Card(
+          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          child: ListTile(
+            leading: Image.network(
+              video["thumbnail"],
+              width: 80,
+              height: 80,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.error, size: 80, color: Colors.red);
+              },
+            ),
+            title: Text(video["title"]),
+            subtitle: Text(video["description"]),
+            onTap: () => widget.onListeningTap(video),
+          ),
+        );
+      },
     );
   }
 }

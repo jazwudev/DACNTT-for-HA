@@ -34,4 +34,6 @@ class YoutubeService {
       throw Exception("Error: $e");
     }
   }
+
+  static void initialize() {}
 }

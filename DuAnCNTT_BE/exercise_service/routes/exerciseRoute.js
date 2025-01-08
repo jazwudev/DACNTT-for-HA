@@ -17,4 +17,6 @@ router.post('/simulated-conversations', ExerciseController.addSimulatedConversat
 router.get('/reading-exercises', ExerciseController.getReadingExercises);
 router.get('/reading-exercises/:id', ExerciseController.getReadingExerciseById);
 
+router.post('/analyze-sentiment', ExerciseController.AnalyzeSentiment);
+
 module.exports = router;

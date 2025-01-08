@@ -1,5 +1,5 @@
 const { admin, database, uploadFileToFirebase } = require('../../services/firebaseService');
-
+const natural = require('natural');
 class ExerciseController {
 
   static async getListeningExercises(req, res) {
@@ -167,6 +167,96 @@ class ExerciseController {
       res.json(reading);
     } catch (error) {
       res.status(500).json({ error: "Không thể đọc dữ liệu bài reading" });
+    }
+  }
+
+  static async AnalyzeSentiment(req, res) {
+    try {
+        const { text, topic } = req.body;
+
+        if (!text) {
+            return res.status(400).json({ 
+                error: 'Text is required' 
+            });
+        }
+
+        const topicKeywords = {
+            'environment': [
+                'climate', 'pollution', 'sustainability', 
+                'green', 'ecosystem', 'conservation'
+            ],
+            'technology': [
+                'innovation', 'digital', 'AI', 'machine learning', 
+                'future', 'progress', 'development'
+            ],
+            'education': [
+                'learning', 'knowledge', 'skills', 'school', 
+                'university', 'study', 'research'
+            ]
+        };
+
+        const evaluationCriteria = {
+            relevance: 0,
+            vocabulary: 0,
+            coherence: 0,
+            grammar: 0
+        };
+
+        const tokens = text.toLowerCase().split(/\s+/);
+
+        if (topicKeywords[topic]) {
+            const topicRelevantWords = tokens.filter(token => 
+                topicKeywords[topic].includes(token)
+            );
+            evaluationCriteria.relevance = 
+                (topicRelevantWords.length / topicKeywords[topic].length) * 10;
+        }
+
+        const uniqueWords = new Set(tokens);
+        evaluationCriteria.vocabulary = 
+            Math.min((uniqueWords.size / tokens.length) * 10, 10);
+
+        const sentenceCount = text.split(/[.!?]+/).length;
+        const complexSentences = text.match(/,/g) || [];
+        evaluationCriteria.grammar = 
+            Math.min((complexSentences.length / sentenceCount) * 5, 5);
+
+        const connectiveWords = [
+            'however', 'moreover', 'furthermore', 
+            'in addition', 'consequently', 'therefore'
+        ];
+        const connectiveCount = tokens.filter(token => 
+            connectiveWords.includes(token)
+        ).length;
+        evaluationCriteria.coherence = 
+            Math.min((connectiveCount / sentenceCount) * 5, 5);
+
+        const totalScore = Object.values(evaluationCriteria).reduce((a, b) => a + b, 0);
+
+        let evaluation;
+        if (totalScore >= 35) evaluation = 'Xuất sắc';
+        else if (totalScore >= 25) evaluation = 'Khá';
+        else if (totalScore >= 15) evaluation = 'Trung bình';
+        else evaluation = 'Cần cải thiện';
+
+        res.json({
+            text: text,
+            topic: topic,
+            evaluation: {
+                criteria: evaluationCriteria,
+                totalScore: totalScore,
+                rating: evaluation
+            },
+            details: {
+                wordCount: tokens.length,
+                sentenceCount: sentenceCount,
+                uniqueWordCount: uniqueWords.size
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ 
+            error: error.message 
+        });
     }
   }
 }

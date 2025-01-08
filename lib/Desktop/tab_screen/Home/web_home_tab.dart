@@ -8,6 +8,8 @@ import 'package:my_project/Desktop/tab_screen/Home/ReadingDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/WritingDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Function/VocabFetch.dart';
@@ -36,6 +38,8 @@ class _WebHomeTabState extends State<WebHomeTab> {
   List<Map<String, dynamic>>? listeningExercises;
   Map<String, dynamic>? _selectedListening;
 
+  Map<String, dynamic>? _selectedWriting;
+
   String errorMessage = "";
 
   @override
@@ -43,14 +47,15 @@ class _WebHomeTabState extends State<WebHomeTab> {
     super.initState();
     _fetchCategories();
     courses = CourseService().getAllCourses();
-    _scrollController.addListener(() {
-      if (_scrollController.position.pixels ==
-          _scrollController.position.maxScrollExtent) {
-        _fetchMoreCategories();
-      }
-    });
+    _scrollController.addListener(_onScroll);
     fetchReadingExercises();
     fetchListeningExercises();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+      _fetchMoreCategories();
+    }
   }
 
   Future<void> fetchReadingExercises() async {
@@ -69,7 +74,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
   Future<void> fetchListeningExercises() async {
     try {
       final data = await ExerciseService().getListeningExercises();
-      if (!mounted) return; // Avoid setState if the widget is not mounted
+      if (!mounted) return;
       setState(() {
         listeningExercises = List<Map<String, dynamic>>.from(data);
       });
@@ -194,11 +199,37 @@ class _WebHomeTabState extends State<WebHomeTab> {
         break;
       case 'listeningDetail':
         currentScreen = ListeningDetailScreen(
-          listening: _selectedListening!,
+          video: _selectedListening!,
           setState: (newState) {
             setState(() {
               _current = newState;
               _selectedListening = null;
+            });
+          },
+        );
+        break;
+      case 'writing':
+        currentScreen = WritingExerciseScreen(
+          onWritingTap: (writing) {
+            setState(() {
+              _selectedWriting = writing;
+              _current = 'writingDetail';
+            });
+          },
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+            });
+          },
+        );
+        break;
+      case 'writingDetail':
+        currentScreen = WritingDetailScreen(
+          writing: _selectedWriting!,
+          setState: (newState) {
+            setState(() {
+              _current = newState;
+              _selectedWriting = null;
             });
           },
         );
@@ -245,6 +276,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
       onCoursePressed: () => setState(() => _current = 'course'),
       onReadingPressed: () => setState(() => _current = 'reading'),
       onListeningPressed: () => setState(() => _current = 'listening'),
+      onWritingPressed: () => setState(() => _current = 'writing'),
     );
   }
 }

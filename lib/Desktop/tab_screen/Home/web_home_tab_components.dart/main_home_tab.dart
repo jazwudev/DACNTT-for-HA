@@ -6,13 +6,15 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onCoursePressed;
   final VoidCallback onReadingPressed;
   final VoidCallback onListeningPressed;
+  final VoidCallback onWritingPressed;
 
   const HomeScreen({
     super.key,
     required this.onTopicPressed,
     required this.onCoursePressed, 
     required this.onReadingPressed, 
-    required this.onListeningPressed,
+    required this.onListeningPressed, 
+    required this.onWritingPressed,
   });
 
   @override
@@ -23,19 +25,23 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _buildOutlinedButton(context, 'Topic', onTopicPressed),
-                  const SizedBox(height: 20),
-                  _buildOutlinedButton(context, 'Course', onCoursePressed),
-                  const SizedBox(height: 20),
-                  _buildOutlinedButton(context, 'Reading', onReadingPressed),
-                  const SizedBox(height: 20),
-                  _buildOutlinedButton(context, 'Listening', onListeningPressed),
-                ],
+            SingleChildScrollView(
+              child: Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _buildOutlinedButton(context, 'Topic', onTopicPressed),
+                    const SizedBox(height: 20),
+                    _buildOutlinedButton(context, 'Course', onCoursePressed),
+                    const SizedBox(height: 20),
+                    _buildOutlinedButton(context, 'Reading', onReadingPressed),
+                    const SizedBox(height: 20),
+                    _buildOutlinedButton(context, 'Listening', onListeningPressed),
+                    const SizedBox(height: 20),
+                    _buildOutlinedButton(context, 'Writing', onWritingPressed),
+                  ],
+                ),
               ),
             ),
             Expanded(
