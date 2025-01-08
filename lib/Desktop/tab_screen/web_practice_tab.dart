@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/VideoTopicsScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Function/VocabFetch.dart';
@@ -35,7 +36,7 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
         context,
         10,
         errorMessage as int,
-        _showErrorSnackBar, // Pass the function as callback
+        _showErrorSnackBar,
       );
       setState(() {
         _categories = result['categories'];
@@ -66,13 +67,11 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Phần bên trái: Danh sách khóa học và các nút chức năng
               Expanded(
                 flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Tiêu đề danh sách khóa học
                     const Text(
                       "Danh sách khoá học",
                       style: TextStyle(
@@ -83,7 +82,6 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Hiển thị danh sách khóa học
                     SizedBox(
                       height: 200,
                       child: FutureBuilder<List<dynamic>>(
@@ -109,7 +107,6 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                                     courseDescription: course['description'] ?? '',
                                     courseImage: course['image'] ?? 'assets/images/CardCourseImage/CC001.png',
                                     onTap: () {
-                                      // Xử lý khi nhấn vào khóa học
                                     },
                                   ),
                                 );
@@ -121,7 +118,6 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                     ),
                     const SizedBox(height: 32),
 
-                    // Các nút chức năng
                     Wrap(
                       spacing: 16,
                       runSpacing: 16,
@@ -176,6 +172,25 @@ class _WebPracticeTabState extends State<WebPracticeTab> {
                           title: 'Writing',
                           subtitle: 'Phát triển kỹ năng viết.',
                           onPressed: () {},
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.keyboard,
+                          iconColor: Colors.blue,
+                          title: 'Video',
+                          subtitle: 'Học thông qua video và ca nhạc.',
+                          onPressed: () {
+                            // if (index == 0) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => VideoTopicsScreen(),
+                                      ),
+                                    );
+                                  // } else {
+                                    // Navigate to music learning screen
+                                    // _navigateToMusicLearning(context);
+                                  // }
+                          },
                         ),
                       ],
                     ),

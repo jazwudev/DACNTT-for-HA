@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/VideoPlayerScreen.dart';
+
+class ListVideoScreen extends StatelessWidget {
+  final Map<String, dynamic> videoTopic;
+
+  ListVideoScreen({required this.videoTopic});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(videoTopic['title'] ?? 'Videos'),
+      ),
+      body: ListView.builder(
+        padding: EdgeInsets.all(8),
+        itemCount: videoTopic['videos']?.length ?? 0,
+        itemBuilder: (context, index) {
+          final videoKey = videoTopic['videos'].keys.elementAt(index);
+          final video = videoTopic['videos'][videoKey];
+          return Card(
+            elevation: 4,
+            child: ListTile(
+              leading: Image.asset(video['thumbnail']),
+              title: Text(video['title']),
+              subtitle: Text(video['description']),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => VideoPlayerScreen(video: video),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'dart:io';
 
+import 'package:my_project/Api/VideoService.dart';
+
 class RepublicFloatingButton extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
   const RepublicFloatingButton({super.key, required this.userInfo});
@@ -20,6 +22,10 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
   final TextEditingController _postController = TextEditingController();
   final TextEditingController _hashtagController = TextEditingController();
   dynamic _image;
+
+
+  
+
 
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();

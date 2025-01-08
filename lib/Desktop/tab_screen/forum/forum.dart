@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicAppBar.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicBody.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicFloatingButton.dart';
@@ -16,10 +17,14 @@ class Forum extends StatefulWidget {
 class _ForumState extends State<Forum> {
   late Future<Map<String, dynamic>> _userInfo;
 
+
+
   @override
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
+
+    
   }
 
   Future<Map<String, dynamic>> _loadUserInfo() async {

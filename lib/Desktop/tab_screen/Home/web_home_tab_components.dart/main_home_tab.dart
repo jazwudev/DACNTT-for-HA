@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback onTopicPressed;
   final VoidCallback onCoursePressed;
   final VoidCallback onReadingPressed;
@@ -18,6 +18,12 @@ class HomeScreen extends StatelessWidget {
   });
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -31,15 +37,15 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _buildOutlinedButton(context, 'Topic', onTopicPressed),
+                    _buildOutlinedButton(context, 'Topic', widget.onTopicPressed),
                     const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Course', onCoursePressed),
+                    _buildOutlinedButton(context, 'Course', widget.onCoursePressed),
                     const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Reading', onReadingPressed),
+                    _buildOutlinedButton(context, 'Reading', widget.onReadingPressed),
                     const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Listening', onListeningPressed),
+                    _buildOutlinedButton(context, 'Listening', widget.onListeningPressed),
                     const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Writing', onWritingPressed),
+                    _buildOutlinedButton(context, 'Writing', widget.onWritingPressed),
                   ],
                 ),
               ),
