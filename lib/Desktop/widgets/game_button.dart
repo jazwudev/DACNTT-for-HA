@@ -27,8 +27,8 @@ class GameButton extends StatelessWidget {
         // Handle the mouse exiting the button
       },
       child: SizedBox(
-        width: screenWidth * 0.5,
-        height: screenHeight * 0.2,
+        width: screenWidth * 0.2,
+        height: 100,
         child: OutlinedButton(
           onPressed: onPressed,
           style: OutlinedButton.styleFrom(
@@ -42,10 +42,8 @@ class GameButton extends StatelessWidget {
             ),
           ),
           child: Row(
-            mainAxisAlignment:
-                MainAxisAlignment.spaceBetween, 
-            crossAxisAlignment:
-                CrossAxisAlignment.center, 
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Text content
               Column(

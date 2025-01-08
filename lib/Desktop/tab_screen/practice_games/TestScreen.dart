@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestDetailScreen.dart';
+import 'package:my_project/Desktop/widgets/game_button.dart';
 
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
@@ -52,9 +53,7 @@ class _TestScreenState extends State<TestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Bài kiểm tra"),
-      ),
+      backgroundColor: Colors.white,
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage.isNotEmpty
@@ -71,27 +70,35 @@ class _TestScreenState extends State<TestScreen> {
                         style: TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                     )
-                  : ListView(
+                  : ListView.builder(
+                      // scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.all(16.0),
-                      children: tests!.entries.map((entry) {
+                      itemCount: tests!.length,
+                      itemBuilder: (context, index) {
+                        final entry = tests!.entries.elementAt(index);
                         final test = entry.value;
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 16.0),
-                          child: ListTile(
-                            title: Text(test["title"]),
-                            subtitle: Text(test["description"]),
-                            trailing: const Icon(Icons.arrow_forward),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => TestDetailScreen(testId: entry.key),
-                                ),
-                              );
-                            },
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: SizedBox(
+                            width: MediaQuery.of(context).size.width*0.2,
+                            child: GameButton(
+                              
+                              title: test["title"],
+                              description: test["description"],
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        TestDetailScreen(testId: entry.key),
+                                  ),
+                                );
+                              },
+                              imagePath: 'assets/images/testimages/TI${index}.png',
+                            ),
                           ),
                         );
-                      }).toList(),
+                      },
                     ),
     );
   }
