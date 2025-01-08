@@ -7,14 +7,14 @@ import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
 
-class WebChallengeTab extends StatefulWidget {
-  const WebChallengeTab({super.key});
+class WebEntertainmentTab extends StatefulWidget {
+  const WebEntertainmentTab({super.key});
 
   @override
-  State<WebChallengeTab> createState() => _WebChallengeTabState();
+  State<WebEntertainmentTab> createState() => _WebEntertainmentTabState();
 }
 
-class _WebChallengeTabState extends State<WebChallengeTab> {
+class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   List<String> gameTypes = [];
   bool isLoading = true;
   String errorMessage = '';
@@ -73,7 +73,7 @@ class _WebChallengeTabState extends State<WebChallengeTab> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(
-        padding: const EdgeInsets.all(0.0),
+        padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
             Expanded(
@@ -98,7 +98,7 @@ class _WebChallengeTabState extends State<WebChallengeTab> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.black,
+                                color: Colors.black54,
                               ),
                             ),
                           ],
@@ -121,8 +121,7 @@ class _WebChallengeTabState extends State<WebChallengeTab> {
                             itemBuilder: (context, index) {
                               final gameType = gameTypes[index];
                               return Padding(
-                                padding: const EdgeInsets.all(
-                                    8.0),
+                                padding: const EdgeInsets.all(8.0),
                                 child: GameButton(
                                   title: gameType
                                       .replaceAll('_', ' ')

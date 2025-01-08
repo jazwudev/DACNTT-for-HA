@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestDetailScreen.dart';
+import 'package:my_project/Desktop/widgets/InforContainer.dart';
+import 'package:my_project/Desktop/widgets/TestButton.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
 
 class TestScreen extends StatefulWidget {
@@ -78,7 +80,7 @@ class _TestScreenState extends State<TestScreen> {
                         final test = entry.value;
                         return Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: GameButton(
+                          child: Testbutton(
                             title: test["title"],
                             description: test["description"],
                             onPressed: () {
@@ -89,7 +91,8 @@ class _TestScreenState extends State<TestScreen> {
                                       TestDetailScreen(testId: entry.key),
                                 ),
                               );
-                            }, imagePath: '',
+                            },
+                            imagePath: 'assets/images/testimages/TI${index}.png',
                           ),
                         );
                       },

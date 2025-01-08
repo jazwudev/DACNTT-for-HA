@@ -58,7 +58,8 @@ class TopicScreen extends StatelessWidget {
                             )
                           : ListView.builder(
                               controller: scrollController,
-                              itemCount: categories.length + ((hasMore && isLoading) ? 1 : 0),
+                              itemCount: categories.length +
+                                  ((hasMore && isLoading) ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index < categories.length) {
                                   final category = categories[index];
@@ -68,8 +69,6 @@ class TopicScreen extends StatelessWidget {
                                       courseTitle: category,
                                       courseDescription:
                                           'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
                                       onTap: () => onCategoryTap(index),
                                     ),
                                   );

@@ -28,7 +28,7 @@ class GameButton extends StatelessWidget {
       },
       child: SizedBox(
         width: screenWidth * 0.2,
-        height: 100,
+        height: screenWidth * 0.1,
         child: OutlinedButton(
           onPressed: onPressed,
           style: OutlinedButton.styleFrom(

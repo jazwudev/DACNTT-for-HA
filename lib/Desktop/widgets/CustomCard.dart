@@ -3,14 +3,13 @@ import 'package:flutter/material.dart';
 class CourseCard extends StatelessWidget {
   final String courseTitle;
   final String courseDescription;
-  final String courseImage;
+
   final VoidCallback onTap;
-  
+
   const CourseCard({
     super.key,
     required this.courseTitle,
     required this.courseDescription,
-    required this.courseImage,
     required this.onTap,
   });
 
@@ -32,7 +31,7 @@ class CourseCard extends StatelessWidget {
           ),
           color: const Color(0xfff7f7f7),
           child: Padding(
-            padding: const EdgeInsets.all(2.0),
+            padding: const EdgeInsets.all(8.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -49,32 +48,20 @@ class CourseCard extends StatelessWidget {
                           Text(
                             courseTitle,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
                             courseDescription,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 12,
                               color: Colors.grey[700],
                             ),
                           ),
                         ],
                       ),
                     ],
-                  ),
-                ),
-
-                Expanded(
-                  flex: 1,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      courseImage,
-                      fit: BoxFit.contain,
-                      height: double.infinity,
-                    ),
                   ),
                 ),
               ],

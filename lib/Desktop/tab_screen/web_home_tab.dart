@@ -263,8 +263,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                       courseTitle: category,
                                       courseDescription:
                                           'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
+                                     
                                       onTap: () {
                                         setState(() => _current = 'vocab');
                                         _selectedCategoryIndex = index;
@@ -362,8 +361,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
                                       courseTitle: category,
                                       courseDescription:
                                           'Learn web development with modern technologies.',
-                                      courseImage:
-                                          'assets/images/CardCourseImage/CC001.png',
+                                     
                                       onTap: () {
                                         setState(() => _current = 'vocab');
                                         _selectedCategoryIndex = index;

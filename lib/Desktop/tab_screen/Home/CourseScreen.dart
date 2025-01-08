@@ -45,12 +45,17 @@ class CourseScreen extends StatelessWidget {
                       child: FutureBuilder<List<dynamic>>(
                         future: courses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                                child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return Center(child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Center(child: Text('No courses available.'));
+                            return Center(
+                                child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData ||
+                              snapshot.data!.isEmpty) {
+                            return const Center(
+                                child: Text('No courses available.'));
                           } else {
                             var courseList = snapshot.data!;
                             return ListView.builder(
@@ -60,9 +65,10 @@ class CourseScreen extends StatelessWidget {
                                 return Padding(
                                   padding: const EdgeInsets.all(32),
                                   child: CourseCard(
-                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
-                                    courseDescription: course['description'] ?? 'Không có mô tả',
-                                    courseImage: 'assets/images/CardCourseImage/CC001.png',
+                                    courseTitle: course['title'] ??
+                                        'Khóa học không có tên',
+                                    courseDescription: course['description'] ??
+                                        'Không có mô tả',
                                     onTap: () => onCourseTap(course),
                                   ),
                                 );

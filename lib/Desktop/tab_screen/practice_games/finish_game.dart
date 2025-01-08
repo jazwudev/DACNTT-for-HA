@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/web_practice_tab.dart';
+import 'package:my_project/Desktop/tab_screen/web_study_tab.dart';
 
 class FinishGame extends StatefulWidget {
   const FinishGame({super.key});
@@ -89,7 +89,7 @@ class _FinishGameState extends State<FinishGame> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => const WebPracticeTab()),
+                              builder: (context) => const WebStudyTab()),
                         );
                       },
                       style: ElevatedButton.styleFrom(

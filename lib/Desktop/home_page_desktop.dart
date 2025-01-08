@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
-import 'package:my_project/Desktop/tab_screen/web_challenge_tab.dart';
+import 'package:my_project/Desktop/tab_screen/web_entertainment_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
-import 'package:my_project/Desktop/tab_screen/web_practice_tab.dart';
+import 'package:my_project/Desktop/tab_screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 
 class HomePageDesktop extends StatefulWidget {
@@ -19,8 +19,8 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   final List<Widget> _tabContents = [
     const WebHomeTab(),
     const Forum(),
-    const WebPracticeTab(),
-    const WebChallengeTab(),
+    const WebStudyTab(),
+    const WebEntertainmentTab(),
     const WebProfileTab(),
   ];
 
@@ -70,7 +70,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, true),
           _buildMenuItem(FontAwesomeIcons.lightbulb, 'Học', 2, true),
           _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, true),
-          _buildMenuItem(FontAwesomeIcons.faceSmile, 'Hồ sơ', 4, true),
+          _buildMenuItem(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ', 4, true),
         ],
       ),
     );
@@ -102,7 +102,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, false),
           _buildMenuItem(FontAwesomeIcons.solidLightbulb, 'Học', 2, false),
           _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, false),
-          _buildMenuItem(FontAwesomeIcons.faceSmileWink, 'Hồ sơ', 4, false),
+          _buildMenuItem(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ', 4, false),
         ],
       ),
     );
