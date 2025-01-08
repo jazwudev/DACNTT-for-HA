@@ -10,6 +10,7 @@ import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Api/VocabService.dart';
+import 'package:my_project/Api/YoutubeService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
@@ -58,6 +59,7 @@ void main() async {
   CourseService.initialize();
   VocabService.initialize();
   TestService.initialize();
+  YoutubeService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
       appId: "1252053459184425",

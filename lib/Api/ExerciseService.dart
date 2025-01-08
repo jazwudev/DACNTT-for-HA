@@ -22,6 +22,72 @@ class ExerciseService {
     }
   }
 
+  Future<Map<String, dynamic>> analyzeSentiment({
+    required String text, 
+    required String topic
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/analyze-sentiment'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'text': text,
+          'topic': topic
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Phân tích bài viết thất bại');
+      }
+    } catch (e) {
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
+
+
+  static Future<Map<String, dynamic>> getReadingExercises() async {
+    try {
+      // Gọi API để lấy tất cả bài reading
+      final response = await http.get(Uri.parse("$baseUrl/reading-exercises"));
+
+      // Kiểm tra mã trạng thái
+      if (response.statusCode == 200) {
+        // Parse dữ liệu JSON
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 404) {
+        throw Exception("No exercises found");
+      } else {
+        throw Exception("Failed to load reading exercises");
+      }
+    } catch (e) {
+      throw Exception("Error: $e");
+    }
+  }
+
+  // Hàm để lấy bài reading theo ID
+  static Future<Map<String, dynamic>> getReadingExerciseById(String id) async {
+    try {
+      // Gọi API để lấy bài reading theo ID
+      final response = await http.get(Uri.parse("$baseUrl/reading-exercises/$id"));
+
+      // Kiểm tra mã trạng thái
+      if (response.statusCode == 200) {
+        // Parse dữ liệu JSON
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 404) {
+        throw Exception("Bài reading không tồn tại");
+      } else {
+        throw Exception("Failed to load reading exercise");
+      }
+    } catch (e) {
+      throw Exception("Error: $e");
+    }
+  }
+
   Future<List<dynamic>> getListeningExercises() async {
     final response =
         await http.get(Uri.parse('$baseUrl/listening-exercises'));

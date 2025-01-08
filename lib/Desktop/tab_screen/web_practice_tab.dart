@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/widgets/WordButton.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/loading_overlay.dart';
+import 'package:my_project/Desktop/widgets/game_button.dart';
 
 class WebPracticeTab extends StatefulWidget {
   const WebPracticeTab({super.key});
