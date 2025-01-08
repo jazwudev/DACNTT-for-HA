@@ -4,8 +4,10 @@ import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGam
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/VideoTopicsScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
+import 'package:my_project/Desktop/widgets/test_button.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
   const WebEntertainmentTab({super.key});
@@ -138,6 +140,40 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                             },
                           ),
                         ),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Phim và nhạc',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TestButton(
+                        title: 'Phim và nhạc',
+                        description: 'Học thông qua video và ca nhạc.',
+                        onPressed: () {
+                          // if (index == 0) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => VideoTopicsScreen(),
+                            ),
+                          );
+                          // } else {
+                          // Navigate to music learning screen
+                          // _navigateToMusicLearning(context);
+                          // }
+                        },
+                        imagePath: '',
+                      ),
                     ],
                   ),
                 ),

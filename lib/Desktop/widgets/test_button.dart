@@ -9,7 +9,7 @@ class TestButton extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
-    required this.onPressed,
+    required this.onPressed, required String imagePath,
   });
 
   @override
