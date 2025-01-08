@@ -1,18 +1,19 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:my_project/Desktop/tab_screen/adv_forum.dart';
 import 'package:my_project/Desktop/tab_screen/news_forum.dart';
 
-class Republic extends StatefulWidget {
-  const Republic({super.key});
+class Forum extends StatefulWidget {
+  const Forum({super.key});
 
   @override
-  State<Republic> createState() => _RepublicState();
+  State<Forum> createState() => _RepublicState();
 }
 
-class _RepublicState extends State<Republic> {
+class _RepublicState extends State<Forum> {
   @override
   Widget build(BuildContext context) {
     // Lấy chiều cao màn hình của thiết bị
@@ -25,63 +26,35 @@ class _RepublicState extends State<Republic> {
         elevation: 0,
         title: Row(
           children: [
-            // Logo "Zap"
-            Image.asset(
-              'assets/images/logo.png',
-              width: 40,
-              height: 40,
-            ),
-
-            const SizedBox(width: 20),
-            // Home Tab
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                "Trang chủ",
-                style: TextStyle(
-                    color: Color(0xff8492a3),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
-              ),
-            ),
-
-            // Forum Tab
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                "Diễn đàn",
-                style: TextStyle(
-                    color: Color(0xff8492a3),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
-              ),
-            ),
-
-            const SizedBox(width: 20),
             // Search Bar
             Expanded(
-              child: SizedBox(
-                height: 32,
-                child: TextField(
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(vertical: 8),
-                    hintText: "Search...",
-                    hintStyle: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: Color(0xff8492a3),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 300.0, right: 300),
+                child: Container(
+                  height: 45,
+                  child: TextField(
+                    cursorColor: const Color(0xFF1c49ff),
+                    decoration: InputDecoration(
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 6), // Reduced padding
+                      hintText: "Search...",
+                      hintStyle: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12, // Reduced font size
+                        color: Color(0xff8492a3),
+                      ),
+                      prefixIcon: Icon(
+                        EvaIcons.searchOutline,
+                        size: 18, // Reduced icon size
+                        color: Color(0xff8492a3),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: Color(0xfff2f4fa),
                     ),
-                    prefixIcon: Icon(
-                      EvaIcons.searchOutline,
-                      size: 20,
-                      color: Color(0xff8492a3),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Color(0xfff2f4fa),
                   ),
                 ),
               ),
@@ -129,32 +102,14 @@ class _RepublicState extends State<Republic> {
                 ),
               ],
               icon: Icon(
-                EvaIcons.bellOutline,
+                FontAwesomeIcons.solidBell,
                 color: Color(0xff8492a3),
-                size: 18,
+                size: 20,
               ),
-              // Thêm nền trắng cho menu
+              
               color: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8), // Bo tròn menu
-              ),
-            ),
-
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const WebProfileTab()),
-                );
-              },
-              icon: CircleAvatar(
-                backgroundColor: Colors.blue.withOpacity(0.1),
-                radius: 15,
-                child: Image.asset(
-                  'assets/images/profile.png', 
-                  fit: BoxFit.cover,
-                ),
               ),
             ),
           ],
@@ -164,8 +119,7 @@ class _RepublicState extends State<Republic> {
         child: Column(
           children: [
             Container(
-              height:
-                  screenHeight, 
+              height: screenHeight,
               padding: const EdgeInsets.all(10),
               color: Colors.grey[200],
               child: Padding(

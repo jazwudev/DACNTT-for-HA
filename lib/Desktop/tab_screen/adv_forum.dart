@@ -21,7 +21,6 @@ class _AdvForumState extends State<AdvForum> {
               // Container đầu tiên
               Container(
                 height: 200,
-               
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10), // Bo tròn cả 4 góc
@@ -39,9 +38,8 @@ class _AdvForumState extends State<AdvForum> {
               // Container thứ hai
               Container(
                 height: 200,
-                
                 decoration: BoxDecoration(
-                   color: Colors.white,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(10), // Bo tròn cả 4 góc
                 ),
                 child: const Center(
@@ -57,9 +55,8 @@ class _AdvForumState extends State<AdvForum> {
               // Container thứ ba
               Container(
                 height: 600,
-                
                 decoration: BoxDecoration(
-                   color: Colors.white,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(10), // Bo tròn cả 4 góc
                 ),
                 child: const Center(

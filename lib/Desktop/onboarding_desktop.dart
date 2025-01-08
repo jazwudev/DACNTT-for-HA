@@ -1,6 +1,9 @@
+import 'package:card_swiper/card_swiper.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
+
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class OnboardingDesktop extends StatefulWidget {
   const OnboardingDesktop({super.key});
@@ -10,6 +13,28 @@ class OnboardingDesktop extends StatefulWidget {
 }
 
 class _OnboardingDesktopState extends State<OnboardingDesktop> {
+  late YoutubePlayerController _controller;
+  bool _isHovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Chèn ID video YouTube vào đây
+    _controller = YoutubePlayerController(
+      initialVideoId: 'ryxF-Ld2OoE', // ID video YouTube
+      flags: YoutubePlayerFlags(
+        autoPlay: true, // Chọn có tự động phát hay không
+        mute: false, // Chọn có tắt tiếng không
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -106,7 +131,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     child: Column(
                       children: [
                         const Expanded(
-                          flex: 6,
+                          flex: 5,
                           child: Padding(
                             padding: EdgeInsets.all(60.0),
                             child: Column(
@@ -136,10 +161,10 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4,
+                          flex: 5,
                           child: Padding(
                             padding: const EdgeInsets.only(
-                                left: 16.0, right: 16.0, bottom: 60),
+                                left: 16.0, right: 16.0, bottom: 16),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -148,50 +173,62 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0,
+                                  elevation: 2,
                                   child: SizedBox(
                                     width:
                                         MediaQuery.of(context).size.width * 0.4,
                                     height: MediaQuery.of(context).size.height *
                                         0.6,
-                                    child: const Center(
-                                      child: Text(
-                                        "Card 1",
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black,
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: Image.asset(
+                                            'assets/images/onboardpic1.png', // URL của hình ảnh thứ nhất
+                                            fit: BoxFit.cover,
+                                            width: double.infinity,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                              return const Icon(
+                                                  Icons.broken_image,
+                                                  size: 50);
+                                            },
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                                const SizedBox(
-                                  width: 8,
-                                ),
+                                const SizedBox(width: 8),
                                 Card(
                                   color: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15),
                                   ),
-                                  elevation: 0,
+                                  elevation: 2,
                                   child: SizedBox(
                                     width:
                                         MediaQuery.of(context).size.width * 0.4,
                                     height: MediaQuery.of(context).size.height *
                                         0.6,
-                                    child: const Center(
-                                      child: Text(
-                                        "Card 2",
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black,
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: Image.asset(
+                                            'assets/images/onboardpic2.png',
+                                            fit: BoxFit.cover,
+                                            width: double.infinity,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                              return const Icon(
+                                                  Icons.broken_image,
+                                                  size: 50);
+                                            },
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ),
                                   ),
-                                ),
+                                )
                               ],
                             ),
                           ),
@@ -202,22 +239,24 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   //Container 3
                   Container(
                     width: double.infinity,
-                    height: MediaQuery.of(context).size.height * 0.8,
+                    height: MediaQuery.of(context)
+                        .size
+                        .height, // Half the height of the screen
                     color: Colors.white,
                     child: Column(
                       children: [
-                        const Expanded(
-                          flex: 6,
+                        Expanded(
+                          flex: 4,
                           child: Padding(
-                            padding: EdgeInsets.all(60.0),
+                            padding: const EdgeInsets.all(40.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
+                              children: const [
                                 Text(
                                   "Introducing Speak Tutor. The world’s best English teacher.",
                                   style: TextStyle(
-                                    fontSize: 36,
+                                    fontSize: 28,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xff12205a),
                                   ),
@@ -237,54 +276,135 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           ),
                         ),
                         Expanded(
-                          flex: 4,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: double.infinity,
-                                  color: Colors.white,
-                                  child: const Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      SizedBox(height: 20),
-                                    ],
+                          flex: 6,
+                          child: Container(
+                            padding: const EdgeInsets.only(top: 10),
+                            decoration: const BoxDecoration(
+                              borderRadius: BorderRadius.only(
+                                bottomLeft: Radius.circular(50),
+                                bottomRight: Radius.circular(50),
+                              ),
+                            ),
+                            child: Swiper(
+                              layout: SwiperLayout.STACK,
+                              itemHeight: 300,
+                              itemWidth: MediaQuery.of(context).size.width *
+                                  0.5, // Half the width of the screen
+                              duration: 500,
+                              loop: true,
+                              scrollDirection: Axis.vertical,
+                              itemCount: 4,
+                              itemBuilder: (context, index) {
+                                return Container(
+                                  width: MediaQuery.of(context).size.width *
+                                      0.5, // Half the width of the screen
+                                  height: 300,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    image: DecorationImage(
+                                      image: AssetImage(
+                                          "assets/images/img$index.png"),
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(
-                                  height: 200,
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.8,
-                                  child: PageView.builder(
-                                    scrollDirection: Axis.vertical,
-                                    itemCount: 3,
-                                    itemBuilder: (context, index) {
-                                      return Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          if (index == 2)
-                                            _buildCard(
-                                                "Stay motivated and reach your goals",
-                                                Colors.orange),
-                                          if (index == 1)
-                                            _buildCard("Card 2", Colors.green),
-                                          if (index == 0)
-                                            _buildCard("Card 1", Colors.blue),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
+                                );
+                              },
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
+                  //Container 4
+                  Container(
+                    width: double.infinity,
+                    height: MediaQuery.of(context)
+                        .size
+                        .height, // Half the height of the screen
+                    color: const Color(0xfff5f5f5),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(40.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: const [
+                                Text(
+                                  "Become fluent with the world’s most advanced speaking curriculum",
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xff12205a),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 20),
+                                Text(
+                                  "Speak’s language education program gets you speaking fluently as quickly as possible. It’s one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xff666666),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 6,
+                          child: Container(
+                            padding: const EdgeInsets.only(top: 10),
+                            decoration: const BoxDecoration(
+                              borderRadius: BorderRadius.only(
+                                bottomLeft: Radius.circular(50),
+                                bottomRight: Radius.circular(50),
+                              ),
+                            ),
+                            child: MouseRegion(
+                              onEnter: (_) {
+                                setState(() {
+                                  _controller.play();
+                                });
+                              },
+                              onExit: (_) {
+                                setState(() {
+                                  _controller.pause();
+                                });
+                              },
+                              child: Container(
+                                width: 100,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Opacity(
+                                  opacity:
+                                      1.0, // Vì video YouTube sẽ không bị mờ
+                                  child: YoutubePlayer(
+                                    controller: _controller,
+                                    showVideoProgressIndicator: true,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
 
-                  for (int i = 0; i < 5; i++)
+                  for (int i = 0; i < 1; i++)
                     Container(
                       height: MediaQuery.of(context).size.height * 0.8,
                       color:
@@ -351,33 +471,46 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   ],
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildButton(
-                      label: "Explore",
-                      color: Colors.white,
-                      textColor: Colors.black,
-                      icon: Iconsax.arrow_down_14,
-                      onPressed: () {},
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 40,
+                      height: 40,
                     ),
-                    const SizedBox(width: 10),
-                    _buildButton(
-                      label: "English",
-                      color: const Color(0xfff5f5f5),
-                      textColor: Colors.black,
-                      icon: Iconsax.arrow_down_14,
-                      onPressed: () {},
-                    ),
-                    const SizedBox(width: 10),
-                    _buildButton(
-                      label: "Get Started",
-                      color: const Color(0xff1c49ff),
-                      textColor: Colors.white,
-                      icon: Iconsax.arrow_right_1,
-                      onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => const LogInChromeScreen()));
-                      },
+                    Container(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          _buildButton(
+                            label: "Explore",
+                            color: Colors.white,
+                            textColor: Colors.black,
+                            icon: Iconsax.arrow_down_14,
+                            onPressed: () {},
+                          ),
+                          const SizedBox(width: 10),
+                          _buildButton(
+                            label: "English",
+                            color: const Color(0xfff5f5f5),
+                            textColor: Colors.black,
+                            icon: Iconsax.arrow_down_14,
+                            onPressed: () {},
+                          ),
+                          const SizedBox(width: 10),
+                          _buildButton(
+                            label: "Get Started",
+                            color: const Color(0xff1c49ff),
+                            textColor: Colors.white,
+                            icon: Iconsax.arrow_right_1,
+                            onPressed: () {
+                              Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (context) =>
+                                      const LogInChromeScreen()));
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

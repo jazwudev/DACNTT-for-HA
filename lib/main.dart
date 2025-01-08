@@ -130,7 +130,7 @@ class MyHomePage extends StatelessWidget {
 
     if (screenWidth > 760) {
       // return const OnboardingDesktop();
-      return const Republic();
+      return const HomePageDesktop();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
     } else {

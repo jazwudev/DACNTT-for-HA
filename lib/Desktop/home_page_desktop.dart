@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Desktop/tab_screen/forum.dart';
 import 'package:my_project/Desktop/tab_screen/web_challenge_tab.dart';
-import 'package:my_project/Desktop/tab_screen/web_chat_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/web_practice_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
@@ -18,7 +19,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
-    const WebChatTab(),
+    const Forum(),
     const WebPracticeTab(),
     const WebChallengeTab(),
     const WebProfileTab(),
@@ -66,11 +67,11 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
             height: 40,
           ),
           const SizedBox(height: 10),
-          _buildMenuItem(Iconsax.home_15, 'Trang chủ', 0, true),
-          _buildMenuItem(Iconsax.people5, 'Trò chuyện', 1, true),
-          _buildMenuItem(Iconsax.flash_15, 'Ôn tập', 2, true),
-          _buildMenuItem(Iconsax.medal_star5, 'Thử thách', 3, true),
-          _buildMenuItem(Iconsax.profile_circle5, 'Trang cá nhân', 4, true),
+          _buildMenuItem(FontAwesomeIcons.house, 'Trang chủ', 0, true),
+          _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, true),
+          _buildMenuItem(FontAwesomeIcons.lightbulb, 'Học', 2, true),
+          _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, true),
+          _buildMenuItem(FontAwesomeIcons.faceSmile, 'Hồ sơ', 4, true),
         ],
       ),
     );
@@ -87,7 +88,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           ),
         ),
       ),
-      width: 200,
+      width: 180,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -98,11 +99,11 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
             height: 100,
           ),
           const SizedBox(height: 10),
-          _buildMenuItem(Iconsax.home_15, 'Trang chủ', 0, false),
-          _buildMenuItem(Iconsax.people5, 'Trò chuyện', 1, false),
-          _buildMenuItem(Iconsax.flash_15, 'Ôn tập', 2, false),
-          _buildMenuItem(Iconsax.medal_star5, 'Thử thách', 3, false),
-          _buildMenuItem(Iconsax.profile_circle5, 'Trang cá nhân', 4, false),
+          _buildMenuItem(FontAwesomeIcons.house, 'Trang chủ', 0, false),
+          _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, false),
+          _buildMenuItem(FontAwesomeIcons.solidLightbulb, 'Học', 2, false),
+          _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, false),
+          _buildMenuItem(FontAwesomeIcons.faceSmileWink, 'Hồ sơ', 4, false),
         ],
       ),
     );
@@ -141,16 +142,20 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
             children: [
               Icon(
                 icon,
-                size: 24.0,
+                size: 22.0,
                 color: isSelected ? const Color(0xFF1c49ff) : Colors.black54,
               ),
               if (!isSmallScreen)
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color:
-                        isSelected ? const Color(0xFF1c49ff) : Colors.black54,
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color:
+                          isSelected ? const Color(0xFF1c49ff) : Colors.black54,
+                    ),
                   ),
                 ),
             ],

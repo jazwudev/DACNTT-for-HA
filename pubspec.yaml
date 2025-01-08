@@ -65,6 +65,10 @@ dependencies:
   firebase_storage: ^12.3.7
   flutter_tts: ^4.2.1
   flutter_animate: ^4.5.2
+  card_swiper: ^3.0.1
+  video_player: ^2.4.5
+  youtube_player_flutter: ^8.0.0
+  font_awesome_flutter: ^10.0.0
 
 dev_dependencies:
   flutter_test:
@@ -93,6 +97,7 @@ flutter:
     - assets/images/
     - assets/images/cardcourseimage/
     - assets/images/gamebuttonimages/
+    - assets/images/testimages/
   fonts:
     - family: Poppins
       fonts:
