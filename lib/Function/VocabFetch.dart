@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/VocabService.dart';
 
@@ -44,12 +46,14 @@ class CategoryHelper {
         category,
         limit: limit,
       );
+      print('API Response: $result'); // Log dữ liệu từ API
       setState(() {
         vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
         lastKey = result['lastKey'];
         isEnd = vocabList.isEmpty;
       });
     } catch (error) {
+      print('Error fetching initial data: $error'); // Log lỗi
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading vocab: $error')),
       );
@@ -68,6 +72,7 @@ class CategoryHelper {
         limit: limit,
         startAfter: lastKey,
       );
+      print('API Response (More Data): $result'); // Log dữ liệu từ API
       final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       setState(() {
         vocabList.addAll(newData);
@@ -75,6 +80,7 @@ class CategoryHelper {
         isEnd = newData.isEmpty;
       });
     } catch (error) {
+      print('Error fetching more data: $error'); // Log lỗi
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading more vocab: $error')),
       );

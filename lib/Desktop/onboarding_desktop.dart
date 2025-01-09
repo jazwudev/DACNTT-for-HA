@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:card_swiper/card_swiper.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -13,7 +15,6 @@ class OnboardingDesktop extends StatefulWidget {
 }
 
 class _OnboardingDesktopState extends State<OnboardingDesktop> {
-  bool _isHovered = false;
 
   @override
   void initState() {
@@ -236,14 +237,14 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     color: Colors.white,
                     child: Column(
                       children: [
-                        Expanded(
+                        const Expanded(
                           flex: 4,
                           child: Padding(
-                            padding: const EdgeInsets.all(40.0),
+                            padding: EdgeInsets.all(40.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
-                              children: const [
+                              children: [
                                 Text(
                                   "Introducing Speak Tutor. The world’s best English teacher.",
                                   style: TextStyle(
@@ -315,14 +316,14 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                     color: const Color(0xfff5f5f5),
                     child: Column(
                       children: [
-                        Expanded(
+                        const Expanded(
                           flex: 4,
                           child: Padding(
-                            padding: const EdgeInsets.all(40.0),
+                            padding: EdgeInsets.all(40.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
-                              children: const [
+                              children: [
                                 Text(
                                   "Become fluent with the world’s most advanced speaking curriculum",
                                   style: TextStyle(
@@ -469,39 +470,37 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       width: 40,
                       height: 40,
                     ),
-                    Container(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          _buildButton(
-                            label: "Explore",
-                            color: Colors.white,
-                            textColor: Colors.black,
-                            icon: Iconsax.arrow_down_14,
-                            onPressed: () {},
-                          ),
-                          const SizedBox(width: 10),
-                          _buildButton(
-                            label: "English",
-                            color: const Color(0xfff5f5f5),
-                            textColor: Colors.black,
-                            icon: Iconsax.arrow_down_14,
-                            onPressed: () {},
-                          ),
-                          const SizedBox(width: 10),
-                          _buildButton(
-                            label: "Get Started",
-                            color: const Color(0xff1c49ff),
-                            textColor: Colors.white,
-                            icon: Iconsax.arrow_right_1,
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (context) =>
-                                      const LogInChromeScreen()));
-                            },
-                          ),
-                        ],
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        _buildButton(
+                          label: "Explore",
+                          color: Colors.white,
+                          textColor: Colors.black,
+                          icon: Iconsax.arrow_down_14,
+                          onPressed: () {},
+                        ),
+                        const SizedBox(width: 10),
+                        _buildButton(
+                          label: "English",
+                          color: const Color(0xfff5f5f5),
+                          textColor: Colors.black,
+                          icon: Iconsax.arrow_down_14,
+                          onPressed: () {},
+                        ),
+                        const SizedBox(width: 10),
+                        _buildButton(
+                          label: "Get Started",
+                          color: const Color(0xff1c49ff),
+                          textColor: Colors.white,
+                          icon: Iconsax.arrow_right_1,
+                          onPressed: () {
+                            Navigator.of(context).push(MaterialPageRoute(
+                                builder: (context) =>
+                                    const LogInChromeScreen()));
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -549,30 +548,3 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
 }
 
 // Hàm tạo Card widget
-Widget _buildCard(String text, Color color) {
-  return Container(
-    margin: const EdgeInsets.symmetric(horizontal: 10.0),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.grey.withOpacity(0.5),
-          spreadRadius: 2,
-          blurRadius: 5,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    ),
-    child: Center(
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-    ),
-  );
-}

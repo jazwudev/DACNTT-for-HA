@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -7,6 +9,7 @@ class StartSpeakingPage extends StatefulWidget {
   const StartSpeakingPage({super.key, required this.sampleSentences});
 
   @override
+  // ignore: library_private_types_in_public_api
   _StartSpeakingPageState createState() => _StartSpeakingPageState();
 }
 

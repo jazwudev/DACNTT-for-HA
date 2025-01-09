@@ -1,3 +1,5 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:iconsax/iconsax.dart';
@@ -289,21 +291,6 @@ void _handleForgotPassword() {
   // _showDialog(context, 'Forgot password not implemented');
 }
 
-void _showDialog(BuildContext context, String message) {
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Notification'),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-      ],
-    ),
-  );
-}
 
 class _OrDivider extends StatelessWidget {
   const _OrDivider();

@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/CourseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ListeningDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ListeningExerciseScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/ReadingDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/WritingDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
-import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 
 class WebHomeTab extends StatefulWidget {
@@ -29,16 +22,10 @@ class _WebHomeTabState extends State<WebHomeTab> {
   int _currentPage = 1;
   int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
-  
-  Map<String, dynamic>? _selectedCourse;
-
-  Map<String, dynamic>? readingExercises;
-  Map<String, dynamic>? _selectedReading;
 
   List<Map<String, dynamic>>? listeningExercises;
   Map<String, dynamic>? _selectedListening;
 
-  Map<String, dynamic>? _selectedWriting;
 
   String errorMessage = "";
 
@@ -48,7 +35,6 @@ class _WebHomeTabState extends State<WebHomeTab> {
     _fetchCategories();
     
     _scrollController.addListener(_onScroll);
-    fetchReadingExercises();
     fetchListeningExercises();
   }
 
@@ -58,18 +44,6 @@ class _WebHomeTabState extends State<WebHomeTab> {
     }
   }
 
-  Future<void> fetchReadingExercises() async {
-    try {
-      final data = await ExerciseService.getReadingExercises();
-      setState(() {
-        readingExercises = data;
-      });
-    } catch (e) {
-      setState(() {
-        errorMessage = e.toString();
-      });
-    }
-  }
 
   Future<void> fetchListeningExercises() async {
     try {
@@ -130,58 +104,20 @@ class _WebHomeTabState extends State<WebHomeTab> {
     Widget currentScreen;
     final formWidth = MediaQuery.of(context).size.width * 0.6;
     switch (_current) {
-      case 'topic':
-        currentScreen = TopicScreen(
-          categories: _categories,
-          isLoading: _isLoading,
-          hasMore: _hasMore,
-          scrollController: _scrollController,
-          onCategoryTap: (index) {
-            setState(() {
-              _current = 'vocab';
-              _selectedCategoryIndex = index;
-            });
-          },
-        );
-        break;
-      // case 'course':
-      //   currentScreen = CourseScreen(
-      //     courses: courses,
-      //     onCourseTap: (course) {
+      // case 'topic':
+      //   currentScreen = TopicScreen(
+      //     categories: _categories,
+      //     isLoading: _isLoading,
+      //     hasMore: _hasMore,
+      //     scrollController: _scrollController,
+      //     onCategoryTap: (index) {
       //       setState(() {
-      //         _selectedCourse = course;
-      //         _current = 'courseDetail';
+      //         _current = 'vocab';
+      //         _selectedCategoryIndex = index;
       //       });
       //     },
       //   );
       //   break;
-      case 'reading':
-        currentScreen = ReadingExerciseScreen(
-          reading: readingExercises,
-          onReadingTap: (reading) {
-            setState(() {
-              _selectedReading = reading;
-              _current = 'readingDetail';
-            });
-          },
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-            });
-          },
-        );
-        break;
-      case 'readingDetail':
-        currentScreen = ReadingDetailScreen(
-          reading: _selectedReading!,
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-              _selectedReading = null;
-            });
-          },
-        );
-        break;
       case 'listening':
         currentScreen = ListeningExerciseScreen(
           onListeningTap: (listening) {
@@ -208,54 +144,11 @@ class _WebHomeTabState extends State<WebHomeTab> {
           },
         );
         break;
-      case 'writing':
-        currentScreen = WritingExerciseScreen(
-          onWritingTap: (writing) {
-            setState(() {
-              _selectedWriting = writing;
-              _current = 'writingDetail';
-            });
-          },
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-            });
-          },
-        );
-        break;
-      case 'writingDetail':
-        currentScreen = WritingDetailScreen(
-          writing: _selectedWriting!,
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-              _selectedWriting = null;
-            });
-          },
-        );
-        break;
-      case 'courseDetail':
-        currentScreen = CourseDetailScreen(
-          course: _selectedCourse!,
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-              _selectedCourse = null;
-            });
-          },
-        );
-        break;
       case 'vocab':
         if (_selectedCategoryIndex != null && _selectedCategoryIndex! < _categories.length) {
           currentScreen = VocabListScreen(
             formWidth: formWidth,
             category: _categories[_selectedCategoryIndex!],
-            setState: (newState) {
-              setState(() {
-                _current = newState;
-                _selectedCategoryIndex = null;
-              });
-            },
           );
         } else {
           currentScreen = _buildHomeScreen();
@@ -273,8 +166,6 @@ class _WebHomeTabState extends State<WebHomeTab> {
   Widget _buildHomeScreen() {
     return HomeScreen(
       onTopicPressed: () => setState(() => _current = 'topic'),
-      onCoursePressed: () => setState(() => _current = 'course'),
-      onReadingPressed: () => setState(() => _current = 'reading'),
       onListeningPressed: () => setState(() => _current = 'listening'),
       onWritingPressed: () => setState(() => _current = 'writing'),
     );

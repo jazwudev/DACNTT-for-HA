@@ -6,11 +6,9 @@ import 'package:my_project/Api/ExerciseService.dart';
 
 class WritingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> writing;
-  final Function(String) setState;
 
   const WritingDetailScreen({
     required this.writing,
-    required this.setState,
     super.key,
   });
 

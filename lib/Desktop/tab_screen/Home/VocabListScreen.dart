@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/tab_screen/Home/VocabDetailScreen.dart';
@@ -8,12 +10,10 @@ import 'package:my_project/Function/VocabFetch.dart';
 class VocabListScreen extends StatefulWidget {
   final double formWidth;
   final String category;
-  final Function(String) setState;
 
   const VocabListScreen({
     super.key,
     required this.formWidth,
-    required this.setState,
     required this.category,
   });
 
@@ -23,6 +23,7 @@ class VocabListScreen extends StatefulWidget {
 
 class _VocabListScreenState extends State<VocabListScreen> {
   late CategoryHelper _categoryHelper;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -33,11 +34,26 @@ class _VocabListScreenState extends State<VocabListScreen> {
       category: widget.category,
       limit: 20,
     );
-    _categoryHelper.fetchInitialData();
+    _fetchInitialData();
+  }
+
+  Future<void> _fetchInitialData() async {
+    setState(() => _isLoading = true);
+    try {
+      await _categoryHelper.fetchInitialData();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading vocab: $e')),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _fetchMoreData() async {
-    await _categoryHelper.fetchMoreData();
+    if (!_categoryHelper.isLoading && !_categoryHelper.isEnd) {
+      await _categoryHelper.fetchMoreData();
+    }
   }
 
   @override
@@ -74,39 +90,42 @@ class _VocabListScreenState extends State<VocabListScreen> {
                   }
                   return true;
                 },
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
-                    crossAxisSpacing: 8.0,
-                    mainAxisSpacing: 8.0,
-                    childAspectRatio: 1.0,
-                  ),
-                  itemCount: _categoryHelper.vocabList.length + (_categoryHelper.isLoading ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == _categoryHelper.vocabList.length) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final vocab = _categoryHelper.vocabList[index];
-
-                    return SizedBox(
-                      width: 40,
-                      child: WordButton(
-                        title: vocab['word'] ?? 'Từ vựng ${index + 1}',
-                        description: vocab['definition'] ?? 'Mô tả ${index + 1}',
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return VocabDetailDialog(
-                                word: vocab['word'] ?? 'unknown',
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _categoryHelper.vocabList.isEmpty
+                        ? const Center(child: Text("Không tìm thấy từ vựng nào trong danh mục này."))
+                        : GridView.builder(
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 5,
+                              crossAxisSpacing: 8.0,
+                              mainAxisSpacing: 8.0,
+                              childAspectRatio: 1.0,
+                            ),
+                            itemCount: _categoryHelper.vocabList.length + (_categoryHelper.isEnd ? 0 : 1),
+                            itemBuilder: (context, index) {
+                              if (index == _categoryHelper.vocabList.length) {
+                                return const Center(child: CircularProgressIndicator());
+                              }
+                              final vocab = _categoryHelper.vocabList[index];
+                              return SizedBox(
+                                width: 40,
+                                child: WordButton(
+                                  title: vocab['word'] ?? 'Từ vựng ${index + 1}',
+                                  description: vocab['definition'] ?? 'Mô tả ${index + 1}',
+                                  onPressed: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return VocabDetailDialog(
+                                          word: vocab['word'] ?? 'unknown',
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
                               );
                             },
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+                          ),
               ),
             ),
           ],
@@ -121,16 +140,18 @@ class _VocabListScreenState extends State<VocabListScreen> {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => widget.setState('topic'),
+            onPressed: () {
+              Navigator.pop(context);
+            },
             icon: const Icon(
               Iconsax.arrow_left,
               size: 16,
               color: Color(0xffafafaf),
             ),
           ),
-          const Text(
-            'Danh sách từ vựng',
-            style: TextStyle(
+          Text(
+            'Danh sách từ vựng: ${widget.category}',
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Color(0xffafafaf),

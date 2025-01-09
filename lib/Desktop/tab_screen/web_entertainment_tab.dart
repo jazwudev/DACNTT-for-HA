@@ -338,8 +338,8 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.vertical(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.vertical(
                         top: Radius.circular(16),
                       ),
                       color: Colors.white,
@@ -380,7 +380,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
-                            icon: Icon(FontAwesomeIcons.solidCircleXmark),
+                            icon: const Icon(FontAwesomeIcons.solidCircleXmark),
                           ),
                         ],
                       ),

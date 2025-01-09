@@ -100,9 +100,9 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
             width: double.infinity,
             height: MediaQuery.of(context).size.height * 0.8,
             color: const Color(0xfff5f5f5),
-            child: Column(
+            child: const Column(
               children: [
-                const Expanded(
+                Expanded(
                   flex: 6,
                   child: Padding(
                     padding: EdgeInsets.all(60.0),

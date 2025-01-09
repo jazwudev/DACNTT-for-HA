@@ -4,7 +4,7 @@ import 'package:my_project/Desktop/tab_screen/practice_games/VideoPlayerScreen.d
 class ListVideoScreen extends StatelessWidget {
   final Map<String, dynamic> videoTopic;
 
-  ListVideoScreen({required this.videoTopic});
+  const ListVideoScreen({super.key, required this.videoTopic});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +13,7 @@ class ListVideoScreen extends StatelessWidget {
         title: Text(videoTopic['title'] ?? 'Videos'),
       ),
       body: ListView.builder(
-        padding: EdgeInsets.all(8),
+        padding: const EdgeInsets.all(8),
         itemCount: videoTopic['videos']?.length ?? 0,
         itemBuilder: (context, index) {
           final videoKey = videoTopic['videos'].keys.elementAt(index);

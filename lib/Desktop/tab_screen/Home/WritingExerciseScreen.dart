@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/tab_screen/Home/WritingDetailScreen.dart';
 
 class WritingExerciseScreen extends StatelessWidget {
-  final Function(Map<String, dynamic>) onWritingTap;
-  final Function(String) setState;
 
   const WritingExerciseScreen({
-    required this.onWritingTap,
-    required this.setState,
     super.key,
   });
 
@@ -37,7 +34,9 @@ class WritingExerciseScreen extends StatelessWidget {
           return ListTile(
             title: Text(exercise["title"]),
             subtitle: Text(exercise["description"]),
-            onTap: () => onWritingTap(exercise),
+            onTap: () {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => WritingDetailScreen(writing: exercise)));
+            },
           );
         },
       ),

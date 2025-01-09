@@ -4,12 +4,10 @@ import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   final Map<String, dynamic> course;
-  final Function(String) setState;
 
   const CourseDetailScreen({
     super.key,
     required this.course,
-    required this.setState,
   });
 
   @override

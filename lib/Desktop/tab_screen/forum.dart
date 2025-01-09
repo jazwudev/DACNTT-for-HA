@@ -2,7 +2,6 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:my_project/Desktop/tab_screen/forum/adv_forum.dart';
 import 'package:my_project/Desktop/tab_screen/forum/news_forum.dart';
 
@@ -20,7 +19,7 @@ class _RepublicState extends State<Forum> {
     double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: Color(0xfff2f4fa),
+      backgroundColor: const Color(0xfff2f4fa),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -30,20 +29,20 @@ class _RepublicState extends State<Forum> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(left: 300.0, right: 300),
-                child: Container(
+                child: SizedBox(
                   height: 45,
                   child: TextField(
                     cursorColor: const Color(0xFF1c49ff),
                     decoration: InputDecoration(
                       contentPadding:
-                          EdgeInsets.symmetric(vertical: 6), // Reduced padding
+                          const EdgeInsets.symmetric(vertical: 6), // Reduced padding
                       hintText: "Search...",
-                      hintStyle: TextStyle(
+                      hintStyle: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 12, // Reduced font size
                         color: Color(0xff8492a3),
                       ),
-                      prefixIcon: Icon(
+                      prefixIcon: const Icon(
                         EvaIcons.searchOutline,
                         size: 18, // Reduced icon size
                         color: Color(0xff8492a3),
@@ -53,7 +52,7 @@ class _RepublicState extends State<Forum> {
                         borderSide: BorderSide.none,
                       ),
                       filled: true,
-                      fillColor: Color(0xfff2f4fa),
+                      fillColor: const Color(0xfff2f4fa),
                     ),
                   ),
                 ),
@@ -67,7 +66,7 @@ class _RepublicState extends State<Forum> {
                 // Xử lý khi chọn menu
               },
               itemBuilder: (context) => [
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 1,
                   child: Text(
                     "New Notification 1",
@@ -78,7 +77,7 @@ class _RepublicState extends State<Forum> {
                     ),
                   ),
                 ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 2,
                   child: Text(
                     "New Notification 2",
@@ -89,7 +88,7 @@ class _RepublicState extends State<Forum> {
                     ),
                   ),
                 ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 3,
                   child: Text(
                     "New Notification 3",
@@ -101,7 +100,7 @@ class _RepublicState extends State<Forum> {
                   ),
                 ),
               ],
-              icon: Icon(
+              icon: const Icon(
                 FontAwesomeIcons.solidBell,
                 color: Color(0xff8492a3),
                 size: 20,
@@ -121,9 +120,9 @@ class _RepublicState extends State<Forum> {
               height: screenHeight,
               padding: const EdgeInsets.all(10),
               color: Colors.grey[200],
-              child: Padding(
+              child: const Padding(
                 padding:
-                    const EdgeInsets.only(top: 16.0, left: 128, right: 128),
+                    EdgeInsets.only(top: 16.0, left: 128, right: 128),
                 child: Row(
                   children: [
                     Expanded(
@@ -148,13 +147,13 @@ class _RepublicState extends State<Forum> {
         },
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
-            side: BorderSide(
+            side: const BorderSide(
               color: Color(0xFF1c49ff), // Màu viền
               width: 2.0,
             ) // Hình chữ nhật bo góc
             ),
         backgroundColor: Colors.white,
-        child: Icon(
+        child: const Icon(
           Icons.add,
           color: Color(0xFF1c49ff),
         ),
@@ -171,7 +170,7 @@ class _RepublicState extends State<Forum> {
             borderRadius: BorderRadius.circular(15),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: MediaQuery.of(context).size.width * 0.4,
             child: SingleChildScrollView(
               child: Column(
@@ -179,7 +178,7 @@ class _RepublicState extends State<Forum> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
                           color: Color(0xFFe5e5e5),
@@ -194,7 +193,7 @@ class _RepublicState extends State<Forum> {
                         children: [
                           TextButton(
                               onPressed: () {},
-                              child: Text(
+                              child: const Text(
                                 'Cancel',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -202,7 +201,7 @@ class _RepublicState extends State<Forum> {
                                   color: Colors.black,
                                 ),
                               )),
-                          Text(
+                          const Text(
                             'New Post',
                             style: TextStyle(
                               fontSize: 14,
@@ -210,7 +209,7 @@ class _RepublicState extends State<Forum> {
                               color: Colors.black,
                             ),
                           ),
-                          Icon(
+                          const Icon(
                             Iconsax.more_circle,
                           ),
                         ],
@@ -232,17 +231,17 @@ class _RepublicState extends State<Forum> {
                                 fit: BoxFit.cover,
                               ),
                             ),
-                            VerticalDivider(
+                            const VerticalDivider(
                               color: Colors.black,
                               thickness: 2,
                               width: 20,
                             ),
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 8,
                         ),
-                        Column(
+                        const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -297,7 +296,7 @@ class _RepublicState extends State<Forum> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        const Text(
                           'Profiles that you follow can reply and quote',
                           style: TextStyle(
                             color: Colors.black54,
@@ -312,7 +311,7 @@ class _RepublicState extends State<Forum> {
                                   5), // No rounded corners
                             ),
                           ),
-                          child: Text(
+                          child: const Text(
                             'Post',
                             style: TextStyle(
                               color: Colors.black,

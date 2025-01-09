@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,6 +7,7 @@ class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _NotificationsPageState createState() => _NotificationsPageState();
 }
 
@@ -59,7 +61,9 @@ void _getUserId() async {
                   trailing: const Icon(Icons.notifications),
                   onTap: () {
                     // Thực hiện hành động khi nhấn vào thông báo, ví dụ: xem chi tiết
-                    print('Thông báo: ${notification['title']}');
+                    if (kDebugMode) {
+                      print('Thông báo: ${notification['title']}');
+                    }
                   },
                 );
               },

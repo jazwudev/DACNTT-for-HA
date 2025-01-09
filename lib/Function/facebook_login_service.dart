@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -19,14 +21,18 @@ class FacebookLoginService {
       final LoginResult result = await FacebookAuth.instance.login(
         permissions: ['email', 'public_profile'],
       );
-      print('Facebook login result: $result');
+      if (kDebugMode) {
+        print('Facebook login result: $result');
+      }
 
       if (result.status == LoginStatus.success) {
         // Get user data from Facebook
         final userData = await FacebookAuth.instance.getUserData(
           fields: "id,name,email,picture.width(720)",
         );
-        print('Facebook user data: $userData');
+        if (kDebugMode) {
+          print('Facebook user data: $userData');
+        }
 
         // Save user info using your service
         await UserService().saveUserInfo(
@@ -70,7 +76,9 @@ class FacebookLoginService {
         );
       }
     } catch (e) {
-      print('Facebook login error: $e');
+      if (kDebugMode) {
+        print('Facebook login error: $e');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Có lỗi xảy ra: $e')),
       );

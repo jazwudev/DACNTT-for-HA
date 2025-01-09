@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 
@@ -33,11 +35,9 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
 
     try {
       final result = await ExerciseService().addSpeakingExercise(title, subtitle, sampleSentences);
-      // ignore: use_build_context_synchronously
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result)));
     } catch (e) {
-      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }

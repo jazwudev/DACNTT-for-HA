@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 class ReadingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> reading;
-  final Function(String) setState;
 
   const ReadingDetailScreen({
     super.key,
     required this.reading,
-    required this.setState,
   });
 
   @override
@@ -95,7 +93,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
-            widget.setState('reading');
+            Navigator.pop(context);
           },
         ),
       ),

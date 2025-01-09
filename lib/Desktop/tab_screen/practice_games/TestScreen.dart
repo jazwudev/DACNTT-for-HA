@@ -92,7 +92,7 @@ class _TestScreenState extends State<TestScreen> {
                                 ),
                               );
                             },
-                            imagePath: 'assets/images/testimages/TI${index}.png',
+                            imagePath: 'assets/images/testimages/TI$index.png',
                           ),
                         );
                       },

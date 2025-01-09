@@ -10,6 +10,7 @@
 analyzer:
   errors:
     prefer_const_literals_to_create_immutables: ignore
+    file_names: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:

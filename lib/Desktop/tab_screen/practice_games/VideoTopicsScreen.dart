@@ -3,6 +3,8 @@ import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListVideoScreen.dart';
 
 class VideoTopicsScreen extends StatefulWidget {
+  const VideoTopicsScreen({super.key});
+
   @override
   _VideoTopicsScreenState createState() => _VideoTopicsScreenState();
 }

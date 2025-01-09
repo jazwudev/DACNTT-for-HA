@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ApiService.dart';
 
@@ -5,6 +6,7 @@ class MyPersonalizedProgramScreen extends StatefulWidget {
   const MyPersonalizedProgramScreen({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _MyPersonalizedProgramScreenState createState() => _MyPersonalizedProgramScreenState();
 }
 
@@ -41,7 +43,9 @@ class _MyPersonalizedProgramScreenState extends State<MyPersonalizedProgramScree
       setState(() {
         isLoading = false;
       });
-      print('Error loading user data: $e');
+      if (kDebugMode) {
+        print('Error loading user data: $e');
+      }
     }
   }
 

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ReadingDetailScreen.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
   final Map<String, dynamic>? reading;
-  final Function(Map<String, dynamic>) onReadingTap;
-  final Function(String) setState;
   const ReadingExerciseScreen({
     super.key,
     required this.reading,
-    required this.onReadingTap, required this.setState,
   });
 
   @override
@@ -33,7 +31,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
-            widget.setState('home');
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Colors.blue,
@@ -77,7 +75,9 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
-                          widget.onReadingTap(exercise);
+                          Navigator.push(context, 
+                            MaterialPageRoute(builder: (context) => ReadingDetailScreen(reading: exercise))
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(16.0),

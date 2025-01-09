@@ -6,6 +6,7 @@ class QuizPage extends StatefulWidget {
   const QuizPage({super.key, required this.quiz});
 
   @override
+  // ignore: library_private_types_in_public_api
   _QuizPageState createState() => _QuizPageState();
 }
 

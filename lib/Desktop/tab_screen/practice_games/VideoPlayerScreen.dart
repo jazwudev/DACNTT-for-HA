@@ -170,7 +170,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                                                   const Duration(seconds: 10));
                                         });
                                       },
-                                      icon: Icon(FontAwesomeIcons.rotateLeft),
+                                      icon: const Icon(FontAwesomeIcons.rotateLeft),
                                     ),
                                     IconButton(
                                       onPressed: () {
@@ -194,7 +194,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                                                   const Duration(seconds: 10));
                                         });
                                       },
-                                      icon: Icon(FontAwesomeIcons.rotateRight),
+                                      icon: const Icon(FontAwesomeIcons.rotateRight),
                                     ),
                                   ],
                                 ),

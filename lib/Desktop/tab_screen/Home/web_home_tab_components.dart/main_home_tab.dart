@@ -3,16 +3,12 @@ import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onTopicPressed;
-  final VoidCallback onCoursePressed;
-  final VoidCallback onReadingPressed;
   final VoidCallback onListeningPressed;
   final VoidCallback onWritingPressed;
 
   const HomeScreen({
     super.key,
     required this.onTopicPressed,
-    required this.onCoursePressed, 
-    required this.onReadingPressed, 
     required this.onListeningPressed, 
     required this.onWritingPressed,
   });
@@ -38,10 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     _buildOutlinedButton(context, 'Topic', widget.onTopicPressed),
-                    const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Course', widget.onCoursePressed),
-                    const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Reading', widget.onReadingPressed),
                     const SizedBox(height: 20),
                     _buildOutlinedButton(context, 'Listening', widget.onListeningPressed),
                     const SizedBox(height: 20),

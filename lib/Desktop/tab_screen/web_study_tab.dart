@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/CourseService.dart';
+import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
-import 'package:my_project/Function/VocabFetch.dart';
 
 class WebStudyTab extends StatefulWidget {
   const WebStudyTab({super.key});
@@ -14,47 +18,31 @@ class WebStudyTab extends StatefulWidget {
 }
 
 class _WebStudyTabState extends State<WebStudyTab> {
-  bool _isLoading = false;
-  bool _hasMore = true;
-  List<String> _categories = [];
   String errorMessage = '';
   late Future<List<dynamic>> courses;
-  int? _selectedCategoryIndex;
+
+  Map<String, dynamic>? readingExercises;
 
   @override
   void initState() {
     super.initState();
-    _fetchCategories();
     courses = CourseService().getAllCourses();
+    fetchReadingExercises();
   }
 
-  Future<void> _fetchCategories() async {
-    setState(() => _isLoading = true);
+  Future<void> fetchReadingExercises() async {
     try {
-      final result = await CategoryHelper.fetchCategories(
-        context,
-        10,
-        errorMessage as int,
-        _showErrorSnackBar, // Pass the function as callback
-      );
+      final data = await ExerciseService.getReadingExercises();
       setState(() {
-        _categories = result['categories'];
-        _hasMore = result['hasMore'];
+        readingExercises = data;
       });
     } catch (e) {
       setState(() {
-        errorMessage = 'Failed to load categories: $e';
+        errorMessage = e.toString();
       });
-    } finally {
-      setState(() => _isLoading = false);
     }
   }
 
-  void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +59,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Tiêu đề danh sách khóa học
                     const Text(
                       "Danh sách khoá học",
                       style: TextStyle(
@@ -81,24 +68,17 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       ),
                     ),
                     const SizedBox(height: 8),
-
-                    // Hiển thị danh sách khóa học
                     SizedBox(
                       height: 200,
                       child: FutureBuilder<List<dynamic>>(
                         future: courses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                                child: CircularProgressIndicator());
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Center(child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return Center(
-                                child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData ||
-                              snapshot.data!.isEmpty) {
-                            return const Center(
-                                child: Text('No courses available.'));
+                            return Center(child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const Center(child: Text('No courses available.'));
                           } else {
                             var courseList = snapshot.data!;
                             return ListView.builder(
@@ -109,12 +89,15 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 return Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: CourseCard(
-                                    courseTitle: course['title'] ??
-                                        'Khóa học không có tên',
-                                    courseDescription:
-                                        course['description'] ?? '',
+                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
+                                    courseDescription: course['description'] ?? '',
                                     onTap: () {
-                                      // Xử lý khi nhấn vào khóa học
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => CourseDetailScreen(course: course),
+                                        ),
+                                      );
                                     },
                                   ),
                                 );
@@ -124,7 +107,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         },
                       ),
                     ),
-
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Row(
@@ -132,14 +114,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         children: [
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.3,
-                            child: Divider(
+                            child: const Divider(
                               color: Colors.black12,
                               thickness: 1,
                             ),
                           ),
                         ],
                       ),
-                    ), // Các nút chức năng
+                    ),
                     Row(
                       children: [
                         buildCustomButton(
@@ -161,21 +143,38 @@ class _WebStudyTabState extends State<WebStudyTab> {
                               iconColor: Colors.green,
                               title: 'Vocabulary',
                               subtitle: 'Học từ vựng mỗi ngày!!',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    // ignore: prefer_const_constructors
+                                    builder: (context) => TopicScreen(),
+                                  ),
+                                );
+                              },
                             ),
                             buildCustomButton(
                               icon: FontAwesomeIcons.headphones,
                               iconColor: Colors.red,
                               title: 'Listening',
                               subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
-                              onPressed: () {},
+                              onPressed: () {
+                                // Navigator.push(context, List)
+                              },
                             ),
                             buildCustomButton(
                               icon: FontAwesomeIcons.bookReader,
                               iconColor: Colors.yellow,
                               title: 'Reading',
                               subtitle: 'Học đọc hiệu quả với Zap.',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ReadingExerciseScreen(reading: readingExercises),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -200,7 +199,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                               iconColor: Colors.blue,
                               title: 'Writing',
                               subtitle: 'Phát triển kỹ năng viết.',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const WritingExerciseScreen(),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         )
@@ -214,14 +220,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         children: [
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.3,
-                            child: Divider(
+                            child: const Divider(
                               color: Colors.black12,
                               thickness: 1,
                             ),
                           ),
                         ],
                       ),
-                    ), // Các nút chức năng
+                    ),
                     const Text(
                       "Các bài kiểm tra",
                       style: TextStyle(
@@ -231,13 +237,10 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
                     const TestScreen(),
                   ],
                 ),
               ),
-
-              // Phần bên phải: Thông tin bổ sung
               Expanded(
                 flex: 1,
                 child: Padding(
@@ -273,7 +276,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
     );
   }
 
-  // Widget tạo nút chức năng tùy chỉnh
   Widget buildCustomButton({
     required IconData icon,
     required Color iconColor,
