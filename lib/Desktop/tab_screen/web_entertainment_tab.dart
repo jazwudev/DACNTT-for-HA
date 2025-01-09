@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/GameService.dart';
+import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListVideoScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/VideoPlayerScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/VideoTopicsScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
@@ -18,27 +22,47 @@ class WebEntertainmentTab extends StatefulWidget {
 
 class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   List<String> gameTypes = [];
-  bool isLoading = true;
-  String errorMessage = '';
+  String gameErrorMessage = '';
+  bool isGameLoading = true;
+
+  Map<String, dynamic> videoTopics = {};
+  String videoErrorMessage = '';
+  bool isVideoLoading = true;
 
   @override
   void initState() {
     super.initState();
     GameService.initialize();
     _loadGameTypes();
+    _fetchVideoTopics();
   }
 
   Future<void> _loadGameTypes() async {
     try {
       final types = await GameService.getGameTypes();
       setState(() {
-        gameTypes = types;
-        isLoading = false;
+        gameTypes = types ?? [];
+        isGameLoading = false;
       });
     } catch (e) {
       setState(() {
-        errorMessage = 'Failed to load game types: $e';
-        isLoading = false;
+        gameErrorMessage = 'Failed to load game types: $e';
+        isGameLoading = false;
+      });
+    }
+  }
+
+  Future<void> _fetchVideoTopics() async {
+    try {
+      final topics = await VideoService.getVideoTopics();
+      setState(() {
+        videoTopics = topics ?? {};
+        isVideoLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        videoErrorMessage = 'Failed to load video topics: $e';
+        isVideoLoading = false;
       });
     }
   }
@@ -80,105 +104,20 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
           children: [
             Expanded(
               flex: 2,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chơi trò chơi',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isLoading)
-                        const Center(child: CircularProgressIndicator())
-                      else if (errorMessage.isNotEmpty)
-                        Center(
-                          child: Text(
-                            errorMessage,
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        )
-                      else
-                        Expanded(
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: gameTypes.length,
-                            itemBuilder: (context, index) {
-                              final gameType = gameTypes[index];
-                              return Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: GameButton(
-                                  title: gameType
-                                      .replaceAll('_', ' ')
-                                      .toUpperCase(),
-                                  description:
-                                      'Chơi game ${gameType.replaceAll('_', ' ')}',
-                                  imagePath:
-                                      'assets/images/gamebuttonimages/GB00${index + 1}.png',
-                                  onPressed: () {
-                                    _navigateToGame(context, gameType);
-                                  },
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Phim và nhạc',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TestButton(
-                        title: 'Phim và nhạc',
-                        description: 'Học thông qua video và ca nhạc.',
-                        onPressed: () {
-                          // if (index == 0) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => VideoTopicsScreen(),
-                            ),
-                          );
-                          // } else {
-                          // Navigate to music learning screen
-                          // _navigateToMusicLearning(context);
-                          // }
-                        },
-                        imagePath: '',
-                      ),
-                    ],
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  children: [
+                    // Phần danh sách trò chơi
+                    _buildGameSection(),
+                    const SizedBox(height: 16),
+                    // Phần danh sách video
+                    _buildVideoSection(),
+                  ],
                 ),
               ),
             ),
+            // Phần bên phải (giữ nguyên)
             Expanded(
               flex: 1,
               child: Padding(
@@ -209,6 +148,254 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildGameSection() {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Chơi trò chơi',
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54),
+          ),
+          const SizedBox(height: 16),
+          if (isGameLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (gameErrorMessage.isNotEmpty)
+            Center(
+              child: Text(gameErrorMessage,
+                  style: const TextStyle(color: Colors.red)),
+            )
+          else
+            Expanded(
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: gameTypes.length,
+                itemBuilder: (context, index) {
+                  final gameType = gameTypes[index];
+                  return Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: GameButton(
+                      title: gameType.replaceAll('_', ' ').toUpperCase(),
+                      description: 'Chơi game ${gameType.replaceAll('_', ' ')}',
+                      imagePath:
+                          'assets/images/gamebuttonimages/GB00${index + 1}.png',
+                      onPressed: () => _navigateToGame(context, gameType),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Phim và nhạc',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
+          ),
+        ),
+        if (isVideoLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (videoErrorMessage.isNotEmpty)
+          Center(
+            child: Text(
+              videoErrorMessage,
+              style: const TextStyle(color: Colors.red),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: videoTopics.keys.map((topicKey) {
+                final topic = videoTopics[topicKey];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text(
+                        topic['title'] ?? 'No Title',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 200,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        scrollDirection: Axis.horizontal,
+                        itemCount:
+                            (topic['videos'] as Map<String, dynamic>).length,
+                        itemBuilder: (context, index) {
+                          final video =
+                              (topic['videos'] as Map<String, dynamic>)
+                                  .values
+                                  .elementAt(index);
+                          return Card(
+                            color: Colors.white,
+                            elevation: 4,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            child: InkWell(
+                              onTap: () {
+                                _showVideoPlayer(context, video);
+                              },
+                              child: SizedBox(
+                                width: 200, // Chiều rộng của từng video card
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                        child: Image.asset(
+                                          video['thumbnail'],
+                                          fit: BoxFit.cover,
+                                          height: 200,
+                                          width: double.infinity,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Text(
+                                          video['title'],
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black54,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0),
+                                        child: Text(
+                                          video['description'],
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: Colors.grey,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16), // Khoảng cách giữa hai hàng
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _showVideoPlayer(BuildContext context, Map<String, dynamic> video) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16), // Thêm borderRadius
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.9,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      color: Colors.white,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  video['title'],
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Text(
+                                  video['description'],
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Icon(FontAwesomeIcons.solidCircleXmark),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: VideoPlayerScreen(video: video),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
