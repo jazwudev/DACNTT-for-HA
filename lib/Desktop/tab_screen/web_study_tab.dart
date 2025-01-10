@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListeningExerciseListScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
@@ -176,7 +177,9 @@ class _WebStudyTabState extends State<WebStudyTab> {
                               title: 'Listening',
                               subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
                               onPressed: () {
-                                // Navigator.push(context, List)
+                                Navigator.push(context, 
+                                  MaterialPageRoute(builder: (context) => const ListeningExerciseListScreen())
+                                );
                               },
                             ),
                             buildCustomButton(

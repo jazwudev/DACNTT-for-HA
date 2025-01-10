@@ -1,80 +1,240 @@
 const { database, uploadPost } = require('../../services/firebaseService');
 
 class ForumController {
-    // 1. API để đăng bài
     static async uploadPost(req, res) {
-      try {
-          const { userId, content, hashtags } = req.body;
-          const file = req.file;
-  
-          if (!userId || !content) {
-              return res.status(400).json({ message: 'Missing required fields: userId and content' });
-          }
-  
-          const newPost = {
-              userId,
-              content,
-              hashtags: hashtags ? hashtags.split(',') : [],
-              timestamp: Date.now(),
-          };
-  
-          if (file) {
-              // Tạo đường dẫn với userId và timestamp
-              const destinationPath = `posts/${userId}/${Date.now()}_${file.originalname}`;
-              const fileUrl = await uploadPost(file, destinationPath);
-              newPost.fileUrl = fileUrl;
-          }
-  
-          const postRef = database.ref('posts').push();
-          await postRef.set(newPost);
-  
-          res.status(201).json({ id: postRef.key, ...newPost });
-      } catch (error) {
-          console.error('Error creating post:', error);
-          res.status(500).json({ message: 'Internal server error' });
-      }
+        try {
+            const { userId, content, hashtags } = req.body;
+            const file = req.file;
+    
+            if (!userId || !content) {
+                return res.status(400).json({ message: 'Missing required fields: userId and content' });
+            }
+    
+            const newPost = {
+                userId,
+                content,
+                hashtags: hashtags ? hashtags.split(',') : [],
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: {},
+                comments: []
+            };
+    
+            if (file) {
+                const destinationPath = `posts/${userId}/${Date.now()}_${file.originalname}`;
+                const fileUrl = await uploadPost(file, destinationPath);
+                newPost.fileUrl = fileUrl;
+            }
+    
+            const postRef = database.ref('posts').push();
+            await postRef.set(newPost);
+    
+            res.status(201).json({ id: postRef.key, ...newPost });
+        } catch (error) {
+            console.error('Error creating post:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
     }
-    // 2. API để lấy danh sách bài đăng
+
+    static async likePost(req, res) {
+        try {
+            const { postId, userId } = req.body;
+    
+            if (!postId || !userId) {
+                return res.status(400).json({ message: 'Missing required fields: postId and userId' });
+            }
+    
+            const postRef = database.ref(`posts/${postId}`);
+            const postSnapshot = await postRef.once('value');
+            const post = postSnapshot.val();
+    
+            if (!post) {
+                return res.status(404).json({ message: 'Post not found' });
+            }
+
+            if (post.likes === undefined || post.likes === null) {
+                post.likes = 0;
+            }
+            if (post.likedBy === undefined || post.likedBy === null) {
+                post.likedBy = {};
+            }
+
+            if (post.likedBy[userId]) {
+                return res.status(400).json({ message: 'User already liked this post' });
+            }
+
+            const updatedLikes = post.likes + 1;
+            const updatedLikedBy = { ...post.likedBy, [userId]: true };
+    
+            await postRef.update({
+                likes: updatedLikes,
+                likedBy: updatedLikedBy
+            });
+    
+            res.status(200).json({ message: 'Post liked successfully', likes: updatedLikes });
+        } catch (error) {
+            console.error('Error liking post:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
+
+    static async unlikePost(req, res) {
+        try {
+            const { postId, userId } = req.body;
+    
+            if (!postId || !userId) {
+                return res.status(400).json({ message: 'Missing required fields: postId and userId' });
+            }
+    
+            const postRef = database.ref(`posts/${postId}`);
+            const postSnapshot = await postRef.once('value');
+            const post = postSnapshot.val();
+    
+            if (!post) {
+                return res.status(404).json({ message: 'Post not found' });
+            }
+
+            if (!post.likedBy || !post.likedBy[userId]) {
+                return res.status(400).json({ message: 'User has not liked this post' });
+            }
+
+            const updatedLikes = post.likes - 1;
+            const updatedLikedBy = { ...post.likedBy };
+            delete updatedLikedBy[userId];
+    
+            await postRef.update({
+                likes: updatedLikes,
+                likedBy: updatedLikedBy
+            });
+    
+            res.status(200).json({ message: 'Post unliked successfully', likes: updatedLikes });
+        } catch (error) {
+            console.error('Error unliking post:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
+
+    static async addComment(req, res) {
+        try {
+            const { postId, userId, content } = req.body;
+    
+            if (!postId || !userId || !content) {
+                return res.status(400).json({ message: 'Missing required fields: postId, userId, and content' });
+            }
+    
+            const newComment = {
+                userId,
+                content,
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: {}
+            };
+    
+            const postRef = database.ref(`posts/${postId}`);
+            const postSnapshot = await postRef.once('value');
+            const post = postSnapshot.val();
+    
+            if (!post) {
+                return res.status(404).json({ message: 'Post not found' });
+            }
+
+            if (post.comments === undefined || post.comments === null) {
+                post.comments = [];
+            }
+
+            const updatedComments = [...post.comments, newComment];
+            await postRef.update({ comments: updatedComments });
+    
+            res.status(201).json({ message: 'Comment added successfully', comment: newComment });
+        } catch (error) {
+            console.error('Error adding comment:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
+
+    static async getComments(req, res) {
+        try {
+            const { postId } = req.params;
+            const page = parseInt(req.query.page) || 1;
+            const limit = parseInt(req.query.limit) || 10;
+    
+            if (!postId) {
+                return res.status(400).json({ message: 'Missing required field: postId' });
+            }
+
+            const postRef = database.ref(`posts/${postId}`);
+            const postSnapshot = await postRef.once('value');
+            const post = postSnapshot.val();
+    
+            if (!post) {
+                return res.status(404).json({ message: 'Post not found' });
+            }
+    
+            const comments = post.comments || [];
+            const startIndex = (page - 1) * limit;
+            const endIndex = page * limit;
+            const paginatedComments = comments.slice(startIndex, endIndex);
+    
+            res.status(200).json({
+                comments: paginatedComments,
+                total: comments.length,
+                page,
+                limit
+            });
+        } catch (error) {
+            console.error('Error fetching comments:', error);
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    }
+
     static async getPosts(req, res) {
         try {
+            const page = parseInt(req.query.page) || 1;
+            const limit = parseInt(req.query.limit) || 10;
+    
             const postsRef = database.ref('posts');
-            const snapshot = await postsRef.once('value'); // Lấy dữ liệu từ Firebase
-
-            // Kiểm tra xem có bài đăng nào không
+            const snapshot = await postsRef.once('value');
+    
             if (!snapshot.exists()) {
                 return res.status(404).json({ message: 'No posts found' });
             }
-
-            // Xử lý dữ liệu và trả về danh sách bài đăng
+    
             const posts = [];
             snapshot.forEach((childSnapshot) => {
                 const post = childSnapshot.val();
                 posts.push({
-                    id: childSnapshot.key, // ID của bài đăng
-                    ...post, // Thông tin bài đăng
+                    id: childSnapshot.key,
+                    ...post,
                 });
             });
 
-            res.status(200).json(posts);
+            const startIndex = (page - 1) * limit;
+            const endIndex = page * limit;
+            const paginatedPosts = posts.slice(startIndex, endIndex);
+    
+            res.status(200).json({
+                posts: paginatedPosts,
+                total: posts.length,
+                page,
+                limit,
+                totalPages: Math.ceil(posts.length / limit)
+            });
         } catch (error) {
             console.error('Error fetching posts:', error);
             res.status(500).json({ message: 'Internal server error' });
         }
     }
 
-    // 3. API để lấy bài đăng theo ID
     static async getPostById(req, res) {
         try {
-            const postId = req.params.id; // Lấy ID bài đăng từ URL
+            const postId = req.params.id;
             const postRef = database.ref(`posts/${postId}`);
-            const snapshot = await postRef.once('value'); // Lấy dữ liệu từ Firebase
+            const snapshot = await postRef.once('value');
 
-            // Kiểm tra xem bài đăng có tồn tại không
             if (!snapshot.exists()) {
                 return res.status(404).json({ message: 'Post not found' });
             }
 
-            // Trả về thông tin bài đăng
             const post = snapshot.val();
             res.status(200).json({ id: postId, ...post });
         } catch (error) {
@@ -83,36 +243,30 @@ class ForumController {
         }
     }
 
-    // 4. API để cập nhật bài đăng
     static async updatePost(req, res) {
         try {
-            const postId = req.params.id; // Lấy ID bài đăng từ URL
+            const postId = req.params.id;
             const { content, file } = req.body;
 
-            // Kiểm tra xem bài đăng có tồn tại không
             const postRef = database.ref(`posts/${postId}`);
             const snapshot = await postRef.once('value');
             if (!snapshot.exists()) {
                 return res.status(404).json({ message: 'Post not found' });
             }
 
-            // Cập nhật thông tin bài đăng
             const updatedPost = {
                 ...snapshot.val(),
-                content: content || snapshot.val().content, // Giữ nguyên nếu không có content mới
-                timestamp: Date.now(), // Cập nhật thời gian
+                content: content || snapshot.val().content,
+                timestamp: Date.now(),
             };
 
-            // Nếu có file, upload file mới và cập nhật URL
             if (file) {
                 const fileUrl = await uploadPost(file, `posts/${snapshot.val().userId}/${Date.now()}`);
                 updatedPost.fileUrl = fileUrl;
             }
 
-            // Lưu thông tin cập nhật vào Firebase
             await postRef.update(updatedPost);
 
-            // Trả về thông tin bài đăng đã cập nhật
             res.status(200).json({ id: postId, ...updatedPost });
         } catch (error) {
             console.error('Error updating post:', error);
@@ -120,22 +274,18 @@ class ForumController {
         }
     }
 
-    // 5. API để xóa bài đăng
     static async deletePost(req, res) {
         try {
-            const postId = req.params.id; // Lấy ID bài đăng từ URL
+            const postId = req.params.id;
 
-            // Kiểm tra xem bài đăng có tồn tại không
             const postRef = database.ref(`posts/${postId}`);
             const snapshot = await postRef.once('value');
             if (!snapshot.exists()) {
                 return res.status(404).json({ message: 'Post not found' });
             }
 
-            // Xóa bài đăng
             await postRef.remove();
 
-            // Trả về thông báo thành công
             res.status(200).json({ message: 'Post deleted successfully' });
         } catch (error) {
             console.error('Error deleting post:', error);

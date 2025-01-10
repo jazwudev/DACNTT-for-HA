@@ -46,14 +46,12 @@ class CategoryHelper {
         category,
         limit: limit,
       );
-      print('API Response: $result'); // Log dữ liệu từ API
       setState(() {
         vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
         lastKey = result['lastKey'];
         isEnd = vocabList.isEmpty;
       });
     } catch (error) {
-      print('Error fetching initial data: $error'); // Log lỗi
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading vocab: $error')),
       );
