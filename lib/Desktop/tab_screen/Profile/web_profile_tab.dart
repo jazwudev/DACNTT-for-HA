@@ -25,7 +25,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
   Uint8List? _webImage;
   dynamic _imageFile;
 
-
   @override
   void initState() {
     super.initState();
@@ -54,13 +53,13 @@ class _WebProfileTabState extends State<WebProfileTab> {
       rethrow;
     }
   }
-  
 
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();
     try {
       if (kIsWeb) {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           final bytes = await image.readAsBytes();
           setState(() {
@@ -69,7 +68,8 @@ class _WebProfileTabState extends State<WebProfileTab> {
           await _uploadImage();
         }
       } else {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           setState(() {
             _imageFile = File(image.path);
@@ -87,65 +87,90 @@ class _WebProfileTabState extends State<WebProfileTab> {
     }
   }
 
-    Future<void> _uploadImage() async {
-      try {
-        bool success = await UserService().uploadAvatar(_imageFile);
-        if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Cập nhật avatar thành công!')),
-          );
-          setState(() {
-            _userInfo = _loadUserInfo();
-          });
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Cập nhật avatar thất bại!')),
-          );
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print('Error uploading image: $e');
-        }
+  Future<void> _uploadImage() async {
+    try {
+      bool success = await UserService().uploadAvatar(_imageFile);
+      if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
+          const SnackBar(content: Text('Cập nhật avatar thành công!')),
+        );
+        setState(() {
+          _userInfo = _loadUserInfo();
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật avatar thất bại!')),
         );
       }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error uploading image: $e');
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
+      );
     }
+  }
 
   void _showAvatarOptions(Map<String, dynamic> userInfo) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Tùy chọn Avatar'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_webImage != null)
-                Image.memory(
-                  _webImage!,
-                  width: 200,
-                  height: 200,
-                  fit: BoxFit.cover,
-                )
-              else if (_imageFile != null)
-                Image.file(
-                  _imageFile!,
-                  width: 200,
-                  height: 200,
-                  fit: BoxFit.cover,
-                )
-              else
-                const Text('Chưa chọn ảnh'),
-
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: (){
-                  _pickImage();
-                },
-                child: const Text('Chọn Ảnh'),
-              ),
-            ],
+          backgroundColor: Colors.white, // Nền trắng
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0), // Bo góc
+          ),
+          title: const Text(
+            'Tùy chọn Avatar',
+            style: TextStyle(
+              fontSize: 20, // Tăng kích thước font
+              fontWeight: FontWeight.bold,
+              color: Colors.black87, // Màu chữ đậm hơn
+            ),
+          ),
+          content: SizedBox(
+            width:
+                MediaQuery.of(context).size.width * 0.4, // Độ rộng của Dialog
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_webImage != null)
+                  Image.memory(
+                    _webImage!,
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                  )
+                else if (_imageFile != null)
+                  Image.file(
+                    _imageFile!,
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                  )
+                else
+                  const Text(
+                    'Chưa chọn ảnh',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () {
+                    _pickImage();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
+                  ),
+                  child: const Text(
+                    'Chọn Ảnh',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -160,20 +185,50 @@ class _WebProfileTabState extends State<WebProfileTab> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Chỉnh sửa thông tin'),
+          backgroundColor: Colors.white, // Nền trắng
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0), // Bo góc
+          ),
+          title: const Text(
+            'Chỉnh sửa thông tin',
+            style: TextStyle(
+              fontSize: 20, // Tăng kích thước font
+              fontWeight: FontWeight.bold,
+              color: Colors.black87, // Màu chữ đậm hơn
+            ),
+          ),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: _displayNameController,
-                  decoration: const InputDecoration(labelText: 'Tên hiển thị'),
-                ),
-                TextField(
-                  controller: _usernameController,
-                  decoration: const InputDecoration(labelText: 'Tên người dùng'),
-                ),
-              ],
+            child: SizedBox(
+              width:
+                  MediaQuery.of(context).size.width * 0.5, // Độ rộng của Dialog
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: _displayNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Tên hiển thị',
+                      labelStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16), // Khoảng cách giữa các TextField
+                  TextField(
+                    controller: _usernameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Tên người dùng',
+                      labelStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -181,7 +236,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Hủy'),
+              child: const Text(
+                'Hủy',
+                style: TextStyle(color: Colors.red),
+              ),
             ),
             TextButton(
               onPressed: () async {
@@ -193,10 +251,13 @@ class _WebProfileTabState extends State<WebProfileTab> {
                 );
 
                 if (mounted) {
-                  _loadUserInfo(); // Reload user info after updating
+                  _loadUserInfo();
                 }
               },
-              child: const Text('Lưu'),
+              child: const Text(
+                'Lưu',
+                style: TextStyle(color: Colors.blue),
+              ),
             ),
           ],
         );
@@ -207,22 +268,26 @@ class _WebProfileTabState extends State<WebProfileTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: _userInfo,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return _buildErrorButton();
-          } else if (snapshot.hasData) {
-            final userInfo = snapshot.data!;
-            return _buildProfileScreen(userInfo);
-          } else {
-            return const Center(child: Text('Không tìm thấy thông tin người dùng'));
-          }
-        },
-      ),
-    );
+        backgroundColor: Colors.white,
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: _userInfo,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return _buildErrorButton();
+              } else if (snapshot.hasData) {
+                final userInfo = snapshot.data!;
+                return _buildProfileScreen(userInfo);
+              } else {
+                return const Center(
+                    child: Text('Không tìm thấy thông tin người dùng'));
+              }
+            },
+          ),
+        ));
   }
 
   Widget _buildErrorButton() {
@@ -256,9 +321,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            left: BorderSide(color: Color(0xffe5e5e5), width: 2.0),
-          ),
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -272,17 +334,53 @@ class _WebProfileTabState extends State<WebProfileTab> {
                 onAvatarTap: () => _showAvatarOptions(userInfo),
                 onPickImage: _pickImage,
               ),
-              const Divider(height: 32, thickness: 1),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.3,
+                      child: const Divider(
+                        color: Colors.black12,
+                        thickness: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const Text(
                 'Thành tích',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
               ),
               const SizedBox(height: 16),
               _buildAchievements(),
-              const Divider(height: 32, thickness: 1),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.3,
+                      child: const Divider(
+                        color: Colors.black12,
+                        thickness: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const Text(
                 'Lịch học tập',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
               ),
               const SizedBox(height: 16),
               _buildStudySchedule(),
@@ -324,9 +422,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 // ignore: deprecated_member_use
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.grey.withOpacity(0.2),
               ),
-              child: const Icon(Icons.star, color: Colors.blue, size: 30),
+              child: const Icon(Icons.star, color: Colors.grey, size: 30),
             ),
             const SizedBox(height: 8),
             Text('Hạng ${index + 1}'),
