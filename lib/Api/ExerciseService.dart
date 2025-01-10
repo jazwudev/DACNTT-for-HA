@@ -68,15 +68,11 @@ class ExerciseService {
     }
   }
 
-  // Hàm để lấy bài reading theo ID
   static Future<Map<String, dynamic>> getReadingExerciseById(String id) async {
     try {
-      // Gọi API để lấy bài reading theo ID
       final response = await http.get(Uri.parse("$baseUrl/reading-exercises/$id"));
 
-      // Kiểm tra mã trạng thái
       if (response.statusCode == 200) {
-        // Parse dữ liệu JSON
         return jsonDecode(response.body);
       } else if (response.statusCode == 404) {
         throw Exception("Bài reading không tồn tại");
@@ -94,13 +90,12 @@ class ExerciseService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return data['exercises']; // Trả về danh sách bài tập nghe
+      return data['exercises'];
     } else {
       throw Exception('Failed to load exercises');
     }
   }
 
-  // Add a new listening exercise fsdafasffdsafsfasdfdasf
   static Future<Map<String, dynamic>> addListeningExercise({
     required File audioFile,
     required String title,

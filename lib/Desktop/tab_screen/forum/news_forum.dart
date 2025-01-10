@@ -1,177 +1,148 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ForumService.dart';
-import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
+import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
+import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
 
 class NewsForum extends StatefulWidget {
-  const NewsForum({super.key});
+  final Future<Map<String, dynamic>> userInfo;
+  const NewsForum({super.key, required this.userInfo});
 
   @override
   State<NewsForum> createState() => _NewsForumState();
 }
 
 class _NewsForumState extends State<NewsForum> {
+  final ScrollController _scrollController = ScrollController();
+  List<dynamic> posts = [];
+  int currentPage = 1;
+  final int limit = 10;
+  bool isLoading = false;
+  bool hasMore = true;
+  final TextEditingController _commentController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPosts();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadPosts() async {
+    if (isLoading || !hasMore) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+      setState(() {
+        posts.addAll(newPosts);
+        isLoading = false;
+        if (newPosts.length < limit) {
+          hasMore = false;
+        }
+        currentPage++;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load posts: $e')),
+      );
+    }
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+      _loadPosts();
+    }
+  }
+
+  void _showCommentModal(String postId, List<dynamic> comments) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return CommentModal(
+          postId: postId,
+          comments: comments,
+          onAddComment: (postId, content) async {
+            try {
+              String? userId = await const FlutterSecureStorage().read(key: 'userId');
+              if (userId == null) {
+                throw Exception('User ID is null: $userId');
+              }
+              await PostActions.handleAddComment(postId, userId, content, setState, posts);
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Failed to add comment: $e')),
+              );
+            }
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<dynamic>>(
-      future: ForumService.getPosts(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text('No posts available'));
-        } else {
-          final posts = snapshot.data!;
-          return ListView.builder(
-            itemCount: posts.length,
-            itemBuilder: (context, index) {
-              final post = posts[index];
-              final userId = post['userId'];
+    return Scaffold(
+      body: ListView.builder(
+        controller: _scrollController,
+        itemCount: posts.length + (hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == posts.length) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
 
-              return FutureBuilder<Map<String, dynamic>>(
-                future: UserService().getUserProfile(userId),
-                builder: (context, userSnapshot) {
-                  if (userSnapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (userSnapshot.hasError) {
-                    return Center(child: Text('Error: ${userSnapshot.error}'));
-                  } else if (!userSnapshot.hasData) {
-                    return const Center(child: Text('User not found'));
-                  } else {
-                    final userProfile = userSnapshot.data!;
-                    final username = userProfile['username'] ?? 'username';
-                    final avatarUrl = userProfile['photoUrl'];
+          final post = posts[index];
+          final userId = post['userId'];
 
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8.0),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    CircleAvatar(
-                                      backgroundColor: Colors.blue.withOpacity(0.1),
-                                      radius: 15,
-                                      child: avatarUrl != null
-                                          ? Image.network(
-                                              avatarUrl,
-                                              fit: BoxFit.cover,
-                                            )
-                                          : Image.asset(
-                                              'assets/images/profile.png',
-                                              fit: BoxFit.cover,
-                                            ),
-                                    ),
-                                    const SizedBox(
-                                      width: 8,
-                                    ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          username,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        const Text(
-                                          "What's new",
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(top: 8.0),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              if (post['content'] != null && post['content'].isNotEmpty)
-                                                Text(
-                                                  post['content'],
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                              const SizedBox(height: 4),
-
-                                              if (post['hashtags'] != null && post['hashtags'].isNotEmpty)
-                                                Wrap(
-                                                  spacing: 4.0,
-                                                  children: post['hashtags']
-                                                      .map<Widget>((hashtag) => Chip(
-                                                            label: Text(
-                                                              '#$hashtag',
-                                                              style: const TextStyle(
-                                                                fontSize: 12,
-                                                                color: Colors.blue,
-                                                              ),
-                                                            ),
-                                                            backgroundColor: Colors.blue.withOpacity(0.1),
-                                                          ))
-                                                      .toList(),
-                                                ),
-
-                                              const SizedBox(height: 8),
-
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(5),
-                                                  color: Colors.yellow,
-                                                ),
-                                                child: post['fileUrl'] != null
-                                                    ? Image.network(
-                                                        post['fileUrl']['url'],
-                                                        width: 550,
-                                                        height: 200,
-                                                        fit: BoxFit.cover,
-                                                      )
-                                                    : Image.asset(
-                                                        'assets/images/gamebuttonimages/finishgame.png',
-                                                        width: 550,
-                                                        height: 200,
-                                                        fit: BoxFit.cover,
-                                                      ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Divider(
-                            color: Color(0xfff5f6fc),
-                            thickness: 1,
-                            height: 1,
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-              );
+          return PostItem(
+            post: post,
+            userId: userId,
+            onLike: (postId) async {
+              try {
+                await PostActions.handleLike(postId, userId, setState, posts);
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to like post: $e')),
+                );
+              }
+            },
+            onUnlike: (postId) async {
+              try {
+                await PostActions.handleUnlike(postId, userId, setState, posts);
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to unlike post: $e')),
+                );
+              }
+            },
+            onComment: (postId) {
+              _showCommentModal(postId, post['comments'] ?? []);
             },
           );
-        }
-      },
+        },
+      ),
     );
   }
 }

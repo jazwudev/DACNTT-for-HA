@@ -5,6 +5,14 @@ const router = express.Router();
 
 router.post('/', upload.single('post'), ForumController.uploadPost);
 
+router.post('/like', ForumController.likePost);
+
+router.post('/unlike', ForumController.unlikePost);
+
+router.post('/comment', ForumController.addComment);
+
+router.get('/:postId/comments', ForumController.getComments);
+
 router.get('/', ForumController.getPosts);
 
 router.get('/:id', ForumController.getPostById);

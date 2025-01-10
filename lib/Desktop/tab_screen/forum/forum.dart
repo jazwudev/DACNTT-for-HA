@@ -7,8 +7,9 @@ import 'package:my_project/Desktop/tab_screen/forum/RepublicBody.dart';
 import 'package:my_project/Desktop/tab_screen/forum/RepublicFloatingButton.dart';
 
 class Forum extends StatefulWidget {
+  
   const Forum({super.key});
-
+  
   @override
   State<Forum> createState() => _ForumState();
 }
@@ -47,7 +48,7 @@ class _ForumState extends State<Forum> {
     return Scaffold(
       backgroundColor: const Color(0xfff2f4fa),
       appBar: RepublicAppBar(userInfo: _userInfo),
-      body: const RepublicBody(),
+      body: RepublicBody(userInfo: _userInfo),
       floatingActionButton: RepublicFloatingButton(userInfo: _userInfo),
     );
   }

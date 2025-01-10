@@ -24,7 +24,65 @@ class ForumService {
     }
   }
 
-  // 1. Đăng bài
+  static Future<void> likePost(String postId, String userId) async {
+    final url = Uri.parse('$baseUrl/like');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'postId': postId, 'userId': userId}),
+    );
+
+    if (response.statusCode == 200) {
+
+    } else {
+      throw Exception('Failed to like post: ${response.body}');
+    }
+  }
+
+  static Future<void> unlikePost(String postId, String userId) async {
+    final url = Uri.parse('$baseUrl/unlike');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'postId': postId, 'userId': userId}),
+    );
+
+    if (response.statusCode == 200) {
+      print('Post unliked successfully');
+    } else {
+      throw Exception('Failed to unlike post: ${response.body}');
+    }
+  }
+
+  // Add a comment
+  static Future<void> addComment(String postId, String userId, String content) async {
+    final url = Uri.parse('$baseUrl/comment');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'postId': postId, 'userId': userId, 'content': content}),
+    );
+
+    if (response.statusCode == 201) {
+      print('Comment added successfully');
+    } else {
+      throw Exception('Failed to add comment: ${response.body}');
+    }
+  }
+
+  // Get comments with pagination
+  static Future<Map<String, dynamic>> getComments(String postId, {int page = 1, int limit = 10}) async {
+    final url = Uri.parse('$baseUrl/$postId/comments?page=$page&limit=$limit');
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to fetch comments: ${response.body}');
+    }
+  }
+
+
 static Future<Map<String, dynamic>> uploadPost({
     required String content,
     String? hashtags,
@@ -92,22 +150,24 @@ static Future<Map<String, dynamic>> uploadPost({
     }
   }
 
-  // 2. Lấy danh sách bài đăng
-  static Future<List<dynamic>> getPosts() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/'));
+static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
+  final url = Uri.parse('$baseUrl?page=$page&limit=$limit');
+  final response = await http.get(url);
 
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception('Failed to fetch posts: ${response.body}');
-      }
-    } catch (e) {
-      throw Exception('Error fetching posts: $e');
-    }
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+    final posts = data['posts'] as List<dynamic>;
+    return posts.map((post) {
+      post['likes'] = post['likes'] is int ? post['likes'] : 0;
+      post['likedBy'] = post['likedBy'] is Map ? post['likedBy'] : {};
+      post['comments'] = post['comments'] is List ? post['comments'] : [];
+      return post;
+    }).toList();
+  } else {
+    throw Exception('Failed to fetch posts: ${response.body}');
   }
+}
 
-  // 3. Lấy bài đăng theo ID
   static Future<Map<String, dynamic>> getPostById(String postId) async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/$postId'));
