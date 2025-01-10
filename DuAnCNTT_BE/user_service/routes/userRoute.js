@@ -31,7 +31,8 @@ router.post(
 );
 router.post('/send-notification', UserController.sendNotification);
 router.post('/logout', authMiddleware.authenticateJWT, UserController.logout);
-router.get('/users', UserController.listUsers);
+router.get('/', UserController.listUsers);
+router.get('/search', UserController.searchUsers);
 
 // Attendance Controller
 router.post('/attendance/check-in', AttendanceController.checkIn);

@@ -22,10 +22,6 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
   final TextEditingController _hashtagController = TextEditingController();
   dynamic _image;
 
-
-  
-
-
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();
     try {

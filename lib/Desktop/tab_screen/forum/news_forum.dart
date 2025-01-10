@@ -2,9 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
+import 'package:my_project/Desktop/tab_screen/forum/RepublicFloatingButton.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
 
 class NewsForum extends StatefulWidget {
@@ -100,48 +102,65 @@ class _NewsForumState extends State<NewsForum> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ListView.builder(
-        controller: _scrollController,
-        itemCount: posts.length + (hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == posts.length) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16.0),
-                child: CircularProgressIndicator(),
-              ),
-            );
-          }
-
-          final post = posts[index];
-          final userId = post['userId'];
-
-          return PostItem(
-            post: post,
-            userId: userId,
-            onLike: (postId) async {
-              try {
-                await PostActions.handleLike(postId, userId, setState, posts);
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to like post: $e')),
-                );
-              }
-            },
-            onUnlike: (postId) async {
-              try {
-                await PostActions.handleUnlike(postId, userId, setState, posts);
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to unlike post: $e')),
-                );
-              }
-            },
-            onComment: (postId) {
-              _showCommentModal(postId, post['comments'] ?? []);
-            },
-          );
+      appBar: AppBar(
+        title: const Text('Bài viết mới nhất'),
+          actions: [
+            RepublicFloatingButton(userInfo: widget.userInfo),
+          ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          setState(() {
+            posts.clear();
+            currentPage = 1;
+            hasMore = true;
+          });
+          await _loadPosts();
         },
+        child: ListView.builder(
+          controller: _scrollController,
+          physics: const BouncingScrollPhysics(),
+          itemCount: posts.length + (hasMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == posts.length) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+
+            final post = posts[index];
+            final userId = post['userId'];
+
+            return PostItem(
+              post: post,
+              userId: userId,
+              onLike: (postId) async {
+                try {
+                  await PostActions.handleLike(postId, userId, setState, posts);
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to like post: $e')),
+                  );
+                }
+              },
+              onUnlike: (postId) async {
+                try {
+                  await PostActions.handleUnlike(postId, userId, setState, posts);
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to unlike post: $e')),
+                  );
+                }
+              },
+              onComment: (postId) {
+                _showCommentModal(postId, post['comments'] ?? []);
+              },
+            );
+          },
+        ),
       ),
     );
   }

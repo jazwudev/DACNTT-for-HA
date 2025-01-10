@@ -18,7 +18,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
-    const Forum(),
+    const Forum(groupId: '', groupName: '',),
     const WebStudyTab(),
     const WebEntertainmentTab(),
     const WebProfileTab(),

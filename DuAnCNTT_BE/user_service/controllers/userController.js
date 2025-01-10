@@ -3,6 +3,51 @@ const { uploadImageToFirebase } = require('../../services/firebaseService'); // 
 require('dotenv').config();
 
 class UserController {
+    static async searchUsers(req, res) {
+        const { query } = req.query;
+
+        if (!query) {
+            return res.status(400).json({
+                message: 'Search query is required',
+            });
+        }
+
+        try {
+            const usersSnapshot = await admin.database()
+                .ref('users')
+                .once('value');
+
+            const users = usersSnapshot.val();
+            if (!users) {
+                return res.status(404).json({
+                    message: 'No users found',
+                });
+            }
+
+            const filteredUsers = Object.keys(users).reduce((result, userId) => {
+                const user = users[userId];
+                if (user.displayName && user.displayName.toLowerCase().includes(query.toLowerCase())) {
+                    result[userId] = user;
+                }
+                return result;
+            }, {});
+
+            if (Object.keys(filteredUsers).length === 0) {
+                return res.status(404).json({
+                    message: 'No matching users found',
+                });
+            }
+
+            res.status(200).json(filteredUsers);
+        } catch (error) {
+            console.error('Search users error:', error);
+            res.status(500).json({
+                message: 'Failed to search users',
+                error: error.message,
+            });
+        }
+    }
+
     static async getUserProfile(req, res) {
         const { userId } = req.params;
 

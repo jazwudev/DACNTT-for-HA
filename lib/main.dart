@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ApiService.dart';
+import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/ForumService.dart';
@@ -62,6 +63,7 @@ void main() async {
   YoutubeService.initialize();
   ForumService.initialize();
   VideoService.initialize();
+  ChatService.initialize();
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
       appId: "1252053459184425",

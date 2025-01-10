@@ -1,10 +1,74 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
+import 'package:intl/intl.dart';
 
-class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
+class RepublicAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Future<Map<String, dynamic>> userInfo;
-  const RepublicAppBar({super.key, required this.userInfo});
+  final Function(String groupId, String groupName) onDataReceived;
+
+  const RepublicAppBar({
+    super.key,
+    required this.userInfo,
+    required this.onDataReceived,
+  });
+
+  @override
+  State<RepublicAppBar> createState() => _RepublicAppBarState();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+}
+
+class _RepublicAppBarState extends State<RepublicAppBar> {
+  final ChatService chatService = ChatService();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
+
+  String formatTimestamp(dynamic timestamp) {
+    DateTime dateTime;
+
+    if (timestamp is String) {
+      dateTime = DateTime.parse(timestamp);
+    } else if (timestamp is int) {
+      dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    } else {
+      return '';
+    }
+
+    final format = DateFormat('HH:mm');
+    return format.format(dateTime);
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchConversations() async {
+    String? userId = await storage.read(key: 'userId');
+    if (userId == null) {
+      throw Exception('User ID not found');
+    }
+
+    try {
+      final response = await chatService.getUserGroups(userId);
+      return response.map((group) {
+        return {
+          '_id': group['_id'] ?? 'Unknown ID',
+          'name': group['name'] ?? 'Unknown',
+          'avatarUrl': group['avatarUrl'],
+          'lastMessage': group['lastMessage'] ?? {
+            'content': 'No message',
+            'sender': 'Unknown',
+            'timestamp': 'Unknown time',
+          },
+        };
+      }).toList();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching conversations: $e');
+      }
+      throw Exception('Failed to load conversations');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,40 +77,6 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       title: Row(
         children: [
-          // Logo "Zap"
-          Image.asset(
-            'assets/images/logo.png',
-            width: 40,
-            height: 40,
-          ),
-
-          const SizedBox(width: 20),
-          // Home Tab
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              "Trang chủ",
-              style: TextStyle(
-                  color: Color(0xff8492a3),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
-            ),
-          ),
-
-          // Forum Tab
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              "Diễn đàn",
-              style: TextStyle(
-                  color: Color(0xff8492a3),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
-            ),
-          ),
-
-          const SizedBox(width: 20),
-          // Search Bar
           Expanded(
             child: SizedBox(
               height: 32,
@@ -75,6 +105,85 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
 
+          const SizedBox(width: 20),
+
+          PopupMenuButton<int>(
+            icon: const Icon(
+              EvaIcons.messageCircleOutline,
+              color: Color(0xff8492a3),
+              size: 18,
+            ),
+            onSelected: (value) {
+              print('Selected conversation: $value');
+            },
+            itemBuilder: (context) {
+              return [
+                PopupMenuItem(
+                  value: 1,
+                  child: FutureBuilder<List<dynamic>>(
+                    future: _fetchConversations(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const CircularProgressIndicator();
+                      } else if (snapshot.hasError) {
+                        return Text('Error: ${snapshot.error}');
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return const Text('No conversations found');
+                      } else {
+                        final conversations = snapshot.data!;
+                        return Column(
+                          children: conversations.map((conversation) {
+                            return ListTile(
+                              leading: CircleAvatar(
+                                backgroundImage: conversation['avatarUrl'] != null
+                                    ? NetworkImage(conversation['avatarUrl'])
+                                    : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
+                                child: conversation['avatarUrl'] == null
+                                    ? Text(
+                                        conversation['name'][0],
+                                        style: const TextStyle(color: Colors.white, fontSize: 18),
+                                      )
+                                    : null,
+                              ),
+                              title: Text(conversation['name'] ?? 'Unknown'),
+                              subtitle: SizedBox(
+                                width: 300,
+                                child: Text(
+                                  conversation['lastMessage'] != null
+                                      ? '${conversation['lastMessage']['sender']}: ${conversation['lastMessage']['content']}'
+                                      : 'No messages yet',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.visible,
+                                ),
+                              ),
+                              trailing: Text(
+                                conversation['lastMessage'] != null
+                                    ? formatTimestamp(conversation['lastMessage']['timestamp'])
+                                    : '',
+                                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                              ),
+                              onTap: () {
+                                if (conversation['_id'] == null || conversation['name'] == null) {
+                                  print('Invalid conversation data');
+                                  return;
+                                }
+
+                                Navigator.of(context).pop();
+
+                                Future.microtask(() {
+                                  widget.onDataReceived(conversation['_id']!, conversation['name']!);
+                                });
+                              },
+                            );
+                          }).toList(),
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ];
+            },
+          ),
           const SizedBox(width: 20),
 
           PopupMenuButton<int>(
@@ -127,21 +236,18 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
 
-          // Sử dụng FutureBuilder để xử lý dữ liệu bất đồng bộ
+          const SizedBox(width: 20),
+
           FutureBuilder<Map<String, dynamic>>(
-            future: userInfo,
+            future: widget.userInfo,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                // Hiển thị loading nếu dữ liệu đang được tải
                 return const CircularProgressIndicator();
               } else if (snapshot.hasError) {
-                // Hiển thị thông báo lỗi nếu có lỗi
                 return const Icon(Icons.error);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                // Hiển thị nếu không có dữ liệu
                 return const Icon(Icons.person);
               } else {
-                // Hiển thị thông tin người dùng
                 final userData = snapshot.data!;
                 return IconButton(
                   onPressed: () {
@@ -152,7 +258,6 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
                     );
                   },
                   icon: CircleAvatar(
-                    // ignore: deprecated_member_use
                     backgroundColor: Colors.blue.withOpacity(0.1),
                     radius: 15,
                     backgroundImage: userData["photoUrl"] != null
@@ -173,7 +278,4 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

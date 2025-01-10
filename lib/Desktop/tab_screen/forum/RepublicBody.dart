@@ -4,6 +4,7 @@ import 'package:my_project/Desktop/tab_screen/forum/news_forum.dart';
 
 class RepublicBody extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
+  
   const RepublicBody({super.key, required this.userInfo});
 
   @override
@@ -22,8 +23,10 @@ class _RepublicBodyState extends State<RepublicBody> {
             height: screenHeight,
             padding: const EdgeInsets.all(10),
             color: Colors.grey[200],
+            
             child: Padding(
               padding: const EdgeInsets.only(top: 16.0, left: 128, right: 128),
+              
               child: Row(
                 children: [
                   Expanded(

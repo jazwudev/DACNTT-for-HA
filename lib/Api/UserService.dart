@@ -28,6 +28,71 @@ class UserService {
           'http://192.168.1.13:3004/api/users';
     }
   }
+
+  Future<List<Map<String, dynamic>>> searchUsers(String query) async {
+  try {
+    final response = await http.get(
+      Uri.parse('$baseUrl/search?query=$query'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+
+      if (responseData is List) {
+        return responseData.cast<Map<String, dynamic>>();
+      }
+      else if (responseData is Map<String, dynamic>) {
+        return responseData.values.toList().cast<Map<String, dynamic>>();
+      }
+      else {
+        throw Exception('Invalid response format: Expected a list or map');
+      }
+    } else {
+      final errorData = jsonDecode(response.body);
+      throw Exception(errorData['message'] ?? 'Failed to search users');
+    }
+  } catch (e) {
+    print('Error searching users: $e');
+    rethrow;
+  }
+}
+
+Future<List<Map<String, dynamic>>> listUsers() async {
+  try {
+    final response = await http.get(
+      Uri.parse('$baseUrl/'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+
+      if (responseData is Map<String, dynamic>) {
+        return responseData.entries.map((entry) {
+          final userData = entry.value as Map<String, dynamic>;
+          userData['uid'] = entry.key;
+          return userData;
+        }).toList();
+      } else if (responseData is List) {
+        return responseData.cast<Map<String, dynamic>>();
+      } else {
+        throw Exception('Invalid response format: Expected a map or list');
+      }
+    } else {
+      final errorData = jsonDecode(response.body);
+      throw Exception(errorData['message'] ?? 'Failed to fetch users');
+    }
+  } catch (e) {
+    print('Error fetching users: $e');
+    rethrow;
+  }
+}
+
 Future<bool> uploadAvatar(dynamic imageFile) async {
     try { 
       SharedPreferences prefs = await SharedPreferences.getInstance();
