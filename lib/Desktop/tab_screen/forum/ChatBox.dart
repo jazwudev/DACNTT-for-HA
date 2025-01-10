@@ -1,7 +1,10 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/AddUserDialog.dart';
+import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class ChatBox extends StatefulWidget {
   final String groupId;
@@ -31,6 +34,7 @@ class _ChatBoxState extends State<ChatBox> {
     super.initState();
     _loadCurrentUserId();
     _loadMessages();
+    _initSocket();
   }
 
   @override
@@ -70,6 +74,28 @@ class _ChatBoxState extends State<ChatBox> {
     }
   }
 
+void _initSocket() {
+  ChatService.initSocket(
+    onNewMessage: (data) {
+      if (!mounted) return;
+
+      setState(() {
+        _messages.add({
+          'sender': {
+            'id': data['sender']['id'],
+            'displayName': data['sender']['displayName'] ?? 'Unknown',
+            'photoUrl': data['sender']['photoUrl'],
+          },
+          'content': data['content'],
+          'timestamp': _formatTimestamp(data['timestamp']),
+        });
+      });
+    },
+  );
+
+  ChatService.joinGroup(widget.groupId);
+}
+
   Future<void> _sendMessage() async {
     final content = _messageController.text.trim();
     if (content.isEmpty) return;
@@ -87,8 +113,6 @@ class _ChatBoxState extends State<ChatBox> {
       );
 
       _messageController.clear();
-
-      await _loadMessages();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

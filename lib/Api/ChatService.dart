@@ -1,68 +1,92 @@
 import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class ChatService {
   static late String baseUrl;
+  static IO.Socket? _socket;
+  static Function(Map<String, dynamic>)? _onNewMessage;
 
   static void initialize() {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3009/api/chat';
     } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3009/api/chat';
       baseUrl = 'http://192.168.1.13:3009/api/chat';
     } else if (Platform.isIOS) {
-     // baseUrl = 'http://localhost:3009/api/users';
-      // baseUrl = 'http://192.168.1.6:3009/api/users';
       baseUrl = 'http://192.168.1.13:3009/api/users';
     } else {
-      baseUrl =
-          'http://192.168.1.13:3009/api/chat';
+      baseUrl = 'http://192.168.1.13:3009/api/chat';
     }
   }
+
   final Dio _dio = Dio(BaseOptions(
     baseUrl: baseUrl,
     connectTimeout: const Duration(seconds: 5),
     receiveTimeout: const Duration(seconds: 5),
   ));
 
-  Future<void> addUserToGroup({
+  static void dispose() {
+    _socket?.disconnect();
+    _socket = null;
+  }
+
+  static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
+    _onNewMessage = onNewMessage;
+
+    _socket = IO.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+      'transports': ['websocket'],
+      'autoConnect': true,
+    });
+
+    _socket?.onConnect((_) {
+      print('Connected to Socket.IO server');
+    });
+
+    _socket?.onDisconnect((_) {
+      print('Disconnected from Socket.IO server');
+    });
+
+    _socket?.on('newMessage', (data) {
+      print('New message received: $data');
+      if (_onNewMessage != null) {
+        _onNewMessage!(data);
+      }
+    });
+
+    _socket?.on('newMember', (data) {
+      print('New member joined: $data');
+    });
+  }
+
+  static void joinGroup(String groupId) {
+    _socket?.emit('joinGroup', groupId);
+  }
+
+  Future<Map<String, dynamic>> sendMessage({
     required String groupId,
-    required String userId,
+    required String senderId,
+    required String content,
   }) async {
     try {
-      final response = await _dio.post(
-        '$baseUrl/groups/$groupId/invite',
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        ),
-        data: {
-          'userId': userId,
-        },
-      );
+      final response = await _dio.post('/messages', data: {
+        'groupId': groupId,
+        'senderId': senderId,
+        'content': content,
+      });
 
-      if (response.statusCode == 200) {
-        final responseData = response.data;
-        print('User added to group: ${responseData['message']}');
-      } else {
-        throw Exception(response.data['message'] ?? 'Failed to add user to group');
-      }
+      _socket?.emit('sendMessage', {
+        'groupId': groupId,
+        'senderId': senderId,
+        'content': content,
+      });
+
+      return response.data;
     } on DioException catch (e) {
-      print('Dio error adding user to group: ${e.message}');
-      if (e.response != null) {
-        throw Exception(e.response?.data['message'] ?? 'Failed to add user to group');
-      } else {
-        throw Exception('Network error: ${e.message}');
-      }
-    } catch (e) {
-      print('Error adding user to group: $e');
-      rethrow;
+      throw Exception('Failed to send message: ${e.message}');
     }
   }
-  
+
   Future<Map<String, dynamic>> createGroup({
     required String name,
     required String createdBy,
@@ -80,29 +104,39 @@ class ChatService {
     }
   }
 
-  Future<List<dynamic>> getUserGroups(String userId) async {
-    try {
-      final response = await _dio.get('/users/$userId/groups');
-      return response.data;
-    } on DioException catch (e) {
-      throw Exception('Failed to fetch user groups: ${e.message}');
-    }
-  }
-
-  Future<Map<String, dynamic>> sendMessage({
+  Future<void> addUserToGroup({
     required String groupId,
-    required String senderId,
-    required String content,
+    required String userId,
   }) async {
     try {
-      final response = await _dio.post('/messages', data: {
-        'groupId': groupId,
-        'senderId': senderId,
-        'content': content,
-      });
-      return response.data;
+      final response = await _dio.post(
+        '/groups/$groupId/invite',
+        data: {
+          'userId': userId,
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = response.data;
+        print('User added to group: ${responseData['message']}');
+
+        _socket?.emit('newMember', {
+          'groupId': groupId,
+          'userId': userId,
+        });
+      } else {
+        throw Exception(response.data['message'] ?? 'Failed to add user to group');
+      }
     } on DioException catch (e) {
-      throw Exception('Failed to send message: ${e.message}');
+      print('Dio error adding user to group: ${e.message}');
+      if (e.response != null) {
+        throw Exception(e.response?.data['message'] ?? 'Failed to add user to group');
+      } else {
+        throw Exception('Network error: ${e.message}');
+      }
+    } catch (e) {
+      print('Error adding user to group: $e');
+      rethrow;
     }
   }
 
@@ -112,6 +146,15 @@ class ChatService {
       return response.data;
     } on DioException catch (e) {
       throw Exception('Failed to fetch group messages: ${e.message}');
+    }
+  }
+
+  Future<List<dynamic>> getUserGroups(String userId) async {
+    try {
+      final response = await _dio.get('/users/$userId/groups');
+      return response.data;
+    } on DioException catch (e) {
+      throw Exception('Failed to fetch user groups: ${e.message}');
     }
   }
 }
