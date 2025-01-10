@@ -13,44 +13,11 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       title: Row(
         children: [
-          // Logo "Zap"
-          Image.asset(
-            'assets/images/logo.png',
-            width: 40,
-            height: 40,
-          ),
-
-          const SizedBox(width: 20),
-          // Home Tab
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              "Trang chủ",
-              style: TextStyle(
-                  color: Color(0xff8492a3),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
-            ),
-          ),
-
-          // Forum Tab
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              "Diễn đàn",
-              style: TextStyle(
-                  color: Color(0xff8492a3),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
-            ),
-          ),
-
-          const SizedBox(width: 20),
-          // Search Bar
           Expanded(
             child: SizedBox(
-              height: 32,
+              height: 40,
               child: TextField(
+                cursorColor: const Color(0xFF1c49ff),
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   hintText: "Search...",
@@ -75,12 +42,10 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
 
-          const SizedBox(width: 20),
+          const Spacer(),
 
           PopupMenuButton<int>(
-            onSelected: (value) {
-              // Xử lý khi chọn menu
-            },
+            onSelected: (value) {},
             itemBuilder: (context) => [
               const PopupMenuItem(
                 value: 1,
@@ -126,22 +91,17 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-
-          // Sử dụng FutureBuilder để xử lý dữ liệu bất đồng bộ
+          // FutureBuilder Avatar
           FutureBuilder<Map<String, dynamic>>(
             future: userInfo,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                // Hiển thị loading nếu dữ liệu đang được tải
                 return const CircularProgressIndicator();
               } else if (snapshot.hasError) {
-                // Hiển thị thông báo lỗi nếu có lỗi
                 return const Icon(Icons.error);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                // Hiển thị nếu không có dữ liệu
                 return const Icon(Icons.person);
               } else {
-                // Hiển thị thông tin người dùng
                 final userData = snapshot.data!;
                 return IconButton(
                   onPressed: () {
@@ -152,12 +112,12 @@ class RepublicAppBar extends StatelessWidget implements PreferredSizeWidget {
                     );
                   },
                   icon: CircleAvatar(
-                    // ignore: deprecated_member_use
                     backgroundColor: Colors.blue.withOpacity(0.1),
                     radius: 15,
                     backgroundImage: userData["photoUrl"] != null
                         ? NetworkImage(userData["photoUrl"])
-                        : const AssetImage('assets/images/profile.png') as ImageProvider,
+                        : const AssetImage('assets/images/profile.png')
+                            as ImageProvider,
                     child: userData["photoUrl"] == null
                         ? Image.asset(
                             'assets/images/profile.png',
