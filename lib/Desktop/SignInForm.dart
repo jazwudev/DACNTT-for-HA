@@ -101,16 +101,16 @@ class _SignInFormState extends State<SignInForm> {
           onPressed: () => setState(() => _currentScreen = 'email'),
         ),
         const SizedBox(height: 20),
-        _buildContinueButton(
-          commonWidth,
-          icon: EvaIcons.emailOutline,
-          label: 'Home Page',
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-          ),
-        ),
-        const SizedBox(height: 20),
+        // _buildContinueButton(
+        //   commonWidth,
+        //   icon: EvaIcons.emailOutline,
+        //   label: 'Home Page',
+        //   onPressed: () => Navigator.push(
+        //     context,
+        //     MaterialPageRoute(builder: (context) => const HomePageDesktop()),
+        //   ),
+        // ),
+
         const _OrDivider(),
         const SizedBox(height: 20),
         SocialLoginButton(
@@ -209,37 +209,36 @@ class _SignInFormState extends State<SignInForm> {
   }
 
   Widget _buildContinueButton(
-  double buttonWidth, {
-  required IconData icon,
-  required String label,
-  required VoidCallback onPressed,
-}) {
-  return SizedBox(
-    width: buttonWidth, 
-    height: 45, 
-    child: ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF1c49ff),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(50),
+    double buttonWidth, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: buttonWidth,
+      height: 45,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF1c49ff),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(50),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ],
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: Colors.white, size: 20),
-          const SizedBox(width: 10),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
+    );
+  }
 
   Widget _buildSignUpLink() {
     return Row(
@@ -290,7 +289,6 @@ void _handleForgotPassword() {
   // Implement forgot password logic
   // _showDialog(context, 'Forgot password not implemented');
 }
-
 
 class _OrDivider extends StatelessWidget {
   const _OrDivider();

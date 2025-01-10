@@ -79,8 +79,9 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
         children: [
           Expanded(
             child: SizedBox(
-              height: 32,
+              height: 40,
               child: TextField(
+                cursorColor: const Color(0xFF1c49ff),
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   hintText: "Search...",
@@ -105,7 +106,7 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
             ),
           ),
 
-          const SizedBox(width: 20),
+          const Spacer(),
 
           PopupMenuButton<int>(
             icon: const Icon(
@@ -262,7 +263,8 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                     radius: 15,
                     backgroundImage: userData["photoUrl"] != null
                         ? NetworkImage(userData["photoUrl"])
-                        : const AssetImage('assets/images/profile.png') as ImageProvider,
+                        : const AssetImage('assets/images/profile.png')
+                            as ImageProvider,
                     child: userData["photoUrl"] == null
                         ? Image.asset(
                             'assets/images/profile.png',

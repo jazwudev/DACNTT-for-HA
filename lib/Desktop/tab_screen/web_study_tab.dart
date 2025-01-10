@@ -44,7 +44,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,12 +73,17 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       child: FutureBuilder<List<dynamic>>(
                         future: courses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                                child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return Center(child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Center(child: Text('No courses available.'));
+                            return Center(
+                                child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData ||
+                              snapshot.data!.isEmpty) {
+                            return const Center(
+                                child: Text('No courses available.'));
                           } else {
                             var courseList = snapshot.data!;
                             return ListView.builder(
@@ -90,13 +94,17 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 return Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: CourseCard(
-                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
-                                    courseDescription: course['description'] ?? '',
+                                    courseTitle: course['title'] ??
+                                        'Khóa học không có tên',
+                                    courseDescription:
+                                        course['description'] ?? '',
                                     onTap: () {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => CourseDetailScreen(course: course),
+                                          builder: (context) =>
+                                              CourseDetailScreen(
+                                                  course: course),
                                         ),
                                       );
                                     },
@@ -123,6 +131,15 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         ],
                       ),
                     ),
+                    const Text(
+                      "Luyện tập các kỹ năng",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         buildCustomButton(
@@ -174,7 +191,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => ReadingExerciseScreen(reading: readingExercises),
+                                    builder: (context) => ReadingExerciseScreen(
+                                        reading: readingExercises),
                                   ),
                                 );
                               },
@@ -206,7 +224,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => const WritingExerciseScreen(),
+                                    builder: (context) =>
+                                        const WritingExerciseScreen(),
                                   ),
                                 );
                               },
@@ -239,7 +258,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         color: Colors.black54,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
                     const TestScreen(),
                   ],
                 ),

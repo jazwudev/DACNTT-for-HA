@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class UserProfileHeader extends StatelessWidget {
   final Map<String, dynamic> userInfo;
@@ -17,56 +17,155 @@ class UserProfileHeader extends StatelessWidget {
     required this.onPickImage,
   });
 
-  Future<String> getImageUrl(String path) async {
-    final ref = FirebaseStorage.instance.ref().child(path);
-    return await ref.getDownloadURL();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
         children: [
-          GestureDetector(
-            onTap: onPickImage,
-            child: CircleAvatar(
-              radius: 50,
-              backgroundImage: userInfo["photoUrl"] != null
-                  ? NetworkImage(userInfo["photoUrl"])
-                  : null,
-              child: userInfo["photoUrl"] == null
-                  ? const Icon(Icons.person, size: 50)
-                  : null,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTap: onPickImage,
+                child: CircleAvatar(
+                  radius: 30, // Giảm giá trị radius từ 50 xuống 30
+                  backgroundImage: userInfo["photoUrl"] != null
+                      ? NetworkImage(userInfo["photoUrl"])
+                      : null,
+                  child: userInfo["photoUrl"] == null
+                      ? const Icon(FontAwesomeIcons.solidUser,
+                          size: 20) // Giảm kích thước icon
+                      : null,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      userInfo['displayName'] ?? 'Tên không xác định',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    Text(
+                      userInfo['email'] ?? 'Email không xác định',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Spacer(),
+              IconButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        backgroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                        ),
+                        title: const Text(
+                          "Tùy chọn",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        content: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.3,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: TextButton(
+                                  onPressed: onEditProfile,
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 12),
+                                    minimumSize:
+                                        const Size(double.infinity, 48),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Chỉnh sửa thông tin',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.3,
+                                child: const Divider(
+                                  color: Colors.black12,
+                                  thickness: 1,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: TextButton(
+                                  onPressed: onLogout,
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 12),
+                                    minimumSize:
+                                        const Size(double.infinity, 48),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Đăng xuất',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+                icon: Icon(
+                  FontAwesomeIcons.ellipsisVertical,
+                  size: 20,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
-          Text(
-            userInfo['displayName'] ?? 'Tên không xác định',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            userInfo['email'] ?? 'Email không xác định',
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: onEditProfile,
-            child: const Text('Chỉnh sửa thông tin'),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: onLogout,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            child: const Text('Đăng xuất'),
-          ),
         ],
       ),
     );
