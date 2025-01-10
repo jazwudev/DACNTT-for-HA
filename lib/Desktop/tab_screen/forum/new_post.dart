@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
@@ -8,16 +6,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'dart:io';
 
-
-class RepublicFloatingButton extends StatefulWidget {
+class NewPostButton extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
-  const RepublicFloatingButton({super.key, required this.userInfo});
+  const NewPostButton({super.key, required this.userInfo});
 
   @override
-  State<RepublicFloatingButton> createState() => _RepublicFloatingButtonState();
+  State<NewPostButton> createState() => _NewPostButtonState();
 }
 
-class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
+class _NewPostButtonState extends State<NewPostButton> {
   final TextEditingController _postController = TextEditingController();
   final TextEditingController _hashtagController = TextEditingController();
   dynamic _image;
@@ -26,7 +23,8 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
     final ImagePicker picker = ImagePicker();
     try {
       if (kIsWeb) {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           final bytes = await image.readAsBytes();
           setState(() {
@@ -34,7 +32,8 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
           });
         }
       } else {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           setState(() {
             _image = File(image.path);
@@ -102,26 +101,32 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(
+    return OutlinedButton(
       onPressed: () {
-        _showFloatingActionDialog(context);
+        _showNewPostDialog(context);
       },
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(
-          color: Color(0xFF1c49ff),
-          width: 2.0,
+      style: OutlinedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(5),
         ),
+        side: const BorderSide(
+          color: Colors.black, // Màu viền
+          width: 1.0,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
-      backgroundColor: Colors.white,
-      child: const Icon(
-        Icons.add,
-        color: Color(0xFF1c49ff),
+      child: const Text(
+        'New Post',
+        style: TextStyle(
+          color: Colors.black,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 
-  void _showFloatingActionDialog(BuildContext context) {
+  void _showNewPostDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) {
@@ -153,7 +158,7 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
                         children: [
                           TextButton(
                             onPressed: () {
-                              Navigator.pop(context); // Đóng dialog khi nhấn Cancel
+                              Navigator.pop(context);
                             },
                             child: const Text(
                               'Cancel',
@@ -188,16 +193,19 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
                           child: FutureBuilder<Map<String, dynamic>>(
                             future: widget.userInfo,
                             builder: (context, snapshot) {
-                              if (snapshot.connectionState == ConnectionState.waiting) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
                                 return const CircularProgressIndicator();
                               } else if (snapshot.hasError) {
                                 return const Icon(Icons.error);
-                              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                              } else if (!snapshot.hasData ||
+                                  snapshot.data!.isEmpty) {
                                 return Column(
                                   children: [
                                     CircleAvatar(
                                       // ignore: deprecated_member_use
-                                      backgroundColor: Colors.blue.withOpacity(0.1),
+                                      backgroundColor:
+                                          Colors.blue.withOpacity(0.1),
                                       radius: 50,
                                       child: Image.asset(
                                         'assets/images/profile.png',
@@ -222,11 +230,15 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
                                   children: [
                                     CircleAvatar(
                                       // ignore: deprecated_member_use
-                                      backgroundColor: Colors.blue.withOpacity(0.1),
+                                      backgroundColor:
+                                          Colors.blue.withOpacity(0.1),
                                       radius: 20,
-                                      backgroundImage: userData["photoUrl"] != null
+                                      backgroundImage: userData["photoUrl"] !=
+                                              null
                                           ? NetworkImage(userData["photoUrl"])
-                                          : const AssetImage('assets/images/profile.png') as ImageProvider,
+                                          : const AssetImage(
+                                                  'assets/images/profile.png')
+                                              as ImageProvider,
                                       child: userData["photoUrl"] == null
                                           ? Image.asset(
                                               'assets/images/profile.png',
@@ -237,7 +249,8 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             userData['displayName'] ?? 'Guest',
@@ -247,45 +260,41 @@ class _RepublicFloatingButtonState extends State<RepublicFloatingButton> {
                                               color: Colors.black,
                                             ),
                                           ),
-                                          const SizedBox(height: 8),
-                                          SizedBox(
-                                            width: 200,
-                                            child: TextField(
-                                              controller: _postController,
-                                              style: const TextStyle(
+                                          TextField(
+                                            controller: _postController,
+                                            cursorColor:
+                                                const Color(0xFF1c49ff),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                            ),
+                                            decoration: const InputDecoration(
+                                              labelText: "What's new",
+                                              labelStyle: TextStyle(
                                                 fontSize: 11,
-                                                color: Colors.black,
+                                                color: Colors.grey,
                                               ),
-                                              decoration: const InputDecoration(
-                                                labelText: "What's new",
-                                                labelStyle: TextStyle(
-                                                  fontSize: 11,
-                                                  color: Colors.grey,
-                                                ),
-                                                border: InputBorder.none,
-                                              ),
+                                              border: InputBorder.none,
                                             ),
                                           ),
-                                          const SizedBox(height: 8),
-                                          SizedBox(
-                                            width: 200,
-                                            child: TextField(
-                                              controller: _hashtagController,
-                                              style: const TextStyle(
+                                          TextField(
+                                            controller: _hashtagController,
+                                            cursorColor:
+                                                const Color(0xFF1c49ff),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                            ),
+                                            decoration: const InputDecoration(
+                                              labelText:
+                                                  "Hashtags (comma separated)",
+                                              labelStyle: TextStyle(
                                                 fontSize: 11,
-                                                color: Colors.black,
+                                                color: Colors.grey,
                                               ),
-                                              decoration: const InputDecoration(
-                                                labelText: "Hashtags (comma separated)",
-                                                labelStyle: TextStyle(
-                                                  fontSize: 11,
-                                                  color: Colors.grey,
-                                                ),
-                                                border: InputBorder.none,
-                                              ),
+                                              border: InputBorder.none,
                                             ),
                                           ),
-                                          const SizedBox(height: 8),
                                           _image != null
                                               ? Stack(
                                                   children: [

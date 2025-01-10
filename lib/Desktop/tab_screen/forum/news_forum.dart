@@ -1,12 +1,10 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
-import 'package:my_project/Desktop/tab_screen/forum/RepublicFloatingButton.dart';
+import 'package:my_project/Desktop/tab_screen/forum/new_post.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
 
 class NewsForum extends StatefulWidget {
@@ -48,7 +46,8 @@ class _NewsForumState extends State<NewsForum> {
     });
 
     try {
-      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+      final newPosts =
+          await ForumService.getPosts(page: currentPage, limit: limit);
       setState(() {
         posts.addAll(newPosts);
         isLoading = false;
@@ -68,7 +67,8 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       _loadPosts();
     }
   }
@@ -83,11 +83,13 @@ class _NewsForumState extends State<NewsForum> {
           comments: comments,
           onAddComment: (postId, content) async {
             try {
-              String? userId = await const FlutterSecureStorage().read(key: 'userId');
+              String? userId =
+                  await const FlutterSecureStorage().read(key: 'userId');
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
-              await PostActions.handleAddComment(postId, userId, content, setState, posts);
+              await PostActions.handleAddComment(
+                  postId, userId, content, setState, posts);
             } catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Failed to add comment: $e')),
@@ -103,64 +105,75 @@ class _NewsForumState extends State<NewsForum> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bài viết mới nhất'),
-          actions: [
-            RepublicFloatingButton(userInfo: widget.userInfo),
+        backgroundColor: Colors.white,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            NewPostButton(userInfo: widget.userInfo),
           ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          setState(() {
-            posts.clear();
-            currentPage = 1;
-            hasMore = true;
-          });
-          await _loadPosts();
-        },
-        child: ListView.builder(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
-          itemCount: posts.length + (hasMore ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index == posts.length) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: CircularProgressIndicator(),
-                ),
-              );
-            }
-
-            final post = posts[index];
-            final userId = post['userId'];
-
-            return PostItem(
-              post: post,
-              userId: userId,
-              onLike: (postId) async {
-                try {
-                  await PostActions.handleLike(postId, userId, setState, posts);
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to like post: $e')),
-                  );
-                }
-              },
-              onUnlike: (postId) async {
-                try {
-                  await PostActions.handleUnlike(postId, userId, setState, posts);
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to unlike post: $e')),
-                  );
-                }
-              },
-              onComment: (postId) {
-                _showCommentModal(postId, post['comments'] ?? []);
-              },
-            );
-          },
         ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                setState(() {
+                  posts.clear();
+                  currentPage = 1;
+                  hasMore = true;
+                });
+                await _loadPosts();
+              },
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                itemCount: posts.length + (hasMore ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == posts.length) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  final post = posts[index];
+                  final userId = post['userId'];
+
+                  return PostItem(
+                    post: post,
+                    userId: userId,
+                    onLike: (postId) async {
+                      try {
+                        await PostActions.handleLike(
+                            postId, userId, setState, posts);
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to like post: $e')),
+                        );
+                      }
+                    },
+                    onUnlike: (postId) async {
+                      try {
+                        await PostActions.handleUnlike(
+                            postId, userId, setState, posts);
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to unlike post: $e')),
+                        );
+                      }
+                    },
+                    onComment: (postId) {
+                      _showCommentModal(postId, post['comments'] ?? []);
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

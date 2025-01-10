@@ -2,8 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/AddUserDialog.dart';
+import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class ChatBox extends StatefulWidget {
@@ -74,27 +76,27 @@ class _ChatBoxState extends State<ChatBox> {
     }
   }
 
-void _initSocket() {
-  ChatService.initSocket(
-    onNewMessage: (data) {
-      if (!mounted) return;
+  void _initSocket() {
+    ChatService.initSocket(
+      onNewMessage: (data) {
+        if (!mounted) return;
 
-      setState(() {
-        _messages.add({
-          'sender': {
-            'id': data['sender']['id'],
-            'displayName': data['sender']['displayName'] ?? 'Unknown',
-            'photoUrl': data['sender']['photoUrl'],
-          },
-          'content': data['content'],
-          'timestamp': _formatTimestamp(data['timestamp']),
+        setState(() {
+          _messages.add({
+            'sender': {
+              'id': data['sender']['id'],
+              'displayName': data['sender']['displayName'] ?? 'Unknown',
+              'photoUrl': data['sender']['photoUrl'],
+            },
+            'content': data['content'],
+            'timestamp': _formatTimestamp(data['timestamp']),
+          });
         });
-      });
-    },
-  );
+      },
+    );
 
-  ChatService.joinGroup(widget.groupId);
-}
+    ChatService.joinGroup(widget.groupId);
+  }
 
   Future<void> _sendMessage() async {
     final content = _messageController.text.trim();
@@ -187,19 +189,44 @@ void _initSocket() {
       ),
       child: Column(
         children: [
-          AppBar(
-            title: Text(widget.groupName),
-            automaticallyImplyLeading: false,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.person_add),
-                onPressed: _addUserToGroup,
+          Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: Colors.black12,
+                  width: 1.0,
+                ),
               ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: widget.onClose,
+            ),
+            child: AppBar(
+              backgroundColor: Colors.white,
+              elevation: 0,
+              title: Text(
+                widget.groupName,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
               ),
-            ],
+              automaticallyImplyLeading: false,
+              actions: [
+                IconButton(
+                  icon: const Icon(
+                    FontAwesomeIcons.userPlus,
+                    size: 15,
+                  ),
+                  onPressed: _addUserToGroup,
+                ),
+                IconButton(
+                  icon: const Icon(
+                    FontAwesomeIcons.solidCircleXmark,
+                    size: 15,
+                  ),
+                  onPressed: widget.onClose,
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: ListView.builder(
@@ -303,18 +330,18 @@ void _initSocket() {
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: CustomTextField(
                     controller: _messageController,
-                    decoration: InputDecoration(
-                      hintText: 'Type a message...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
+                    label: 'Email',
+                    width: double.infinity,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.send),
+                  icon: const Icon(
+                    FontAwesomeIcons.solidPaperPlane,
+                    size: 20,
+                    color: Color(0xFF1c49ff),
+                  ),
                   onPressed: _sendMessage,
                 ),
               ],

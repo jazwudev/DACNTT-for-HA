@@ -55,11 +55,12 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
           '_id': group['_id'] ?? 'Unknown ID',
           'name': group['name'] ?? 'Unknown',
           'avatarUrl': group['avatarUrl'],
-          'lastMessage': group['lastMessage'] ?? {
-            'content': 'No message',
-            'sender': 'Unknown',
-            'timestamp': 'Unknown time',
-          },
+          'lastMessage': group['lastMessage'] ??
+              {
+                'content': 'No message',
+                'sender': 'Unknown',
+                'timestamp': 'Unknown time',
+              },
         };
       }).toList();
     } catch (e) {
@@ -105,14 +106,12 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
               ),
             ),
           ),
-
           const Spacer(),
-
           PopupMenuButton<int>(
             icon: const Icon(
               EvaIcons.messageCircleOutline,
               color: Color(0xff8492a3),
-              size: 18,
+              size: 20,
             ),
             onSelected: (value) {
               print('Selected conversation: $value');
@@ -136,13 +135,17 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                           children: conversations.map((conversation) {
                             return ListTile(
                               leading: CircleAvatar(
-                                backgroundImage: conversation['avatarUrl'] != null
+                                backgroundImage: conversation['avatarUrl'] !=
+                                        null
                                     ? NetworkImage(conversation['avatarUrl'])
-                                    : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
+                                    : const AssetImage(
+                                            'assets/images/default_avatar.png')
+                                        as ImageProvider,
                                 child: conversation['avatarUrl'] == null
                                     ? Text(
                                         conversation['name'][0],
-                                        style: const TextStyle(color: Colors.white, fontSize: 18),
+                                        style: const TextStyle(
+                                            color: Colors.white, fontSize: 18),
                                       )
                                     : null,
                               ),
@@ -159,12 +162,16 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                               ),
                               trailing: Text(
                                 conversation['lastMessage'] != null
-                                    ? formatTimestamp(conversation['lastMessage']['timestamp'])
+                                    ? formatTimestamp(
+                                        conversation['lastMessage']
+                                            ['timestamp'])
                                     : '',
-                                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                style: const TextStyle(
+                                    color: Colors.grey, fontSize: 12),
                               ),
                               onTap: () {
-                                if (conversation['_id'] == null || conversation['name'] == null) {
+                                if (conversation['_id'] == null ||
+                                    conversation['name'] == null) {
                                   print('Invalid conversation data');
                                   return;
                                 }
@@ -172,7 +179,8 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                                 Navigator.of(context).pop();
 
                                 Future.microtask(() {
-                                  widget.onDataReceived(conversation['_id']!, conversation['name']!);
+                                  widget.onDataReceived(conversation['_id']!,
+                                      conversation['name']!);
                                 });
                               },
                             );
@@ -185,8 +193,6 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
               ];
             },
           ),
-          const SizedBox(width: 20),
-
           PopupMenuButton<int>(
             onSelected: (value) {
               // Xử lý khi chọn menu
@@ -229,16 +235,13 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
             icon: const Icon(
               EvaIcons.bellOutline,
               color: Color(0xff8492a3),
-              size: 18,
+              size: 20,
             ),
             color: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-
-          const SizedBox(width: 20),
-
           FutureBuilder<Map<String, dynamic>>(
             future: widget.userInfo,
             builder: (context, snapshot) {

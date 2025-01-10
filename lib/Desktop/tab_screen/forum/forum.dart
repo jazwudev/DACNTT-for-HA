@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/ChatBox.dart';
-import 'package:my_project/Desktop/tab_screen/forum/RepublicAppBar.dart';
-import 'package:my_project/Desktop/tab_screen/forum/RepublicBody.dart';
+import 'package:my_project/Desktop/tab_screen/forum/ForumAppBar.dart';
+import 'package:my_project/Desktop/tab_screen/forum/ForumBody.dart';
 
 class Forum extends StatefulWidget {
   final String groupId;
@@ -62,29 +62,38 @@ class _ForumState extends State<Forum> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
-      appBar: RepublicAppBar(
-        userInfo: _userInfo,
-        onDataReceived: _onDataReceived,
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(16), 
+        topRight: Radius.circular(16),
       ),
-      body: Stack(
-        children: [
-          RepublicBody(
+      child: Scaffold(
+        backgroundColor: const Color(0xfff2f4fa),
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: RepublicAppBar(
             userInfo: _userInfo,
+            onDataReceived: _onDataReceived,
           ),
-          ..._openChatBoxes.map((chatBox) {
-            return Positioned(
-              right: 20,
-              bottom: 20,
-              child: ChatBox(
-                groupId: chatBox['groupId']!,
-                groupName: chatBox['groupName']!,
-                onClose: () => _closeChatBox(chatBox['groupId']!),
-              ),
-            );
-          }),
-        ],
+        ),
+        body: Stack(
+          children: [
+            RepublicBody(
+              userInfo: _userInfo,
+            ),
+            ..._openChatBoxes.map((chatBox) {
+              return Positioned(
+                right: 20,
+                bottom: 20,
+                child: ChatBox(
+                  groupId: chatBox['groupId']!,
+                  groupName: chatBox['groupName']!,
+                  onClose: () => _closeChatBox(chatBox['groupId']!),
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
