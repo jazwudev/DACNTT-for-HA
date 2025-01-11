@@ -36,7 +36,7 @@ class _ChatBoxState extends State<ChatBox> {
     _loadCurrentUserId();
     _loadMessages();
     _initSocket();
-    _markMessagesAsRead(); // Gọi phương thức đánh dấu tin nhắn đã đọc
+    _markMessagesAsRead();
   }
 
   @override
@@ -64,7 +64,7 @@ class _ChatBoxState extends State<ChatBox> {
             },
             'content': message['content'] ?? 'No content',
             'timestamp': _formatTimestamp(message['timestamp']),
-            'isRead': message['isRead'] ?? false, // Thêm trường isRead
+            'isRead': message['isRead'] ?? false,
           };
         }).toList();
       });
@@ -261,7 +261,7 @@ void _initSocket() {
                 final photoUrl = sender['photoUrl'];
                 final content = message['content'];
                 final timestamp = message['timestamp'];
-                final isRead = message['isRead'] ?? false; // Lấy trạng thái đọc
+                final isRead = message['isRead'] ?? false;
 
                 final isCurrentUser = senderId == _currentUserId;
 

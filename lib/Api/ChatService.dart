@@ -40,22 +40,30 @@ static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
   });
 
   _socket?.onConnect((_) {
-    print('Connected to Socket.IO server');
+    if (kDebugMode) {
+      print('Connected to Socket.IO server');
+    }
   });
 
   _socket?.onDisconnect((_) {
-    print('Disconnected from Socket.IO server');
+    if (kDebugMode) {
+      print('Disconnected from Socket.IO server');
+    }
   });
 
   _socket?.on('newMessage', (data) {
-    print('New message received: $data');
+    if (kDebugMode) {
+      print('New message received: $data');
+    }
     if (_onNewMessage != null) {
       _onNewMessage!(data);
     }
   });
 
   _socket?.on('newMember', (data) {
-    print('New member joined: $data');
+    if (kDebugMode) {
+      print('New member joined: $data');
+    }
   });
 }
 
@@ -77,19 +85,25 @@ static void joinGroup(String groupId) {
       );
 
       if (response.statusCode == 200) {
-        print('Messages marked as read successfully');
+        if (kDebugMode) {
+          print('Messages marked as read successfully');
+        }
       } else {
         throw Exception('Failed to mark messages as read: ${response.data['message']}');
       }
     } on DioException catch (e) {
-      print('Dio error marking messages as read: ${e.message}');
+      if (kDebugMode) {
+        print('Dio error marking messages as read: ${e.message}');
+      }
       if (e.response != null) {
         throw Exception(e.response?.data['message'] ?? 'Failed to mark messages as read');
       } else {
         throw Exception('Network error: ${e.message}');
       }
     } catch (e) {
-      print('Error marking messages as read: $e');
+      if (kDebugMode) {
+        print('Error marking messages as read: $e');
+      }
       rethrow;
     }
   }
@@ -113,14 +127,18 @@ static void joinGroup(String groupId) {
         throw Exception('Failed to fetch unread message count: ${response.data}');
       }
     } on DioException catch (e) {
-      print('Dio error fetching unread message count: ${e.message}');
+      if (kDebugMode) {
+        print('Dio error fetching unread message count: ${e.message}');
+      }
       if (e.response != null) {
         throw Exception(e.response?.data['message'] ?? 'Failed to fetch unread message count');
       } else {
         throw Exception('Network error: ${e.message}');
       }
     } catch (e) {
-      print('Error fetching unread message count: $e');
+      if (kDebugMode) {
+        print('Error fetching unread message count: $e');
+      }
       rethrow;
     }
   }
@@ -180,7 +198,9 @@ Future<Map<String, dynamic>> sendMessage({
 
       if (response.statusCode == 200) {
         final responseData = response.data;
-        print('User added to group: ${responseData['message']}');
+        if (kDebugMode) {
+          print('User added to group: ${responseData['message']}');
+        }
 
         _socket?.emit('newMember', {
           'groupId': groupId,
@@ -190,14 +210,18 @@ Future<Map<String, dynamic>> sendMessage({
         throw Exception(response.data['message'] ?? 'Failed to add user to group');
       }
     } on DioException catch (e) {
-      print('Dio error adding user to group: ${e.message}');
+      if (kDebugMode) {
+        print('Dio error adding user to group: ${e.message}');
+      }
       if (e.response != null) {
         throw Exception(e.response?.data['message'] ?? 'Failed to add user to group');
       } else {
         throw Exception('Network error: ${e.message}');
       }
     } catch (e) {
-      print('Error adding user to group: $e');
+      if (kDebugMode) {
+        print('Error adding user to group: $e');
+      }
       rethrow;
     }
   }

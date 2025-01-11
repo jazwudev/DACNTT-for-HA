@@ -243,19 +243,19 @@ class _PostItemState extends State<PostItem> {
                                             .toList(),
                                       ),
                                     const SizedBox(height: 8),
-                                    if (widget.post['fileUrl'] != null && widget.post['fileUrl']['url'] != null && widget.post['fileUrl']['url'] is String)
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(5),
-                                          color: Colors.yellow,
-                                        ),
-                                        child: Image.network(
-                                          widget.post['fileUrl']['url'],
-                                          width: 550,
-                                          height: 200,
-                                          fit: BoxFit.cover,
-                                        ),
+                                  if (widget.post['fileUrl'] != null && widget.post['fileUrl']['url'] != null && widget.post['fileUrl']['url'] is String)
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                        color: Colors.yellow,
                                       ),
+                                      child: Image.network(
+                                        widget.post['fileUrl']['url'],
+                                        width: 800, // Tăng chiều rộng lên 800
+                                        height: 400, // Tăng chiều cao lên 400
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
