@@ -11,4 +11,8 @@ router.post('/groups/:groupId/invite', ChatController.addUserToGroup);
 router.get('/groups/:groupId/messages', ChatController.getGroupMessages);
 
 router.get('/users/:userId/groups', ChatController.getUserGroups);
+
+router.post('/messages/markAsRead', ChatController.markMessagesAsRead);
+
+router.get('/messages/unreadCount', ChatController.getUnreadMessageCount);
 module.exports = router;

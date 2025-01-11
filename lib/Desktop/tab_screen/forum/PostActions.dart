@@ -1,9 +1,10 @@
 import 'package:my_project/Api/ForumService.dart';
 
 class PostActions {
-  static Future<void> handleLike(String postId, String userId, Function setState, List<dynamic> posts) async {
+ static Future<void> handleLike(String postId, String userId, Function setState, List<dynamic> posts) async {
     try {
       await ForumService.likePost(postId, userId);
+
       setState(() {
         final postIndex = posts.indexWhere((post) => post['id'] == postId);
         if (postIndex != -1) {
@@ -22,9 +23,10 @@ class PostActions {
     }
   }
 
-  static Future<void> handleUnlike(String postId, String userId, Function setState, List<dynamic> posts) async {
+static Future<void> handleUnlike(String postId, String userId, Function setState, List<dynamic> posts) async {
     try {
       await ForumService.unlikePost(postId, userId);
+
       setState(() {
         final postIndex = posts.indexWhere((post) => post['id'] == postId);
         if (postIndex != -1) {

@@ -62,7 +62,7 @@ class UserProfileHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               IconButton(
                 onPressed: () {
                   showDialog(
@@ -100,10 +100,10 @@ class UserProfileHeader extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8.0),
                                     ),
                                   ),
-                                  child: Row(
+                                  child: const Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Chỉnh sửa thông tin',
                                         style: TextStyle(
                                           fontSize: 16,
@@ -136,10 +136,10 @@ class UserProfileHeader extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8.0),
                                     ),
                                   ),
-                                  child: Row(
+                                  child: const Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Đăng xuất',
                                         style: TextStyle(
                                           fontSize: 16,
@@ -158,7 +158,7 @@ class UserProfileHeader extends StatelessWidget {
                     },
                   );
                 },
-                icon: Icon(
+                icon: const Icon(
                   FontAwesomeIcons.ellipsisVertical,
                   size: 20,
                 ),

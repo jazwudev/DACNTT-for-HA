@@ -40,32 +40,32 @@ class ChatController {
 
   static async sendMessage(req, res) {
     const { groupId, senderId, content } = req.body;
-  
+
     try {
       const senderRef = database.ref(`users/${senderId}`);
       const senderSnapshot = await senderRef.once('value');
       if (!senderSnapshot.exists()) {
         return res.status(404).json({ message: 'Sender not found' });
       }
-  
+
       const group = await Group.findById(groupId);
       if (!group) {
         return res.status(404).json({ message: 'Group not found' });
       }
-  
+
       if (!group.members.includes(senderId)) {
         return res.status(403).json({ message: 'Sender is not a member of the group' });
       }
-  
+
       const message = new Message({
         group: groupId,
         sender: senderId,
         content,
         timestamp: Date.now(),
       });
-  
+
       await message.save();
-  
+
       const senderData = senderSnapshot.val();
       req.app.get('socketio').to(groupId).emit('newMessage', {
         ...message.toObject(),
@@ -75,15 +75,66 @@ class ChatController {
           id: senderId,
         },
       });
-  
+
       res.status(201).json({ message: 'Message sent successfully', message });
     } catch (err) {
       res.status(500).json({ error: 'Failed to send message', details: err.message });
     }
   }
 
+  static async markMessagesAsRead(req, res) {
+    const { groupId, userId } = req.body;
+
+    try {
+      const group = await Group.findById(groupId);
+      if (!group) {
+        return res.status(404).json({ message: 'Group not found' });
+      }
+
+      if (!group.members.includes(userId)) {
+        return res.status(403).json({ message: 'User is not a member of the group' });
+      }
+
+      const messages = await Message.find({ group: groupId, readBy: { $ne: userId } });
+
+      for (const message of messages) {
+        message.readBy.push(userId);
+        await message.save();
+      }
+
+      req.app.get('socketio').to(groupId).emit('messagesRead', {
+        userId,
+        groupId,
+      });
+
+      res.status(200).json({ message: 'Messages marked as read successfully' });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to mark messages as read', details: err.message });
+    }
+  }
+
+  static async getUnreadMessageCount(req, res) {
+    try {
+      const { groupId, userId } = req.query;
+      const group = await Group.findById(groupId);
+      if (!group) {
+        return res.status(404).json({ message: 'Group not found' });
+      }
+  
+      const unreadCount = await Message.countDocuments({
+        group: groupId,
+        readBy: { $ne: userId },
+      });
+  
+      res.status(200).json({ unreadCount });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch unread message count', error });
+    }
+  }
+
   static async getGroupMessages(req, res) {
     const { groupId } = req.params;
+    const { userId } = req.query;
 
     try {
       const group = await Group.findById(groupId);
@@ -107,6 +158,7 @@ class ChatController {
               photoUrl: senderData?.photoUrl || null,
               id: senderId,
             },
+            isRead: message.readBy.includes(userId),
           };
         })
       );

@@ -15,7 +15,7 @@ router.get('/:postId/comments', ForumController.getComments);
 
 router.get('/', ForumController.getPosts);
 
-router.get('/:id', ForumController.getPostById);
+router.get('/user/:userId', ForumController.getPostByUserId);
 
 router.put('/:id', ForumController.updatePost);
 

@@ -51,19 +51,12 @@ class ForumController {
             if (!post) {
                 return res.status(404).json({ message: 'Post not found' });
             }
-
-            if (post.likes === undefined || post.likes === null) {
-                post.likes = 0;
-            }
-            if (post.likedBy === undefined || post.likedBy === null) {
-                post.likedBy = {};
-            }
-
-            if (post.likedBy[userId]) {
+    
+            if (post.likedBy && post.likedBy[userId]) {
                 return res.status(400).json({ message: 'User already liked this post' });
             }
-
-            const updatedLikes = post.likes + 1;
+    
+            const updatedLikes = (post.likes || 0) + 1;
             const updatedLikedBy = { ...post.likedBy, [userId]: true };
     
             await postRef.update({
@@ -77,7 +70,6 @@ class ForumController {
             res.status(500).json({ message: 'Internal server error' });
         }
     }
-
     static async unlikePost(req, res) {
         try {
             const { postId, userId } = req.body;
@@ -93,12 +85,12 @@ class ForumController {
             if (!post) {
                 return res.status(404).json({ message: 'Post not found' });
             }
-
+    
             if (!post.likedBy || !post.likedBy[userId]) {
                 return res.status(400).json({ message: 'User has not liked this post' });
             }
-
-            const updatedLikes = post.likes - 1;
+    
+            const updatedLikes = (post.likes || 0) - 1;
             const updatedLikedBy = { ...post.likedBy };
             delete updatedLikedBy[userId];
     
@@ -225,20 +217,34 @@ class ForumController {
         }
     }
 
-    static async getPostById(req, res) {
+    static async getPostByUserId(req, res) {
         try {
-            const postId = req.params.id;
-            const postRef = database.ref(`posts/${postId}`);
-            const snapshot = await postRef.once('value');
-
+            const userId = req.params.userId; // Lấy userId từ request params
+    
+            // Lấy tất cả các bài viết từ database
+            const postsRef = database.ref('posts');
+            const snapshot = await postsRef.once('value');
+    
             if (!snapshot.exists()) {
-                return res.status(404).json({ message: 'Post not found' });
+                return res.status(404).json({ message: 'No posts found' });
             }
-
-            const post = snapshot.val();
-            res.status(200).json({ id: postId, ...post });
+    
+            // Lọc các bài viết có userId trùng khớp
+            const posts = [];
+            snapshot.forEach((childSnapshot) => {
+                const post = childSnapshot.val();
+                if (post.userId === userId) {
+                    posts.push({
+                        id: childSnapshot.key, // ID của bài viết
+                        ...post, // Thông tin bài viết
+                    });
+                }
+            });
+    
+            // Trả về danh sách bài viết
+            res.status(200).json(posts);
         } catch (error) {
-            console.error('Error fetching post:', error);
+            console.error('Error fetching posts by user ID:', error);
             res.status(500).json({ message: 'Internal server error' });
         }
     }

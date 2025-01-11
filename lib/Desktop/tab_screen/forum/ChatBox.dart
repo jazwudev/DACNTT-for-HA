@@ -6,7 +6,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/AddUserDialog.dart';
 import 'package:my_project/Desktop/widgets/custom_text_field.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class ChatBox extends StatefulWidget {
   final String groupId;
@@ -37,6 +36,7 @@ class _ChatBoxState extends State<ChatBox> {
     _loadCurrentUserId();
     _loadMessages();
     _initSocket();
+    _markMessagesAsRead();
   }
 
   @override
@@ -64,6 +64,7 @@ class _ChatBoxState extends State<ChatBox> {
             },
             'content': message['content'] ?? 'No content',
             'timestamp': _formatTimestamp(message['timestamp']),
+            'isRead': message['isRead'] ?? false,
           };
         }).toList();
       });
@@ -76,27 +77,28 @@ class _ChatBoxState extends State<ChatBox> {
     }
   }
 
-  void _initSocket() {
-    ChatService.initSocket(
-      onNewMessage: (data) {
-        if (!mounted) return;
+void _initSocket() {
+  ChatService.initSocket(
+    onNewMessage: (data) {
+      if (!mounted) return;
 
-        setState(() {
-          _messages.add({
-            'sender': {
-              'id': data['sender']['id'],
-              'displayName': data['sender']['displayName'] ?? 'Unknown',
-              'photoUrl': data['sender']['photoUrl'],
-            },
-            'content': data['content'],
-            'timestamp': _formatTimestamp(data['timestamp']),
-          });
+      setState(() {
+        _messages.add({
+          'sender': {
+            'id': data['sender']['id'],
+            'displayName': data['sender']['displayName'] ?? 'Unknown',
+            'photoUrl': data['sender']['photoUrl'],
+          },
+          'content': data['content'],
+          'timestamp': _formatTimestamp(data['timestamp']),
+          'isRead': data['isRead'] ?? false,
         });
-      },
-    );
+      });
+    },
+  );
 
-    ChatService.joinGroup(widget.groupId);
-  }
+  ChatService.joinGroup(widget.groupId);
+}
 
   Future<void> _sendMessage() async {
     final content = _messageController.text.trim();
@@ -119,6 +121,26 @@ class _ChatBoxState extends State<ChatBox> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to send message: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _markMessagesAsRead() async {
+    try {
+      final userId = await _storage.read(key: 'userId');
+      if (userId == null) {
+        throw Exception('User ID not found');
+      }
+
+      await _chatService.markMessagesAsRead(
+        groupId: widget.groupId,
+        userId: userId,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to mark messages as read: $e')),
         );
       }
     }
@@ -190,7 +212,7 @@ class _ChatBoxState extends State<ChatBox> {
       child: Column(
         children: [
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(
                   color: Colors.black12,
@@ -203,7 +225,7 @@ class _ChatBoxState extends State<ChatBox> {
               elevation: 0,
               title: Text(
                 widget.groupName,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.black54,
@@ -239,6 +261,7 @@ class _ChatBoxState extends State<ChatBox> {
                 final photoUrl = sender['photoUrl'];
                 final content = message['content'];
                 final timestamp = message['timestamp'];
+                final isRead = message['isRead'] ?? false;
 
                 final isCurrentUser = senderId == _currentUserId;
 
@@ -292,12 +315,23 @@ class _ChatBoxState extends State<ChatBox> {
                                   ),
                                 ),
                               Text(content),
-                              Text(
-                                timestamp,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey,
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    timestamp,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  if (isCurrentUser && isRead)
+                                    const Icon(
+                                      Icons.done_all,
+                                      size: 12,
+                                      color: Colors.blue,
+                                    ),
+                                ],
                               ),
                             ],
                           ),

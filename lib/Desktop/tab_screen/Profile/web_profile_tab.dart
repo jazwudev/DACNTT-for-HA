@@ -270,7 +270,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
     return Scaffold(
         backgroundColor: Colors.white,
         body: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: FutureBuilder<Map<String, dynamic>>(
             future: _userInfo,
             builder: (context, snapshot) {

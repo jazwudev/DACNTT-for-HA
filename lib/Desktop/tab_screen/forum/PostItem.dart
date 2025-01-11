@@ -1,30 +1,156 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 
-class PostItem extends StatelessWidget {
+class PostItem extends StatefulWidget {
   final dynamic post;
-  final String userId;
-  final Function(String postId) onLike;
-  final Function(String postId) onUnlike;
   final Function(String postId) onComment;
+  final Function(String postId, String content, String? file) onUpdate; // Thêm onUpdate
+  final Function(String postId) onDelete; // Thêm onDelete
 
   const PostItem({
     super.key,
     required this.post,
-    required this.userId,
-    required this.onLike,
-    required this.onUnlike,
     required this.onComment,
+    required this.onUpdate, // Thêm vào constructor
+    required this.onDelete, // Thêm vào constructor
   });
 
   @override
-  Widget build(BuildContext context) {
-    final isLiked = post['likedBy'] != null && post['likedBy'][userId] == true;
+  // ignore: library_private_types_in_public_api
+  _PostItemState createState() => _PostItemState();
+}
 
+class _PostItemState extends State<PostItem> {
+  late bool isLiked;
+  late int likesCount;
+  late String currentUserId;
+  late TextEditingController _editController;
+  bool isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    isLiked = false;
+    likesCount = widget.post['likes'] ?? 0;
+    _editController = TextEditingController(text: widget.post['content']);
+    _initializeState();
+  }
+
+  Future<void> _initializeState() async {
+    currentUserId = await _getCurrentUserId();
+    setState(() {
+      isLiked = widget.post['likedBy'] != null && widget.post['likedBy'][currentUserId] == true;
+    });
+  }
+
+  Future<String> _getCurrentUserId() async {
+    const storage = FlutterSecureStorage();
+    return await storage.read(key: 'userId') ?? '';
+  }
+
+  void _toggleLike() async {
+    setState(() {
+      if (isLiked) {
+        likesCount--;
+        widget.post['likedBy'].remove(currentUserId);
+      } else {
+        likesCount++;
+        widget.post['likedBy'][currentUserId] = true;
+      }
+      isLiked = !isLiked;
+    });
+
+    try {
+      if (isLiked) {
+        await PostActions.handleLike(widget.post['id'], currentUserId, setState, [widget.post]);
+      } else {
+        await PostActions.handleUnlike(widget.post['id'], currentUserId, setState, [widget.post]);
+      }
+    } catch (e) {
+      setState(() {
+        if (isLiked) {
+          likesCount--;
+          widget.post['likedBy'].remove(currentUserId);
+        } else {
+          likesCount++;
+          widget.post['likedBy'][currentUserId] = true;
+        }
+        isLiked = !isLiked;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to toggle like: $e')),
+      );
+    }
+  }
+
+  void _startEditing() {
+    setState(() {
+      isEditing = true;
+    });
+  }
+
+  void _cancelEditing() {
+    setState(() {
+      isEditing = false;
+      _editController.text = widget.post['content'];
+    });
+  }
+
+  void _submitEdit() async {
+    final newContent = _editController.text;
+    if (newContent.isNotEmpty) {
+      try {
+        await widget.onUpdate(widget.post['id'], newContent, widget.post['fileUrl']?['url']);
+        setState(() {
+          widget.post['content'] = newContent;
+          isEditing = false;
+        });
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update post: $e')),
+        );
+      }
+    }
+  }
+
+  void _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Post'),
+        content: const Text('Are you sure you want to delete this post?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await widget.onDelete(widget.post['id']);
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete post: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
-      future: UserService().getUserProfile(post['userId']),
+      future: UserService().getUserProfile(widget.post['userId']),
       builder: (context, userSnapshot) {
         if (userSnapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -34,7 +160,7 @@ class PostItem extends StatelessWidget {
           return const Center(child: Text('User not found'));
         } else {
           final userProfile = userSnapshot.data!;
-          final username = userProfile['username'] ?? 'username';
+          final username = userProfile['displayName'] ?? 'username';
           final avatarUrl = userProfile['photoUrl'];
 
           return Container(
@@ -66,9 +192,7 @@ class PostItem extends StatelessWidget {
                                     fit: BoxFit.cover,
                                   ),
                           ),
-                          const SizedBox(
-                            width: 8,
-                          ),
+                          const SizedBox(width: 8),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -93,20 +217,19 @@ class PostItem extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    if (post['content'] != null && post['content'] is String && (post['content'] as String).isNotEmpty)
+                                    if (widget.post['content'] != null && widget.post['content'] is String && (widget.post['content'] as String).isNotEmpty)
                                       Text(
-                                        post['content'] as String,
+                                        widget.post['content'] as String,
                                         style: const TextStyle(
                                           fontSize: 14,
                                           color: Colors.black,
                                         ),
                                       ),
                                     const SizedBox(height: 4),
-
-                                    if (post['hashtags'] != null && post['hashtags'] is List)
+                                    if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
                                       Wrap(
                                         spacing: 4.0,
-                                        children: (post['hashtags'] as List<dynamic>)
+                                        children: (widget.post['hashtags'] as List<dynamic>)
                                             .map<Widget>((hashtag) => Chip(
                                                   label: Text(
                                                     '#$hashtag',
@@ -119,22 +242,22 @@ class PostItem extends StatelessWidget {
                                                 ))
                                             .toList(),
                                       ),
-
                                     const SizedBox(height: 8),
-
-                                    if (post['fileUrl'] != null && post['fileUrl']['url'] != null && post['fileUrl']['url'] is String)
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(5),
-                                          color: Colors.yellow,
-                                        ),
-                                        child: Image.network(
-                                          post['fileUrl']['url'],
-                                          width: 550,
-                                          height: 200,
-                                          fit: BoxFit.cover,
-                                        ),
+                                  if (widget.post['fileUrl'] != null && widget.post['fileUrl']['url'] != null && widget.post['fileUrl']['url'] is String)
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                        color: Colors.yellow,
                                       ),
+                                      constraints: BoxConstraints(
+                                        maxWidth: MediaQuery.of(context).size.width * 0.8,
+                                        maxHeight: MediaQuery.of(context).size.height * 0.4,
+                                      ),
+                                      child: Image.network(
+                                        widget.post['fileUrl']['url'],
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -160,16 +283,10 @@ class PostItem extends StatelessWidget {
                           size: 16,
                           color: isLiked ? Colors.blue : Colors.grey,
                         ),
-                        onPressed: () {
-                          if (isLiked) {
-                            onUnlike(post['id']);
-                          } else {
-                            onLike(post['id']);
-                          }
-                        },
+                        onPressed: _toggleLike,
                       ),
                       Text(
-                        '${post['likes'] ?? 0} Likes',
+                        '$likesCount Likes',
                         style: const TextStyle(
                           fontSize: 12,
                           color: Colors.grey,
@@ -179,16 +296,27 @@ class PostItem extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.comment, size: 16),
                         onPressed: () {
-                          onComment(post['id']);
+                          widget.onComment(widget.post['id']);
                         },
                       ),
                       Text(
-                        '${post['comments']?.length ?? 0} Comments',
+                        '${widget.post['comments']?.length ?? 0} Comments',
                         style: const TextStyle(
                           fontSize: 12,
                           color: Colors.grey,
                         ),
                       ),
+                      const Spacer(),
+                      if (currentUserId == widget.post['userId'])
+                        IconButton(
+                          icon: const Icon(Icons.edit, size: 16),
+                          onPressed: isEditing ? _submitEdit : _startEditing,
+                        ),
+                      if (currentUserId == widget.post['userId'])
+                        IconButton(
+                          icon: const Icon(Icons.delete, size: 16),
+                          onPressed: _confirmDelete,
+                        ),
                     ],
                   ),
                 ),
