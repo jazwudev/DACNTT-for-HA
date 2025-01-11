@@ -45,7 +45,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final ImagePicker picker = ImagePicker();
     try {
       if (kIsWeb) {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           final bytes = await image.readAsBytes();
           setState(() {
@@ -54,7 +55,8 @@ class _ProfilePageState extends State<ProfilePage> {
           await _uploadImage();
         }
       } else {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image =
+            await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           setState(() {
             _imageFile = File(image.path);
@@ -71,15 +73,15 @@ class _ProfilePageState extends State<ProfilePage> {
       );
     }
   }
-   void handleCheckIn(Map<String, dynamic> userData) async {
-    // Lấy userId từ SharedPreferences
+
+  void handleCheckIn(Map<String, dynamic> userData) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
 
-    // Kiểm tra nếu không tìm thấy userId
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lỗi: Không tìm thấy thông tin người dùng.')),
+        const SnackBar(
+            content: Text('Lỗi: Không tìm thấy thông tin người dùng.')),
       );
       return;
     }
@@ -89,7 +91,8 @@ class _ProfilePageState extends State<ProfilePage> {
       final message = result['success']
           ? 'Điểm danh thành công! Chuỗi ngày liên tiếp: ${result['data']['streak']}'
           : 'Lỗi: ${result['message']}';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Lỗi: $e')),
@@ -98,38 +101,48 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _uploadImage() async {
-  try {
-    bool success = await UserService().uploadAvatar(_imageFile);
-    if (success) {
+    try {
+      bool success = await UserService().uploadAvatar(_imageFile);
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật avatar thành công!')),
+        );
+        setState(() {
+          _userInfo = _loadUserInfo();
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật avatar thất bại!')),
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error uploading image: $e');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cập nhật avatar thành công!')),
-      );
-      setState(() {
-        _userInfo = _loadUserInfo();
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cập nhật avatar thất bại!')),
+        SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
       );
     }
-  } catch (e) {
-    if (kDebugMode) {
-      print('Error uploading image: $e');
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
-    );
   }
-}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Hồ Sơ'),
+        title: const Text(
+          'Hồ Sơ',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
+          ),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings, color: Colors.black54),
             onPressed: () {
               Navigator.push(
                 context,
@@ -149,7 +162,8 @@ class _ProfilePageState extends State<ProfilePage> {
             return Center(child: Text('Lỗi: ${snapshot.error}'));
           }
           if (!snapshot.hasData || snapshot.data == null) {
-            return const Center(child: Text('Lỗi: Không có dữ liệu người dùng.'));
+            return const Center(
+                child: Text('Lỗi: Không có dữ liệu người dùng.'));
           }
 
           final userData = snapshot.data;
@@ -167,7 +181,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           ? NetworkImage(userData?["photoUrl"])
                           : null,
                       child: userData?["photoUrl"] == null
-                          ? const Icon(Icons.person, size: 50)
+                          ? const Icon(Icons.person,
+                              size: 50, color: Colors.black54)
                           : null,
                     ),
                   ),
@@ -177,6 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
+                      color: Colors.black54,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -189,10 +205,35 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(height: 16),
                   Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.phone),
-                      title: const Text('Số điện thoại'),
-                      subtitle: Text(userData?["phoneNumber"] ?? "Chưa cập nhật"),
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading:
+                                const Icon(Icons.phone, color: Colors.black54),
+                            title: const Text(
+                              'Số điện thoại',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
+                            ),
+                            subtitle: Text(
+                              userData?["phoneNumber"] ?? "Chưa cập nhật",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -201,8 +242,19 @@ class _ProfilePageState extends State<ProfilePage> {
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: Colors.green,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                    child: const Text('Điểm danh hôm nay'),
+                    child: const Text(
+                      'Điểm danh hôm nay',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
+import 'package:my_project/reuseable_items.dart'; // Import file chứa customTextFieldDecoration và customElevatedButtonStyle
 
-class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key});
+class ResetPasswordBottomSheet extends StatefulWidget {
+  const ResetPasswordBottomSheet({super.key});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _ResetPasswordScreenState createState() => _ResetPasswordScreenState();
+  _ResetPasswordBottomSheetState createState() =>
+      _ResetPasswordBottomSheetState();
 }
 
-class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+class _ResetPasswordBottomSheetState extends State<ResetPasswordBottomSheet> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _resetCodeController = TextEditingController();
@@ -29,10 +30,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await _userService.requestResetPassword(_emailController.text);
-      
+      final result =
+          await _userService.requestResetPassword(_emailController.text);
+
       setState(() => _isLoading = false);
-      
+
       if (result['success']) {
         setState(() {
           _currentStage = 'verify';
@@ -54,12 +56,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     try {
       final result = await _userService.verifyResetPasswordCode(
-        email: _emailController.text, 
-        resetCode: _resetCodeController.text
-      );
-      
+          email: _emailController.text, resetCode: _resetCodeController.text);
+
       setState(() => _isLoading = false);
-      
+
       if (result['success']) {
         setState(() {
           _currentStage = 'reset';
@@ -75,76 +75,83 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   void _resetPassword() async {
-  if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return;
 
-  setState(() => _isLoading = true);
+    setState(() => _isLoading = true);
 
-  try {
-    final result = await _userService.resetPassword(
-      userId: _userId,
-      newPassword: _newPasswordController.text,
-    );
-
-    setState(() => _isLoading = false);
-
-    if (result['success']) {
-      _showSuccessDialog(result['message']);
-      // ignore: use_build_context_synchronously
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const MobileOnboarding()),
+    try {
+      final result = await _userService.resetPassword(
+        userId: _userId,
+        newPassword: _newPasswordController.text,
       );
 
-    } else {
-      _showErrorDialog(result['message'] ?? 'Không thể đặt lại mật khẩu');
-    }
-  } catch (e) {
-    setState(() => _isLoading = false);
-    _showErrorDialog('Đã xảy ra lỗi: $e');
-  }
-}
+      setState(() => _isLoading = false);
 
+      if (result['success']) {
+        _showSuccessDialog(result['message']);
+        // ignore: use_build_context_synchronously
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const MobileOnboarding()),
+        );
+      } else {
+        _showErrorDialog(result['message'] ?? 'Không thể đặt lại mật khẩu');
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      _showErrorDialog('Đã xảy ra lỗi: $e');
+    }
+  }
 
   void _showErrorDialog(String message) {
     showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Lỗi'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            child: const Text('OK'),
-            onPressed: () => Navigator.of(ctx).pop(),
-          )
-        ],
-      )
-    );
+        context: context,
+        builder: (ctx) => AlertDialog(
+              title: const Text('Lỗi'),
+              content: Text(message),
+              actions: [
+                TextButton(
+                  child: const Text('OK'),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                )
+              ],
+            ));
   }
 
   void _showSuccessDialog(String message) {
     showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Thành công'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            child: const Text('OK'),
-            onPressed: () => Navigator.of(ctx).pop(),
-          )
-        ],
-      )
-    );
+        context: context,
+        builder: (ctx) => AlertDialog(
+              title: const Text('Thành công'),
+              content: Text(message),
+              actions: [
+                TextButton(
+                  child: const Text('OK'),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                )
+              ],
+            ));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Đặt lại mật khẩu')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: _buildCurrentStageWidget(),
+    return ClipRRect(
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(20.0),
+        topRight: Radius.circular(20.0),
+      ),
+      child: Container(
+        color: Colors.white,
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.9,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                child: _buildCurrentStageWidget(),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -154,48 +161,81 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     switch (_currentStage) {
       case 'email':
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Đặt lại mật khẩu của bạn',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
             TextFormField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
+              decoration: customTextFieldDecoration.copyWith(
+                hintText: 'Email',
               ),
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Vui lòng nhập email';
                 }
-                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                    .hasMatch(value)) {
                   return 'Email không hợp lệ';
                 }
                 return null;
               },
             ),
             const SizedBox(height: 20),
-            _isLoading 
-              ? const CircularProgressIndicator()
-              : ElevatedButton(
-                  onPressed: _requestResetPassword,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                  child: const Text('Gửi mã xác nhận'),
-                )
+            _isLoading
+                ? const CircularProgressIndicator()
+                : SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _requestResetPassword,
+                      style: customElevatedButtonStyle,
+                      child: const Text(
+                        'Gửi mã xác nhận',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  )
           ],
         );
       case 'verify':
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
+            const Text(
+              'Đặt lại mật khẩu của bạn',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _resetCodeController,
-              decoration: const InputDecoration(
-                labelText: 'Mã xác nhận',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.security),
+              decoration: customTextFieldDecoration.copyWith(
+                hintText: 'Mã xác nhận',
+                prefixIcon: const Icon(Icons.security),
               ),
               keyboardType: TextInputType.number,
               validator: (value) {
@@ -206,27 +246,33 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               },
             ),
             const SizedBox(height: 20),
-            _isLoading 
-              ? const CircularProgressIndicator()
-              : ElevatedButton(
-                  onPressed: _verifyResetCode,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                  child: const Text('Xác nhận mã'),
-                )
+            _isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: _verifyResetCode,
+                    style: customElevatedButtonStyle,
+                    child: const Text('Xác nhận mã'),
+                  )
           ],
         );
       case 'reset':
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
+            const Text(
+              'Đặt lại mật khẩu của bạn',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _newPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Mật khẩu mới',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
+              decoration: customTextFieldDecoration.copyWith(
+                hintText: 'Mật khẩu mới',
+                prefixIcon: const Icon(Icons.lock),
               ),
               obscureText: true,
               validator: (value) {
@@ -242,10 +288,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _confirmPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Xác nhận mật khẩu',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
+              decoration: customTextFieldDecoration.copyWith(
+                hintText: 'Xác nhận mật khẩu',
+                prefixIcon: const Icon(Icons.lock),
               ),
               obscureText: true,
               validator: (value) {
@@ -256,15 +301,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               },
             ),
             const SizedBox(height: 20),
-            _isLoading 
-              ? const CircularProgressIndicator()
-              : ElevatedButton(
-                  onPressed: _resetPassword,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                  child: const Text('Đặt lại mật khẩu'),
-                )
+            _isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: _resetPassword,
+                    style: customElevatedButtonStyle,
+                    child: const Text('Đặt lại mật khẩu'),
+                  )
           ],
         );
       default:

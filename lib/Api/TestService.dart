@@ -13,11 +13,11 @@ class TestService {
       // baseUrl = 'http://10.0.2.2:3006/api/tests';
       baseUrl = 'http://192.168.1.13:3006/api/tests';
     } else if (Platform.isIOS) {
-    // baseUrl = 'http://localhost:3006/api/tests';
-      baseUrl = 'http://192.168.1.13:3006/api/tests';
+      // baseUrl = 'http://localhost:3006/api/tests';
+      // baseUrl = 'http://192.168.1.13:3006/api/tests';
+      baseUrl = 'http://192.168.1.4:3006/api/tests';
     } else {
-      baseUrl =
-          'http://192.168.1.13:3006/api/tests';
+      baseUrl = 'http://192.168.1.13:3006/api/tests';
     }
   }
 
@@ -63,7 +63,6 @@ class TestService {
         body: jsonEncode({"userId": userId, "answers": answers}),
       );
 
-
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
@@ -76,7 +75,8 @@ class TestService {
 
   static Future<Map<String, dynamic>> getTestResults(String userId) async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/$userId/test-results"));
+      final response =
+          await http.get(Uri.parse("$baseUrl/$userId/test-results"));
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {

@@ -13,16 +13,17 @@ class CourseService {
       // baseUrl = 'http://10.0.2.2:3000/api/courses';
       baseUrl = 'http://192.168.1.13:3000/api/courses';
     } else if (Platform.isIOS) {
-     // baseUrl = 'http://localhost:8080/api/users';
+      // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://192.168.1.13:3004/api/users';
+      // baseUrl = 'http://192.168.1.13:3004/api/users';
+      baseUrl = 'http://192.168.1.4:3004/api/users';
     } else {
-      baseUrl =
-          'http://192.168.1.13:3000/api/courses';
+      baseUrl = 'http://192.168.1.13:3000/api/courses';
     }
   }
 
-  Future<Map<String, dynamic>> createCourse(Map<String, dynamic> courseData) async {
+  Future<Map<String, dynamic>> createCourse(
+      Map<String, dynamic> courseData) async {
     final response = await http.post(
       Uri.parse('$baseUrl/'),
       headers: {
@@ -48,7 +49,9 @@ class CourseService {
 
     if (response.statusCode == 200) {
       List<dynamic> courses = jsonDecode(response.body);
-      return courses.map((course) => Map<String, dynamic>.from(course)).toList();
+      return courses
+          .map((course) => Map<String, dynamic>.from(course))
+          .toList();
     } else {
       throw Exception('Failed to load courses');
     }
@@ -69,7 +72,8 @@ class CourseService {
     }
   }
 
-  Future<Map<String, dynamic>> updateCourse(String courseId, Map<String, dynamic> courseData) async {
+  Future<Map<String, dynamic>> updateCourse(
+      String courseId, Map<String, dynamic> courseData) async {
     final response = await http.put(
       Uri.parse('$baseUrl/$courseId'),
       headers: {
@@ -110,7 +114,9 @@ class CourseService {
 
     if (response.statusCode == 200) {
       List<dynamic> courses = jsonDecode(response.body);
-      return courses.map((course) => Map<String, dynamic>.from(course)).toList();
+      return courses
+          .map((course) => Map<String, dynamic>.from(course))
+          .toList();
     } else {
       throw Exception('Failed to search courses');
     }

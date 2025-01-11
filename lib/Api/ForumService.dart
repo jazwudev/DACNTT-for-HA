@@ -19,8 +19,7 @@ class ForumService {
       // baseUrl = 'http://192.168.1.6:3007/api/forums';
       baseUrl = 'http://192.168.1.4:3007/api/forums';
     } else {
-      baseUrl =
-          'http://192.168.1.6:3007/api/forums';
+      baseUrl = 'http://192.168.1.6:3007/api/forums';
     }
   }
 
@@ -33,7 +32,6 @@ class ForumService {
     );
 
     if (response.statusCode == 200) {
-
     } else {
       throw Exception('Failed to like post: ${response.body}');
     }
@@ -55,12 +53,14 @@ class ForumService {
   }
 
   // Add a comment
-  static Future<void> addComment(String postId, String userId, String content) async {
+  static Future<void> addComment(
+      String postId, String userId, String content) async {
     final url = Uri.parse('$baseUrl/comment');
     final response = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'postId': postId, 'userId': userId, 'content': content}),
+      body:
+          jsonEncode({'postId': postId, 'userId': userId, 'content': content}),
     );
 
     if (response.statusCode == 201) {
@@ -71,7 +71,8 @@ class ForumService {
   }
 
   // Get comments with pagination
-  static Future<Map<String, dynamic>> getComments(String postId, {int page = 1, int limit = 10}) async {
+  static Future<Map<String, dynamic>> getComments(String postId,
+      {int page = 1, int limit = 10}) async {
     final url = Uri.parse('$baseUrl/$postId/comments?page=$page&limit=$limit');
     final response = await http.get(url);
 
@@ -82,14 +83,14 @@ class ForumService {
     }
   }
 
-
-static Future<Map<String, dynamic>> uploadPost({
+  static Future<Map<String, dynamic>> uploadPost({
     required String content,
     String? hashtags,
     dynamic post,
   }) async {
     try {
-      final String? userId = await const FlutterSecureStorage().read(key: 'userId');
+      final String? userId =
+          await const FlutterSecureStorage().read(key: 'userId');
       if (userId == null) {
         throw Exception('User ID not found');
       }
@@ -150,23 +151,23 @@ static Future<Map<String, dynamic>> uploadPost({
     }
   }
 
-static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
-  final url = Uri.parse('$baseUrl?page=$page&limit=$limit');
-  final response = await http.get(url);
+  static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
+    final url = Uri.parse('$baseUrl?page=$page&limit=$limit');
+    final response = await http.get(url);
 
-  if (response.statusCode == 200) {
-    final data = jsonDecode(response.body);
-    final posts = data['posts'] as List<dynamic>;
-    return posts.map((post) {
-      post['likes'] = post['likes'] is int ? post['likes'] : 0;
-      post['likedBy'] = post['likedBy'] is Map ? post['likedBy'] : {};
-      post['comments'] = post['comments'] is List ? post['comments'] : [];
-      return post;
-    }).toList();
-  } else {
-    throw Exception('Failed to fetch posts: ${response.body}');
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final posts = data['posts'] as List<dynamic>;
+      return posts.map((post) {
+        post['likes'] = post['likes'] is int ? post['likes'] : 0;
+        post['likedBy'] = post['likedBy'] is Map ? post['likedBy'] : {};
+        post['comments'] = post['comments'] is List ? post['comments'] : [];
+        return post;
+      }).toList();
+    } else {
+      throw Exception('Failed to fetch posts: ${response.body}');
+    }
   }
-}
 
   static Future<Map<String, dynamic>> getPostById(String postId) async {
     try {

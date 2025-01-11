@@ -13,10 +13,10 @@ class GameService {
       // baseUrl = 'http://10.0.2.2:3005/api/games';
       baseUrl = 'http://192.168.1.13:3005/api/games';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.13:3005/api/games';
+      // baseUrl = 'http://192.168.1.13:3005/api/games';
+      baseUrl = 'http://192.168.1.4:3005/api/games';
     } else {
-      baseUrl =
-          'http://192.168.1.13:3005/api/games';
+      baseUrl = 'http://192.168.1.13:3005/api/games';
     }
   }
 
@@ -50,7 +50,8 @@ class GameService {
         final data = json.decode(response.body);
         return data;
       } else {
-        throw Exception('Failed to load game type info: ${response.statusCode}');
+        throw Exception(
+            'Failed to load game type info: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Failed to load game type info: $e');

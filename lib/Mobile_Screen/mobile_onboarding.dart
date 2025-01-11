@@ -4,16 +4,21 @@ import 'package:my_project/Mobile_Screen/signup_option_bottomsheet.dart';
 import 'package:my_project/reuseable_items.dart';
 
 class MobileOnboarding extends StatelessWidget {
-  
   const MobileOnboarding({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF), 
+      backgroundColor: const Color(0xFFFFFFFF),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: <Widget>[
+          Spacer(),
+          Image.asset(
+            'assets/images/onboadingMobile.png',
+            fit: BoxFit.cover,
+          ),
+          Spacer(),
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.75,
             child: ElevatedButton(
@@ -59,7 +64,6 @@ class MobileOnboarding extends StatelessWidget {
                   ),
                 ),
               )
-
             ],
           ),
           const SizedBox(height: 50),

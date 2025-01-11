@@ -14,7 +14,8 @@ class ChatService {
     } else if (Platform.isAndroid) {
       baseUrl = 'http://192.168.1.13:3009/api/chat';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.13:3009/api/users';
+      // baseUrl = 'http://192.168.1.13:3009/api/users';
+      baseUrl = 'http://192.168.1.4:3009/api/users';
     } else {
       baseUrl = 'http://192.168.1.13:3009/api/chat';
     }
@@ -125,12 +126,14 @@ class ChatService {
           'userId': userId,
         });
       } else {
-        throw Exception(response.data['message'] ?? 'Failed to add user to group');
+        throw Exception(
+            response.data['message'] ?? 'Failed to add user to group');
       }
     } on DioException catch (e) {
       print('Dio error adding user to group: ${e.message}');
       if (e.response != null) {
-        throw Exception(e.response?.data['message'] ?? 'Failed to add user to group');
+        throw Exception(
+            e.response?.data['message'] ?? 'Failed to add user to group');
       } else {
         throw Exception('Network error: ${e.message}');
       }

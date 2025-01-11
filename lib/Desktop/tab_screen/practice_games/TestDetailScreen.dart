@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/TestService.dart';
@@ -67,158 +65,241 @@ class _TestDetailScreenState extends State<TestDetailScreen> {
     });
   }
 
-Future<void> submitTest() async {
-  if (questions == null || userAnswers.isEmpty) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Lỗi"),
-        content: const Text("Vui lòng trả lời tất cả câu hỏi trước khi nộp bài."),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
-    return;
-  }
-
-  try {
-    final String? userId = await _secureStorage.read(key: 'userId');
-    if (userId == null) {
+  Future<void> submitTest() async {
+    if (questions == null || userAnswers.isEmpty) {
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text("Lỗi"),
-          content: const Text("Không tìm thấy userId. Vui lòng đăng nhập lại."),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text("OK"),
-            ),
-          ],
+        builder: (context) => _buildCustomDialog(
+          context,
+          title: "Lỗi",
+          content: "Vui lòng trả lời tất cả câu hỏi trước khi nộp bài.",
         ),
       );
       return;
     }
 
-    final List<int> answersList = [];
-    questions!.forEach((questionId, question) {
-      answersList.add(userAnswers[questionId] ?? -1);
-    });
-
-    final result = await TestService.submitTest(widget.testId, userId, answersList);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Kết quả bài kiểm tra"),
-        content: Text("Bạn đã đúng ${result["score"]}/${result["totalQuestions"]} câu hỏi."),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: const Text("OK"),
+    try {
+      final String? userId = await _secureStorage.read(key: 'userId');
+      if (userId == null) {
+        showDialog(
+          context: context,
+          builder: (context) => _buildCustomDialog(
+            context,
+            title: "Lỗi",
+            content: "Không tìm thấy userId. Vui lòng đăng nhập lại.",
           ),
-        ],
+        );
+        return;
+      }
+
+      final List<int> answersList = [];
+      questions!.forEach((questionId, question) {
+        answersList.add(userAnswers[questionId] ?? -1);
+      });
+
+      final result =
+          await TestService.submitTest(widget.testId, userId, answersList);
+
+      showDialog(
+        context: context,
+        builder: (context) => _buildCustomDialog(
+          context,
+          title: "Kết quả bài kiểm tra",
+          content:
+              "Bạn đã đúng ${result["score"]}/${result["totalQuestions"]} câu hỏi.",
+        ),
+      );
+    } catch (e) {
+      showDialog(
+        context: context,
+        builder: (context) => _buildCustomDialog(
+          context,
+          title: "Lỗi",
+          content: "Lỗi khi nộp bài kiểm tra: $e",
+        ),
+      );
+    }
+  }
+
+  Widget _buildCustomDialog(BuildContext context,
+      {required String title, required String content}) {
+    return Dialog(
+      backgroundColor: const Color(0xFFf3f3f3), // Màu nền dialog
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
       ),
-    );
-  } catch (e) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Lỗi"),
-        content: Text("Lỗi khi nộp bài kiểm tra: $e"),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: const Text("OK"),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.red,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              content,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.black54,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1c49ff),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  "OK",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Chi tiết bài kiểm tra"),
+        title: const Text(
+          "Chi tiết bài kiểm tra",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: const Color(0xFF1c49ff),
+        foregroundColor: Colors.white,
       ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : errorMessage.isNotEmpty
-              ? Center(
-                  child: Text(
-                    errorMessage,
-                    style: const TextStyle(color: Colors.red, fontSize: 16),
-                  ),
-                )
-              : questions == null || questions!.isEmpty
-                  ? const Center(
-                      child: Text(
-                        "Không có câu hỏi nào cho bài kiểm tra này",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        Expanded(
-                          child: ListView(
-                            padding: const EdgeInsets.all(16.0),
-                            children: questions!.entries.map((entry) {
-                              final questionId = entry.key;
-                              final question = entry.value;
-                              return Card(
-                                margin: const EdgeInsets.only(bottom: 16.0),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        question["question"],
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
+      body: Container(
+        color: const Color(0xFFf3f3f3), // Màu nền chính của body
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : errorMessage.isNotEmpty
+                ? Center(
+                    child: Text(
+                      errorMessage,
+                      style: const TextStyle(color: Colors.red, fontSize: 16),
+                    ),
+                  )
+                : questions == null || questions!.isEmpty
+                    ? const Center(
+                        child: Text(
+                          "Không có câu hỏi nào cho bài kiểm tra này",
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                        ),
+                      )
+                    : Column(
+                        children: [
+                          Expanded(
+                            child: ListView(
+                              padding: const EdgeInsets.all(16.0),
+                              children: questions!.entries.map((entry) {
+                                final questionId = entry.key;
+                                final question = entry.value;
+                                return Card(
+                                  color: Colors.white, // Màu nền card
+                                  margin: const EdgeInsets.only(bottom: 16.0),
+                                  elevation: 4,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16.0),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          question["question"],
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black87,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      ...question["options"].asMap().entries.map((option) {
-                                        return RadioListTile<int>(
-                                          title: Text(option.value),
-                                          value: option.key,
-                                          groupValue: userAnswers[questionId],
-                                          onChanged: (value) {
-                                            onAnswerSelected(questionId, value!);
-                                          },
-                                        );
-                                      }).toList(),
-                                    ],
+                                        const SizedBox(height: 16),
+                                        ...question["options"]
+                                            .asMap()
+                                            .entries
+                                            .map((option) {
+                                          return RadioListTile<int>(
+                                            title: Text(
+                                              option.value,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.black54,
+                                              ),
+                                            ),
+                                            value: option.key,
+                                            groupValue: userAnswers[questionId],
+                                            onChanged: (value) {
+                                              onAnswerSelected(
+                                                  questionId, value!);
+                                            },
+                                            activeColor:
+                                                const Color(0xFF1c49ff),
+                                          );
+                                        }).toList(),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: submitTest,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF1c49ff),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                                child: const Text(
+                                  "Nộp bài",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: ElevatedButton(
-                            onPressed: submitTest,
-                            child: const Text("Nộp bài"),
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+      ),
     );
   }
 }

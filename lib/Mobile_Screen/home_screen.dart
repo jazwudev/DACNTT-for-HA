@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/pages/chat_page.dart';
+import 'package:my_project/pages/forum_page_mobile.dart';
 import 'package:my_project/pages/home_page.dart';
-import 'package:my_project/pages/challenge_page.dart';
+import 'package:my_project/pages/entertainment_page_mobile.dart';
 import 'package:my_project/pages/Profile/profile_page.dart';
-import 'package:my_project/practice_page.dart';
+import 'package:my_project/pages/study_page_mobile.dart';
 
 void main() => runApp(const HomeScreen());
 
@@ -20,9 +21,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Widget> pages = [
     const HomePage(),
-    const ChatPage(),
-    const PracticePage(),
-    const ChallengePage(),
+    const ForumPageMobile(),
+    const StudyPageMobile(),
+    const EntertainmentPageMobile(),
     const ProfilePage(),
   ];
 
@@ -60,32 +61,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 destinations: const <Widget>[
                   NavigationDestination(
                     selectedIcon:
-                        Icon(Iconsax.home_25, color: Color(0xFF1c49ff)),
-                    icon: Icon(Iconsax.home_25),
+                        Icon(FontAwesomeIcons.house, color: Color(0xFF1c49ff)),
+                    icon: Icon(FontAwesomeIcons.house, color: Colors.black54),
                     label: 'Trang chủ',
                   ),
                   NavigationDestination(
                     selectedIcon:
-                        Icon(Iconsax.people5, color: Color(0xFF1c49ff)),
-                    icon: Icon(Iconsax.people5),
-                    label: 'Trò chuyện',
+                        Icon(FontAwesomeIcons.hippo, color: Color(0xFF1c49ff)),
+                    icon: Icon(FontAwesomeIcons.hippo, color: Colors.black54),
+                    label: 'Diễn đàn',
                   ),
                   NavigationDestination(
-                    selectedIcon:
-                        Icon(Iconsax.flash_15, color: Color(0xFF1c49ff)),
-                    icon: Icon(Iconsax.flash_15),
-                    label: 'Ôn tập',
+                    selectedIcon: Icon(FontAwesomeIcons.solidLightbulb,
+                        color: Color(0xFF1c49ff)),
+                    icon: Icon(FontAwesomeIcons.solidLightbulb,
+                        color: Colors.black54),
+                    label: 'Học',
                   ),
                   NavigationDestination(
-                    selectedIcon:
-                        Icon(Iconsax.medal_star5, color: Color(0xFF1c49ff)),
-                    icon: Icon(Iconsax.medal_star5),
-                    label: 'Thử thách',
+                    selectedIcon: Icon(FontAwesomeIcons.gamepad,
+                        color: Color(0xFF1c49ff)),
+                    icon: Icon(FontAwesomeIcons.gamepad, color: Colors.black54),
+                    label: 'Giải trí',
                   ),
                   NavigationDestination(
-                    selectedIcon:
-                        Icon(Iconsax.profile_circle5, color: Color(0xFF1c49ff)),
-                    icon: Icon(Iconsax.profile_circle5),
+                    selectedIcon: Icon(FontAwesomeIcons.solidFaceSmile,
+                        color: Color(0xFF1c49ff)),
+                    icon: Icon(FontAwesomeIcons.solidFaceSmile,
+                        color: Colors.black54),
                     label: 'Hồ sơ',
                   ),
                 ],

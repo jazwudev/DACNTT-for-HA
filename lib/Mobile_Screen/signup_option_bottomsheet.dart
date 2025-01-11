@@ -8,7 +8,7 @@ import 'package:my_project/Services/authService.dart' as service_auth;
 
 void signUpOptionScreen(BuildContext context) {
   final service_auth.AuthService authService = service_auth.AuthService();
-  
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -26,19 +26,26 @@ void signUpOptionScreen(BuildContext context) {
         child: Padding(
           padding: const EdgeInsets.all(14.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const SizedBox(height: 20),
-              const Text(
-                'Đăng ký để tiếp tục',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Đăng ký để tiếp tục',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
                   onPressed: () {
                     numberphoneSignUpScreen(context);
@@ -56,14 +63,21 @@ void signUpOptionScreen(BuildContext context) {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const EmailSignUpScreen(),
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.white,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(20),
+                          topRight: Radius.circular(20),
+                        ),
                       ),
+                      builder: (BuildContext context) {
+                        return const EmailSignUpBottomSheet();
+                      },
                     );
                   },
                   style: customEmailButtonStyle,
@@ -79,7 +93,6 @@ void signUpOptionScreen(BuildContext context) {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
                   onPressed: () async {
                     await _signupWithGoogle(context, authService);
@@ -97,7 +110,6 @@ void signUpOptionScreen(BuildContext context) {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
                 child: ElevatedButton(
                   onPressed: () {},
                   style: customFacebookButtonStyle,
@@ -152,7 +164,8 @@ void signUpOptionScreen(BuildContext context) {
   );
 }
 
-Future<void> _signupWithGoogle(BuildContext context, service_auth.AuthService authService) async {
+Future<void> _signupWithGoogle(
+    BuildContext context, service_auth.AuthService authService) async {
   try {
     await authService.signupWithGoogle();
     Navigator.pushReplacement(

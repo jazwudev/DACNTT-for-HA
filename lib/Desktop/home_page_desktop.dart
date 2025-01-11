@@ -68,7 +68,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           const SizedBox(height: 10),
           _buildMenuItem(FontAwesomeIcons.house, 'Trang chủ', 0, true),
           _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, true),
-          _buildMenuItem(FontAwesomeIcons.lightbulb, 'Học', 2, true),
+          _buildMenuItem(FontAwesomeIcons.solidLightbulb, 'Học', 2, true),
           _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, true),
           _buildMenuItem(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ', 4, true),
         ],

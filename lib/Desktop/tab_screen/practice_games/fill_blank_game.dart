@@ -1,7 +1,7 @@
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'dart:js' as js;
+import 'package:flutter_tts/flutter_tts.dart';
 
 class FillBlankGame extends StatefulWidget {
   final String levelId;
@@ -26,6 +26,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
   final TextEditingController _answerController = TextEditingController();
   TtsState ttsState = TtsState.stopped;
   bool isSpeaking = false;
+  final FlutterTts flutterTts = FlutterTts();
 
   List<Map<String, dynamic>> get questions {
     return widget.levelData.entries
@@ -41,44 +42,26 @@ class _FillBlankGameState extends State<FillBlankGame> {
     return currentQuestion['correctAnswer'] ?? '';
   }
 
-  void toggleSpeak() {
-    if (kIsWeb) {
-      if (!isSpeaking && correctAnswer.isNotEmpty) {
-        speakAnswerWeb(correctAnswer);
-      } else {
-        js.context.callMethod('eval', ['''
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-        ''']);
-        setState(() {
-          isSpeaking = false;
-        });
+  void toggleSpeak() async {
+    if (isSpeaking) {
+      await flutterTts.stop();
+      setState(() {
+        isSpeaking = false;
+      });
+    } else {
+      if (correctAnswer.isNotEmpty) {
+        await speakAnswer(correctAnswer);
       }
     }
   }
 
-  void speakAnswerWeb(String text) {
-    if (kIsWeb && js.context.hasProperty('speechSynthesis')) {
-      js.context.callMethod('eval', ['''
-        function speakText(text) {
-          if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US';
-            utterance.rate = 0.8;
-            window.speechSynthesis.speak(utterance);
-          }
-        }
-        speakText("$text");
-      ''']);
-      setState(() {
-        isSpeaking = true;
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trình duyệt không hỗ trợ phát âm'))
-      );
-    }
+  Future<void> speakAnswer(String text) async {
+    await flutterTts.setLanguage("en-US");
+    await flutterTts.setSpeechRate(0.8);
+    await flutterTts.speak(text);
+    setState(() {
+      isSpeaking = true;
+    });
   }
 
   void handleAnswer(String answer) {
@@ -90,13 +73,13 @@ class _FillBlankGameState extends State<FillBlankGame> {
   void checkAnswer() {
     if (selectedAnswer == null || selectedAnswer!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng nhập câu trả lời'))
-      );
+          const SnackBar(content: Text('Vui lòng nhập câu trả lời')));
       return;
     }
 
     setState(() {
-      isCorrect = (selectedAnswer?.toLowerCase().trim() == correctAnswer.toLowerCase().trim());
+      isCorrect = (selectedAnswer?.toLowerCase().trim() ==
+          correctAnswer.toLowerCase().trim());
       isFooterChanged = true;
     });
   }
@@ -127,13 +110,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
   @override
   void dispose() {
     _answerController.dispose();
-    if (kIsWeb) {
-      js.context.callMethod('eval', ['''
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      ''']);
-    }
+    flutterTts.stop();
     super.dispose();
   }
 
@@ -251,7 +228,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
         IconButton(
           onPressed: toggleSpeak,
           icon: Icon(
-            ttsState == TtsState.playing ? EvaIcons.volumeOff : EvaIcons.volumeUp,
+            isSpeaking ? EvaIcons.volumeOff : EvaIcons.volumeUp,
             size: 40,
             color: const Color(0xff1cb0f6),
           ),
@@ -295,7 +272,9 @@ class _FillBlankGameState extends State<FillBlankGame> {
       ),
       child: isFooterChanged
           ? Container(
-              color: isCorrect! ? const Color(0xffd7ffb8) : const Color(0xffffd1d1),
+              color: isCorrect!
+                  ? const Color(0xffd7ffb8)
+                  : const Color(0xffffd1d1),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Column(
@@ -306,15 +285,21 @@ class _FillBlankGameState extends State<FillBlankGame> {
                         Row(
                           children: [
                             Icon(
-                              isCorrect! ? EvaIcons.checkmarkCircle2 : EvaIcons.closeCircle,
+                              isCorrect!
+                                  ? EvaIcons.checkmarkCircle2
+                                  : EvaIcons.closeCircle,
                               size: 40,
-                              color: isCorrect! ? const Color(0xff59a700) : const Color(0xffd9534f),
+                              color: isCorrect!
+                                  ? const Color(0xff59a700)
+                                  : const Color(0xffd9534f),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               isCorrect! ? "Great!" : "Try Again!",
                               style: TextStyle(
-                                color: isCorrect! ? const Color(0xff59a700) : const Color(0xffd9534f),
+                                color: isCorrect!
+                                    ? const Color(0xff59a700)
+                                    : const Color(0xffd9534f),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -324,7 +309,9 @@ class _FillBlankGameState extends State<FillBlankGame> {
                         ElevatedButton(
                           onPressed: nextQuestion,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: isCorrect! ? const Color(0xff58cc06) : const Color(0xffff4c4b),
+                            backgroundColor: isCorrect!
+                                ? const Color(0xff58cc06)
+                                : const Color(0xffff4c4b),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -381,7 +368,10 @@ class _FillBlankGameState extends State<FillBlankGame> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: selectedAnswer != null && selectedAnswer!.isNotEmpty ? checkAnswer : null,
+                    onPressed:
+                        selectedAnswer != null && selectedAnswer!.isNotEmpty
+                            ? checkAnswer
+                            : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xff1cb0f6),
                       shape: RoundedRectangleBorder(

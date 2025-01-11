@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
@@ -20,86 +18,102 @@ void emailLoginScreen(BuildContext context) {
       ),
     ),
     builder: (BuildContext context) {
-      return SizedBox(
-        height: MediaQuery.of(context).size.height * 0.9,
-        width: MediaQuery.of(context).size.width,
-        child: Padding(
-          padding: const EdgeInsets.all(14.0),
-          child: Column(
-            children: <Widget>[
-              const SizedBox(height: 20),
-              const Text(
-                'Đăng nhập bằng email',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 30),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: emailController,
-                  cursorColor: const Color(0xFF1c49ff),
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Email',
+      return StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.9,
+            width: MediaQuery.of(context).size.width,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Đăng nhập bằng email',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: TextField(
-                  controller: passwordController,
-                  cursorColor: const Color(0xFF1c49ff),
-                  decoration: customTextFieldDecoration.copyWith(
-                    hintText: 'Mật khẩu',
+                  const SizedBox(height: 30),
+                  TextField(
+                    controller: emailController,
+                    cursorColor: const Color(0xFF1c49ff),
+                    decoration: customTextFieldDecoration.copyWith(
+                      hintText: 'Email',
+                    ),
                   ),
-                  obscureText: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: ElevatedButton(
-                onPressed: () async {
-                  String email = emailController.text.trim();
-                  String password = passwordController.text.trim();
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: passwordController,
+                    cursorColor: const Color(0xFF1c49ff),
+                    decoration: customTextFieldDecoration.copyWith(
+                      hintText: 'Mật khẩu',
+                    ),
+                    obscureText: true,
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () async {
+                      String email = emailController.text.trim();
+                      String password = passwordController.text.trim();
 
-                  await EmailLoginService().handleSignIn(context, email, password);
-                },
-
-                  style: customElevatedButtonStyle,
-                  child: const Text(
-                    'Đăng nhập',
-                    style: TextStyle(
+                      await EmailLoginService()
+                          .handleSignIn(context, email, password);
+                    },
+                    style: customElevatedButtonStyle,
+                    child: const Text(
+                      'Đăng nhập',
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFFFFF)),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        // Hiển thị giao diện đặt lại mật khẩu
+                        Navigator.of(context)
+                            .pop(); // Đóng BottomSheet hiện tại
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (context) => SingleChildScrollView(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom:
+                                    MediaQuery.of(context).viewInsets.bottom,
+                              ),
+                              child: const ResetPasswordBottomSheet(),
+                            ),
+                          ),
+                        );
+                      });
+                    },
+                    child: const Text(
+                      'Quên mật khẩu?',
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFFFFFFF)),
-                  ),
-                ),
+                        color: Colors.black54,
+                      ),
+                    ),
+                  )
+                ],
               ),
-              const SizedBox(height: 15),
-              TextButton(
-                onPressed: () {
-                  // Chuyển tới màn hình quên mật khẩu
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ResetPasswordScreen()),
-                  );
-                },
-                child: const Text(
-                  'Quên mật khẩu?',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black54),
-                ),
-              )
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       );
     },
   );
