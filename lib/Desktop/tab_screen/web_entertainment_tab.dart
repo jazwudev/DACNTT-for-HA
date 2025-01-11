@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGam
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListVideoScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/MusicPlayerScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/VideoPlayerScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/VideoTopicsScreen.dart';
@@ -222,97 +223,112 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: videoTopics.keys.map((topicKey) {
-                final topic = videoTopics[topicKey];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Text(
-                        topic['title'] ?? 'No Title',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black54,
+              children: [
+                // Thêm button để navigate qua MusicPlayerScreen
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>  MusicPlayerScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('Mở Music Player'),
+                ),
+                const SizedBox(height: 16), // Khoảng cách giữa button và danh sách video
+                ...videoTopics.keys.map((topicKey) {
+                  final topic = videoTopics[topicKey];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Text(
+                          topic['title'] ?? 'No Title',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black54,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      height: 200,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        scrollDirection: Axis.horizontal,
-                        itemCount:
-                            (topic['videos'] as Map<String, dynamic>).length,
-                        itemBuilder: (context, index) {
-                          final video =
-                              (topic['videos'] as Map<String, dynamic>)
-                                  .values
-                                  .elementAt(index);
-                          return Card(
-                            color: Colors.white,
-                            elevation: 4,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            child: InkWell(
-                              onTap: () {
-                                _showVideoPlayer(context, video);
-                              },
-                              child: SizedBox(
-                                width: 200, // Chiều rộng của từng video card
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      ClipRRect(
-                                        child: Image.asset(
-                                          video['thumbnail'],
-                                          fit: BoxFit.cover,
-                                          height: 200,
-                                          width: double.infinity,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Text(
-                                          video['title'],
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black54,
+                      SizedBox(
+                        height: 200,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          scrollDirection: Axis.horizontal,
+                          itemCount:
+                          (topic['videos'] as Map<String, dynamic>).length,
+                          itemBuilder: (context, index) {
+                            final video =
+                            (topic['videos'] as Map<String, dynamic>)
+                                .values
+                                .elementAt(index);
+                            return Card(
+                              color: Colors.white,
+                              elevation: 4,
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              child: InkWell(
+                                onTap: () {
+                                  _showVideoPlayer(context, video);
+                                },
+                                child: SizedBox(
+                                  width: 200, // Chiều rộng của từng video card
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        ClipRRect(
+                                          child: Image.asset(
+                                            video['thumbnail'],
+                                            fit: BoxFit.cover,
+                                            height: 200,
+                                            width: double.infinity,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8.0),
-                                        child: Text(
-                                          video['description'],
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.grey,
+                                        Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Text(
+                                            video['title'],
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.black54,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ),
-                                    ],
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8.0),
+                                          child: Text(
+                                            video['description'],
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.grey,
+                                            ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16), // Khoảng cách giữa hai hàng
-                  ],
-                );
-              }).toList(),
+                      const SizedBox(height: 16), // Khoảng cách giữa hai hàng
+                    ],
+                  );
+                }).toList(),
+              ],
             ),
           ),
       ],

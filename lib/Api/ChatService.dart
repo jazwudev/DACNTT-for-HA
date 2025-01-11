@@ -31,61 +31,123 @@ class ChatService {
     _socket = null;
   }
 
-  static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
-    _onNewMessage = onNewMessage;
+static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
+  _onNewMessage = onNewMessage;
 
-    _socket = IO.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
-      'transports': ['websocket'],
-      'autoConnect': true,
-    });
+  _socket = IO.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+    'transports': ['websocket'],
+    'autoConnect': true,
+  });
 
-    _socket?.onConnect((_) {
-      print('Connected to Socket.IO server');
-    });
+  _socket?.onConnect((_) {
+    print('Connected to Socket.IO server');
+  });
 
-    _socket?.onDisconnect((_) {
-      print('Disconnected from Socket.IO server');
-    });
+  _socket?.onDisconnect((_) {
+    print('Disconnected from Socket.IO server');
+  });
 
-    _socket?.on('newMessage', (data) {
-      print('New message received: $data');
-      if (_onNewMessage != null) {
-        _onNewMessage!(data);
-      }
-    });
+  _socket?.on('newMessage', (data) {
+    print('New message received: $data');
+    if (_onNewMessage != null) {
+      _onNewMessage!(data);
+    }
+  });
 
-    _socket?.on('newMember', (data) {
-      print('New member joined: $data');
-    });
-  }
+  _socket?.on('newMember', (data) {
+    print('New member joined: $data');
+  });
+}
 
-  static void joinGroup(String groupId) {
-    _socket?.emit('joinGroup', groupId);
-  }
+static void joinGroup(String groupId) {
+  _socket?.emit('joinGroup', groupId);
+}
 
-  Future<Map<String, dynamic>> sendMessage({
+  Future<void> markMessagesAsRead({
     required String groupId,
-    required String senderId,
-    required String content,
+    required String userId,
   }) async {
     try {
-      final response = await _dio.post('/messages', data: {
-        'groupId': groupId,
-        'senderId': senderId,
-        'content': content,
-      });
+      final response = await _dio.post(
+        '/messages/markAsRead',
+        data: {
+          'groupId': groupId,
+          'userId': userId,
+        },
+      );
 
-      _socket?.emit('sendMessage', {
-        'groupId': groupId,
-        'senderId': senderId,
-        'content': content,
-      });
-
-      return response.data;
+      if (response.statusCode == 200) {
+        print('Messages marked as read successfully');
+      } else {
+        throw Exception('Failed to mark messages as read: ${response.data['message']}');
+      }
     } on DioException catch (e) {
-      throw Exception('Failed to send message: ${e.message}');
+      print('Dio error marking messages as read: ${e.message}');
+      if (e.response != null) {
+        throw Exception(e.response?.data['message'] ?? 'Failed to mark messages as read');
+      } else {
+        throw Exception('Network error: ${e.message}');
+      }
+    } catch (e) {
+      print('Error marking messages as read: $e');
+      rethrow;
     }
   }
+
+  Future<int> getUnreadMessageCount(String groupId, String userId) async {
+    final url = '$baseUrl/messages/unreadCount';
+
+    try {
+      final response = await _dio.get(
+        url,
+        queryParameters: {
+          'groupId': groupId,
+          'userId': userId,
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = response.data;
+        return responseData['unreadCount'] ?? 0;
+      } else {
+        throw Exception('Failed to fetch unread message count: ${response.data}');
+      }
+    } on DioException catch (e) {
+      print('Dio error fetching unread message count: ${e.message}');
+      if (e.response != null) {
+        throw Exception(e.response?.data['message'] ?? 'Failed to fetch unread message count');
+      } else {
+        throw Exception('Network error: ${e.message}');
+      }
+    } catch (e) {
+      print('Error fetching unread message count: $e');
+      rethrow;
+    }
+  }
+
+Future<Map<String, dynamic>> sendMessage({
+  required String groupId,
+  required String senderId,
+  required String content,
+}) async {
+  try {
+    final response = await _dio.post('/messages', data: {
+      'groupId': groupId,
+      'senderId': senderId,
+      'content': content,
+    });
+
+    _socket?.emit('sendMessage', {
+      'groupId': groupId,
+      'senderId': senderId,
+      'content': content,
+    });
+
+    return response.data;
+  } on DioException catch (e) {
+    throw Exception('Failed to send message: ${e.message}');
+  }
+}
 
   Future<Map<String, dynamic>> createGroup({
     required String name,

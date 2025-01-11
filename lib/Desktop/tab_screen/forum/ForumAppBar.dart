@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:intl/intl.dart';
+import 'package:badges/badges.dart' as badges;
+import 'package:my_project/Desktop/tab_screen/forum/UserPostsScreen.dart';
 
 class RepublicAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Future<Map<String, dynamic>> userInfo;
@@ -50,19 +54,22 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
 
     try {
       final response = await chatService.getUserGroups(userId);
-      return response.map((group) {
+      final conversations = await Future.wait(response.map((group) async {
+        final unreadCount = await chatService.getUnreadMessageCount(group['_id'], userId);
         return {
           '_id': group['_id'] ?? 'Unknown ID',
           'name': group['name'] ?? 'Unknown',
           'avatarUrl': group['avatarUrl'],
-          'lastMessage': group['lastMessage'] ??
-              {
-                'content': 'No message',
-                'sender': 'Unknown',
-                'timestamp': 'Unknown time',
-              },
+          'lastMessage': group['lastMessage'] ?? {
+            'content': 'No message',
+            'sender': 'Unknown',
+            'timestamp': 'Unknown time',
+          },
+          'unreadCount': unreadCount,
         };
-      }).toList();
+      }).toList());
+
+      return conversations;
     } catch (e) {
       if (kDebugMode) {
         print('Error fetching conversations: $e');
@@ -107,20 +114,64 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
             ),
           ),
           const Spacer(),
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context, 
+                MaterialPageRoute(builder: (context) => const UserPostsScreen())
+              );
+            },
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(EvaIcons.eyeOutline),
+                SizedBox(width: 8),
+                Text('View Your Post'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12,),
           PopupMenuButton<int>(
-            icon: const Icon(
-              EvaIcons.messageCircleOutline,
-              color: Color(0xff8492a3),
-              size: 20,
+            icon: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _fetchConversations(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const badges.Badge();
+                } else if (snapshot.hasError) {
+                  return const badges.Badge();
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const badges.Badge();
+                } else {
+                  final conversations = snapshot.data!;
+                  final totalUnreadCount = conversations.fold<int>(0, (sum, conversation) {
+                    return sum + ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
+                  });
+
+                  return badges.Badge(
+                    showBadge: totalUnreadCount > 0,
+                    badgeContent: Text(
+                      totalUnreadCount.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                    child: const Icon(
+                      EvaIcons.messageCircleOutline,
+                      color: Color(0xff8492a3),
+                      size: 20,
+                    ),
+                  );
+                }
+              },
             ),
             onSelected: (value) {
-              print('Selected conversation: $value');
+              if (kDebugMode) {
+                print('Selected conversation: $value');
+              }
             },
             itemBuilder: (context) {
               return [
                 PopupMenuItem(
                   value: 1,
-                  child: FutureBuilder<List<dynamic>>(
+                  child: FutureBuilder<List<Map<String, dynamic>>>(
                     future: _fetchConversations(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
@@ -135,11 +186,9 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                           children: conversations.map((conversation) {
                             return ListTile(
                               leading: CircleAvatar(
-                                backgroundImage: conversation['avatarUrl'] !=
-                                        null
+                                backgroundImage: conversation['avatarUrl'] != null
                                     ? NetworkImage(conversation['avatarUrl'])
-                                    : const AssetImage(
-                                            'assets/images/default_avatar.png')
+                                    : const AssetImage('assets/images/default_avatar.png')
                                         as ImageProvider,
                                 child: conversation['avatarUrl'] == null
                                     ? Text(
@@ -163,24 +212,24 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                               trailing: Text(
                                 conversation['lastMessage'] != null
                                     ? formatTimestamp(
-                                        conversation['lastMessage']
-                                            ['timestamp'])
+                                        conversation['lastMessage']['timestamp'])
                                     : '',
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 12),
+                                style: const TextStyle(color: Colors.grey, fontSize: 12),
                               ),
                               onTap: () {
                                 if (conversation['_id'] == null ||
                                     conversation['name'] == null) {
-                                  print('Invalid conversation data');
+                                  if (kDebugMode) {
+                                    print('Invalid conversation data');
+                                  }
                                   return;
                                 }
 
                                 Navigator.of(context).pop();
 
                                 Future.microtask(() {
-                                  widget.onDataReceived(conversation['_id']!,
-                                      conversation['name']!);
+                                  widget.onDataReceived(
+                                      conversation['_id']!, conversation['name']!);
                                 });
                               },
                             );
@@ -192,55 +241,6 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                 ),
               ];
             },
-          ),
-          PopupMenuButton<int>(
-            onSelected: (value) {
-              // Xử lý khi chọn menu
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 1,
-                child: Text(
-                  "New Notification 1",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              const PopupMenuItem(
-                value: 2,
-                child: Text(
-                  "New Notification 2",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              const PopupMenuItem(
-                value: 3,
-                child: Text(
-                  "New Notification 3",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ],
-            icon: const Icon(
-              EvaIcons.bellOutline,
-              color: Color(0xff8492a3),
-              size: 20,
-            ),
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
           ),
           FutureBuilder<Map<String, dynamic>>(
             future: widget.userInfo,

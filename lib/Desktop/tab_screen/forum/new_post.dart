@@ -8,7 +8,13 @@ import 'dart:io';
 
 class NewPostButton extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
-  const NewPostButton({super.key, required this.userInfo});
+  final VoidCallback onPostUploaded;
+
+  const NewPostButton({
+    super.key,
+    required this.userInfo,
+    required this.onPostUploaded,
+  });
 
   @override
   State<NewPostButton> createState() => _NewPostButtonState();
@@ -23,8 +29,7 @@ class _NewPostButtonState extends State<NewPostButton> {
     final ImagePicker picker = ImagePicker();
     try {
       if (kIsWeb) {
-        final XFile? image =
-            await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           final bytes = await image.readAsBytes();
           setState(() {
@@ -32,8 +37,7 @@ class _NewPostButtonState extends State<NewPostButton> {
           });
         }
       } else {
-        final XFile? image =
-            await picker.pickImage(source: ImageSource.gallery);
+        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
         if (image != null) {
           setState(() {
             _image = File(image.path);
@@ -74,17 +78,20 @@ class _NewPostButtonState extends State<NewPostButton> {
         post: _image,
       );
 
-      Navigator.pop(context);
+      // Hiển thị thông báo thành công
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Post uploaded successfully')),
       );
 
-      // Reset các trường nhập liệu
+      // Xóa nội dung và hình ảnh sau khi đăng bài
       _postController.clear();
       _hashtagController.clear();
       setState(() {
         _image = null;
       });
+
+      // Gọi callback để refresh danh sách bài viết
+      widget.onPostUploaded();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to upload post: $e')),
@@ -110,7 +117,7 @@ class _NewPostButtonState extends State<NewPostButton> {
           borderRadius: BorderRadius.circular(5),
         ),
         side: const BorderSide(
-          color: Colors.black, // Màu viền
+          color: Colors.black,
           width: 1.0,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -193,19 +200,15 @@ class _NewPostButtonState extends State<NewPostButton> {
                           child: FutureBuilder<Map<String, dynamic>>(
                             future: widget.userInfo,
                             builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const CircularProgressIndicator();
                               } else if (snapshot.hasError) {
                                 return const Icon(Icons.error);
-                              } else if (!snapshot.hasData ||
-                                  snapshot.data!.isEmpty) {
+                              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                                 return Column(
                                   children: [
                                     CircleAvatar(
-                                      // ignore: deprecated_member_use
-                                      backgroundColor:
-                                          Colors.blue.withOpacity(0.1),
+                                      backgroundColor: Colors.blue.withOpacity(0.1),
                                       radius: 50,
                                       child: Image.asset(
                                         'assets/images/profile.png',
@@ -229,16 +232,11 @@ class _NewPostButtonState extends State<NewPostButton> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     CircleAvatar(
-                                      // ignore: deprecated_member_use
-                                      backgroundColor:
-                                          Colors.blue.withOpacity(0.1),
+                                      backgroundColor: Colors.blue.withOpacity(0.1),
                                       radius: 20,
-                                      backgroundImage: userData["photoUrl"] !=
-                                              null
+                                      backgroundImage: userData["photoUrl"] != null
                                           ? NetworkImage(userData["photoUrl"])
-                                          : const AssetImage(
-                                                  'assets/images/profile.png')
-                                              as ImageProvider,
+                                          : const AssetImage('assets/images/profile.png') as ImageProvider,
                                       child: userData["photoUrl"] == null
                                           ? Image.asset(
                                               'assets/images/profile.png',
@@ -249,8 +247,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             userData['displayName'] ?? 'Guest',
@@ -262,8 +259,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                           ),
                                           TextField(
                                             controller: _postController,
-                                            cursorColor:
-                                                const Color(0xFF1c49ff),
+                                            cursorColor: const Color(0xFF1c49ff),
                                             style: const TextStyle(
                                               fontSize: 11,
                                               color: Colors.black,
@@ -279,15 +275,13 @@ class _NewPostButtonState extends State<NewPostButton> {
                                           ),
                                           TextField(
                                             controller: _hashtagController,
-                                            cursorColor:
-                                                const Color(0xFF1c49ff),
+                                            cursorColor: const Color(0xFF1c49ff),
                                             style: const TextStyle(
                                               fontSize: 11,
                                               color: Colors.black,
                                             ),
                                             decoration: const InputDecoration(
-                                              labelText:
-                                                  "Hashtags (comma separated)",
+                                              labelText: "Hashtags (comma separated)",
                                               labelStyle: TextStyle(
                                                 fontSize: 11,
                                                 color: Colors.grey,

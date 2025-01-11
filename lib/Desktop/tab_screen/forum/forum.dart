@@ -20,7 +20,7 @@ class _ForumState extends State<Forum> {
   late Future<Map<String, dynamic>> _userInfo;
   String? _currentGroupId;
   String? _currentGroupName;
-  List<Map<String, String>> _openChatBoxes = [];
+  final List<Map<String, String>> _openChatBoxes = [];
 
   @override
   void initState() {
