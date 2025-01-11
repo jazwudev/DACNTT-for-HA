@@ -249,11 +249,13 @@ class _PostItemState extends State<PostItem> {
                                         borderRadius: BorderRadius.circular(5),
                                         color: Colors.yellow,
                                       ),
+                                      constraints: BoxConstraints(
+                                        maxWidth: MediaQuery.of(context).size.width * 0.8,
+                                        maxHeight: MediaQuery.of(context).size.height * 0.4,
+                                      ),
                                       child: Image.network(
                                         widget.post['fileUrl']['url'],
-                                        width: 800, // Tăng chiều rộng lên 800
-                                        height: 400, // Tăng chiều cao lên 400
-                                        fit: BoxFit.cover,
+                                        fit: BoxFit.contain,
                                       ),
                                     ),
                                   ],
