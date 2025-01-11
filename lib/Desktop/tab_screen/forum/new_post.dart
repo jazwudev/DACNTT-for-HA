@@ -54,6 +54,13 @@ class _NewPostButtonState extends State<NewPostButton> {
     }
   }
 
+  void _resetState() {
+    setState(() {
+      _image = null;
+      _postController.clear();
+      _hashtagController.clear();
+    });
+  }
   void _removeImage() {
     setState(() {
       _image = null;
@@ -131,6 +138,7 @@ class _NewPostButtonState extends State<NewPostButton> {
   }
 
   void _showNewPostDialog(BuildContext context) {
+    _resetState();
     showDialog(
       context: context,
       builder: (context) {
