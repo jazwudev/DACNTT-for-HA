@@ -83,6 +83,12 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
+      shape: const Border(
+        bottom: BorderSide(
+          color: Color(0xeff4e4e3),
+          width: 1,
+        ),
+      ),
       title: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

@@ -2,13 +2,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 
 class PostItem extends StatefulWidget {
   final dynamic post;
   final Function(String postId) onComment;
-  final Function(String postId, String content, String? file) onUpdate; // Thêm onUpdate
+  final Function(String postId, String content, String? file)
+      onUpdate; // Thêm onUpdate
   final Function(String postId) onDelete; // Thêm onDelete
 
   const PostItem({
@@ -43,7 +45,8 @@ class _PostItemState extends State<PostItem> {
   Future<void> _initializeState() async {
     currentUserId = await _getCurrentUserId();
     setState(() {
-      isLiked = widget.post['likedBy'] != null && widget.post['likedBy'][currentUserId] == true;
+      isLiked = widget.post['likedBy'] != null &&
+          widget.post['likedBy'][currentUserId] == true;
     });
   }
 
@@ -66,9 +69,11 @@ class _PostItemState extends State<PostItem> {
 
     try {
       if (isLiked) {
-        await PostActions.handleLike(widget.post['id'], currentUserId, setState, [widget.post]);
+        await PostActions.handleLike(
+            widget.post['id'], currentUserId, setState, [widget.post]);
       } else {
-        await PostActions.handleUnlike(widget.post['id'], currentUserId, setState, [widget.post]);
+        await PostActions.handleUnlike(
+            widget.post['id'], currentUserId, setState, [widget.post]);
       }
     } catch (e) {
       setState(() {
@@ -104,7 +109,8 @@ class _PostItemState extends State<PostItem> {
     final newContent = _editController.text;
     if (newContent.isNotEmpty) {
       try {
-        await widget.onUpdate(widget.post['id'], newContent, widget.post['fileUrl']?['url']);
+        await widget.onUpdate(
+            widget.post['id'], newContent, widget.post['fileUrl']?['url']);
         setState(() {
           widget.post['content'] = newContent;
           isEditing = false;
@@ -152,6 +158,7 @@ class _PostItemState extends State<PostItem> {
     return FutureBuilder<Map<String, dynamic>>(
       future: UserService().getUserProfile(widget.post['userId']),
       builder: (context, userSnapshot) {
+        // Kiểm tra trạng thái của FutureBuilder
         if (userSnapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (userSnapshot.hasError) {
@@ -162,6 +169,10 @@ class _PostItemState extends State<PostItem> {
           final userProfile = userSnapshot.data!;
           final username = userProfile['displayName'] ?? 'username';
           final avatarUrl = userProfile['photoUrl'];
+
+          // In ra dữ liệu để kiểm tra
+          print('Post Data: ${widget.post}');
+          print('User Profile: $userProfile');
 
           return Container(
             margin: const EdgeInsets.only(bottom: 8.0),
@@ -187,81 +198,83 @@ class _PostItemState extends State<PostItem> {
                                     avatarUrl,
                                     fit: BoxFit.cover,
                                   )
-                                : Image.asset(
-                                    'assets/images/profile.png',
-                                    fit: BoxFit.cover,
-                                  ),
+                                : Text(username[
+                                    0]), // Fallback nếu không có avatar
                           ),
                           const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                username,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  username,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                "What's new",
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (widget.post['content'] != null && widget.post['content'] is String && (widget.post['content'] as String).isNotEmpty)
-                                      Text(
-                                        widget.post['content'] as String,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    const SizedBox(height: 4),
-                                    if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
-                                      Wrap(
-                                        spacing: 4.0,
-                                        children: (widget.post['hashtags'] as List<dynamic>)
-                                            .map<Widget>((hashtag) => Chip(
-                                                  label: Text(
-                                                    '#$hashtag',
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.blue,
-                                                    ),
-                                                  ),
-                                                  backgroundColor: Colors.blue.withOpacity(0.1),
-                                                ))
-                                            .toList(),
-                                      ),
-                                    const SizedBox(height: 8),
-                                  if (widget.post['fileUrl'] != null && widget.post['fileUrl']['url'] != null && widget.post['fileUrl']['url'] is String)
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: Colors.yellow,
-                                      ),
-                                      constraints: BoxConstraints(
-                                        maxWidth: MediaQuery.of(context).size.width * 0.8,
-                                        maxHeight: MediaQuery.of(context).size.height * 0.4,
-                                      ),
+                                const SizedBox(height: 4),
+                                if (widget.post['content'] != null &&
+                                    widget.post['content'] is String &&
+                                    (widget.post['content'] as String)
+                                        .isNotEmpty)
+                                  Text(
+                                    widget.post['content'] as String,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                    ),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                const SizedBox(height: 4),
+                                if (widget.post['hashtags'] != null &&
+                                    widget.post['hashtags'] is List)
+                                  Wrap(
+                                    spacing: 4.0,
+                                    children: (widget.post['hashtags']
+                                            as List<dynamic>)
+                                        .map<Widget>((hashtag) => Chip(
+                                              label: Text(
+                                                '#$hashtag',
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.blue,
+                                                ),
+                                              ),
+                                              backgroundColor:
+                                                  Colors.blue.withOpacity(0.1),
+                                            ))
+                                        .toList(),
+                                  ),
+                                const SizedBox(height: 8),
+                                if (widget.post['fileUrl'] != null &&
+                                    widget.post['fileUrl']['url'] != null &&
+                                    widget.post['fileUrl']['url'] is String)
+                                  Container(
+                                    constraints: BoxConstraints(
+                                      maxWidth:
+                                          MediaQuery.of(context).size.width *
+                                              0.8,
+                                      maxHeight:
+                                          MediaQuery.of(context).size.height *
+                                              0.4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(5),
+                                      color: Colors.transparent,
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(5),
                                       child: Image.network(
                                         widget.post['fileUrl']['url'],
-                                        fit: BoxFit.contain,
+                                        fit: BoxFit.cover,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                                  ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -274,14 +287,17 @@ class _PostItemState extends State<PostItem> {
                   height: 1,
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0, vertical: 4.0),
                   child: Row(
                     children: [
                       IconButton(
                         icon: Icon(
-                          isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                          isLiked
+                              ? FontAwesomeIcons.solidHeart
+                              : FontAwesomeIcons.heart,
                           size: 16,
-                          color: isLiked ? Colors.blue : Colors.grey,
+                          color: isLiked ? Colors.red : Colors.grey,
                         ),
                         onPressed: _toggleLike,
                       ),
@@ -294,7 +310,11 @@ class _PostItemState extends State<PostItem> {
                       ),
                       const SizedBox(width: 16),
                       IconButton(
-                        icon: const Icon(Icons.comment, size: 16),
+                        icon: const Icon(
+                          FontAwesomeIcons.commentDots,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
                         onPressed: () {
                           widget.onComment(widget.post['id']);
                         },
