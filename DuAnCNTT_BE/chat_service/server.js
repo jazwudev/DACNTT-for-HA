@@ -6,7 +6,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 require('dotenv').config();
 
-const connectDB = require('./config/db');
+const connectDB = require('../config/db');
 const ChatRouter = require('./routes/chatRoute');
 
 const app = express();

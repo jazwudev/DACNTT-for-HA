@@ -19,7 +19,8 @@ class ForumService {
       // baseUrl = 'http://192.168.1.6:3007/api/forums';
       baseUrl = 'http://192.168.1.4:3007/api/forums';
     } else {
-      baseUrl = 'http://192.168.1.6:3007/api/forums';
+      baseUrl =
+          'http://192.168.1.6:3007/api/forums';
     }
   }
 
@@ -31,12 +32,14 @@ static Future<void> likePost(String postId, String userId) async {
     body: jsonEncode({'postId': postId, 'userId': userId}),
   );
 
-    if (response.statusCode == 200) {
-
-    } else {
-      throw Exception('Failed to like post: ${response.body}');
+  if (response.statusCode == 200) {
+    if (kDebugMode) {
+      print('Post liked successfully');
     }
+  } else {
+    throw Exception('Failed to like post: ${response.body}');
   }
+}
 
   static Future<void> unlikePost(String postId, String userId) async {
     final url = Uri.parse('$baseUrl/unlike');
@@ -55,14 +58,12 @@ static Future<void> likePost(String postId, String userId) async {
     }
   }
 
-  // Add a comment
   static Future<void> addComment(String postId, String userId, String content) async {
     final url = Uri.parse('$baseUrl/comment');
     final response = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body:
-          jsonEncode({'postId': postId, 'userId': userId, 'content': content}),
+      body: jsonEncode({'postId': postId, 'userId': userId, 'content': content}),
     );
 
     if (response.statusCode == 201) {
@@ -74,7 +75,6 @@ static Future<void> likePost(String postId, String userId) async {
     }
   }
 
-  // Get comments with pagination
   static Future<Map<String, dynamic>> getComments(String postId, {int page = 1, int limit = 10}) async {
     final url = Uri.parse('$baseUrl/$postId/comments?page=$page&limit=$limit');
     final response = await http.get(url);
@@ -85,93 +85,115 @@ static Future<void> likePost(String postId, String userId) async {
       throw Exception('Failed to fetch comments: ${response.body}');
     }
   }
-
-
-static Future<Map<String, dynamic>> uploadPost({
-    required String content,
-    String? hashtags,
-    dynamic post,
-  }) async {
+  static Future<String> uploadImage(dynamic image) async {
     try {
-      final String? userId =
-          await const FlutterSecureStorage().read(key: 'userId');
+      final String? userId = await const FlutterSecureStorage().read(key: 'userId');
       if (userId == null) {
         throw Exception('User ID not found');
       }
 
       final request = http.MultipartRequest(
         'POST',
-        Uri.parse('$baseUrl/'),
+        Uri.parse('$baseUrl/upload-image'),
       );
 
       request.fields['userId'] = userId;
-      request.fields['content'] = content;
-      if (hashtags != null) {
-        request.fields['hashtags'] = hashtags;
-      }
 
-      if (post != null) {
-        if (kIsWeb) {
-          if (post is! Uint8List) {
-            throw ArgumentError('Web image must be Uint8List');
-          }
-          request.files.add(
-            http.MultipartFile.fromBytes(
-              'post',
-              post,
-              filename: 'image.png',
-              contentType: MediaType('image', 'png'),
-            ),
-          );
-        } else {
-          if (post is! File) {
-            throw ArgumentError('Mobile image must be File');
-          }
-
-          final fileBytes = await post.readAsBytes();
-          final fileName = post.path.split('/').last;
-
-          request.files.add(
-            http.MultipartFile.fromBytes(
-              'post',
-              fileBytes,
-              filename: fileName,
-              contentType: MediaType('image', 'png'),
-            ),
-          );
+      if (kIsWeb) {
+        if (image is! Uint8List) {
+          throw ArgumentError('Web image must be Uint8List');
         }
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'image',
+            image,
+            filename: 'image_${DateTime.now().millisecondsSinceEpoch}.png',
+            contentType: MediaType('image', 'png'),
+          ),
+        );
+      } else {
+        if (image is! File) {
+          throw ArgumentError('Mobile image must be File');
+        }
+
+        final fileBytes = await image.readAsBytes();
+        final fileName = image.path.split('/').last;
+
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'image',
+            fileBytes,
+            filename: fileName,
+            contentType: MediaType('image', 'png'),
+          ),
+        );
       }
 
       final response = await request.send();
       final responseData = await response.stream.bytesToString();
 
       if (response.statusCode == 201) {
-        return jsonDecode(responseData);
+        // Trả về URL ảnh dưới dạng String
+        return responseData; // Đảm bảo server trả về URL ảnh dưới dạng String
       } else {
-        throw Exception('Failed to upload post: $responseData');
+        throw Exception('Failed to upload image: $responseData');
       }
     } catch (e) {
-      throw Exception('Error uploading post: $e');
+      throw Exception('Error uploading image: $e');
     }
   }
 
-  static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
-    final url = Uri.parse('$baseUrl?page=$page&limit=$limit');
-    final response = await http.get(url);
+  static Future<Map<String, dynamic>> uploadPost({
+    required String content,
+    String? hashtags,
+    List<String>? images,
+  }) async {
+    try {
+      final String? userId = await const FlutterSecureStorage().read(key: 'userId');
+      if (userId == null) {
+        throw Exception('User ID not found');
+      }
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final posts = data['posts'] as List<dynamic>;
-      return posts.map((post) {
-        post['likes'] = post['likes'] is int ? post['likes'] : 0;
-        post['likedBy'] = post['likedBy'] is Map ? post['likedBy'] : {};
-        post['comments'] = post['comments'] is List ? post['comments'] : [];
-        return post;
-      }).toList();
-    } else {
-      throw Exception('Failed to fetch posts: ${response.body}');
+      final Map<String, dynamic> body = {
+        'userId': userId,
+        'content': content,
+        if (hashtags != null) 'hashtags': hashtags,
+        if (images != null) 'imageUrls': images,
+      };
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/create-post'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 201) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Failed to create post: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error creating post: $e');
     }
   }
+
+static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
+  final url = Uri.parse('$baseUrl?page=$page&limit=$limit');
+  final response = await http.get(url);
+
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+    final posts = data['posts'] as List<dynamic>;
+    return posts.map((post) {
+      post['likes'] = post['likes'] is int ? post['likes'] : 0;
+      post['likedBy'] = post['likedBy'] is Map ? post['likedBy'] : {};
+      post['comments'] = post['comments'] is List ? post['comments'] : [];
+      return post;
+    }).toList();
+  } else {
+    throw Exception('Failed to fetch posts: ${response.body}');
+  }
+}
 
   static Future<List<dynamic>> getPostsByUserId(String userId) async {
     final url = Uri.parse('$baseUrl/user/$userId');

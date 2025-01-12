@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/ListGrammarExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListeningExerciseListScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
@@ -21,7 +22,7 @@ class WebStudyTab extends StatefulWidget {
 class _WebStudyTabState extends State<WebStudyTab> {
   String errorMessage = '';
   late Future<List<dynamic>> courses;
-
+  late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
 
   @override
@@ -29,6 +30,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
     super.initState();
     courses = CourseService().getAllCourses();
     fetchReadingExercises();
+    _exercisesFuture = ExerciseService().getGrammarExercises();
   }
 
   Future<void> fetchReadingExercises() async {
@@ -206,7 +208,16 @@ class _WebStudyTabState extends State<WebStudyTab> {
                               iconColor: Colors.orange,
                               title: 'Grammar',
                               subtitle: 'Hiểu sâu ngữ pháp tiếng Anh.',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ListGrammarExerciseScreen(
+                                      exercisesFuture: _exercisesFuture,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                             buildCustomButton(
                               icon: FontAwesomeIcons.microphone,

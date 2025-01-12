@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
-import 'package:my_project/pages/Courses/CourseTabPage.dart';
-import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/game_tab_mobile.dart';
 import 'package:my_project/pages/videomusic_tab_mobile.dart';
-import 'package:my_project/reusable_card.dart';
 
 class EntertainmentPageMobile extends StatelessWidget {
   const EntertainmentPageMobile({super.key});
@@ -47,10 +43,10 @@ class EntertainmentPageMobile extends StatelessWidget {
             ],
           ),
         ),
-        body: TabBarView(
+        body: const TabBarView(
           children: [
-            const GameTabMobile(),
-            const VideomusicTabMobile(),
+            GameTabMobile(),
+            VideomusicTabMobile(),
           ],
         ),
       ),

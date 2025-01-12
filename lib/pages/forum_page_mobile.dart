@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
-import 'package:my_project/pages/Vocabularies/topics_page.dart';
 import 'package:my_project/pages/forum_appbar_mobile.dart'; // Import ForumAppbarMobile
 
 class ForumPageMobile extends StatefulWidget {
@@ -20,7 +18,7 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
         userInfo: _loadUserInfo(),
         onDataReceived: (groupId, groupName) {},
       ),
-      body: Column(
+      body: const Column(
         children: [],
       ),
     );

@@ -1,9 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
+import 'dart:convert';
 
 class PostItem extends StatefulWidget {
   final dynamic post;
@@ -116,6 +119,117 @@ class _PostItemState extends State<PostItem> {
       }
     }
   }
+  Widget _buildImageItem(String imageUrl, {bool isLarge = false, int imageCount = 1}) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+
+    // Giảm kích thước ảnh còn 50% so với phiên bản trước
+    final double imageWidth = isLarge
+        ? screenWidth * 0.2  // Ảnh lớn 20% chiều rộng màn hình
+        : screenWidth * 0.1;  // Ảnh nhỏ 10% chiều rộng màn hình
+
+    return Container(
+      width: imageWidth,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey.withOpacity(0.1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.contain,
+          width: imageWidth,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Center(
+              child: CircularProgressIndicator(
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                    loadingProgress.expectedTotalBytes!
+                    : null,
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return const Center(
+              child: Icon(
+                Icons.broken_image,
+                color: Colors.grey,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildImageGrid(List<dynamic> fileUrls) {
+    final List<String> imageUrls = fileUrls.map((fileUrl) {
+      return _parseImageUrl(fileUrl as String);
+    }).toList();
+
+    final int imageCount = imageUrls.length;
+
+    if (imageCount == 1) {
+      // Hiển thị 1 ảnh lớn
+      return _buildImageItem(imageUrls[0], isLarge: true, imageCount: imageCount);
+    } else if (imageCount == 2) {
+      // Hiển thị 2 ảnh cạnh nhau
+      return Row(
+        children: [
+          Expanded(child: _buildImageItem(imageUrls[0], imageCount: imageCount)),
+          const SizedBox(width: 4),
+          Expanded(child: _buildImageItem(imageUrls[1], imageCount: imageCount)),
+        ],
+      );
+    } else if (imageCount == 3) {
+      // Hiển thị ảnh đầu tiên lớn, 2 ảnh nhỏ bên dưới
+      return Column(
+        children: [
+          _buildImageItem(imageUrls[0], isLarge: true, imageCount: imageCount),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(child: _buildImageItem(imageUrls[1], imageCount: imageCount)),
+              const SizedBox(width: 4),
+              Expanded(child: _buildImageItem(imageUrls[2], imageCount: imageCount)),
+            ],
+          ),
+        ],
+      );
+    } else if (imageCount >= 4) {
+      // Hiển thị lưới ảnh 2x2
+      return GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 4,
+          mainAxisSpacing: 4,
+          childAspectRatio: 1, // Tỉ lệ 1:1
+        ),
+        itemCount: min(imageCount, 4), // Giới hạn 4 ảnh
+        itemBuilder: (context, index) {
+          return _buildImageItem(imageUrls[index], imageCount: imageCount);
+        },
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+
+  // Hàm để phân tích cú pháp chuỗi JSON và trích xuất URL
+  String _parseImageUrl(String jsonString) {
+    try {
+      final Map<String, dynamic> jsonData = jsonDecode(jsonString);
+      return jsonData['url'] as String;
+    } catch (e) {
+      print('Error parsing image URL: $e');
+      return ''; // Trả về chuỗi rỗng nếu có lỗi
+    }
+  }
 
   void _confirmDelete() async {
     final confirmed = await showDialog<bool>(
@@ -184,84 +298,82 @@ class _PostItemState extends State<PostItem> {
                             radius: 15,
                             child: avatarUrl != null && avatarUrl is String
                                 ? Image.network(
-                                    avatarUrl,
-                                    fit: BoxFit.cover,
-                                  )
+                              avatarUrl,
+                              fit: BoxFit.cover,
+                            )
                                 : Image.asset(
-                                    'assets/images/profile.png',
-                                    fit: BoxFit.cover,
-                                  ),
+                              'assets/images/profile.png',
+                              fit: BoxFit.cover,
+                            ),
                           ),
                           const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                username,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  username,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                "What's new",
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey,
+                                const SizedBox(height: 4),
+                                const Text(
+                                  "What's new",
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.grey,
+                                  ),
                                 ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (widget.post['content'] != null && widget.post['content'] is String && (widget.post['content'] as String).isNotEmpty)
-                                      Text(
-                                        widget.post['content'] as String,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black,
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Hiển thị nội dung bài viết
+                                      if (widget.post['content'] != null &&
+                                          widget.post['content'] is String &&
+                                          (widget.post['content'] as String).isNotEmpty)
+                                        Text(
+                                          widget.post['content'] as String,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                          ),
                                         ),
-                                      ),
-                                    const SizedBox(height: 4),
-                                    if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
-                                      Wrap(
-                                        spacing: 4.0,
-                                        children: (widget.post['hashtags'] as List<dynamic>)
-                                            .map<Widget>((hashtag) => Chip(
-                                                  label: Text(
-                                                    '#$hashtag',
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.blue,
-                                                    ),
-                                                  ),
-                                                  backgroundColor: Colors.blue.withOpacity(0.1),
-                                                ))
-                                            .toList(),
-                                      ),
-                                    const SizedBox(height: 8),
-                                  if (widget.post['fileUrl'] != null && widget.post['fileUrl']['url'] != null && widget.post['fileUrl']['url'] is String)
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: Colors.yellow,
-                                      ),
-                                      constraints: BoxConstraints(
-                                        maxWidth: MediaQuery.of(context).size.width * 0.8,
-                                        maxHeight: MediaQuery.of(context).size.height * 0.4,
-                                      ),
-                                      child: Image.network(
-                                        widget.post['fileUrl']['url'],
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ],
+                                      const SizedBox(height: 4),
+
+                                      // Hiển thị hashtags
+                                      if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
+                                        Wrap(
+                                          spacing: 4.0,
+                                          children: (widget.post['hashtags'] as List<dynamic>)
+                                              .map<Widget>(
+                                                (hashtag) => Chip(
+                                              label: Text(
+                                                '#$hashtag',
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.blue,
+                                                ),
+                                              ),
+                                              backgroundColor: Colors.blue.withOpacity(0.1),
+                                            ),
+                                          )
+                                              .toList(),
+                                        ),
+
+                                      // Hiển thị hình ảnh
+                                      const SizedBox(height: 8),
+                                      if (widget.post['fileUrls'] != null && widget.post['fileUrls'] is List)
+                                        _buildImageGrid(widget.post['fileUrls'] as List<dynamic>),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -323,6 +435,7 @@ class _PostItemState extends State<PostItem> {
               ],
             ),
           );
+
         }
       },
     );

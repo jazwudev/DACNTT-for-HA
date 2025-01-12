@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
+import 'package:my_project/Desktop/tab_screen/forum/UserPostsScreen.dart';
 import 'package:my_project/Desktop/tab_screen/forum/new_post.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
 
@@ -113,11 +114,41 @@ class _NewsForumState extends State<NewsForum> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: TextButton(
+                onPressed: () async {
+                  final shouldRefresh = await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const UserPostsScreen()),
+                  );
+
+                  // Kiểm tra nếu cần refresh giao diện
+                  if (shouldRefresh == true) {
+                    _refreshPosts(); // Gọi hàm để làm mới UI hoặc dữ liệu trên màn hình A
+                  }
+                },
+                child: Text(
+                  'View Your Posts',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 5,),
             NewPostButton(
               userInfo: widget.userInfo,
               onPostUploaded: _refreshPosts,
             ),
           ],
+
         ),
       ),
       body: Column(

@@ -2,6 +2,26 @@ const { admin, database, uploadFileToFirebase } = require('../../services/fireba
 const natural = require('natural');
 class ExerciseController {
 
+  static async getGrammarExercises(req, res) {
+    try {
+      const snapshot = await database.ref('grammar_exercises').once('value');
+
+      if (!snapshot.exists()) {
+        return res.status(404).json({ message: 'No exercises found' });
+      }
+
+      const exercises = [];
+      snapshot.forEach(childSnapshot => {
+        exercises.push({ id: childSnapshot.key, ...childSnapshot.val() });
+      });
+
+      res.status(200).json({ exercises });
+    } catch (error) {
+      console.error('Error retrieving exercises:', error);
+      res.status(500).json({ error: 'Failed to retrieve exercises' });
+    }
+  }
+
   static async getListeningExercises(req, res) {
     try {
       const snapshot = await database.ref('listening_exercises').once('value');

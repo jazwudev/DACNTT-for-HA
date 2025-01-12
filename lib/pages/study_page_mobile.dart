@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
-import 'package:my_project/pages/Lessons/LessonListPage.dart';
-import 'package:my_project/pages/MyPersonalizedProgram/PersonalizedProgramPage.dart';
 import 'package:my_project/pages/test_page_mobile.dart';
 import 'package:my_project/reusable_card.dart';
 
@@ -134,7 +132,7 @@ class StudyPageMobile extends StatelessWidget {
               ),
             ),
             //tab kiểm tra
-            TestPageMobile(),
+            const TestPageMobile(),
           ],
         ),
       ),

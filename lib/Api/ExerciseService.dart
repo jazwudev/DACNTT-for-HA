@@ -23,6 +23,23 @@ class ExerciseService {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getGrammarExercises() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/grammar-exercises'));
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        final List<dynamic> exercises = data['exercises'];
+
+        return exercises.map((exercise) => exercise as Map<String, dynamic>).toList();
+      } else {
+        throw Exception('Failed to load exercises: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Failed to load exercises: $e');
+    }
+  }
+
   Future<Map<String, dynamic>> analyzeSentiment({
     required String text, 
     required String topic
@@ -52,12 +69,9 @@ class ExerciseService {
 
   static Future<Map<String, dynamic>> getReadingExercises() async {
     try {
-      // Gọi API để lấy tất cả bài reading
       final response = await http.get(Uri.parse("$baseUrl/reading-exercises"));
 
-      // Kiểm tra mã trạng thái
       if (response.statusCode == 200) {
-        // Parse dữ liệu JSON
         return jsonDecode(response.body);
       } else if (response.statusCode == 404) {
         throw Exception("No exercises found");

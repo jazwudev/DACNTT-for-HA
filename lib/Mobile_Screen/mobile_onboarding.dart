@@ -13,12 +13,12 @@ class MobileOnboarding extends StatelessWidget {
       body: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: <Widget>[
-          Spacer(),
+          const Spacer(),
           Image.asset(
             'assets/images/onboadingMobile.png',
             fit: BoxFit.cover,
           ),
-          Spacer(),
+          const Spacer(),
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.75,
             child: ElevatedButton(

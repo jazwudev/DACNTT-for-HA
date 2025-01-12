@@ -56,6 +56,23 @@ class VideoController {
             res.status(500).json({ message: 'Internal server error' });
         }
     }
+
+    static async getAudioTopics(req, res) {
+        try {
+            const ref = database.ref('audio_topics');
+            const snapshot = await ref.once('value');
+            const data = snapshot.val();
+        
+            if (data) {
+              res.status(200).json(data);
+            } else {
+              res.status(404).json({ error: 'No data found' });
+            }
+          } catch (error) {
+            res.status(500).json({ error: 'Failed to fetch audio topics' });
+          }
+    }
+
 }
 
 module.exports = VideoController;

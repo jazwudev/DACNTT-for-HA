@@ -19,9 +19,12 @@ class Music {
 }
 
 class MusicPlayerScreen extends StatefulWidget {
-  MusicPlayerScreen({super.key});
+  final Map<String, dynamic> audio;
+
+  const MusicPlayerScreen({super.key, required this.audio});
 
   @override
+  // ignore: library_private_types_in_public_api
   _MusicPlayerScreenState createState() => _MusicPlayerScreenState();
 }
 
@@ -34,79 +37,21 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   int _score = 0;
   double _volume = 1.0;
 
-  final Music music = Music(
-    title: "Undefeated",
-    artist: "XG",
-    audioUrl:
-    "https://res.cloudinary.com/dppcpvsf7/video/upload/v1736508586/hihi_n6zurm.mp3",
-    lyrics: """
-Undefeated, uh-huh
-That's why they call me undisputed, uh-huh
-I'm rankin' up another ______, uh-huh
-I been about my ______, now, would you look at ______?
-Uh, undefeated, locked and loaded, we about to ______
-Caught 'em with that left-right, leave 'em tapped out on the ______
-Saw me itchy, sticky swishy, watch me bank a ______
-Up in the board (yeah), I'm up in the ______, yeah, yeah
-Gojira, fire the ______ (ha)
-King of the jungle, I'm beating my ______
-They say I'm posing a ______ (threat big)
-Just took a ______, and I'm cutting the ______
-Ring on my finger, baguettes ('guettes)
-Like playing ______, and I don't even ______
-That's what I call a finesse
-That's what I call a finesse
-Ain't no ______, ain't no ______
-They can try, but they're never ever slowing me ______
-On arrival this is my ______
-Crossing my heart, they know we ______
-Undefeated, uh-huh
-That's why they call me undisputed, uh-huh
-I'm rankin' up another ______, uh-huh
-I been about my ______, now, would you look at ______?
-I pop one with a jumper, then I adios, gotta ______
-I'm that prima donna, make 'em do the ______
-Not enough, I'm just warmin' up, we up in the ______, oh
-I'm ready to hunt, time to eat it ______, oh
-One-two step, look who's scared? Now you on the ______
-You gon' hear my soundtrack go, "Dun-dun-dun-dun"
-I be starting ______ when I pull the ______
-I got 'em shook, I'm on a roll, check on my ______
-Ain't no ______, ain't no ______
-They can try, but they're never ever slowing me ______
-On arrival this is my ______
-Crossing my heart, they know we ______
-Undefeated, uh-huh
-That's why they call me undisputed, uh-huh
-I'm rankin' up another ______, uh-huh
-I been about my ______, now, would you look at ______?
-Hey, even though it's been a long ______
-Even at the top, I'm wide ______
-(Yeah, you know it's XG) and we'd do it all ______
-(We the ones they can't beat) oh
-Just remember the ______, remember the ______
-Now the glitter and ______, oh
-We on top of the ______
-Need I remind you? They know we ______
-Undefeated (oh), uh-huh
-That's why they call me undisputed, uh-huh
-I'm rankin' up another ______, uh-huh
-I been about my ______, now, would you look at ______?
-""",
-    missingWords: [
-      "season", "stats", "that", "blow", "floor", "score", "zone", "breath", "chest", "threat",
-      "dub", "net", "chess", "sweat", "rivals", "down", "show", "we", "season", "stats",
-      "that", "go", "most", "cut", "up", "run", "riots", "stunt", "stats", "rivals", "down",
-      "show", "we", "season", "stats", "that", "way", "awake", "again", "time", "climb",
-      "shine", "world", "we", "season", "stats", "that"
-    ],
-  );
+  late Music music;
+
   @override
   void initState() {
     super.initState();
+    music = Music(
+      title: widget.audio['title'],
+      artist: widget.audio['artist'],
+      audioUrl: widget.audio['audioUrl'],
+      lyrics: widget.audio['lyrics'],
+      missingWords: (widget.audio['missingWords'] as List? ?? []).cast<String>(),
+    );
     _controllers = List.generate(
       music.missingWords.length,
-          (index) => TextEditingController(),
+      (index) => TextEditingController(),
     );
     _initAudio();
   }
@@ -146,9 +91,9 @@ I been about my ______, now, would you look at ______?
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content:
-        Text('You got $_score out of ${music.missingWords.length} correct!'),
+            Text('You got $_score out of ${music.missingWords.length} correct!'),
         backgroundColor:
-        _score == music.missingWords.length ? Colors.green : Colors.orange,
+            _score == music.missingWords.length ? Colors.green : Colors.orange,
       ),
     );
   }
@@ -162,7 +107,9 @@ I been about my ______, now, would you look at ______?
 
   @override
   void dispose() {
-    _controllers.forEach((controller) => controller.dispose());
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -176,14 +123,14 @@ I been about my ______, now, would you look at ______?
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 Text(
                   'Now Playing: ${music.title} - ${music.artist}',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Slider(
                   value: _position.inSeconds.toDouble(),
                   max: _duration.inSeconds.toDouble(),
@@ -196,11 +143,11 @@ I been about my ______, now, would you look at ______?
                   children: [
                     Text(
                       _formatDuration(_position),
-                      style: TextStyle(fontSize: 14),
+                      style: const TextStyle(fontSize: 14),
                     ),
                     Text(
                       _formatDuration(_duration),
-                      style: TextStyle(fontSize: 14),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ],
                 ),
@@ -221,7 +168,7 @@ I been about my ______, now, would you look at ______?
                       },
                     ),
                     IconButton(
-                      icon: Icon(Icons.stop),
+                      icon: const Icon(Icons.stop),
                       onPressed: () async {
                         await _audioPlayer.stop();
                         setState(() {
@@ -229,7 +176,7 @@ I been about my ______, now, would you look at ______?
                         });
                       },
                     ),
-                    Icon(Icons.volume_up),
+                    const Icon(Icons.volume_up),
                     SizedBox(
                       width: 8 * 24,
                       child: Slider(
@@ -257,28 +204,28 @@ I been about my ______, now, would you look at ______?
                 Expanded(
                   flex: 3,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     child: Text(
                       music.lyrics,
-                      style: TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
 
                 Container(
                   width: 700,
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Text(
+                      const Text(
                         'Fill in the blanks:',
                         style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Expanded(
                         child: GridView.builder(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 4,
                             crossAxisSpacing: 8,
                             mainAxisSpacing: 8,
@@ -290,22 +237,22 @@ I been about my ______, now, would you look at ______?
                               controller: _controllers[index],
                               decoration: InputDecoration(
                                 labelText: '${index + 1}',
-                                border: OutlineInputBorder(),
+                                border: const OutlineInputBorder(),
                               ),
                             );
                           },
                         ),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       ElevatedButton(
                         onPressed: _checkAnswers,
-                        child: Text('Check Answers'),
+                        child: const Text('Check Answers'),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Score: $_score/${music.missingWords.length}',
                         style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

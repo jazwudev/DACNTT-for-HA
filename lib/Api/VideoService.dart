@@ -21,6 +21,23 @@ class VideoService {
     }
   }
 
+  static Future<Map<String, dynamic>> getAudioTopics() async {
+    final url = Uri.parse('$baseUrl/audio-topics');
+
+    try {
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        return data;
+      } else {
+        throw Exception('Failed to load audio topics: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Failed to load audio topics: $e');
+    }
+  }
+
   static Future<List<Map<String, dynamic>>> getTranscript(
       String transcriptId) async {
     try {

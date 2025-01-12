@@ -3,7 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 require('dotenv').config();
-
+const connectDB = require('../config/db');
 const app = express();
 const port = process.env.VOCAB_PORT || 3001;
 
@@ -30,8 +30,9 @@ app.use((req, res, next) => {
   });
 });
 
-const startServer = () => {
+const startServer = async () => {
   try {
+    await connectDB();
     app.listen(port, () => {
       console.log(`Vocab Service running on port ${port}`);
     });

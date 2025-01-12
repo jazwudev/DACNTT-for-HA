@@ -114,22 +114,6 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
             ),
           ),
           const Spacer(),
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const UserPostsScreen())
-              );
-            },
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(EvaIcons.eyeOutline),
-                SizedBox(width: 8),
-                Text('View Your Post'),
-              ],
-            ),
-          ),
           const SizedBox(height: 12,),
           PopupMenuButton<int>(
             icon: FutureBuilder<List<Map<String, dynamic>>>(

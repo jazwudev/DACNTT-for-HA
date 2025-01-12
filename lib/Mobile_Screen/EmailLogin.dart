@@ -29,11 +29,11 @@ void emailLoginScreen(BuildContext context) {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   const SizedBox(height: 20),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Đăng nhập bằng email',
                         style: TextStyle(
                           fontSize: 22,

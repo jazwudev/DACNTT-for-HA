@@ -119,9 +119,9 @@ class _EmailSignUpBottomSheetState extends State<EmailSignUpBottomSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: const Text(
+              const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Text(
                   'Đăng Ký Tài Khoản',
                   style: TextStyle(
                     fontSize: 24,

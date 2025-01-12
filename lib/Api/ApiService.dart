@@ -143,37 +143,6 @@ class ApiService {
     }
   }
 
-  // Grammar APIs
-  Future<dynamic> getGrammarLessons() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/grammar'));
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to fetch grammar lessons');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
-  Future<dynamic> addGrammarLesson(Map<String, dynamic> lessonData) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/grammar'),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode(lessonData),
-      );
-      if (response.statusCode == 201) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to add grammar lesson');
-      }
-    } catch (error) {
-      throw Exception('Error: $error');
-    }
-  }
-
   // Test and Evaluation APIs
   Future<dynamic> getTestResults(String userId) async {
     try {

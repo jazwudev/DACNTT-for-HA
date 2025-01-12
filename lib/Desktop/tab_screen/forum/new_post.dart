@@ -5,6 +5,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 
 class NewPostButton extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
@@ -23,47 +24,54 @@ class NewPostButton extends StatefulWidget {
 class _NewPostButtonState extends State<NewPostButton> {
   final TextEditingController _postController = TextEditingController();
   final TextEditingController _hashtagController = TextEditingController();
-  dynamic _image;
+  List<dynamic> _images = [];
 
-  Future<void> _pickImage() async {
+  Future<void> _pickImages() async {
     final ImagePicker picker = ImagePicker();
     try {
       if (kIsWeb) {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-        if (image != null) {
-          final bytes = await image.readAsBytes();
+        final result = await FilePicker.platform.pickFiles(
+          type: FileType.image,
+          allowMultiple: true,
+          withData: true,
+        );
+
+        if (result != null) {
           setState(() {
-            _image = bytes;
+            _images.addAll(result.files.map((file) => file.bytes!).toList());
           });
         }
       } else {
-        final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-        if (image != null) {
+        final List<XFile>? images = await picker.pickMultiImage();
+        if (images != null) {
           setState(() {
-            _image = File(image.path);
+            _images.addAll(images.map((image) => File(image.path)).toList());
           });
         }
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error picking image: $e');
+        print('Error picking images: $e');
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
+        );
+      }
     }
   }
 
   void _resetState() {
     setState(() {
-      _image = null;
+      _images.clear();
       _postController.clear();
       _hashtagController.clear();
     });
   }
-  void _removeImage() {
+
+  void _removeImage(int index) {
     setState(() {
-      _image = null;
+      _images.removeAt(index);
     });
   }
 
@@ -71,35 +79,42 @@ class _NewPostButtonState extends State<NewPostButton> {
     final content = _postController.text.trim();
     final hashtags = _hashtagController.text.trim();
 
-    if (content.isEmpty) {
+    if (content.isEmpty && _images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter some content')),
+        const SnackBar(content: Text('Please enter some content or add images')),
       );
       return;
     }
 
     try {
+      // Upload all images and get their URLs
+      List<String> imageUrls = [];
+      for (var image in _images) {
+        final imageUrl = await ForumService.uploadImage(image);
+        imageUrls.add(imageUrl);
+      }
+
+      // Create post with all image URLs
       final newPost = await ForumService.uploadPost(
         content: content,
         hashtags: hashtags,
-        post: _image,
+        images: imageUrls,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Post uploaded successfully')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Post uploaded successfully')),
+        );
+      }
 
-      _postController.clear();
-      _hashtagController.clear();
-      setState(() {
-        _image = null;
-      });
-
+      _resetState();
       widget.onPostUploaded();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to upload post: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to upload post: $e')),
+        );
+      }
     }
   }
 
@@ -136,7 +151,6 @@ class _NewPostButtonState extends State<NewPostButton> {
       ),
     );
   }
-
   void _showNewPostDialog(BuildContext context) {
     _resetState();
     showDialog(
@@ -146,263 +160,218 @@ class _NewPostButtonState extends State<NewPostButton> {
           builder: (context, setState) {
             return Dialog(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(20),
               ),
               backgroundColor: Colors.white,
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width * 0.5, // Giảm kích thước width
-                height: MediaQuery.of(context).size.height * 0.5, // Giảm kích thước height
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: Color(0xFFe5e5e5),
-                              width: 1.0,
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.6,
+                height: MediaQuery.of(context).size.height * 0.8,
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close, color: Colors.black54),
+                        ),
+                        const Text(
+                          'Create New Post',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            _uploadPost();
+                            Navigator.pop(context);
+                          },
+                          child: const Text(
+                            'Share',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1c49ff),
                             ),
                           ),
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                child: const Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                              const Text(
-                                'New Post',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              const Icon(
-                                Iconsax.more_circle,
-                                size: 24,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      ],
+                    ),
+                    const Divider(),
+                    // User Info and Content
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: FutureBuilder<Map<String, dynamic>>(
-                                future: widget.userInfo,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
-                                    return const CircularProgressIndicator();
-                                  } else if (snapshot.hasError) {
-                                    return const Icon(Icons.error);
-                                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                                    return Column(
-                                      children: [
-                                        CircleAvatar(
-                                          backgroundColor: Colors.blue.withOpacity(0.1),
-                                          radius: 30, // Giảm kích thước avatar
-                                          child: Image.asset(
-                                            'assets/images/profile.png',
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        const Text(
-                                          'Guest',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  } else {
-                                    final userData = snapshot.data!;
-                                    return Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        CircleAvatar(
-                                          backgroundColor: Colors.blue.withOpacity(0.1),
-                                          radius: 30,
-                                          backgroundImage: userData["photoUrl"] != null
-                                              ? NetworkImage(userData["photoUrl"])
-                                              : const AssetImage('assets/images/profile.png') as ImageProvider,
-                                          child: userData["photoUrl"] == null
-                                              ? Image.asset(
-                                                  'assets/images/profile.png',
-                                                  fit: BoxFit.cover,
-                                                )
-                                              : null,
-                                        ),
-                                        const SizedBox(width: 16),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                userData['displayName'] ?? 'Guest',
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 16),
-                                              TextField(
-                                                controller: _postController,
-                                                cursorColor: const Color(0xFF1c49ff),
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Colors.black,
-                                                ),
-                                                maxLines: 3, // Giảm số dòng nhập liệu
-                                                decoration: const InputDecoration(
-                                                  labelText: "What's new",
-                                                  labelStyle: TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.grey,
-                                                  ),
-                                                  border: InputBorder.none,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 16),
-                                              TextField(
-                                                controller: _hashtagController,
-                                                cursorColor: const Color(0xFF1c49ff),
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Colors.black,
-                                                ),
-                                                decoration: const InputDecoration(
-                                                  labelText: "Hashtags (comma separated)",
-                                                  labelStyle: TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.grey,
-                                                  ),
-                                                  border: InputBorder.none,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 16),
-                                              IconButton(
-                                                onPressed: () async {
-                                                  await _pickImage();
-                                                  setState(() {});
-                                                },
-                                                icon: const Icon(
-                                                  EvaIcons.imageOutline,
-                                                  size: 24,
-                                                  color: Colors.black54,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (_image != null)
-                              Stack(
-                                children: [
-                                  Container(
-                                    width: 80, // Giảm kích thước container ảnh
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      color: Colors.grey[200],
+                            // User Info Section
+                            FutureBuilder<Map<String, dynamic>>(
+                              future: widget.userInfo,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return const CircularProgressIndicator();
+                                }
+
+                                final userData = snapshot.data ?? {};
+                                return Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 25,
+                                      backgroundImage: userData["photoUrl"] != null
+                                          ? NetworkImage(userData["photoUrl"])
+                                          : const AssetImage('assets/images/profile.png') as ImageProvider,
                                     ),
-                                    child: kIsWeb
-                                        ? Image.memory(
-                                            _image!,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (context, error, stackTrace) {
-                                              return const Center(
-                                                child: Text('Failed to load image'),
-                                              );
-                                            },
-                                          )
-                                        : Image.file(
-                                            _image!,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (context, error, stackTrace) {
-                                              return const Center(
-                                                child: Text('Failed to load image'),
-                                              );
-                                            },
-                                          ),
-                                  ),
-                                  Positioned(
-                                    top: 0,
-                                    right: 0,
-                                    child: IconButton(
-                                      onPressed: () {
-                                        _removeImage();
-                                        setState(() {});
-                                      },
-                                      icon: const Icon(
-                                        Icons.close,
-                                        color: Colors.red,
-                                        size: 20,
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      userData['displayName'] ?? 'Guest',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            const Spacer(),
-                            OutlinedButton(
-                              onPressed: () {
-                                _uploadPost();
-                                Navigator.pop(context);
+                                  ],
+                                );
                               },
-                              style: OutlinedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
+                            ),
+                            const SizedBox(height: 20),
+                            // Post Content
+                            TextField(
+                              controller: _postController,
+                              maxLines: 5,
+                              decoration: const InputDecoration(
+                                hintText: "What's on your mind?",
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.grey),
+                                  borderRadius: BorderRadius.all(Radius.circular(12)),
                                 ),
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                              ),
-                              child: const Text(
-                                'Post',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Color(0xFF1c49ff)),
+                                  borderRadius: BorderRadius.all(Radius.circular(12)),
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 16),
+                            // Hashtags
+                            TextField(
+                              controller: _hashtagController,
+                              decoration: const InputDecoration(
+                                hintText: "#hashtags",
+                                prefixIcon: Icon(Icons.tag, color: Colors.grey),
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.grey),
+                                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Color(0xFF1c49ff)),
+                                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            // Image Preview Grid
+                            if (_images.isNotEmpty)
+                              GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                ),
+                                itemCount: _images.length,
+                                itemBuilder: (context, index) {
+                                  return Stack(
+                                    children: [
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(12),
+                                          image: DecorationImage(
+                                            image: kIsWeb
+                                                ? MemoryImage(_images[index]) as ImageProvider
+                                                : FileImage(File(_images[index].path)),
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: InkWell(
+                                          onTap: () => setState(() {
+                                            _images.removeAt(index);
+                                          }),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.black54,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.close,
+                                              size: 16,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    // Bottom Actions
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: Colors.grey, width: 0.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            onPressed: () async {
+                              await _pickImages();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.photo_library, color: Colors.grey),
+                          ),
+                          const Text(
+                            'Add Photos',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                          const Spacer(),
+                          ElevatedButton(
+                            onPressed: () {
+                              _uploadPost();
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1c49ff),
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text(
+                              'Post',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
