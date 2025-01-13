@@ -55,8 +55,7 @@ class _NewsForumState extends State<NewsForum> {
     });
 
     try {
-      final newPosts =
-          await ForumService.getPosts(page: currentPage, limit: limit);
+      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
       setState(() {
         posts.addAll(newPosts);
         isLoading = false;
@@ -76,8 +75,7 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels ==
-        _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
       _loadPosts();
     }
   }
@@ -92,13 +90,11 @@ class _NewsForumState extends State<NewsForum> {
           comments: comments,
           onAddComment: (postId, content) async {
             try {
-              String? userId =
-                  await const FlutterSecureStorage().read(key: 'userId');
+              String? userId = await const FlutterSecureStorage().read(key: 'userId');
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
-              await PostActions.handleAddComment(
-                  postId, userId, content, setState, posts);
+              await PostActions.handleAddComment(postId, userId, content, setState, posts);
             } catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Failed to add comment: $e')),

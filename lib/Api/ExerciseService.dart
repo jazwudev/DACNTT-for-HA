@@ -23,6 +23,21 @@ class ExerciseService {
     }
   }
 
+  Future<List<String>> getWritingTopics() async {
+    final response = await http.get(Uri.parse('$baseUrl/writing-exercises'));
+
+    if (response.statusCode == 200) {
+      Map<String, dynamic> data = jsonDecode(response.body);
+      List<String> topics = [];
+      data.forEach((key, value) {
+        topics.add(value.toString());
+      });
+      return topics;
+    } else {
+      throw Exception('Failed to load writing topics');
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getGrammarExercises() async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/grammar-exercises'));

@@ -147,7 +147,6 @@ class _GrammarExerciseDetailScreenState
     );
   }
 
-  // Xây dựng một mục trong trò chơi matching
   Widget _buildItem(String text, int index, bool isLeft) {
     bool isSelected = (isLeft && selectedIndices[0] == index) ||
         (!isLeft && selectedIndices[1] == index);

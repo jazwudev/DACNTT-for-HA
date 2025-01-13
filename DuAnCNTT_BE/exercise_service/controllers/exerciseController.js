@@ -22,6 +22,16 @@ class ExerciseController {
     }
   }
 
+  static async getWritingExercises(req, res) {
+    try {
+      const snapshot = await database.ref('writing_topics').once('value');
+      const data = snapshot.val();
+      res.json(data);
+    } catch (error) {
+      res.status(500).send(error);
+    }
+  }
+
   static async getListeningExercises(req, res) {
     try {
       const snapshot = await database.ref('listening_exercises').once('value');

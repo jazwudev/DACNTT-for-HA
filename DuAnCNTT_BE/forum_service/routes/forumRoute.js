@@ -1,9 +1,10 @@
 const express = require('express');
-const ForumController = require('../controllers/forumContorller');
+const ForumController = require('../controllers/forumController');
 const { upload } = require('../../services/firebaseService');
 const router = express.Router();
 
-router.post('/', upload.single('post'), ForumController.uploadPost);
+router.post('/create-post', ForumController.createPost);
+router.post('/upload-image', upload.single('image'), ForumController.uploadImage);
 
 router.post('/like', ForumController.likePost);
 

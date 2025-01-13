@@ -7,6 +7,8 @@ const ExerciseController = require('../controllers/exerciseController')
 
 router.get('/grammar-exercises', ExerciseController.getGrammarExercises);
 
+router.get('/writing-exercises', ExerciseController.getWritingExercises);
+
 router.get('/listening-exercises', ExerciseController.getListeningExercises);
 router.post('/listening-exercises', upload.single('audioFile'), ExerciseController.addListeningExercise);
 

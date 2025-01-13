@@ -71,7 +71,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
 
   Future<void> _fetchAudioTopics() async {
     try {
-      final Map<String, dynamic>? data = await VideoService.getAudioTopics();
+      final Map<String, dynamic> data = await VideoService.getAudioTopics();
       if (data != null) {
         setState(() {
           audioTopics = data;

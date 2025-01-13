@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
-import 'package:my_project/pages/Vocabularies/topics_page.dart';
-import 'package:my_project/pages/forum_appbar_mobile.dart'; // Import ForumAppbarMobile
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_project/Api/ForumService.dart';
+import 'package:my_project/pages/forum_appbar_mobile.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
@@ -118,7 +118,50 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
         onDataReceived: (groupId, groupName) {},
       ),
       body: Column(
-        children: [],
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                setState(() {
+                  posts.clear();
+                  currentPage = 1;
+                  hasMore = true;
+                });
+                await _loadPosts();
+              },
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                itemCount: posts.length + (hasMore ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == posts.length) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  final post = posts[index];
+
+                  return Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: PostItem(
+                      post: post,
+                      onComment: (postId) {
+                        _showCommentModal(postId, post['comments'] ?? []);
+                      },
+                      onUpdate:
+                          (String postId, String content, String? file) {},
+                      onDelete: (String postId) {},
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -16,6 +16,12 @@ app.use(express.urlencoded({ extended: true }));
 const ForumRouter = require('./routes/forumRoute');
 app.use('/api/forums', ForumRouter);
 
+app.use((req, res, next) => {
+  res.status(404).json({
+    message: 'Route not found'
+  });
+});
+
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({
@@ -24,31 +30,16 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.use((req, res, next) => {
-  res.status(404).json({
-    message: 'Route not found'
-  });
+const server = app.listen(port, () => {
+  console.log(`Forum Service running on port ${port}`);
 });
-
-const startServer = () => {
-  try {
-    app.listen(port, () => {
-      console.log(`Forum Service running on port ${port}`);
-    });
-  } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
-  }
-};
 
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
-  app.close(() => {
+  server.close(() => {
     console.log('HTTP server closed');
     process.exit(0);
   });
 });
-
-startServer();
 
 module.exports = app;

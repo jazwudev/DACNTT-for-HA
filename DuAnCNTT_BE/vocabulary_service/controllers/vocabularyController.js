@@ -74,42 +74,6 @@ class VocabController {
             });
         }
     }
-
-    static async DictionaryApi(req, res) {
-        try {
-            const word = req.params.word;
-
-            const response = await axios.get(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
-
-            if (!response.data || response.data.length === 0) {
-                throw new Error('No data found');
-            }
-
-            const wordData = response.data[0];
-
-            const result = {
-                word: wordData.word || 'N/A',
-                phonetic: wordData.phonetic || 'N/A',
-                meanings: wordData.meanings
-                    ? wordData.meanings.map(meaning => ({
-                        partOfSpeech: meaning.partOfSpeech || 'N/A',
-                        definitions: meaning.definitions
-                            ? meaning.definitions.map(def => def.definition || 'N/A')
-                            : []
-                    }))
-                    : []
-            };
-
-            res.json(result);
-
-        } catch (error) {
-            if (error.response && error.response.status === 404) {
-                res.status(404).json({ error: 'Từ không tìm thấy' });
-            } else {
-                res.status(500).json({ error: 'Lỗi máy chủ hoặc API không hoạt động' });
-            }
-        }
-    }
 }
 
 module.exports = VocabController;
