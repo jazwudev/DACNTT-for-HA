@@ -282,7 +282,7 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                 ),
                 child: Text(
                   _isListening ? 'Stop Listening' : 'Start Listening',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xffafafaf),
                     fontWeight: FontWeight.bold,
                     fontSize: 14,

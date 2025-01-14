@@ -96,7 +96,7 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
                     ),
                   ),
                 );
-              }).toList(),
+              }),
 
               const SizedBox(height: 20),
 
@@ -118,7 +118,7 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     "Start speaking",
                     style: TextStyle(
                       color: Color(0xffafafaf),

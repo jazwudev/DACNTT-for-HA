@@ -12,11 +12,17 @@ class ReadingExerciseScreen extends StatefulWidget {
   });
 
   @override
+  // ignore: library_private_types_in_public_api
   _ReadingExerciseScreenState createState() => _ReadingExerciseScreenState();
 }
 
 class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   String errorMessage = "";
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,8 +77,12 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                   child: ListView.builder(
                     itemCount: widget.readingList!.length,
                     itemBuilder: (context, index) {
-                      final exercise = widget.readingList![index];
-                      final title = exercise["title"] ?? "Untitled Exercise";
+                      // ignore: collection_methods_unrelated_type
+                      final key = widget.readingList!.keys.elementAt(index);
+                      final exercise = widget.readingList![key];
+                      final content = exercise["content"] as String;
+
+                      final title = content.split("\n")[0].trim();
                       final subtitle =
                           exercise["subtitle"] ?? "Click to view details";
 

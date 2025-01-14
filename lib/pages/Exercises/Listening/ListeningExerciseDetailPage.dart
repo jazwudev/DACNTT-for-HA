@@ -89,7 +89,7 @@ class _ListeningExerciseDetailPageState
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     "Kiểm tra",
                     style: TextStyle(
                       color: Color(0xffafafaf),
@@ -203,7 +203,7 @@ class _ListeningExerciseDetailPageState
           BoxShadow(
             color: Colors.grey.withOpacity(0.2),
             blurRadius: 5,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -242,7 +242,7 @@ class _ListeningExerciseDetailPageState
                     cursorColor: const Color(0xFF1c49ff),
                     decoration: const InputDecoration(
                       hintText: "Enter your answer here",
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: Colors.grey),
@@ -259,7 +259,7 @@ class _ListeningExerciseDetailPageState
                 ],
               ),
             );
-          }).toList(),
+          }),
           const SizedBox(height: 16),
         ],
       ),
@@ -281,7 +281,7 @@ class _ListeningExerciseDetailPageState
           BoxShadow(
             color: Colors.grey.withOpacity(0.2),
             blurRadius: 5,
-            offset: Offset(0, 3), // Shadow position
+            offset: const Offset(0, 3), // Shadow position
           ),
         ],
       ),
@@ -330,11 +330,11 @@ class _ListeningExerciseDetailPageState
                         });
                       },
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
@@ -356,7 +356,7 @@ class _ListeningExerciseDetailPageState
           BoxShadow(
             color: Colors.grey.withOpacity(0.2),
             blurRadius: 5,
-            offset: Offset(0, 3), // Shadow position
+            offset: const Offset(0, 3), // Shadow position
           ),
         ],
       ),
@@ -410,7 +410,7 @@ class _ListeningExerciseDetailPageState
                 ],
               ),
             );
-          }).toList(),
+          }),
           const SizedBox(height: 16),
         ],
       ),
