@@ -104,7 +104,6 @@ Future<void> _saveLoginPreferences(String userId, String email, String? userName
       await secureStorage.write(key: 'userEmail', value: email);
       await secureStorage.write(key: 'userName', value: userName ?? '');
     } else {
-      // Sử dụng SharedPreferences cho các nền tảng khác
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setBool('isLoggedIn', true);
       await prefs.setString('userId', userId);

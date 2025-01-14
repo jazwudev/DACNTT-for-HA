@@ -105,7 +105,7 @@ class _CommentModalState extends State<CommentModal> {
                         } else {
                           final userProfile = userSnapshot.data!;
                           final username =
-                              userProfile['username'] ?? 'username';
+                              userProfile['displayName'] ?? 'username';
                           final avatarUrl = userProfile['photoUrl'];
 
                           return ListTile(
@@ -133,7 +133,7 @@ class _CommentModalState extends State<CommentModal> {
               const Divider(),
               Padding(
                 padding: const EdgeInsets.only(
-                    top: 8.0), // Padding cho phần nhập comment
+                    top: 8.0),
                 child: Row(
                   children: [
                     Expanded(

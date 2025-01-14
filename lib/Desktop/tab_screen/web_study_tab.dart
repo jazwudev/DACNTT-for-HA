@@ -65,28 +65,23 @@ class _WebStudyTabState extends State<WebStudyTab> {
                     const Text(
                       "Danh sách khoá học",
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black54,
+                        color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
                     SizedBox(
                       height: 200,
                       child: FutureBuilder<List<dynamic>>(
                         future: courses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                                child: CircularProgressIndicator());
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Center(child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return Center(
-                                child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData ||
-                              snapshot.data!.isEmpty) {
-                            return const Center(
-                                child: Text('No courses available.'));
+                            return Center(child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const Center(child: Text('No courses available.'));
                           } else {
                             var courseList = snapshot.data!;
                             return ListView.builder(
@@ -97,17 +92,13 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 return Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: CourseCard(
-                                    courseTitle: course['title'] ??
-                                        'Khóa học không có tên',
-                                    courseDescription:
-                                        course['description'] ?? '',
+                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
+                                    courseDescription: course['description'] ?? '',
                                     onTap: () {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) =>
-                                              CourseDetailScreen(
-                                                  course: course),
+                                          builder: (context) => CourseDetailScreen(course: course),
                                         ),
                                       );
                                     },
@@ -119,155 +110,126 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         },
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.3,
-                            child: const Divider(
-                              color: Colors.black12,
-                              thickness: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    const SizedBox(height: 24),
                     const Text(
                       "Luyện tập các kỹ năng",
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black54,
+                        color: Colors.black87,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          children: [
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.book,
-                              iconColor: Colors.green,
-                              title: 'Vocabulary',
-                              subtitle: 'Học từ vựng mỗi ngày!!',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    // ignore: prefer_const_constructors
-                                    builder: (context) => TopicScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.headphones,
-                              iconColor: Colors.red,
-                              title: 'Listening',
-                              subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
-                              onPressed: () {
-                                Navigator.push(context, 
-                                  MaterialPageRoute(builder: (context) => const ListeningExerciseListScreen())
-                                );
-                              },
-                            ),
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.bookReader,
-                              iconColor: Colors.yellow,
-                              title: 'Reading',
-                              subtitle: 'Học đọc hiệu quả với Zap.',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ReadingExerciseScreen(
-                                        reading: readingExercises),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        Column(
-                          children: [
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.penFancy,
-                              iconColor: Colors.orange,
-                              title: 'Grammar',
-                              subtitle: 'Hiểu sâu ngữ pháp tiếng Anh.',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ListGrammarExerciseScreen(
-                                      exercisesFuture: _exercisesFuture,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.microphone,
-                              iconColor: Colors.purple,
-                              title: 'Speaking',
-                              subtitle: 'Cải thiện phát âm và giao tiếp.',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const SpeakingExercisesDesktopPage(),
-                                  ),
-                                );
-                              },
-                            ),
-                            buildCustomButton(
-                              icon: FontAwesomeIcons.keyboard,
-                              iconColor: Colors.blue,
-                              title: 'Writing',
-                              subtitle: 'Phát triển kỹ năng viết.',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const WritingExerciseScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        )
-                      ],
                     ),
                     const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.3,
-                            child: const Divider(
-                              color: Colors.black12,
-                              thickness: 1,
-                            ),
-                          ),
-                        ],
-                      ),
+                    GridView.count(
+                      shrinkWrap: true,
+                      crossAxisCount: 2,
+                      childAspectRatio: 3,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      children: [
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.book,
+                          iconColor: Colors.green,
+                          title: 'Vocabulary',
+                          subtitle: 'Học từ vựng mỗi ngày!!',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const TopicScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.headphones,
+                          iconColor: Colors.red,
+                          title: 'Listening',
+                          subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ListeningExerciseListScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.bookReader,
+                          iconColor: Colors.yellow,
+                          title: 'Reading',
+                          subtitle: 'Học đọc hiệu quả với Zap.',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ReadingExerciseScreen(reading: readingExercises),
+                              ),
+                            );
+                          },
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.penFancy,
+                          iconColor: Colors.orange,
+                          title: 'Grammar',
+                          subtitle: 'Hiểu sâu ngữ pháp tiếng Anh.',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ListGrammarExerciseScreen(exercisesFuture: _exercisesFuture),
+                              ),
+                            );
+                          },
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.microphone,
+                          iconColor: Colors.purple,
+                          title: 'Speaking',
+                          subtitle: 'Cải thiện phát âm và giao tiếp.',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SpeakingExercisesDesktopPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        buildCustomButton(
+                          icon: FontAwesomeIcons.keyboard,
+                          iconColor: Colors.blue,
+                          title: 'Writing',
+                          subtitle: 'Phát triển kỹ năng viết.',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const WritingExerciseScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                    const Text(
-                      "Các bài kiểm tra",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black54,
+                    const SizedBox(height: 24),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const TestScreen()),
+                        );
+                      },
+                      child: const Text(
+                        "Làm bài kiểm tra",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    const TestScreen(),
+                    )
                   ],
                 ),
               ),
@@ -279,20 +241,18 @@ class _WebStudyTabState extends State<WebStudyTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       InforContainer(
-                        title: 'Title',
+                        title: 'Thông tin',
                         buttonText: 'Xem thêm',
                         imagePath: 'assets/images/cardcourseimage/CC001.png',
-                        description:
-                            'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                        description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                         onButtonPressed: () {},
                       ),
                       const SizedBox(height: 20),
                       InforContainer(
-                        title: 'Title',
+                        title: 'Thông tin',
                         buttonText: 'Xem thêm',
                         imagePath: 'assets/images/cardcourseimage/CC001.png',
-                        description:
-                            'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                        description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                         onButtonPressed: () {},
                       ),
                     ],
@@ -313,30 +273,19 @@ class _WebStudyTabState extends State<WebStudyTab> {
     required String subtitle,
     required VoidCallback onPressed,
   }) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.2,
-        child: OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: Color(0xffe5e5e5), width: 2),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            padding: const EdgeInsets.symmetric(
-              vertical: 20,
-              horizontal: 16,
-            ),
-          ),
-          onPressed: onPressed,
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 24,
-                color: iconColor,
-              ),
+              Icon(icon, size: 24, color: iconColor),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -345,22 +294,18 @@ class _WebStudyTabState extends State<WebStudyTab> {
                     Text(
                       title,
                       style: const TextStyle(
-                        color: Color(0xff4b4b4b),
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: Colors.black87,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      textAlign: TextAlign.start,
                       style: const TextStyle(
-                        color: Color(0xffafafaf),
-                        fontSize: 12,
+                        fontSize: 14,
+                        color: Colors.black54,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),

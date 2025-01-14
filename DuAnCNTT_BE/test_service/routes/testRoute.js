@@ -6,8 +6,8 @@ router.get("", TestController.getTests);
 
 router.get("/:testId/questions", TestController.getTestQuestion);
 
-router.post("/:testId/submit", TestController.submitTest);
+router.post("/saveTestResult", TestController.submitTest);
 
-router.get("/users/:userId/test-results", TestController.getTestResult);
+router.get("/users/test-results/:userId", TestController.getTestResult);
 
 module.exports = router;

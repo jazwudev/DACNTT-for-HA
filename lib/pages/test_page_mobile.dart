@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/TestService.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/TestDetailScreen.dart';
 import 'package:my_project/Desktop/widgets/test_button.dart';
 
 class TestPageMobile extends StatefulWidget {
@@ -95,13 +94,13 @@ class _TestPageMobileState extends State<TestPageMobile> {
                                   title: test["title"],
                                   description: test["description"],
                                   onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            TestDetailScreen(testId: entry.key),
-                                      ),
-                                    );
+                                    // Navigator.push(
+                                    //   context,
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) =>
+                                    //         TestDetailScreen(testId: entry.key),
+                                    //   ),
+                                    // );
                                   },
                                   imagePath:
                                       'assets/images/testimages/TI$index.png',

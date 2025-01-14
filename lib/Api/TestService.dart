@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TestService {
   static late String baseUrl;
@@ -47,36 +49,32 @@ class TestService {
     }
   }
 
-  static Future<Map<String, dynamic>> submitTest(
-    String testId,
-    String userId,
-    List<int> answers,
-  ) async {
-    try {
-      if (testId.isEmpty || userId.isEmpty || answers.isEmpty) {
-        throw Exception("Dữ liệu đầu vào không hợp lệ");
-      }
-
-      final response = await http.post(
-        Uri.parse("$baseUrl/$testId/submit"),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"userId": userId, "answers": answers}),
-      );
-
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception("Failed to submit test: ${response.statusCode}");
-      }
-    } catch (e) {
-      throw Exception("Error: $e");
+  Future<void> saveTestResult(int totalScore) async {
+    String? userId;
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      userId = await secureStorage.read(key: 'userId');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      userId = prefs.getString('userId');
+    }
+    final response = await http.post(
+      Uri.parse('$baseUrl/saveTestResult'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'userId': userId,
+        'totalScore': totalScore,
+      }),
+    );
+    if (response.statusCode != 201) {
+      throw Exception('Failed to save test result');
     }
   }
 
   static Future<Map<String, dynamic>> getTestResults(String userId) async {
     try {
       final response =
-          await http.get(Uri.parse("$baseUrl/$userId/test-results"));
+          await http.get(Uri.parse("$baseUrl/users/test-results/$userId"));
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
