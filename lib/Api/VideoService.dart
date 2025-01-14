@@ -15,7 +15,7 @@ class VideoService {
       // baseUrl = 'http://localhost:3008/api/videos';
       // baseUrl = 'http://192.168.1.6:3008/api/videos';
       // baseUrl = 'http://192.168.1.13:3008/api/videos';
-      baseUrl = 'http://192.168.1.4:3008/api/videos';
+      baseUrl = 'http://192.168.1.7:3008/api/videos';
     } else {
       baseUrl = 'http://192.168.1.13:3008/api/videos';
     }

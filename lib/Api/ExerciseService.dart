@@ -14,10 +14,10 @@ class ExerciseService {
       // baseUrl = 'http://10.0.2.2:3003/api/exercises';
       baseUrl = 'http://192.168.1.13:3003/api/exercises';
     } else if (Platform.isIOS) {
-     // baseUrl = 'http://localhost:8080/api/users';
+      // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
       // baseUrl = 'http://192.168.1.13:3004/api/users';
-       baseUrl = 'http://192.168.1.4:3004/api/users';
+      baseUrl = 'http://192.168.1.7:3004/api/users';
     } else {
       baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }
@@ -41,7 +41,9 @@ class ExerciseService {
         final Map<String, dynamic> data = json.decode(response.body);
         final List<dynamic> exercises = data['exercises'];
 
-        return exercises.map((exercise) => exercise as Map<String, dynamic>).toList();
+        return exercises
+            .map((exercise) => exercise as Map<String, dynamic>)
+            .toList();
       } else {
         throw Exception('Failed to load exercises: ${response.statusCode}');
       }
@@ -50,7 +52,7 @@ class ExerciseService {
     }
   }
 
- Future<Map<String, dynamic>> analyzeSentiment({
+  Future<Map<String, dynamic>> analyzeSentiment({
     required String text,
     required String topic,
   }) async {
@@ -69,7 +71,8 @@ class ExerciseService {
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseData = jsonDecode(response.body);
 
-        if (responseData["evaluation"] == null || responseData["details"] == null) {
+        if (responseData["evaluation"] == null ||
+            responseData["details"] == null) {
           throw Exception("Dữ liệu phân tích không hợp lệ");
         }
 
@@ -130,7 +133,8 @@ class ExerciseService {
 
   static Future<Map<String, dynamic>> getReadingExerciseById(String id) async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/reading-exercises/$id"));
+      final response =
+          await http.get(Uri.parse("$baseUrl/reading-exercises/$id"));
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
@@ -145,8 +149,7 @@ class ExerciseService {
   }
 
   Future<List<dynamic>> getListeningExercises() async {
-    final response =
-        await http.get(Uri.parse('$baseUrl/listening-exercises'));
+    final response = await http.get(Uri.parse('$baseUrl/listening-exercises'));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -203,8 +206,7 @@ class ExerciseService {
 
   Future<List<Map<String, dynamic>>> getSpeakingExercises() async {
     try {
-      final response =
-          await http.get(Uri.parse('$baseUrl/speaking-exercises'));
+      final response = await http.get(Uri.parse('$baseUrl/speaking-exercises'));
 
       if (response.statusCode == 200) {
         List<Map<String, dynamic>> exercises =
@@ -221,8 +223,8 @@ class ExerciseService {
   Future<List<Map<String, dynamic>>> getSpeakingExercisesByTitle(
       String title) async {
     try {
-      final response = await http
-          .get(Uri.parse('$baseUrl/speaking-exercises?title=$title'));
+      final response =
+          await http.get(Uri.parse('$baseUrl/speaking-exercises?title=$title'));
 
       if (response.statusCode == 200) {
         List<Map<String, dynamic>> exercises =
