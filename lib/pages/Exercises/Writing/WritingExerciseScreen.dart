@@ -109,7 +109,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.blueGrey,
+              color: Colors.black87,
             ),
           ),
           const SizedBox(height: 8),

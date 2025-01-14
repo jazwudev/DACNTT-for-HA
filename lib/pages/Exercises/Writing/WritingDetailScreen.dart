@@ -31,14 +31,16 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
 
     try {
       final grammarResult = await ExerciseService().evaluateGrammar(text);
-      this.grammarScore = _calculateGrammarScore(grammarResult["matches"]?.length ?? 0);
+      this.grammarScore =
+          _calculateGrammarScore(grammarResult["matches"]?.length ?? 0);
 
       final sentimentResult = await ExerciseService().analyzeSentiment(
         text: text,
         topic: widget.writing["topic"] ?? "general",
       );
 
-      if (sentimentResult["evaluation"] == null || sentimentResult["details"] == null) {
+      if (sentimentResult["evaluation"] == null ||
+          sentimentResult["details"] == null) {
         throw Exception("Dữ liệu phân tích cảm xúc không hợp lệ");
       }
 
@@ -86,42 +88,78 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
           widget.writing["topic"] ?? "No Topic",
           style: const TextStyle(
-            fontSize: 18, // Giảm kích thước font chữ
+            fontSize: 18,
             fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
         ),
-        backgroundColor: Colors.blue,
-        elevation: 2, // Giảm độ nâng của AppBar
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12.0), // Giảm padding
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.writing["topic"] ?? "No Topic",
               style: const TextStyle(
-                fontSize: 18, // Giảm kích thước font chữ
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
+                color: Colors.black87,
               ),
             ),
-            const SizedBox(height: 12), // Giảm khoảng cách
+            const SizedBox(height: 16),
             TextField(
+              cursorColor: const Color(0xFF1c49ff),
               controller: _writingController,
-              maxLines: 8, // Giảm số dòng hiển thị
+              maxLines: 8,
               decoration: InputDecoration(
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8), // Bo tròn viền
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.grey.shade300,
+                    width: 1.5,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.grey.shade300,
+                    width: 1.5,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.blue,
+                    width: 1.5,
+                  ),
                 ),
                 labelText: "Write your essay here",
-                labelStyle: const TextStyle(fontSize: 14), // Giảm kích thước font chữ
+                labelStyle: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                ),
               ),
             ),
-            const SizedBox(height: 12), // Giảm khoảng cách
+            const SizedBox(height: 16),
             Center(
               child: ElevatedButton(
                 onPressed: () {
@@ -130,32 +168,31 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text("Vui lòng nhập bài viết trước khi đánh giá"),
+                        content:
+                            Text("Vui lòng nhập bài viết trước khi đánh giá"),
                         duration: Duration(seconds: 2),
                       ),
                     );
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12), // Giảm padding
+                  backgroundColor: const Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8), // Bo tròn viền
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: const Text(
                   "Evaluate",
                   style: TextStyle(
-                    fontSize: 16, // Giảm kích thước font chữ
+                    color: Color(0xffafafaf),
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 14,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 12), // Giảm khoảng cách
-            if (_isLoading)
-              const Center(child: CircularProgressIndicator()),
+            const SizedBox(height: 16),
+            if (_isLoading) const Center(child: CircularProgressIndicator()),
             if (!_isLoading && evaluationResult.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,34 +200,41 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                   Text(
                     evaluationResult,
                     style: const TextStyle(
-                      fontSize: 16, // Giảm kích thước font chữ
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
+                      color: Colors.black87,
                     ),
                   ),
-                  const SizedBox(height: 12), // Giảm khoảng cách
+                  const SizedBox(height: 16),
                   if (totalScore > 0) ...[
                     Text(
                       'Tổng điểm: $totalScore',
                       style: const TextStyle(
-                        fontSize: 16, // Giảm kích thước font chữ
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.green,
                       ),
                     ),
-                    const SizedBox(height: 12), // Giảm khoảng cách
+                    const SizedBox(height: 16),
                     const Text(
                       'Chi tiết đánh giá:',
                       style: TextStyle(
-                        fontSize: 16, // Giảm kích thước font chữ
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 8), // Giảm khoảng cách
-                    _buildEvaluationDetailItem('Độ liên quan', evaluationDetails["relevanceScore"]),
-                    _buildEvaluationDetailItem('Từ vựng', evaluationDetails["vocabularyScore"]),
-                    _buildEvaluationDetailItem('Tính mạch lạc', evaluationDetails["coherenceScore"]),
-                    _buildEvaluationDetailItem('Ngữ pháp', evaluationDetails["grammarScore"]),
-                    _buildEvaluationDetailItem('Cảm xúc', evaluationDetails["sentimentScore"]),
+                    const SizedBox(height: 8),
+                    _buildEvaluationDetailItem(
+                        'Độ liên quan', evaluationDetails["relevanceScore"]),
+                    _buildEvaluationDetailItem(
+                        'Từ vựng', evaluationDetails["vocabularyScore"]),
+                    _buildEvaluationDetailItem(
+                        'Tính mạch lạc', evaluationDetails["coherenceScore"]),
+                    _buildEvaluationDetailItem(
+                        'Ngữ pháp', evaluationDetails["grammarScore"]),
+                    _buildEvaluationDetailItem(
+                        'Cảm xúc', evaluationDetails["sentimentScore"]),
                   ],
                 ],
               ),
@@ -202,20 +246,22 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
 
   Widget _buildEvaluationDetailItem(String label, dynamic score) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4), // Giảm padding
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Text(
             '- $label: ',
             style: const TextStyle(
-              fontSize: 14, // Giảm kích thước font chữ
+              fontSize: 14,
+              color: Colors.black87,
             ),
           ),
           Text(
             '$score',
             style: const TextStyle(
-              fontSize: 14, // Giảm kích thước font chữ
+              fontSize: 14,
               fontWeight: FontWeight.bold,
+              color: Colors.black87,
             ),
           ),
         ],

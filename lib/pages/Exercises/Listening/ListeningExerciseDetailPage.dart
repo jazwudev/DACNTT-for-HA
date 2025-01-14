@@ -42,6 +42,7 @@ class _ListeningExerciseDetailPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
           widget.exercise["id"] ?? "Listening Exercise",
@@ -65,42 +66,39 @@ class _ListeningExerciseDetailPageState
           },
         ),
       ),
-      body: Container(
-        color: Colors.white,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSection(
-                title: widget.exercise["id"] ?? "No Title",
-              ),
-              if (widget.exercise["audio_url"] != null)
-                _buildAudioSection(widget.exercise["audio_url"]!),
-              if (widget.exercise["exercises"] != null)
-                _buildExercisesSection(widget.exercise["exercises"]!),
-              const SizedBox(height: 24),
-              Center(
-                child: ElevatedButton(
-                  onPressed: _checkAnswers,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xffe5e5e5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSection(
+              title: widget.exercise["id"] ?? "No Title",
+            ),
+            if (widget.exercise["audio_url"] != null)
+              _buildAudioSection(widget.exercise["audio_url"]!),
+            if (widget.exercise["exercises"] != null)
+              _buildExercisesSection(widget.exercise["exercises"]!),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton(
+                onPressed: _checkAnswers,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xffe5e5e5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    "Kiểm tra",
-                    style: TextStyle(
-                      color: Color(0xffafafaf),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                ),
+                child: const Text(
+                  "Kiểm tra",
+                  style: TextStyle(
+                    color: Color(0xffafafaf),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

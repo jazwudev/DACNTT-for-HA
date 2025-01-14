@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
@@ -264,28 +265,45 @@ class _GrammarExerciseDetailScreenState
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              if (question['options'] !=
-                  null) // Kiểm tra null trước khi gọi map
-                ...question['options'].map<Widget>((option) {
-                  return RadioListTile(
-                    title: Text(option),
-                    value: option,
-                    groupValue: userAnswers[question['id']],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question['id']] = value;
-                      });
-                    },
-                  );
-                }).toList(),
-            ],
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white, // Thêm nền trắng
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (question['options'] != null)
+                  ...question['options'].map<Widget>((option) {
+                    return RadioListTile(
+                      title: Text(
+                        option,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      value: option,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    );
+                  }).toList(),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -297,26 +315,36 @@ class _GrammarExerciseDetailScreenState
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child:
-                    Text('Arrange the words: ${question['words'].join(', ')}'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Your answer',
-                  border: OutlineInputBorder(),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Arrange the words: ${question['words'].join(', ')}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Your answer',
+                  width: double.infinity,
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question['id']] = value;
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -328,25 +356,36 @@ class _GrammarExerciseDetailScreenState
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Your answer',
-                  border: OutlineInputBorder(),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Your answer',
+                  width: double.infinity,
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question['id']] = value;
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -358,22 +397,38 @@ class _GrammarExerciseDetailScreenState
       children: groups.map((group) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
           child: ExpansionTile(
-            title: Text(group['name'] ?? 'No group name'),
-            children:
-                group['phrases'] != null // Kiểm tra null trước khi gọi map
-                    ? group['phrases'].map<Widget>((phrase) {
-                        return CheckboxListTile(
-                          title: Text(phrase),
-                          value: userAnswers[phrase] ?? false,
-                          onChanged: (value) {
-                            setState(() {
-                              userAnswers[phrase] = value;
-                            });
-                          },
-                        );
-                      }).toList()
-                    : [],
+            title: Text(
+              group['name'] ?? 'No group name',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            children: group['phrases'] != null
+                ? group['phrases'].map<Widget>((phrase) {
+                    return CheckboxListTile(
+                      title: Text(
+                        phrase,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      value: userAnswers[phrase] ?? false,
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[phrase] = value;
+                        });
+                      },
+                    );
+                  }).toList()
+                : [],
           ),
         );
       }).toList(),
@@ -385,25 +440,36 @@ class _GrammarExerciseDetailScreenState
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Corrected sentence',
-                  border: OutlineInputBorder(),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Corrected sentence',
+                  width: double.infinity,
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question['id']] = value;
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -415,38 +481,50 @@ class _GrammarExerciseDetailScreenState
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              Row(
-                children: [
-                  Radio(
-                    value: true,
-                    groupValue: userAnswers[question['id']],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question['id']] = value;
-                      });
-                    },
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white, // Thêm nền trắng
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const Text('True'),
-                  Radio(
-                    value: false,
-                    groupValue: userAnswers[question['id']],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question['id']] = value;
-                      });
-                    },
-                  ),
-                  const Text('False'),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Radio(
+                      value: true,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    ),
+                    const Text('True'),
+                    Radio(
+                      value: false,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    ),
+                    const Text('False'),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),

@@ -80,44 +80,51 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
           "Reading: ${widget.reading["content"].split("\n")[0].trim()}",
           style: const TextStyle(
-            fontSize: 18, // Giảm kích thước font chữ
+            fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Colors.black87,
           ),
         ),
-        backgroundColor: Colors.white,
-        elevation: 2,
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12.0), // Giảm padding
+        padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Card(
-              elevation: 2, // Giảm độ nâng của Card
+              elevation: 2,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8), // Giảm bán kính bo tròn
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: SizedBox(
+              child: Container(
+                color: Colors.white,
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12.0), // Giảm padding
+                  padding: const EdgeInsets.all(12.0),
                   child: Text(
                     widget.reading["content"]
                         .split("Did you understand the text?")[0]
                         .trim(),
                     style: const TextStyle(
-                      fontSize: 16, // Giảm kích thước font chữ
+                      fontSize: 14,
                       height: 1.5,
                       color: Colors.black87,
                     ),
@@ -125,155 +132,162 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16), // Giảm khoảng cách
-            Text(
-              "Questions",
-              style: TextStyle(
-                fontSize: 20, // Giảm kích thước font chữ
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[800],
+            const SizedBox(height: 16),
+            Container(
+              color: Colors.white,
+              child: Text(
+                "Questions",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
             ),
-            const SizedBox(height: 12), // Giảm khoảng cách
+            const SizedBox(height: 12),
             ...questions.map<Widget>((question) {
               final index = questions.indexOf(question);
               return Card(
-                elevation: 1, // Giảm độ nâng của Card
-                margin: const EdgeInsets.only(bottom: 12), // Giảm margin
+                elevation: 1,
+                margin: const EdgeInsets.only(bottom: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(8), // Giảm bán kính bo tròn
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0), // Giảm padding
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        question["question"],
-                        style: const TextStyle(
-                          fontSize: 16, // Giảm kích thước font chữ
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blueGrey,
+                child: Container(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          question["question"],
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8), // Giảm khoảng cách
-                      ...question["options"].map<Widget>((option) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            children: [
-                              Radio<String>(
-                                value: option,
-                                groupValue: selectedAnswers[index],
-                                onChanged: (value) {
-                                  setState(() {
-                                    selectedAnswers[index] = value;
-                                  });
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  option,
-                                  style: const TextStyle(
-                                    fontSize: 14, // Giảm kích thước font chữ
-                                    color: Colors.black87,
+                        const SizedBox(height: 8),
+                        ...question["options"].map<Widget>((option) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Radio<String>(
+                                  value: option,
+                                  groupValue: selectedAnswers[index],
+                                  onChanged: (value) {
+                                    setState(() {
+                                      selectedAnswers[index] = value;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    option,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black87,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          isCorrect[index] ? "Correct!" : "Incorrect!",
-                          style: TextStyle(
-                            fontSize: 14, // Giảm kích thước font chữ
-                            fontWeight: FontWeight.bold,
-                            color: isCorrect[index] ? Colors.green : Colors.red,
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            isCorrect[index] ? "Correct!" : "Incorrect!",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color:
+                                  isCorrect[index] ? Colors.green : Colors.red,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
             }),
-            const SizedBox(height: 16), // Giảm khoảng cách
+            const SizedBox(height: 16),
             Center(
               child: ElevatedButton(
                 onPressed: checkAnswers,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 12), // Giảm padding
+                  backgroundColor: const Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: const Text(
                   "Check Answers",
                   style: TextStyle(
-                    fontSize: 16, // Giảm kích thước font chữ
+                    color: Color(0xffafafaf),
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 14,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 16), // Giảm khoảng cách
+            const SizedBox(height: 16),
             Card(
-              elevation: 1, // Giảm độ nâng của Card
+              elevation: 1,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8), // Giảm bán kính bo tròn
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12.0), // Giảm padding
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          "Correct",
-                          style: TextStyle(
-                            fontSize: 14, // Giảm kích thước font chữ
-                            color: Colors.grey[600],
+              child: Container(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Column(
+                        children: [
+                          Text(
+                            "Correct",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                        Text(
-                          "$correctCount",
-                          style: const TextStyle(
-                            fontSize: 20, // Giảm kích thước font chữ
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                          Text(
+                            "$correctCount",
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          "Incorrect",
-                          style: TextStyle(
-                            fontSize: 14, // Giảm kích thước font chữ
-                            color: Colors.grey[600],
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Text(
+                            "Incorrect",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                        Text(
-                          "$incorrectCount",
-                          style: const TextStyle(
-                            fontSize: 20, // Giảm kích thước font chữ
-                            fontWeight: FontWeight.bold,
-                            color: Colors.red,
+                          Text(
+                            "$incorrectCount",
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
