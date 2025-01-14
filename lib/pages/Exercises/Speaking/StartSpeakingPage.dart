@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -9,7 +7,6 @@ class StartSpeakingPage extends StatefulWidget {
   const StartSpeakingPage({super.key, required this.sampleSentences});
 
   @override
-  // ignore: library_private_types_in_public_api
   _StartSpeakingPageState createState() => _StartSpeakingPageState();
 }
 
@@ -54,7 +51,8 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
           onResult: (result) {
             setState(() {
               _spokenText = result.recognizedWords;
-              _wordAccuracyList = _checkWordAccuracy(_spokenText, widget.sampleSentences[_currentSentenceIndex]);
+              _wordAccuracyList = _checkWordAccuracy(
+                  _spokenText, widget.sampleSentences[_currentSentenceIndex]);
               _accuracy = _calculateOverallAccuracy(_wordAccuracyList);
             });
           },
@@ -64,7 +62,6 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
           cancelOnError: true,
           partialResults: true,
         );
-
       } else {
         setState(() {
           _feedback = 'Speech recognition is not available.';
@@ -101,7 +98,7 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
             _accuracy = 0.0;
           } else {
             _feedback = 'Congratulations! You have completed all sentences!';
-            _currentSentenceIndex = 0; // Reset về câu đầu tiên nếu muốn lặp lại
+            _currentSentenceIndex = 0;
           }
         });
       });
@@ -112,7 +109,8 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
     }
   }
 
-  List<WordAccuracy> _checkWordAccuracy(String spokenText, String sampleSentence) {
+  List<WordAccuracy> _checkWordAccuracy(
+      String spokenText, String sampleSentence) {
     List<String> spokenWords = spokenText.toLowerCase().split(' ');
     List<String> sampleWords = sampleSentence.toLowerCase().split(' ');
 
@@ -166,19 +164,40 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Start Speaking Exercise'),
-        backgroundColor: Colors.blueAccent,
+        title: const Text(
+          'Start Speaking Exercise',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
-      body: Padding(
+      body: Container(
+        color: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Card(
-              elevation: 8,
+              color: Colors.white,
+              elevation: 6,
               margin: const EdgeInsets.only(bottom: 20),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -187,23 +206,30 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                   children: [
                     Text(
                       'Sentence ${_currentSentenceIndex + 1}:',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+                      style: const TextStyle(
+                        fontSize: 14, // Reduced font size
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       widget.sampleSentences[_currentSentenceIndex],
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 16, // Reduced font size
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-
             Card(
-              elevation: 8,
+              color: Colors.white,
+              elevation: 6,
               margin: const EdgeInsets.only(bottom: 20),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -212,7 +238,10 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                   children: [
                     const Text(
                       'Your spoken sentence:',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 14, // Reduced font size
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -222,7 +251,7 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                           accuracy.spokenWord,
                           style: TextStyle(
                             color: _getWordColor(accuracy.matchPercentage),
-                            fontSize: 18,
+                            fontSize: 14, // Reduced font size
                           ),
                         );
                       }).toList(),
@@ -232,31 +261,36 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                     const SizedBox(height: 8),
                     Text(
                       'Accuracy: ${_accuracy.toStringAsFixed(2)}%',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+                      style: const TextStyle(
+                        fontSize: 14, // Reduced font size
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blueAccent,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-
             Center(
               child: ElevatedButton(
                 onPressed: _isListening ? _stopListening : _startListening,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
-                  backgroundColor: _isListening ? Colors.red : Colors.green,
+                  backgroundColor: const Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: Text(
                   _isListening ? 'Stop Listening' : 'Start Listening',
-                  style: const TextStyle(fontSize: 18),
+                  style: TextStyle(
+                    color: Color(0xffafafaf),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-
             if (_feedback.isNotEmpty)
               Center(
                 child: Text(
@@ -264,9 +298,10 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: _feedback == 'Great job! Moving to the next sentence...'
-                        ? Colors.green
-                        : Colors.red,
+                    color:
+                        _feedback == 'Great job! Moving to the next sentence...'
+                            ? Colors.green
+                            : Colors.red,
                   ),
                 ),
               ),

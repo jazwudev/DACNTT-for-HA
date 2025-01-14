@@ -23,7 +23,8 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   void initState() {
     super.initState();
-    final extractedData = extractQuestionsAndSolution(widget.reading["content"]);
+    final extractedData =
+        extractQuestionsAndSolution(widget.reading["content"]);
     questions = extractedData["questions"] as List<Map<String, dynamic>>;
     selectedAnswers = List.filled(questions.length, null);
     isCorrect = List.filled(questions.length, false);
@@ -88,8 +89,8 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: Colors.blue,
-        elevation: 2, // Giảm độ nâng của AppBar
+        backgroundColor: Colors.white,
+        elevation: 2,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
@@ -112,7 +113,9 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(12.0), // Giảm padding
                   child: Text(
-                    widget.reading["content"].split("Did you understand the text?")[0].trim(),
+                    widget.reading["content"]
+                        .split("Did you understand the text?")[0]
+                        .trim(),
                     style: const TextStyle(
                       fontSize: 16, // Giảm kích thước font chữ
                       height: 1.5,
@@ -138,7 +141,8 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                 elevation: 1, // Giảm độ nâng của Card
                 margin: const EdgeInsets.only(bottom: 12), // Giảm margin
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8), // Giảm bán kính bo tròn
+                  borderRadius:
+                      BorderRadius.circular(8), // Giảm bán kính bo tròn
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(12.0), // Giảm padding
@@ -204,7 +208,8 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                 onPressed: checkAnswers,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12), // Giảm padding
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 12), // Giảm padding
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

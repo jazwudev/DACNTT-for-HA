@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/reusable_card.dart';
 
 import 'WritingDetailScreen.dart';
-
 
 class WritingExerciseScreen extends StatefulWidget {
   const WritingExerciseScreen({super.key});
@@ -40,76 +41,98 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
         title: const Text(
           "Writing Exercises",
           style: TextStyle(
-            fontSize: 18, // Giảm kích thước font chữ
+            fontSize: 18,
             fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
         ),
-        backgroundColor: Colors.blue,
-        elevation: 2, // Giảm độ nâng của AppBar
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(12.0), // Giảm padding
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildCategorySection("Academic Writing", writingTopics["academic_writing"]),
-                  _buildCategorySection("Creative Writing", writingTopics["creative_writing"]),
-                  _buildCategorySection("Personal Writing", writingTopics["personal_writing"]),
-                ],
+          : Container(
+              color: const Color(0xFFF8F9FA),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildCategorySection(
+                        "Academic Writing", writingTopics["academic_writing"]),
+                    _buildCategorySection(
+                        "Creative Writing", writingTopics["creative_writing"]),
+                    _buildCategorySection(
+                        "Personal Writing", writingTopics["personal_writing"]),
+                  ],
+                ),
               ),
             ),
     );
   }
 
-  Widget _buildCategorySection(String title, List<dynamic> topics) {
+  Widget _buildCategorySection(String title, List<dynamic>? topics) {
+    if (topics == null || topics.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Text(
+          "No topics available for $title.",
+          style: const TextStyle(
+            fontSize: 14,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(12.0), // Giảm padding
+      padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18, // Giảm kích thước font chữ
+              fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.blueGrey,
             ),
           ),
-          const SizedBox(height: 8), // Giảm khoảng cách
+          const SizedBox(height: 8),
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: topics.length,
             itemBuilder: (context, index) {
               final topic = topics[index];
-              return Card(
-                elevation: 2, // Giảm độ nâng của Card
-                margin: const EdgeInsets.symmetric(vertical: 4), // Giảm margin
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8), // Giảm bán kính bo tròn
-                ),
-                child: ListTile(
-                  title: Text(
-                    topic["topic"],
-                    style: const TextStyle(
-                      fontSize: 16, // Giảm kích thước font chữ
-                      fontWeight: FontWeight.w500,
+              return ReusableCard(
+                title: topic["topic"] ?? "Untitled Topic",
+                subtitle: "Click to view details",
+                iconData: Iconsax.edit,
+                iconColor: Colors.green,
+                iconBgColor: Colors.greenAccent.withOpacity(0.2),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => WritingDetailScreen(writing: topic),
                     ),
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => WritingDetailScreen(writing: topic),
-                      ),
-                    );
-                  },
-                ),
+                  );
+                },
               );
             },
           ),

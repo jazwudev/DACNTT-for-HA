@@ -33,8 +33,10 @@ class _GrammarExerciseDetailScreenState
     final pairs = questions.map((question) => question['part1']).toList();
     shuffledLeftItems = List.from(pairs)..shuffle();
     shuffledRightItems = List.from(pairs.map((part1) {
-      return questions.firstWhere((question) => question['part1'] == part1)['part2'];
-    }))..shuffle();
+      return questions
+          .firstWhere((question) => question['part1'] == part1)['part2'];
+    }))
+      ..shuffle();
     isMatched = List.filled(shuffledLeftItems.length, false);
   }
 
@@ -68,78 +70,111 @@ class _GrammarExerciseDetailScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.exercise['instructions'] ?? 'Grammar Exercise Detail'),
-        backgroundColor: Colors.blueAccent,
+        title: Text(
+          widget.exercise['instructions'] ?? 'Grammar Exercise Detail',
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.exercise['instructions'] ?? 'No instructions',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+      body: Container(
+        color: Colors.white,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.exercise['instructions'] ?? 'No instructions',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-
-            if (widget.exercise['type'] == 'matching')
-              _buildMatchingGame(),
-            if (widget.exercise['type'] == 'multiple_choice')
-              _buildMultipleChoiceQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'ordering')
-              _buildOrderingQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'gap_fill')
-              _buildGapFillQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'grouping')
-              _buildGroupingQuestions(widget.exercise['groups']),
-            if (widget.exercise['type'] == 'error_correction')
-              _buildErrorCorrectionQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'true_false')
-              _buildTrueFalseQuestions(widget.exercise['questions']),
-
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(
-                onPressed: _submitAnswers,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
-                  backgroundColor: Colors.blueAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 16),
+              if (widget.exercise['type'] == 'matching') _buildMatchingGame(),
+              if (widget.exercise['type'] == 'multiple_choice')
+                _buildMultipleChoiceQuestions(widget.exercise['questions']),
+              if (widget.exercise['type'] == 'ordering')
+                _buildOrderingQuestions(widget.exercise['questions']),
+              if (widget.exercise['type'] == 'gap_fill')
+                _buildGapFillQuestions(widget.exercise['questions']),
+              if (widget.exercise['type'] == 'grouping')
+                _buildGroupingQuestions(widget.exercise['groups']),
+              if (widget.exercise['type'] == 'error_correction')
+                _buildErrorCorrectionQuestions(widget.exercise['questions']),
+              if (widget.exercise['type'] == 'true_false')
+                _buildTrueFalseQuestions(widget.exercise['questions']),
+              const SizedBox(height: 20),
+              Center(
+                child: ElevatedButton(
+                  onPressed: _submitAnswers,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xffe5e5e5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    "Kiểm tra",
+                    style: TextStyle(
+                      color: Color(0xffafafaf),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-                child: const Text(
-                  'Submit Answers',
-                  style: TextStyle(fontSize: 18),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildMatchingGame() {
-    return Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          children: shuffledLeftItems
-              .asMap()
-              .entries
-              .map((entry) => _buildItem(entry.value, entry.key, true))
-              .toList(),
+        // Cột bên trái
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              children: shuffledLeftItems
+                  .asMap()
+                  .entries
+                  .map((entry) => _buildItem(entry.value, entry.key, true))
+                  .toList(),
+            ),
+          ),
         ),
-        const SizedBox(height: 16),
-        Column(
-          children: shuffledRightItems
-              .asMap()
-              .entries
-              .map((entry) => _buildItem(entry.value, entry.key, false))
-              .toList(),
+        const SizedBox(width: 16),
+
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              children: shuffledRightItems
+                  .asMap()
+                  .entries
+                  .map((entry) => _buildItem(entry.value, entry.key, false))
+                  .toList(),
+            ),
+          ),
         ),
       ],
     );
@@ -179,9 +214,11 @@ class _GrammarExerciseDetailScreenState
                 : isSelected
                     ? Colors.blue
                     : Colors.black87,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
           ),
+          softWrap: true,
+          overflow: TextOverflow.visible,
         ),
       ),
     );
@@ -205,7 +242,8 @@ class _GrammarExerciseDetailScreenState
         if (userAnswer == correctAnswer) {
           print('Question $questionId: Correct!');
         } else {
-          print('Question $questionId: Incorrect. Correct answer: $correctAnswer');
+          print(
+              'Question $questionId: Incorrect. Correct answer: $correctAnswer');
         }
       }
     }
@@ -233,7 +271,8 @@ class _GrammarExerciseDetailScreenState
                 padding: const EdgeInsets.all(16),
                 child: Text(question['sentence'] ?? 'No sentence'),
               ),
-              if (question['options'] != null) // Kiểm tra null trước khi gọi map
+              if (question['options'] !=
+                  null) // Kiểm tra null trước khi gọi map
                 ...question['options'].map<Widget>((option) {
                   return RadioListTile(
                     title: Text(option),
@@ -263,7 +302,8 @@ class _GrammarExerciseDetailScreenState
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Arrange the words: ${question['words'].join(', ')}'),
+                child:
+                    Text('Arrange the words: ${question['words'].join(', ')}'),
               ),
               TextField(
                 decoration: const InputDecoration(
@@ -320,19 +360,20 @@ class _GrammarExerciseDetailScreenState
           margin: const EdgeInsets.only(bottom: 16),
           child: ExpansionTile(
             title: Text(group['name'] ?? 'No group name'),
-            children: group['phrases'] != null // Kiểm tra null trước khi gọi map
-                ? group['phrases'].map<Widget>((phrase) {
-                    return CheckboxListTile(
-                      title: Text(phrase),
-                      value: userAnswers[phrase] ?? false,
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[phrase] = value;
-                        });
-                      },
-                    );
-                  }).toList()
-                : [],
+            children:
+                group['phrases'] != null // Kiểm tra null trước khi gọi map
+                    ? group['phrases'].map<Widget>((phrase) {
+                        return CheckboxListTile(
+                          title: Text(phrase),
+                          value: userAnswers[phrase] ?? false,
+                          onChanged: (value) {
+                            setState(() {
+                              userAnswers[phrase] = value;
+                            });
+                          },
+                        );
+                      }).toList()
+                    : [],
           ),
         );
       }).toList(),
