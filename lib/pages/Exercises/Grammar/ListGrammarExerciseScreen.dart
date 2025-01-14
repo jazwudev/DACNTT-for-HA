@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:my_project/reusable_card.dart';
 
 import 'GrammarExerciseDetailScreen.dart';
 
@@ -11,43 +13,53 @@ class ListGrammarExerciseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Grammar Exercises'),
-        backgroundColor: Colors.blueAccent,
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        title: const Text(
+          'Grammar Exercises',
+          style: TextStyle(
+              fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+        ),
       ),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: exercisesFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Error: ${snapshot.error}',
-                style: const TextStyle(fontSize: 16, color: Colors.red),
-              ),
-            );
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(
-              child: Text(
-                'No grammar exercises available.',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-            );
-          } else {
-            final exercises = snapshot.data!;
-            return ListView.builder(
-              padding: const EdgeInsets.all(8.0),
-              itemCount: exercises.length,
-              itemBuilder: (context, index) {
-                final exercise = exercises[index];
-                return Card(
-                  elevation: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+      body: Container(
+        color: const Color(0xFFF8F9FA), // Màu nền tùy chỉnh
+        child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: exercisesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(
+                child: Text(
+                  'Error: ${snapshot.error}',
+                  style: const TextStyle(fontSize: 16, color: Colors.red),
+                ),
+              );
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return const Center(
+                child: Text(
+                  'No grammar exercises available.',
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+              );
+            } else {
+              final exercises = snapshot.data!;
+              return ListView.builder(
+                padding: const EdgeInsets.all(8.0),
+                itemCount: exercises.length,
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ReusableCard(
+                    title: exercise['instructions'] ?? 'No instructions',
+                    subtitle: 'Type: ${exercise['type']}',
+                    iconData: Iconsax.book,
+                    iconColor: Colors.blueAccent,
+                    iconBgColor: Colors.blueAccent,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -58,35 +70,12 @@ class ListGrammarExerciseScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            exercise['instructions'] ?? 'No instructions',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Type: ${exercise['type']}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            );
-          }
-        },
+                  );
+                },
+              );
+            }
+          },
+        ),
       ),
     );
   }

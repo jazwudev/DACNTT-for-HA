@@ -20,7 +20,7 @@ class LessonService {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
       // baseUrl = 'http://192.168.1.13:3002/api/users';
-      baseUrl = 'http://192.168.1.7:3004/api/users';
+      baseUrl = 'http://192.168.1.7:3002/api/lessons';
     } else {
       baseUrl = 'http://192.168.1.13:3002/api/lessons';
     }

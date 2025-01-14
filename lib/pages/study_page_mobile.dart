@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
+import 'package:my_project/pages/Exercises/Reading/ReadingExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
 import 'package:my_project/pages/Exercises/Writing/WritingExerciseScreen.dart';
 import 'package:my_project/pages/test_page_mobile.dart';
@@ -40,11 +40,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
-    
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -117,9 +118,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconColor: Colors.blue,
                         iconBgColor: Colors.blue,
                         onTap: () {
-                          Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => ListGrammarExerciseScreen(exercisesFuture: _exercisesFuture))
-                          );
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      ListGrammarExerciseScreen(
+                                          exercisesFuture: _exercisesFuture)));
                         },
                       ),
                       ReusableCard(
@@ -145,9 +149,11 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconColor: Colors.orange,
                         iconBgColor: Colors.orange,
                         onTap: () {
-                          Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => const SpeakingExercisesPage())
-                          );
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const SpeakingExercisesPage()));
                         },
                       ),
                       ReusableCard(
@@ -157,9 +163,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconColor: Colors.purple,
                         iconBgColor: Colors.purple,
                         onTap: () {
-                          Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => ReadingExerciseScreen(reading: readingExercises))
-                          );
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ReadingExerciseScreen(
+                                        readingList: readingExercises,
+                                      )));
                         },
                       ),
                       ReusableCard(
@@ -169,9 +178,11 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconColor: Colors.red,
                         iconBgColor: Colors.red,
                         onTap: () {
-                          Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => const WritingExerciseScreen())
-                          );
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const WritingExerciseScreen()));
                         },
                       ),
                     ],
