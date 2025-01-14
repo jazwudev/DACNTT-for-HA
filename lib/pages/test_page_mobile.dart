@@ -94,13 +94,13 @@ class _TestPageMobileState extends State<TestPageMobile> {
                                   title: test["title"],
                                   description: test["description"],
                                   onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            TestDetailScreen(testId: entry.key),
-                                      ),
-                                    );
+                                    // Navigator.push(
+                                    //   context,
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) =>
+                                    //         TestDetailScreen(testId: entry.key),
+                                    //   ),
+                                    // );
                                   },
                                   imagePath:
                                       'assets/images/testimages/TI$index.png',
