@@ -87,24 +87,27 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
   }
 
   void _checkSentence() {
-    String currentSentence = widget.sampleSentences[_currentSentenceIndex].toLowerCase();
-    if (_spokenText.toLowerCase() == currentSentence) {
+    if (_accuracy >= 75.0) {
       setState(() {
-        _feedback = 'Correct! Moving to the next sentence...';
+        _feedback = 'Great job! Moving to the next sentence...';
       });
       Future.delayed(const Duration(seconds: 2), () {
         setState(() {
-          _currentSentenceIndex++;
-          if (_currentSentenceIndex >= widget.sampleSentences.length) {
-            _feedback = 'You have completed all sentences!';
-          } else {
+          if (_currentSentenceIndex + 1 < widget.sampleSentences.length) {
+            _currentSentenceIndex++;
             _feedback = '';
+            _spokenText = '';
+            _wordAccuracyList.clear();
+            _accuracy = 0.0;
+          } else {
+            _feedback = 'Congratulations! You have completed all sentences!';
+            _currentSentenceIndex = 0; // Reset về câu đầu tiên nếu muốn lặp lại
           }
         });
       });
     } else {
       setState(() {
-        _feedback = 'Try again!';
+        _feedback = 'Try again! Aim for at least 75% accuracy.';
       });
     }
   }
@@ -254,7 +257,6 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
             ),
             const SizedBox(height: 20),
 
-            // Feedback message
             if (_feedback.isNotEmpty)
               Center(
                 child: Text(
@@ -262,7 +264,7 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: _feedback == 'Correct! Moving to the next sentence...'
+                    color: _feedback == 'Great job! Moving to the next sentence...'
                         ? Colors.green
                         : Colors.red,
                   ),

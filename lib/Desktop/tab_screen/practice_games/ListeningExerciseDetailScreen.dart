@@ -146,7 +146,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
   }
 
   Widget _buildGapFillExercise(String title, Map<String, dynamic> exercise) {
-    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
+    final List<String> questions = List<String>.from(exercise["questions"] ?? []);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,15 +185,15 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
                 ),
               ),
             );
-          }).toList(),
+          }),
         const SizedBox(height: 16),
       ],
     );
   }
 
   Widget _buildMultipleChoiceExercise(String title, Map<String, dynamic> exercise) {
-    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
-    final List<String>? options = List<String>.from(exercise["options"] ?? []);
+    final List<String> questions = List<String>.from(exercise["questions"] ?? []);
+    final List<String> options = List<String>.from(exercise["options"] ?? []);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,20 +231,20 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
                           });
                         },
                       );
-                    }).toList(),
+                    }),
                   ],
                 ),
               ),
             );
-          }).toList(),
+          }),
         const SizedBox(height: 16),
       ],
     );
   }
 
   Widget _buildPreparationExercise(String title, Map<String, dynamic> exercise) {
-    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
-    final Map<String, String>? definitions = Map<String, String>.from(exercise["definitions"] ?? {});
+    final List<String> questions = List<String>.from(exercise["questions"] ?? []);
+    final Map<String, String> definitions = Map<String, String>.from(exercise["definitions"] ?? {});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +289,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
                 ),
               ),
             );
-          }).toList(),
+          }),
         const SizedBox(height: 16),
       ],
     );
@@ -303,8 +303,8 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
 
       // Gap Fill Questions Scoring
       if (correctAnswers["gap_fill"] != null) {
-        final List<String>? gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
-        final List<String>? gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
+        final List<String> gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
+        final List<String> gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
 
         if (gapFillAnswers != null && gapFillQuestions != null) {
           for (var i = 0; i < gapFillQuestions.length; i++) {
@@ -322,8 +322,8 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
 
       // Multiple Choice Questions Scoring
       if (correctAnswers["multiple_choice"] != null) {
-        final List<String>? multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
-        final List<String>? multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
+        final List<String> multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
+        final List<String> multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
 
         if (multipleChoiceAnswers != null && multipleChoiceQuestions != null) {
           for (var i = 0; i < multipleChoiceQuestions.length; i++) {
@@ -341,8 +341,8 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
 
       // Preparation Questions Scoring
       if (correctAnswers["preparation"] != null) {
-        final List<String>? preparationAnswers = List<String>.from(correctAnswers["preparation"]);
-        final List<String>? preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
+        final List<String> preparationAnswers = List<String>.from(correctAnswers["preparation"]);
+        final List<String> preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
 
         if (preparationAnswers != null && preparationQuestions != null) {
           for (var i = 0; i < preparationQuestions.length; i++) {

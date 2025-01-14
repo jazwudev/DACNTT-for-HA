@@ -1,0 +1,414 @@
+import 'package:flutter/material.dart';
+
+class GrammarExerciseDetailScreen extends StatefulWidget {
+  final Map<String, dynamic> exercise;
+
+  const GrammarExerciseDetailScreen({super.key, required this.exercise});
+
+  @override
+  // ignore: library_private_types_in_public_api
+  _GrammarExerciseDetailScreenState createState() =>
+      _GrammarExerciseDetailScreenState();
+}
+
+class _GrammarExerciseDetailScreenState
+    extends State<GrammarExerciseDetailScreen> {
+  Map<int, dynamic> userAnswers = {};
+
+  List<int> selectedIndices = [-1, -1];
+  List<bool> isMatched = [];
+  List<String> shuffledLeftItems = [];
+  List<String> shuffledRightItems = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.exercise['type'] == 'matching') {
+      _initializeMatchingGame();
+    }
+  }
+
+  void _initializeMatchingGame() {
+    final questions = widget.exercise['questions'];
+    final pairs = questions.map((question) => question['part1']).toList();
+    shuffledLeftItems = List.from(pairs)..shuffle();
+    shuffledRightItems = List.from(pairs.map((part1) {
+      return questions.firstWhere((question) => question['part1'] == part1)['part2'];
+    }))..shuffle();
+    isMatched = List.filled(shuffledLeftItems.length, false);
+  }
+
+  bool isCorrectMatch(int leftIndex, int rightIndex) {
+    final leftItem = shuffledLeftItems[leftIndex];
+    final rightItem = shuffledRightItems[rightIndex];
+    final question = widget.exercise['questions'].firstWhere(
+      (question) => question['part1'] == leftItem,
+    );
+    return question['part2'] == rightItem;
+  }
+
+  void handleItemTap(int index, bool isLeft) {
+    setState(() {
+      if (isLeft) {
+        selectedIndices[0] = index;
+      } else {
+        selectedIndices[1] = index;
+      }
+
+      if (selectedIndices[0] != -1 && selectedIndices[1] != -1) {
+        if (isCorrectMatch(selectedIndices[0], selectedIndices[1])) {
+          isMatched[selectedIndices[0]] = true;
+        }
+        selectedIndices = [-1, -1];
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.exercise['instructions'] ?? 'Grammar Exercise Detail'),
+        backgroundColor: Colors.blueAccent,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.exercise['instructions'] ?? 'No instructions',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            if (widget.exercise['type'] == 'matching')
+              _buildMatchingGame(),
+            if (widget.exercise['type'] == 'multiple_choice')
+              _buildMultipleChoiceQuestions(widget.exercise['questions']),
+            if (widget.exercise['type'] == 'ordering')
+              _buildOrderingQuestions(widget.exercise['questions']),
+            if (widget.exercise['type'] == 'gap_fill')
+              _buildGapFillQuestions(widget.exercise['questions']),
+            if (widget.exercise['type'] == 'grouping')
+              _buildGroupingQuestions(widget.exercise['groups']),
+            if (widget.exercise['type'] == 'error_correction')
+              _buildErrorCorrectionQuestions(widget.exercise['questions']),
+            if (widget.exercise['type'] == 'true_false')
+              _buildTrueFalseQuestions(widget.exercise['questions']),
+
+            const SizedBox(height: 20),
+            Center(
+              child: ElevatedButton(
+                onPressed: _submitAnswers,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
+                  backgroundColor: Colors.blueAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Submit Answers',
+                  style: TextStyle(fontSize: 18),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMatchingGame() {
+    return Column(
+      children: [
+        Column(
+          children: shuffledLeftItems
+              .asMap()
+              .entries
+              .map((entry) => _buildItem(entry.value, entry.key, true))
+              .toList(),
+        ),
+        const SizedBox(height: 16),
+        Column(
+          children: shuffledRightItems
+              .asMap()
+              .entries
+              .map((entry) => _buildItem(entry.value, entry.key, false))
+              .toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildItem(String text, int index, bool isLeft) {
+    bool isSelected = (isLeft && selectedIndices[0] == index) ||
+        (!isLeft && selectedIndices[1] == index);
+    bool isItemMatched = isLeft && isMatched[index];
+
+    return GestureDetector(
+      onTap: () => handleItemTap(index, isLeft),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        decoration: BoxDecoration(
+          color: isItemMatched
+              ? Colors.green.withOpacity(0.1)
+              : isSelected
+                  ? Colors.blue.withOpacity(0.1)
+                  : Colors.white,
+          border: Border.all(
+            color: isItemMatched
+                ? Colors.green
+                : isSelected
+                    ? Colors.blue
+                    : Colors.grey[300]!,
+            width: 2.0,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: isItemMatched
+                ? Colors.green
+                : isSelected
+                    ? Colors.blue
+                    : Colors.black87,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submitAnswers() {
+    if (widget.exercise['type'] == 'matching') {
+      for (var i = 0; i < isMatched.length; i++) {
+        if (isMatched[i]) {
+          print('Pair ${i + 1}: Correct!');
+        } else {
+          print('Pair ${i + 1}: Incorrect.');
+        }
+      }
+    } else {
+      for (var entry in userAnswers.entries) {
+        final questionId = entry.key;
+        final userAnswer = entry.value;
+        final correctAnswer = _getCorrectAnswer(questionId);
+
+        if (userAnswer == correctAnswer) {
+          print('Question $questionId: Correct!');
+        } else {
+          print('Question $questionId: Incorrect. Correct answer: $correctAnswer');
+        }
+      }
+    }
+  }
+
+  dynamic _getCorrectAnswer(int questionId) {
+    final questions = widget.exercise['questions'];
+    for (var question in questions) {
+      if (question['id'] == questionId) {
+        return question['answer'];
+      }
+    }
+    return null;
+  }
+
+  Widget _buildMultipleChoiceQuestions(List<dynamic> questions) {
+    return Column(
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(question['sentence'] ?? 'No sentence'),
+              ),
+              if (question['options'] != null) // Kiểm tra null trước khi gọi map
+                ...question['options'].map<Widget>((option) {
+                  return RadioListTile(
+                    title: Text(option),
+                    value: option,
+                    groupValue: userAnswers[question['id']],
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question['id']] = value;
+                      });
+                    },
+                  );
+                }).toList(),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildOrderingQuestions(List<dynamic> questions) {
+    return Column(
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text('Arrange the words: ${question['words'].join(', ')}'),
+              ),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Your answer',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    userAnswers[question['id']] = value;
+                  });
+                },
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildGapFillQuestions(List<dynamic> questions) {
+    return Column(
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(question['sentence'] ?? 'No sentence'),
+              ),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Your answer',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    userAnswers[question['id']] = value;
+                  });
+                },
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildGroupingQuestions(List<dynamic> groups) {
+    return Column(
+      children: groups.map((group) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: ExpansionTile(
+            title: Text(group['name'] ?? 'No group name'),
+            children: group['phrases'] != null // Kiểm tra null trước khi gọi map
+                ? group['phrases'].map<Widget>((phrase) {
+                    return CheckboxListTile(
+                      title: Text(phrase),
+                      value: userAnswers[phrase] ?? false,
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[phrase] = value;
+                        });
+                      },
+                    );
+                  }).toList()
+                : [],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildErrorCorrectionQuestions(List<dynamic> questions) {
+    return Column(
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(question['sentence'] ?? 'No sentence'),
+              ),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Corrected sentence',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    userAnswers[question['id']] = value;
+                  });
+                },
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildTrueFalseQuestions(List<dynamic> questions) {
+    return Column(
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(question['sentence'] ?? 'No sentence'),
+              ),
+              Row(
+                children: [
+                  Radio(
+                    value: true,
+                    groupValue: userAnswers[question['id']],
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question['id']] = value;
+                      });
+                    },
+                  ),
+                  const Text('True'),
+                  Radio(
+                    value: false,
+                    groupValue: userAnswers[question['id']],
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question['id']] = value;
+                      });
+                    },
+                  ),
+                  const Text('False'),
+                ],
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
