@@ -3,8 +3,15 @@ import 'package:flutter/material.dart';
 
 class ListeningExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
+  final bool isTest;
+  final Function(int)? onTestCompleted; // Callback để trả về kết quả
 
-  const ListeningExerciseDetailScreen({super.key, required this.exercise});
+  const ListeningExerciseDetailScreen({
+    super.key,
+    required this.exercise,
+    required this.isTest,
+    this.onTestCompleted, // Thêm callback
+  });
 
   @override
   State<ListeningExerciseDetailScreen> createState() => _ListeningExerciseDetailScreenState();
@@ -161,31 +168,30 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null)
-          ...questions.map((question) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(question),
-                    TextField(
-                      decoration: const InputDecoration(
-                        hintText: "Enter your answer here",
-                      ),
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[question] = value;
-                        });
-                      },
+        ...questions.map((question) {
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(question),
+                  TextField(
+                    decoration: const InputDecoration(
+                      hintText: "Enter your answer here",
                     ),
-                  ],
-                ),
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question] = value;
+                      });
+                    },
+                  ),
+                ],
               ),
-            );
-          }),
+            ),
+          );
+        }),
         const SizedBox(height: 16),
       ],
     );
@@ -208,7 +214,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null && options != null)
+        if (options != null)
           ...questions.asMap().entries.map((entry) {
             final index = entry.key;
             final question = entry.value;
@@ -259,7 +265,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null && definitions != null)
+        if (definitions != null)
           ...questions.asMap().entries.map((entry) {
             final index = entry.key;
             final question = entry.value;
@@ -306,7 +312,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
         final List<String> gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
         final List<String> gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
 
-        if (gapFillAnswers != null && gapFillQuestions != null) {
+        if (gapFillQuestions != null) {
           for (var i = 0; i < gapFillQuestions.length; i++) {
             final question = gapFillQuestions[i];
             final userAnswer = userAnswers[question];
@@ -325,7 +331,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
         final List<String> multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
         final List<String> multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
 
-        if (multipleChoiceAnswers != null && multipleChoiceQuestions != null) {
+        if (multipleChoiceQuestions != null) {
           for (var i = 0; i < multipleChoiceQuestions.length; i++) {
             final question = multipleChoiceQuestions[i];
             final userAnswer = userAnswers[question];
@@ -344,7 +350,7 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
         final List<String> preparationAnswers = List<String>.from(correctAnswers["preparation"]);
         final List<String> preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
 
-        if (preparationAnswers != null && preparationQuestions != null) {
+        if (preparationQuestions != null) {
           for (var i = 0; i < preparationQuestions.length; i++) {
             final question = preparationQuestions[i];
             final userAnswer = userAnswers[question];
@@ -368,6 +374,14 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           duration: const Duration(seconds: 3),
         ),
       );
+
+      // Nếu là bài test, gọi callback để trả về kết quả
+      if (widget.isTest && widget.onTestCompleted != null) {
+        widget.onTestCompleted!(totalCorrect);
+      }
+
+      // Trả về kết quả để TestScreen có thể tiếp tục
+      Navigator.pop(context, totalCorrect);
     }
   }
 }

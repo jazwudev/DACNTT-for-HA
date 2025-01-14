@@ -161,31 +161,30 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null)
-          ...questions.map((question) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(question),
-                    TextField(
-                      decoration: const InputDecoration(
-                        hintText: "Enter your answer here",
-                      ),
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[question] = value;
-                        });
-                      },
+        ...questions.map((question) {
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(question),
+                  TextField(
+                    decoration: const InputDecoration(
+                      hintText: "Enter your answer here",
                     ),
-                  ],
-                ),
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question] = value;
+                      });
+                    },
+                  ),
+                ],
               ),
-            );
-          }),
+            ),
+          );
+        }),
         const SizedBox(height: 16),
       ],
     );
@@ -208,7 +207,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null && options != null)
+        if (options != null)
           ...questions.asMap().entries.map((entry) {
             final index = entry.key;
             final question = entry.value;
@@ -259,7 +258,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (questions != null && definitions != null)
+        if (definitions != null)
           ...questions.asMap().entries.map((entry) {
             final index = entry.key;
             final question = entry.value;
@@ -306,7 +305,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
         final List<String> gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
         final List<String> gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
 
-        if (gapFillAnswers != null && gapFillQuestions != null) {
+        if (gapFillQuestions != null) {
           for (var i = 0; i < gapFillQuestions.length; i++) {
             final question = gapFillQuestions[i];
             final userAnswer = userAnswers[question];
@@ -325,7 +324,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
         final List<String> multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
         final List<String> multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
 
-        if (multipleChoiceAnswers != null && multipleChoiceQuestions != null) {
+        if (multipleChoiceQuestions != null) {
           for (var i = 0; i < multipleChoiceQuestions.length; i++) {
             final question = multipleChoiceQuestions[i];
             final userAnswer = userAnswers[question];
@@ -344,7 +343,7 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
         final List<String> preparationAnswers = List<String>.from(correctAnswers["preparation"]);
         final List<String> preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
 
-        if (preparationAnswers != null && preparationQuestions != null) {
+        if (preparationQuestions != null) {
           for (var i = 0; i < preparationQuestions.length; i++) {
             final question = preparationQuestions[i];
             final userAnswer = userAnswers[question];

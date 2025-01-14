@@ -30,44 +30,23 @@ class TestController {
 
     static async submitTest(req, res) {
       try {
-        const testId = req.params.testId;
-        const { userId, answers } = req.body;
-
-        if (!testId || !userId || !answers || !Array.isArray(answers)) {
-          return res.status(400).json({ error: "Dữ liệu đầu vào không hợp lệ" });
+        const { userId, totalScore } = req.body;
+    
+        if (!userId || totalScore === undefined) {
+          return res.status(400).json({ message: 'Missing userId or totalScore' });
         }
-
-        const questionsSnapshot = await database
-          .ref("questions")
-          .orderByChild("testId")
-          .equalTo(testId)
-          .once("value");
-        const questions = questionsSnapshot.val();
-
-        if (!questions) {
-          return res.status(404).json({ error: "Không tìm thấy câu hỏi cho bài kiểm tra này" });
-        }
-
-        let score = 0;
-        Object.values(questions).forEach((question, index) => {
-          if (question.correctAnswer === answers[index]) {
-            score++;
-          }
-        });
-
-        const resultRef = database.ref("testResults").push();
+    
+        const resultRef = database.ref('results').push();
         await resultRef.set({
           userId,
-          testId,
-          score,
-          totalQuestions: Object.keys(questions).length,
-          timestamp: new Date().toISOString(),
+          totalScore,
+          date: new Date().toISOString(),
         });
-
-        res.status(200).json({ score, totalQuestions: Object.keys(questions).length });
+    
+        res.status(201).json({ message: 'Test result saved successfully', resultId: resultRef.key });
       } catch (error) {
-        console.error("Lỗi khi nộp bài kiểm tra:", error);
-        res.status(500).json({ error: "Lỗi khi nộp bài kiểm tra" });
+        console.error('Error saving test result:', error);
+        res.status(500).json({ message: 'Failed to save test result' });
       }
     }
 
@@ -75,7 +54,7 @@ class TestController {
         try {
             const userId = req.params.userId;
             const snapshot = await database
-              .ref("testResults")
+              .ref("results")
               .orderByChild("userId")
               .equalTo(userId)
               .once("value");

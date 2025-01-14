@@ -80,7 +80,7 @@ class _CommentModalState extends State<CommentModal> {
                       );
                     } else {
                       final userProfile = userSnapshot.data!;
-                      final username = userProfile['username'] ?? 'username';
+                      final username = userProfile['displayName'] ?? 'username';
                       final avatarUrl = userProfile['photoUrl'];
 
                       return ListTile(

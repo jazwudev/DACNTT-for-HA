@@ -55,7 +55,7 @@ class _ListeningExerciseListScreenState extends State<ListeningExerciseListScree
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => ListeningExerciseDetailScreen(exercise: exercise),
+                            builder: (context) => ListeningExerciseDetailScreen(exercise: exercise, isTest: false),
                           ),
                         );
                       },

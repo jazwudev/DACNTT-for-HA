@@ -76,7 +76,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
                           Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => ReadingDetailScreen(reading: exercise))
+                            MaterialPageRoute(builder: (context) => ReadingDetailScreen(reading: exercise, isTest: false,))
                           );
                         },
                         child: Padding(
