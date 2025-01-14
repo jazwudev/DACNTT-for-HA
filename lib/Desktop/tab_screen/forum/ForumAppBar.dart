@@ -54,16 +54,18 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
     try {
       final response = await chatService.getUserGroups(userId);
       final conversations = await Future.wait(response.map((group) async {
-        final unreadCount = await chatService.getUnreadMessageCount(group['_id'], userId);
+        final unreadCount =
+            await chatService.getUnreadMessageCount(group['_id'], userId);
         return {
           '_id': group['_id'] ?? 'Unknown ID',
           'name': group['name'] ?? 'Unknown',
           'avatarUrl': group['avatarUrl'],
-          'lastMessage': group['lastMessage'] ?? {
-            'content': 'No message',
-            'sender': 'Unknown',
-            'timestamp': 'Unknown time',
-          },
+          'lastMessage': group['lastMessage'] ??
+              {
+                'content': 'No message',
+                'sender': 'Unknown',
+                'timestamp': 'Unknown time',
+              },
           'unreadCount': unreadCount,
         };
       }).toList());
@@ -113,8 +115,11 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
             ),
           ),
           const Spacer(),
-          const SizedBox(height: 12,),
+          const SizedBox(
+            height: 12,
+          ),
           PopupMenuButton<int>(
+            color: Colors.white,
             icon: FutureBuilder<List<Map<String, dynamic>>>(
               future: _fetchConversations(),
               builder: (context, snapshot) {
@@ -126,8 +131,10 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                   return const badges.Badge();
                 } else {
                   final conversations = snapshot.data!;
-                  final totalUnreadCount = conversations.fold<int>(0, (sum, conversation) {
-                    return sum + ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
+                  final totalUnreadCount =
+                      conversations.fold<int>(0, (sum, conversation) {
+                    return sum +
+                        ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
                   });
 
                   return badges.Badge(
@@ -169,15 +176,17 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                           children: conversations.map((conversation) {
                             return ListTile(
                               leading: CircleAvatar(
-                                backgroundImage: conversation['avatarUrl'] != null
+                                backgroundImage: conversation['avatarUrl'] !=
+                                        null
                                     ? NetworkImage(conversation['avatarUrl'])
-                                    : const AssetImage('assets/images/default_avatar.png')
+                                    : const AssetImage(
+                                            'assets/images/default_avatar.png')
                                         as ImageProvider,
                                 child: conversation['avatarUrl'] == null
                                     ? Text(
                                         conversation['name'][0],
                                         style: const TextStyle(
-                                            color: Colors.white, fontSize: 18),
+                                            color: Colors.white, fontSize: 14),
                                       )
                                     : null,
                               ),
@@ -190,14 +199,18 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                                       : 'No messages yet',
                                   maxLines: 2,
                                   overflow: TextOverflow.visible,
+                                  style: const TextStyle(
+                                      color: Colors.black87, fontSize: 12),
                                 ),
                               ),
                               trailing: Text(
                                 conversation['lastMessage'] != null
                                     ? formatTimestamp(
-                                        conversation['lastMessage']['timestamp'])
+                                        conversation['lastMessage']
+                                            ['timestamp'])
                                     : '',
-                                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                style: const TextStyle(
+                                    color: Colors.grey, fontSize: 12),
                               ),
                               onTap: () {
                                 if (conversation['_id'] == null ||
@@ -211,8 +224,8 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
                                 Navigator.of(context).pop();
 
                                 Future.microtask(() {
-                                  widget.onDataReceived(
-                                      conversation['_id']!, conversation['name']!);
+                                  widget.onDataReceived(conversation['_id']!,
+                                      conversation['name']!);
                                 });
                               },
                             );

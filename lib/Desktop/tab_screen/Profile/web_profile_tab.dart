@@ -117,9 +117,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: Colors.white, // Nền trắng
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0), // Bo góc
+            borderRadius: BorderRadius.circular(16.0),
           ),
           title: const Text(
             'Tùy chọn Avatar',
@@ -185,22 +185,21 @@ class _WebProfileTabState extends State<WebProfileTab> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: Colors.white, // Nền trắng
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0), // Bo góc
+            borderRadius: BorderRadius.circular(16.0),
           ),
           title: const Text(
             'Chỉnh sửa thông tin',
             style: TextStyle(
-              fontSize: 20, // Tăng kích thước font
+              fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.black87, // Màu chữ đậm hơn
+              color: Colors.black87,
             ),
           ),
           content: SingleChildScrollView(
             child: SizedBox(
-              width:
-                  MediaQuery.of(context).size.width * 0.5, // Độ rộng của Dialog
+              width: MediaQuery.of(context).size.width * 0.5,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -215,7 +214,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16), // Khoảng cách giữa các TextField
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _usernameController,
                     decoration: const InputDecoration(

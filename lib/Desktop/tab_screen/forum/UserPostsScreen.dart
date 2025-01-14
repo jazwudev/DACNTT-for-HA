@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import FontAwesome
 import 'package:my_project/Api/ForumService.dart'; // Import service để gọi API
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
@@ -54,7 +55,8 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
     );
   }
 
-  Future<void> _handleUpdatePost(String postId, String content, String? file) async {
+  Future<void> _handleUpdatePost(
+      String postId, String content, String? file) async {
     try {
       final updatedPost = await ForumService.updatePost(
         postId: postId,
@@ -121,44 +123,84 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[200],
       appBar: AppBar(
-        title: const Text('Your Posts'),
+        backgroundColor: Colors.white,
+        title: const Text(
+          'My Posts',
+          style: TextStyle(
+            fontSize: 18,
+            color: Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const FaIcon(FontAwesomeIcons.arrowLeft,
+              size: 18, color: Colors.black87),
           onPressed: () {
             Navigator.pop(context, true);
           },
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1.0),
+          child: Container(
+            color: Colors.grey[300],
+            height: 1.0,
+          ),
         ),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage.isNotEmpty
-          ? Center(child: Text(errorMessage))
-          : userPosts.isEmpty
-          ? const Center(child: Text('No posts found'))
-          : Center( // Center the ListView vertically
-        child: SizedBox(
-          width: 1080, // Width is 80% of the screen width
-          child: ListView.builder(
-            itemCount: userPosts.length,
-            itemBuilder: (context, index) {
-              final post = userPosts[index];
-              return PostItem(
-                post: post,
-                onComment: (postId) {
-                  _showCommentModal(postId, post['comments'] ?? []);
-                },
-                onUpdate: (postId, content, file) {
-                  _handleUpdatePost(postId, content, file);
-                },
-                onDelete: (postId) {
-                  _handleDeletePost(postId);
-                },
-              );
-            },
-          ),
-        ),
-      ),
+              ? Center(child: Text(errorMessage))
+              : userPosts.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const FaIcon(FontAwesomeIcons.solidFile,
+                              size: 60, color: Colors.grey),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'No posts found',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Center(
+                      child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.6,
+                        child: ListView.builder(
+                          itemCount: userPosts.length,
+                          itemBuilder: (context, index) {
+                            final post = userPosts[index];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                                horizontal: 16.0,
+                              ), // Thêm padding
+                              child: PostItem(
+                                post: post,
+                                onComment: (postId) {
+                                  _showCommentModal(
+                                      postId, post['comments'] ?? []);
+                                },
+                                onUpdate: (postId, content, file) {
+                                  _handleUpdatePost(postId, content, file);
+                                },
+                                onDelete: (postId) {
+                                  _handleDeletePost(postId);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
     );
   }
 }

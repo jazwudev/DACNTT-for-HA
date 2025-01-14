@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import FontAwesome
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'dart:convert';
@@ -11,15 +12,15 @@ import 'dart:convert';
 class PostItem extends StatefulWidget {
   final dynamic post;
   final Function(String postId) onComment;
-  final Function(String postId, String content, String? file) onUpdate; // Thêm onUpdate
-  final Function(String postId) onDelete; // Thêm onDelete
+  final Function(String postId, String content, String? file) onUpdate;
+  final Function(String postId) onDelete;
 
   const PostItem({
     super.key,
     required this.post,
     required this.onComment,
-    required this.onUpdate, // Thêm vào constructor
-    required this.onDelete, // Thêm vào constructor
+    required this.onUpdate,
+    required this.onDelete,
   });
 
   @override
@@ -46,7 +47,8 @@ class _PostItemState extends State<PostItem> {
   Future<void> _initializeState() async {
     currentUserId = await _getCurrentUserId();
     setState(() {
-      isLiked = widget.post['likedBy'] != null && widget.post['likedBy'][currentUserId] == true;
+      isLiked = widget.post['likedBy'] != null &&
+          widget.post['likedBy'][currentUserId] == true;
     });
   }
 
@@ -69,9 +71,11 @@ class _PostItemState extends State<PostItem> {
 
     try {
       if (isLiked) {
-        await PostActions.handleLike(widget.post['id'], currentUserId, setState, [widget.post]);
+        await PostActions.handleLike(
+            widget.post['id'], currentUserId, setState, [widget.post]);
       } else {
-        await PostActions.handleUnlike(widget.post['id'], currentUserId, setState, [widget.post]);
+        await PostActions.handleUnlike(
+            widget.post['id'], currentUserId, setState, [widget.post]);
       }
     } catch (e) {
       setState(() {
@@ -107,7 +111,8 @@ class _PostItemState extends State<PostItem> {
     final newContent = _editController.text;
     if (newContent.isNotEmpty) {
       try {
-        await widget.onUpdate(widget.post['id'], newContent, widget.post['fileUrl']?['url']);
+        await widget.onUpdate(
+            widget.post['id'], newContent, widget.post['fileUrl']?['url']);
         setState(() {
           widget.post['content'] = newContent;
           isEditing = false;
@@ -119,15 +124,11 @@ class _PostItemState extends State<PostItem> {
       }
     }
   }
-  Widget _buildImageItem(String imageUrl, {bool isLarge = false, int imageCount = 1}) {
-    final double screenWidth = MediaQuery.of(context).size.width;
 
-    final double imageWidth = isLarge
-        ? screenWidth * 0.2
-        : screenWidth * 0.1;
-
+  Widget _buildImageItem(String imageUrl) {
     return Container(
-      width: imageWidth,
+      width: 150,
+      margin: const EdgeInsets.only(right: 8.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         color: Colors.grey.withOpacity(0.1),
@@ -136,15 +137,14 @@ class _PostItemState extends State<PostItem> {
         borderRadius: BorderRadius.circular(8),
         child: Image.network(
           imageUrl,
-          fit: BoxFit.contain,
-          width: imageWidth,
+          fit: BoxFit.cover,
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
             return Center(
               child: CircularProgressIndicator(
                 value: loadingProgress.expectedTotalBytes != null
                     ? loadingProgress.cumulativeBytesLoaded /
-                    loadingProgress.expectedTotalBytes!
+                        loadingProgress.expectedTotalBytes!
                     : null,
               ),
             );
@@ -162,56 +162,21 @@ class _PostItemState extends State<PostItem> {
     );
   }
 
-
   Widget _buildImageGrid(List<dynamic> fileUrls) {
     final List<String> imageUrls = fileUrls.map((fileUrl) {
       return _parseImageUrl(fileUrl as String);
     }).toList();
 
-    final int imageCount = imageUrls.length;
-
-    if (imageCount == 1) {
-      return _buildImageItem(imageUrls[0], isLarge: true, imageCount: imageCount);
-    } else if (imageCount == 2) {
-      return Row(
-        children: [
-          Expanded(child: _buildImageItem(imageUrls[0], imageCount: imageCount)),
-          const SizedBox(width: 4),
-          Expanded(child: _buildImageItem(imageUrls[1], imageCount: imageCount)),
-        ],
-      );
-    } else if (imageCount == 3) {
-      return Column(
-        children: [
-          _buildImageItem(imageUrls[0], isLarge: true, imageCount: imageCount),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(child: _buildImageItem(imageUrls[1], imageCount: imageCount)),
-              const SizedBox(width: 4),
-              Expanded(child: _buildImageItem(imageUrls[2], imageCount: imageCount)),
-            ],
-          ),
-        ],
-      );
-    } else if (imageCount >= 4) {
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
-          childAspectRatio: 1,
-        ),
-        itemCount: min(imageCount, 4),
+    return SizedBox(
+      height: 150,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: imageUrls.length,
         itemBuilder: (context, index) {
-          return _buildImageItem(imageUrls[index], imageCount: imageCount);
+          return _buildImageItem(imageUrls[index]);
         },
-      );
-    }
-
-    return const SizedBox.shrink();
+      ),
+    );
   }
 
   String _parseImageUrl(String jsonString) {
@@ -220,7 +185,7 @@ class _PostItemState extends State<PostItem> {
       return jsonData['url'] as String;
     } catch (e) {
       print('Error parsing image URL: $e');
-      return ''; // Trả về chuỗi rỗng nếu có lỗi
+      return '';
     }
   }
 
@@ -291,13 +256,13 @@ class _PostItemState extends State<PostItem> {
                             radius: 15,
                             child: avatarUrl != null && avatarUrl is String
                                 ? Image.network(
-                              avatarUrl,
-                              fit: BoxFit.cover,
-                            )
+                                    avatarUrl,
+                                    fit: BoxFit.cover,
+                                  )
                                 : Image.asset(
-                              'assets/images/profile.png',
-                              fit: BoxFit.cover,
-                            ),
+                                    'assets/images/profile.png',
+                                    fit: BoxFit.cover,
+                                  ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -313,22 +278,16 @@ class _PostItemState extends State<PostItem> {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                const Text(
-                                  "What's new",
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.grey,
-                                  ),
-                                ),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8.0),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      // Hiển thị nội dung bài viết
                                       if (widget.post['content'] != null &&
                                           widget.post['content'] is String &&
-                                          (widget.post['content'] as String).isNotEmpty)
+                                          (widget.post['content'] as String)
+                                              .isNotEmpty)
                                         Text(
                                           widget.post['content'] as String,
                                           style: const TextStyle(
@@ -337,31 +296,32 @@ class _PostItemState extends State<PostItem> {
                                           ),
                                         ),
                                       const SizedBox(height: 4),
-
-                                      // Hiển thị hashtags
-                                      if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
+                                      if (widget.post['hashtags'] != null &&
+                                          widget.post['hashtags'] is List)
                                         Wrap(
                                           spacing: 4.0,
-                                          children: (widget.post['hashtags'] as List<dynamic>)
+                                          children: (widget.post['hashtags']
+                                                  as List<dynamic>)
                                               .map<Widget>(
                                                 (hashtag) => Chip(
-                                              label: Text(
-                                                '#$hashtag',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.blue,
+                                                  label: Text(
+                                                    '#$hashtag',
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.blue,
+                                                    ),
+                                                  ),
+                                                  backgroundColor: Colors.blue
+                                                      .withOpacity(0.1),
                                                 ),
-                                              ),
-                                              backgroundColor: Colors.blue.withOpacity(0.1),
-                                            ),
-                                          )
+                                              )
                                               .toList(),
                                         ),
-
-                                      
                                       const SizedBox(height: 8),
-                                      if (widget.post['fileUrls'] != null && widget.post['fileUrls'] is List)
-                                        _buildImageGrid(widget.post['fileUrls'] as List<dynamic>),
+                                      if (widget.post['fileUrls'] != null &&
+                                          widget.post['fileUrls'] is List)
+                                        _buildImageGrid(widget.post['fileUrls']
+                                            as List<dynamic>),
                                     ],
                                   ),
                                 ),
@@ -379,47 +339,67 @@ class _PostItemState extends State<PostItem> {
                   height: 1,
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0, vertical: 4.0),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: Icon(
-                          isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                      // Like Button với text
+                      TextButton.icon(
+                        icon: FaIcon(
+                          isLiked
+                              ? FontAwesomeIcons.solidHeart
+                              : FontAwesomeIcons.heart,
                           size: 16,
-                          color: isLiked ? Colors.blue : Colors.grey,
+                          color: isLiked ? Colors.red : Colors.grey,
+                        ),
+                        label: Text(
+                          '$likesCount Likes',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
                         ),
                         onPressed: _toggleLike,
                       ),
-                      Text(
-                        '$likesCount Likes',
-                        style: const TextStyle(
-                          fontSize: 12,
+                      const SizedBox(width: 16),
+
+                      // Comment Button với text
+                      TextButton.icon(
+                        icon: const FaIcon(
+                          FontAwesomeIcons.commentDots,
+                          size: 16,
                           color: Colors.grey,
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      IconButton(
-                        icon: const Icon(Icons.comment, size: 16),
+                        label: Text(
+                          '${widget.post['comments']?.length ?? 0} Comments',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
                         onPressed: () {
                           widget.onComment(widget.post['id']);
                         },
                       ),
-                      Text(
-                        '${widget.post['comments']?.length ?? 0} Comments',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
-                      ),
                       const Spacer(),
+
                       if (currentUserId == widget.post['userId'])
                         IconButton(
-                          icon: const Icon(Icons.edit, size: 16),
+                          icon: const FaIcon(
+                            FontAwesomeIcons.pen,
+                            size: 16,
+                            color: Colors.grey,
+                          ),
                           onPressed: isEditing ? _submitEdit : _startEditing,
                         ),
+
                       if (currentUserId == widget.post['userId'])
                         IconButton(
-                          icon: const Icon(Icons.delete, size: 16),
+                          icon: const FaIcon(
+                            FontAwesomeIcons.trash,
+                            size: 16,
+                            color: Colors.grey,
+                          ),
                           onPressed: _confirmDelete,
                         ),
                     ],
@@ -428,7 +408,6 @@ class _PostItemState extends State<PostItem> {
               ],
             ),
           );
-
         }
       },
     );

@@ -46,7 +46,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
     double width = MediaQuery.of(context).size.width;
     
     return DefaultTabController(
-      length: 3, // Thay đổi từ 2 thành 3
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,

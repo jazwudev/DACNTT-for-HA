@@ -131,7 +131,7 @@ class _NewsForumState extends State<NewsForum> {
 
                   // Kiểm tra nếu cần refresh giao diện
                   if (shouldRefresh == true) {
-                    _refreshPosts(); // Gọi hàm để làm mới UI hoặc dữ liệu trên màn hình A
+                    _refreshPosts(); 
                   }
                 },
                 child: const Text(

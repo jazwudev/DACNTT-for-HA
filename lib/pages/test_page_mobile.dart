@@ -27,8 +27,7 @@ class _TestPageMobileState extends State<TestPageMobile> {
     });
 
     try {
-      final data =
-          await TestService.getTests();
+      final data = await TestService.getTests();
       if (mounted) {
         setState(() {
           tests = data;
@@ -66,33 +65,51 @@ class _TestPageMobileState extends State<TestPageMobile> {
                   ? const Center(
                       child: Text(
                         "Không có bài kiểm tra nào",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                        style: TextStyle(fontSize: 18, color: Colors.grey),
                       ),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(16.0),
-                      itemCount: tests!.length,
-                      itemBuilder: (context, index) {
-                        final entry = tests!.entries.elementAt(index);
-                        final test = entry.value;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: TestButton(
-                            title: test["title"],
-                            description: test["description"],
-                            onPressed: () {
-                              // Navigator.push(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //     builder: (context) =>
-                              //         TestDetailScreen(testId: entry.key),
-                              //   ),
-                              // );
-                            },
-                            imagePath: 'assets/images/testimages/TI$index.png',
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            "Các bài kiểm tra hiện có",
+                            style: TextStyle(
+                                fontSize: 18,
+                                color: Color(0xff090909),
+                                fontWeight: FontWeight.bold),
                           ),
-                        );
-                      },
+                        ),
+                        Expanded(
+                          child: ListView.builder(
+                            padding: const EdgeInsets.all(16.0),
+                            itemCount: tests!.length,
+                            itemBuilder: (context, index) {
+                              final entry = tests!.entries.elementAt(index);
+                              final test = entry.value;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: TestButton(
+                                  title: test["title"],
+                                  description: test["description"],
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            TestDetailScreen(testId: entry.key),
+                                      ),
+                                    );
+                                  },
+                                  imagePath:
+                                      'assets/images/testimages/TI$index.png',
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
     );
   }

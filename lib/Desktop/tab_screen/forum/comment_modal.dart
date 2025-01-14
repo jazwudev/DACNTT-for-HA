@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 
 class CommentModal extends StatefulWidget {
   final String postId;
@@ -51,85 +52,130 @@ class _CommentModalState extends State<CommentModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: _comments.length,
-              itemBuilder: (context, index) {
-                final comment = _comments[index];
-                return FutureBuilder<Map<String, dynamic>>(
-                  future: UserService().getUserProfile(comment['userId']),
-                  builder: (context, userSnapshot) {
-                    if (userSnapshot.connectionState == ConnectionState.waiting) {
-                      return const ListTile(
-                        leading: CircularProgressIndicator(),
-                        title: Text('Loading...'),
-                      );
-                    } else if (userSnapshot.hasError) {
-                      return ListTile(
-                        leading: const Icon(Icons.error, color: Colors.red),
-                        title: Text('Error: ${userSnapshot.error}'),
-                      );
-                    } else if (!userSnapshot.hasData) {
-                      return const ListTile(
-                        leading: Icon(Icons.warning, color: Colors.orange),
-                        title: Text('User not found'),
-                      );
-                    } else {
-                      final userProfile = userSnapshot.data!;
-                      final username = userProfile['displayName'] ?? 'username';
-                      final avatarUrl = userProfile['photoUrl'];
-
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.blue.withOpacity(0.1),
-                          child: avatarUrl != null && avatarUrl is String
-                              ? Image.network(
-                                  avatarUrl,
-                                  fit: BoxFit.cover,
-                                )
-                              : Image.asset(
-                                  'assets/images/profile.png',
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
-                        title: Text(username),
-                        subtitle: Text(comment['content']),
-                      );
-                    }
-                  },
-                );
-              },
-            ),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.of(context).pop(); // Đóng CommentModal
+          },
+        ),
+        title: const Text(
+          'Comments',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
-          const Divider(),
-          Row(
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Container(
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
             children: [
               Expanded(
-                child: TextField(
-                  controller: _commentController,
-                  decoration: const InputDecoration(
-                    hintText: 'Write a comment...',
-                    border: OutlineInputBorder(),
-                  ),
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  itemCount: _comments.length,
+                  itemBuilder: (context, index) {
+                    final comment = _comments[index];
+                    return FutureBuilder<Map<String, dynamic>>(
+                      future: UserService().getUserProfile(comment['userId']),
+                      builder: (context, userSnapshot) {
+                        if (userSnapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const ListTile(
+                            leading: CircularProgressIndicator(),
+                            title: Text('Loading...'),
+                          );
+                        } else if (userSnapshot.hasError) {
+                          return ListTile(
+                            leading: const Icon(Icons.error, color: Colors.red),
+                            title: Text('Error: ${userSnapshot.error}'),
+                          );
+                        } else if (!userSnapshot.hasData) {
+                          return const ListTile(
+                            leading: Icon(Icons.warning, color: Colors.orange),
+                            title: Text('User not found'),
+                          );
+                        } else {
+                          final userProfile = userSnapshot.data!;
+                          final username =
+                              userProfile['username'] ?? 'username';
+                          final avatarUrl = userProfile['photoUrl'];
+
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.blue.withOpacity(0.1),
+                              child: avatarUrl != null && avatarUrl is String
+                                  ? Image.network(
+                                      avatarUrl,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.asset(
+                                      'assets/images/profile.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                            ),
+                            title: Text(username),
+                            subtitle: Text(comment['content']),
+                          );
+                        }
+                      },
+                    );
+                  },
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.send),
-                onPressed: () {
-                  final content = _commentController.text.trim();
-                  if (content.isNotEmpty) {
-                    _addComment(content);
-                    _commentController.clear();
-                  }
-                },
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.only(
+                    top: 8.0), // Padding cho phần nhập comment
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CustomTextField(
+                        controller: _commentController,
+                        label: 'Write a comment...',
+                        width: double.infinity * 0.7,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () {
+                        final content = _commentController.text.trim();
+                        if (content.isNotEmpty) {
+                          _addComment(content);
+                          _commentController.clear();
+                        }
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.grey[300],
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Text(
+                        'Đăng',
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
