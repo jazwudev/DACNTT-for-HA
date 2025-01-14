@@ -54,7 +54,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
 
       setState(() {
         this.totalScore = totalScore.toInt();
-        this.evaluationDetails = {
+        evaluationDetails = {
           "rating": rating,
           "relevanceScore": relevanceScore,
           "vocabularyScore": vocabularyScore,

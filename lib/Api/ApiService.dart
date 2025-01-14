@@ -12,8 +12,7 @@ class ApiService {
       baseUrl = 'http://localhost:8080/api';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:8080/api';
-      baseUrl = 'http://192.168.1.6:8080/api';
-      baseUrl = 'http://192.168.1.4:3004/api/users';
+      baseUrl = 'http://192.168.1.9:3004/api/users';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';

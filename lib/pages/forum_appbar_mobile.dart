@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ForumAppbarMobile extends StatefulWidget implements PreferredSizeWidget {
   final Future<Map<String, dynamic>> userInfo;
@@ -24,7 +25,7 @@ class ForumAppbarMobile extends StatefulWidget implements PreferredSizeWidget {
 
 class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
   final ChatService chatService = ChatService();
-  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  
   bool _isSearchVisible = false;
   final TextEditingController _searchController = TextEditingController();
 
@@ -44,7 +45,8 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
   }
 
   Future<List<Map<String, dynamic>>> _fetchConversations() async {
-    String? userId = await storage.read(key: 'userId');
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
     if (userId == null) {
       throw Exception('User ID not found');
     }

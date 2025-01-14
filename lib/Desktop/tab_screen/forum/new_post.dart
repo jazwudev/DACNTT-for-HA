@@ -43,12 +43,10 @@ class _NewPostButtonState extends State<NewPostButton> {
         }
       } else {
         final List<XFile> images = await picker.pickMultiImage();
-        if (images != null) {
-          setState(() {
-            _images.addAll(images.map((image) => File(image.path)).toList());
-          });
-        }
-      }
+        setState(() {
+          _images.addAll(images.map((image) => File(image.path)).toList());
+        });
+            }
     } catch (e) {
       if (kDebugMode) {
         print('Error picking images: $e');

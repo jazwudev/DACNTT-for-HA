@@ -1,18 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/ReadingExerciseScreen.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
+import 'package:my_project/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
+import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
+import 'package:my_project/pages/Exercises/Writing/WritingExerciseScreen.dart';
 import 'package:my_project/pages/test_page_mobile.dart';
 import 'package:my_project/reusable_card.dart';
 
-class StudyPageMobile extends StatelessWidget {
+class StudyPageMobile extends StatefulWidget {
   const StudyPageMobile({super.key});
 
+  @override
+  State<StudyPageMobile> createState() => _StudyPageMobileState();
+}
+
+class _StudyPageMobileState extends State<StudyPageMobile> {
+  late Future<List<Map<String, dynamic>>> _exercisesFuture;
+  Map<String, dynamic>? readingExercises;
+  String errorMessage = '';
+  @override
+  void initState() {
+    _exercisesFuture = ExerciseService().getGrammarExercises();
+    super.initState();
+    fetchReadingExercises();
+  }
+
+  Future<void> fetchReadingExercises() async {
+    try {
+      final data = await ExerciseService.getReadingExercises();
+      setState(() {
+        readingExercises = data;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = e.toString();
+      });
+    }
+  }
   @override
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
-
+    
     return DefaultTabController(
       length: 3, // Thay đổi từ 2 thành 3
       child: Scaffold(
@@ -84,7 +116,11 @@ class StudyPageMobile extends StatelessWidget {
                         iconData: Iconsax.book,
                         iconColor: Colors.blue,
                         iconBgColor: Colors.blue,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(context, 
+                            MaterialPageRoute(builder: (context) => ListGrammarExerciseScreen(exercisesFuture: _exercisesFuture))
+                          );
+                        },
                       ),
                       ReusableCard(
                         title: 'Listening',
@@ -108,7 +144,11 @@ class StudyPageMobile extends StatelessWidget {
                         iconData: Iconsax.microphone,
                         iconColor: Colors.orange,
                         iconBgColor: Colors.orange,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(context, 
+                            MaterialPageRoute(builder: (context) => const SpeakingExercisesPage())
+                          );
+                        },
                       ),
                       ReusableCard(
                         title: 'Reading',
@@ -116,7 +156,11 @@ class StudyPageMobile extends StatelessWidget {
                         iconData: Iconsax.book_1,
                         iconColor: Colors.purple,
                         iconBgColor: Colors.purple,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(context, 
+                            MaterialPageRoute(builder: (context) => ReadingExerciseScreen(reading: readingExercises))
+                          );
+                        },
                       ),
                       ReusableCard(
                         title: 'Writing',
@@ -124,7 +168,11 @@ class StudyPageMobile extends StatelessWidget {
                         iconData: Iconsax.edit,
                         iconColor: Colors.red,
                         iconBgColor: Colors.red,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(context, 
+                            MaterialPageRoute(builder: (context) => const WritingExerciseScreen())
+                          );
+                        },
                       ),
                     ],
                   ),

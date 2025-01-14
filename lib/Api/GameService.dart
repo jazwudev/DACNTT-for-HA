@@ -11,7 +11,7 @@ class GameService {
       baseUrl = 'http://localhost:3005/api/games';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3005/api/games';
-      baseUrl = 'http://192.168.1.13:3005/api/games';
+      baseUrl = 'http://192.168.1.4:3005/api/games';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://192.168.1.13:3005/api/games';
       baseUrl = 'http://192.168.1.4:3005/api/games';

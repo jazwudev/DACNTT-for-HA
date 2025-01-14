@@ -5,7 +5,6 @@ import 'package:my_project/Api/ForumService.dart'; // Import service để gọi
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
-import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserPostsScreen extends StatefulWidget {
