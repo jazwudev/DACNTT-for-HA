@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'ListeningExerciseDetailScreen.dart'; // Màn hình chi tiết bài tập nghe
-import 'package:my_project/Api/ExerciseService.dart'; // Import ExerciseService
+import 'ListeningExerciseDetailScreen.dart';
+import 'package:my_project/Api/ExerciseService.dart';
 
 class ListeningExerciseListScreen extends StatefulWidget {
   const ListeningExerciseListScreen({super.key});
@@ -20,20 +20,20 @@ class _ListeningExerciseListScreenState extends State<ListeningExerciseListScree
     _fetchListeningExercises();
   }
 
-Future<void> _fetchListeningExercises() async {
-  try {
-    final response = await ExerciseService().getListeningExercises();
-    setState(() {
-      listeningExercises = List<Map<String, dynamic>>.from(response);
-      _isLoading = false;
-    });
+  Future<void> _fetchListeningExercises() async {
+    try {
+      final response = await ExerciseService().getListeningExercises();
+      setState(() {
+        listeningExercises = List<Map<String, dynamic>>.from(response);
+        _isLoading = false;
+      });
     } catch (e) {
-    setState(() {
-      _errorMessage = 'Failed to load listening exercises: $e';
-      _isLoading = false;
-    });
+      setState(() {
+        _errorMessage = 'Failed to load listening exercises: $e';
+        _isLoading = false;
+      });
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {

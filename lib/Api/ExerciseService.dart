@@ -23,16 +23,11 @@ class ExerciseService {
     }
   }
 
-  Future<List<String>> getWritingTopics() async {
+  Future<Map<String, dynamic>> getWritingTopics() async {
     final response = await http.get(Uri.parse('$baseUrl/writing-exercises'));
 
     if (response.statusCode == 200) {
-      Map<String, dynamic> data = jsonDecode(response.body);
-      List<String> topics = [];
-      data.forEach((key, value) {
-        topics.add(value.toString());
-      });
-      return topics;
+      return jsonDecode(response.body);
     } else {
       throw Exception('Failed to load writing topics');
     }
@@ -55,9 +50,9 @@ class ExerciseService {
     }
   }
 
-  Future<Map<String, dynamic>> analyzeSentiment({
-    required String text, 
-    required String topic
+ Future<Map<String, dynamic>> analyzeSentiment({
+    required String text,
+    required String topic,
   }) async {
     try {
       final response = await http.post(
@@ -67,20 +62,55 @@ class ExerciseService {
         },
         body: jsonEncode({
           'text': text,
-          'topic': topic
+          'topic': topic,
         }),
       );
 
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+        if (responseData["evaluation"] == null || responseData["details"] == null) {
+          throw Exception("Dữ liệu phân tích không hợp lệ");
+        }
+
+        return responseData;
       } else {
-        throw Exception('Phân tích bài viết thất bại');
+        throw Exception('Phân tích bài viết thất bại: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Lỗi kết nối: $e');
     }
   }
 
+  Future<Map<String, dynamic>> evaluateGrammar(String text) async {
+    const String apiUrl = "https://api.languagetool.org/v2/check";
+    try {
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: {
+          'text': text,
+          'language': 'en-US',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+        if (responseData["matches"] == null) {
+          throw Exception("Dữ liệu đánh giá ngữ pháp không hợp lệ");
+        }
+
+        return responseData;
+      } else {
+        throw Exception("Failed to evaluate grammar: ${response.statusCode}");
+      }
+    } catch (e) {
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
 
   static Future<Map<String, dynamic>> getReadingExercises() async {
     try {
@@ -120,7 +150,7 @@ class ExerciseService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return data['exercises'];
+      return data['exercise'];
     } else {
       throw Exception('Failed to load exercises');
     }
@@ -138,27 +168,25 @@ class ExerciseService {
 
       var request = http.MultipartRequest('POST', uri);
 
-      // Thêm file âm thanh vào request
       request.files.add(
         await http.MultipartFile.fromPath(
           'audioFile',
           audioFile.path,
-          contentType: MediaType('audio', 'mpeg'), // Hoặc loại file phù hợp
+          contentType: MediaType('audio', 'mpeg'),
         ),
       );
 
-      // Thêm các trường khác
       request.fields['title'] = title;
       request.fields['level'] = level;
       request.fields['transcript'] = transcript;
       request.fields['questions'] = jsonEncode(questions);
 
-      // Gửi request và nhận response
       final http.StreamedResponse response = await request.send();
 
-      // Kiểm tra response
       final responseData = await http.Response.fromStream(response);
-      print('Response body: ${responseData.body}'); // Log response body
+      if (kDebugMode) {
+        print('Response body: ${responseData.body}');
+      }
 
       if (response.statusCode == 200) {
         return jsonDecode(responseData.body);
@@ -166,35 +194,30 @@ class ExerciseService {
         throw Exception('Failed to upload listening exercise');
       }
     } catch (error) {
-      print('Error in uploadListeningExercise: $error');
+      if (kDebugMode) {
+        print('Error in uploadListeningExercise: $error');
+      }
       rethrow;
     }
   }
 
-  // Hàm lấy tất cả các bài tập speaking từ API
   Future<List<Map<String, dynamic>>> getSpeakingExercises() async {
     try {
-      // Gửi yêu cầu GET đến API
       final response =
           await http.get(Uri.parse('$baseUrl/speaking-exercises'));
 
-      // Kiểm tra mã trạng thái HTTP
       if (response.statusCode == 200) {
-        // Nếu thành công, trả về dữ liệu dưới dạng danh sách bài tập
         List<Map<String, dynamic>> exercises =
             List<Map<String, dynamic>>.from(json.decode(response.body));
         return exercises;
       } else {
-        // Nếu có lỗi, ném ra ngoại lệ
         throw Exception('Failed to load speaking exercises');
       }
     } catch (error) {
-      // Xử lý lỗi
       throw Exception('Error: $error');
     }
   }
 
-  // Nếu bạn muốn lọc theo title, có thể thêm tham số query
   Future<List<Map<String, dynamic>>> getSpeakingExercisesByTitle(
       String title) async {
     try {
@@ -213,12 +236,10 @@ class ExerciseService {
     }
   }
 
-  // Add a new speaking exercise
   Future<String> addSpeakingExercise(
       String title, String subtitle, List<String> sampleSentences) async {
     final Uri url = Uri.parse('$baseUrl/speaking-exercises');
 
-    // Tạo dữ liệu body cho request
     final Map<String, dynamic> body = {
       'title': title,
       'subtitle': subtitle,
@@ -226,28 +247,22 @@ class ExerciseService {
     };
 
     try {
-      // Gửi yêu cầu POST đến API
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
         body: json.encode(body),
       );
 
-      // Kiểm tra mã trạng thái HTTP của phản hồi
       if (response.statusCode == 201) {
-        // Trả về thông báo thành công
         return 'Speaking exercise added successfully';
       } else {
-        // Trả về thông báo lỗi nếu API trả về lỗi
         throw Exception('Failed to add speaking exercise: ${response.body}');
       }
     } catch (e) {
-      // Xử lý lỗi
       throw Exception('Error adding speaking exercise: $e');
     }
   }
 
-  // Fetch simulated conversations
   Future<List<Map<String, dynamic>>> getSimulatedConversations() async {
     final uri = Uri.parse('$baseUrl/simulated-conversations');
 
@@ -265,7 +280,6 @@ class ExerciseService {
     }
   }
 
-  // Add a new simulated conversation
   Future<void> addSimulatedConversation(
       Map<String, dynamic> conversation) async {
     final uri = Uri.parse('$baseUrl/simulated-conversations');

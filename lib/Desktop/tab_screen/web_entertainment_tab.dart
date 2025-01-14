@@ -72,15 +72,11 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   Future<void> _fetchAudioTopics() async {
     try {
       final Map<String, dynamic> data = await VideoService.getAudioTopics();
-      if (data != null) {
-        setState(() {
-          audioTopics = data;
-          isAudioLoading = false;
-        });
-      } else {
-        throw Exception('No data received from API');
-      }
-    } catch (e) {
+      setState(() {
+        audioTopics = data;
+        isAudioLoading = false;
+      });
+        } catch (e) {
       setState(() {
         audioErrorMessage = 'Failed to load audio topics: $e';
         isAudioLoading = false;

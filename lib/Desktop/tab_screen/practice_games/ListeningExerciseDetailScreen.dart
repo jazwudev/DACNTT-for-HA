@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_print
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
@@ -51,20 +49,13 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           children: [
             _buildSection(
               title: widget.exercise["id"] ?? "No Title",
-              subtitle: "Level: ${widget.exercise["level"] ?? "N/A"}",
             ),
 
-            if (widget.exercise["audiolr1"] != null)
-              _buildAudioSection(widget.exercise["audiolr1"]),
-
-            if (widget.exercise["transcript"] != null)
-              _buildSection(
-                title: "Transcript",
-                content: widget.exercise["transcript"],
-              ),
+            if (widget.exercise["audio_url"] != null)
+              _buildAudioSection(widget.exercise["audio_url"]!),
 
             if (widget.exercise["exercises"] != null)
-              _buildExercisesSection(widget.exercise["exercises"]),
+              _buildExercisesSection(widget.exercise["exercises"]!),
 
             const SizedBox(height: 24),
             Center(
@@ -135,107 +126,74 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        if (exercises["Check your understanding: true or false"] != null)
-          _buildTrueFalseExercise(
-            "True/False Questions",
-            exercises["Check your understanding: true or false"],
-          ),
-        if (exercises["Check your vocabulary: gap fill"] != null)
-          _buildGapFillParagraph(exercises["Check your vocabulary: gap fill"]),
-        if (exercises["Check your vocabulary: gap fill"] != null)
+        if (exercises["gap_fill"] != null)
           _buildGapFillExercise(
             "Gap Fill Exercise",
-            exercises["Check your vocabulary: gap fill"],
+            exercises["gap_fill"]!,
+          ),
+        if (exercises["multiple_choice"] != null)
+          _buildMultipleChoiceExercise(
+            "Multiple Choice Exercise",
+            exercises["multiple_choice"]!,
+          ),
+        if (exercises["preparation"] != null)
+          _buildPreparationExercise(
+            "Preparation Exercise",
+            exercises["preparation"]!,
           ),
       ],
     );
   }
 
-  Widget _buildGapFillParagraph(String content) {
+  Widget _buildGapFillExercise(String title, Map<String, dynamic> exercise) {
+    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Paragraph",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Text(
-          content,
+          exercise["instructions"] ?? "No instructions",
           style: const TextStyle(fontSize: 16),
         ),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Widget _buildGapFillExercise(String title, String content) {
-    final questions = _parseGapFillQuestions(content);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
         const SizedBox(height: 8),
-        ...questions.map((question) {
-          final parts = question["question"].split('_______________');
-          return Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(parts[0]),
-                  TextField(
-                    decoration: const InputDecoration(
-                      hintText: "Enter your answer here",
+        if (questions != null)
+          ...questions.map((question) {
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(question),
+                    TextField(
+                      decoration: const InputDecoration(
+                        hintText: "Enter your answer here",
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question] = value;
+                        });
+                      },
                     ),
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question["question"]] = value;
-                      });
-                    },
-                  ),
-                  if (parts.length > 1) Text(parts[1]),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        }),
+            );
+          }).toList(),
         const SizedBox(height: 16),
       ],
     );
   }
 
-  List<Map<String, dynamic>> _parseGapFillQuestions(String content) {
-    final parts = content.split('_______________');
-
-    final List<Map<String, dynamic>> parsedQuestions = [];
-    for (int i = 0; i < parts.length - 1; i++) {
-      final questionPart = parts[i].trim();
-
-      final regex = RegExp(r'\d+\.\s*(.+)');
-      final match = regex.firstMatch(questionPart);
-
-      if (match != null && match.groupCount >= 1) {
-        final questionText = match.group(1)?.trim();
-        if (questionText != null && questionText.isNotEmpty) {
-          parsedQuestions.add({
-            "question": questionText,
-          });
-        }
-      }
-    }
-
-    return parsedQuestions;
-  }
-
-  Widget _buildTrueFalseExercise(String title, String content) {
-    final questions = _parseTrueFalseQuestions(content);
+  Widget _buildMultipleChoiceExercise(String title, Map<String, dynamic> exercise) {
+    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
+    final List<String>? options = List<String>.from(exercise["options"] ?? []);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,116 +203,158 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        ...questions.map((question) {
-          return Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(question["question"]),
-                  Row(
-                    children: [
-                      Radio(
-                        value: true,
-                        groupValue: userAnswers[question["question"]],
+        Text(
+          exercise["instructions"] ?? "No instructions",
+          style: const TextStyle(fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        if (questions != null && options != null)
+          ...questions.asMap().entries.map((entry) {
+            final index = entry.key;
+            final question = entry.value;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("${index + 1}. $question"),
+                    ...options.map((option) {
+                      return RadioListTile<String>(
+                        title: Text(option),
+                        value: option,
+                        groupValue: userAnswers[question],
                         onChanged: (value) {
                           setState(() {
-                            userAnswers[question["question"]] = value;
+                            userAnswers[question] = value;
                           });
                         },
-                      ),
-                      const Text("True"),
-                      const SizedBox(width: 16),
-                      Radio(
-                        value: false,
-                        groupValue: userAnswers[question["question"]],
-                        onChanged: (value) {
-                          setState(() {
-                            userAnswers[question["question"]] = value;
-                          });
-                        },
-                      ),
-                      const Text("False"),
-                    ],
-                  ),
-                ],
+                      );
+                    }).toList(),
+                  ],
+                ),
               ),
-            ),
-          );
-        }),
+            );
+          }).toList(),
         const SizedBox(height: 16),
       ],
     );
   }
 
-  List<Map<String, dynamic>> _parseTrueFalseQuestions(String content) {
-    final regex = RegExp(r'\d+\.\s*([^\.]+)\.\s*True\s*False');
-    final matches = regex.allMatches(content);
+  Widget _buildPreparationExercise(String title, Map<String, dynamic> exercise) {
+    final List<String>? questions = List<String>.from(exercise["questions"] ?? []);
+    final Map<String, String>? definitions = Map<String, String>.from(exercise["definitions"] ?? {});
 
-    final List<Map<String, dynamic>> parsedQuestions = [];
-    for (var match in matches) {
-      if (match.groupCount >= 1) {
-        final question = match.group(1)?.trim();
-        if (question != null && question.isNotEmpty) {
-          parsedQuestions.add({
-            "question": question,
-            "options": ["True", "False"],
-          });
-        }
-      }
-    }
-
-    return parsedQuestions;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          exercise["instructions"] ?? "No instructions",
+          style: const TextStyle(fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        if (questions != null && definitions != null)
+          ...questions.asMap().entries.map((entry) {
+            final index = entry.key;
+            final question = entry.value;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("${index + 1}. $question"),
+                    DropdownButton<String>(
+                      value: userAnswers[question],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question] = value;
+                        });
+                      },
+                      items: definitions.entries.map((entry) {
+                        return DropdownMenuItem<String>(
+                          value: entry.key,
+                          child: Text("${entry.key}: ${entry.value}"),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        const SizedBox(height: 16),
+      ],
+    );
   }
 
   void _checkAnswers() {
-    final correctAnswers = widget.exercise["answers"];
+    final Map<String, dynamic>? correctAnswers = widget.exercise["answers"];
     if (correctAnswers != null) {
       int totalCorrect = 0;
       int totalQuestions = 0;
 
-      // True/False Questions Scoring
-      if (correctAnswers["Check your understanding: true or false"] != null) {
-        final trueFalseAnswers = _parseTrueFalseAnswers(
-          correctAnswers["Check your understanding: true or false"]
-        );
-        final trueFalseQuestions = _parseTrueFalseQuestions(
-          widget.exercise["exercises"]["Check your understanding: true or false"]
-        );
+      // Gap Fill Questions Scoring
+      if (correctAnswers["gap_fill"] != null) {
+        final List<String>? gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
+        final List<String>? gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
 
-        for (var question in trueFalseQuestions) {
-          final questionText = question["question"];
-          final userAnswer = userAnswers[questionText];
-          final correctAnswer = trueFalseAnswers[questionText];
+        if (gapFillAnswers != null && gapFillQuestions != null) {
+          for (var i = 0; i < gapFillQuestions.length; i++) {
+            final question = gapFillQuestions[i];
+            final userAnswer = userAnswers[question];
+            final correctAnswer = gapFillAnswers[i];
 
-          if (userAnswer != null && userAnswer == correctAnswer) {
-            totalCorrect++;
+            if (userAnswer != null && userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
+              totalCorrect++;
+            }
+            totalQuestions++;
           }
-          totalQuestions++;
         }
       }
 
-      // Gap Fill Questions Scoring
-      if (correctAnswers["Check your vocabulary: gap fill"] != null) {
-        final gapFillAnswers = _parseGapFillAnswers(
-          correctAnswers["Check your vocabulary: gap fill"]
-        );
-        final gapFillQuestions = _parseGapFillQuestions(
-          widget.exercise["exercises"]["Check your vocabulary: gap fill"]
-        );
+      // Multiple Choice Questions Scoring
+      if (correctAnswers["multiple_choice"] != null) {
+        final List<String>? multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
+        final List<String>? multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
 
-        for (var question in gapFillQuestions) {
-          final questionText = question["question"];
-          final userAnswer = userAnswers[questionText];
-          final correctAnswer = gapFillAnswers[questionText];
+        if (multipleChoiceAnswers != null && multipleChoiceQuestions != null) {
+          for (var i = 0; i < multipleChoiceQuestions.length; i++) {
+            final question = multipleChoiceQuestions[i];
+            final userAnswer = userAnswers[question];
+            final correctAnswer = multipleChoiceAnswers[i];
 
-          if (userAnswer != null && 
-              userAnswer.toLowerCase().trim() == correctAnswer?.toLowerCase().trim()) {
-            totalCorrect++;
+            if (userAnswer != null && userAnswer == correctAnswer) {
+              totalCorrect++;
+            }
+            totalQuestions++;
           }
-          totalQuestions++;
+        }
+      }
+
+      // Preparation Questions Scoring
+      if (correctAnswers["preparation"] != null) {
+        final List<String>? preparationAnswers = List<String>.from(correctAnswers["preparation"]);
+        final List<String>? preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
+
+        if (preparationAnswers != null && preparationQuestions != null) {
+          for (var i = 0; i < preparationQuestions.length; i++) {
+            final question = preparationQuestions[i];
+            final userAnswer = userAnswers[question];
+            final correctAnswer = preparationAnswers[i];
+
+            if (userAnswer != null && userAnswer == correctAnswer) {
+              totalCorrect++;
+            }
+            totalQuestions++;
+          }
         }
       }
 
@@ -362,56 +362,12 @@ class _ListeningExerciseDetailScreenState extends State<ListeningExerciseDetailS
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "Your score: $totalCorrect / $totalQuestions", 
-            style: const TextStyle(fontSize: 16)
+            "Your score: $totalCorrect / $totalQuestions",
+            style: const TextStyle(fontSize: 16),
           ),
           duration: const Duration(seconds: 3),
         ),
       );
     }
-  }
-
-  Map<String, bool> _parseTrueFalseAnswers(String answersText) {
-    final Map<String, bool> answers = {};
-    final lines = answersText.split('\n');
-    
-    for (var line in lines) {
-      line = line.trim();
-      if (line.startsWith(RegExp(r'\d+\.'))) {
-        final parts = line.split(RegExp(r'\s+'));
-        if (parts.length >= 2) {
-          final questionNumber = parts[0].replaceAll('.', '');
-          final answerText = parts[1].toLowerCase();
-          answers['$questionNumber. ${_extractQuestionText(line)}'] = 
-              answerText == 'true';
-        }
-      }
-    }
-    print("answers: $answers");
-    return answers;
-  }
-
-  Map<String, String> _parseGapFillAnswers(String answersText) {
-    final Map<String, String> answers = {};
-    final lines = answersText.split('\n');
-    
-    for (var line in lines) {
-      line = line.trim();
-      if (line.startsWith(RegExp(r'\d+\.'))) {
-        final parts = line.split(RegExp(r'\s+'));
-        if (parts.length >= 2) {
-          final questionNumber = parts[0].replaceAll('.', '');
-          final answer = parts.sublist(1).join(' ').trim();
-          answers['$questionNumber. ${_extractQuestionText(line)}'] = answer;
-        }
-      }
-    }
-    return answers;
-  }
-
-  String _extractQuestionText(String line) {
-    final regex = RegExp(r'\d+\.\s*(.+)');
-    final match = regex.firstMatch(line);
-    return match?.group(1)?.split(RegExp(r'\s+True\s+False|\s+with a word from the box'))[0].trim() ?? '';
   }
 }

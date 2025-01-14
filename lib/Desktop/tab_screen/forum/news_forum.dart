@@ -132,7 +132,7 @@ class _NewsForumState extends State<NewsForum> {
                     _refreshPosts(); // Gọi hàm để làm mới UI hoặc dữ liệu trên màn hình A
                   }
                 },
-                child: Text(
+                child: const Text(
                   'View Your Posts',
                   style: TextStyle(
                     color: Colors.black,
@@ -142,7 +142,7 @@ class _NewsForumState extends State<NewsForum> {
                 ),
               ),
             ),
-            SizedBox(width: 5,),
+            const SizedBox(width: 5,),
             NewPostButton(
               userInfo: widget.userInfo,
               onPostUploaded: _refreshPosts,

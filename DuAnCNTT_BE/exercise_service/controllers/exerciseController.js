@@ -40,12 +40,9 @@ class ExerciseController {
         return res.status(404).json({ message: 'No exercises found' });
       }
 
-      const exercises = [];
-      snapshot.forEach(childSnapshot => {
-        exercises.push({ id: childSnapshot.key, ...childSnapshot.val() });
-      });
+      const exercise = snapshot.val();
 
-      res.status(200).json({ exercises });
+      res.status(200).json({ exercise });
     } catch (error) {
       console.error('Error retrieving exercises:', error);
       res.status(500).json({ error: 'Failed to retrieve exercises' });
@@ -170,7 +167,7 @@ class ExerciseController {
 
   static async getReadingExercises(req, res) {
     try {
-      const snapshot = await database.ref("reading").once("value");
+      const snapshot = await database.ref("reading_exercises").once("value");
 
       if (!snapshot.exists()) {
         return res.status(404).json({ message: "No exercises found" });
@@ -210,6 +207,12 @@ class ExerciseController {
             });
         }
 
+        const validVocabulary = new Set([
+            'climate', 'pollution', 'sustainability', 'green', 'ecosystem', 'conservation',
+            'innovation', 'digital', 'AI', 'machine', 'learning', 'future', 'progress', 'development',
+            'learning', 'knowledge', 'skills', 'school', 'university', 'study', 'research',
+        ]);
+
         const topicKeywords = {
             'environment': [
                 'climate', 'pollution', 'sustainability', 
@@ -229,10 +232,16 @@ class ExerciseController {
             relevance: 0,
             vocabulary: 0,
             coherence: 0,
-            grammar: 0
+            grammar: 0,
+            sentiment: 0,
+            validVocabulary: 0
         };
 
         const tokens = text.toLowerCase().split(/\s+/);
+
+        const validWords = tokens.filter(token => validVocabulary.has(token));
+        evaluationCriteria.validVocabulary = 
+            Math.min((validWords.length / tokens.length) * 10, 10);
 
         if (topicKeywords[topic]) {
             const topicRelevantWords = tokens.filter(token => 
@@ -246,11 +255,30 @@ class ExerciseController {
         evaluationCriteria.vocabulary = 
             Math.min((uniqueWords.size / tokens.length) * 10, 10);
 
-        const sentenceCount = text.split(/[.!?]+/).length;
-        const complexSentences = text.match(/,/g) || [];
-        evaluationCriteria.grammar = 
-            Math.min((complexSentences.length / sentenceCount) * 5, 5);
+        try {
+            const grammarResponse = await axios.post('https://api.languagetool.org/v2/check', {
+                text: text,
+                language: 'en-US'
+            });
+            const grammarErrors = grammarResponse.data.matches.length;
+            evaluationCriteria.grammar = Math.max(10 - grammarErrors, 0);
+        } catch (error) {
+            console.error("Error calling LanguageTool API:", error);
+            evaluationCriteria.grammar = 5;
+        }
 
+        try {
+            const sentimentResponse = await axios.post('https://api.sentimentanalysis.com/analyze', {
+                text: text
+            });
+            const sentimentScore = sentimentResponse.data.score;
+            evaluationCriteria.sentiment = (sentimentScore + 1) * 5;
+        } catch (error) {
+            console.error("Error calling Sentiment Analysis API:", error);
+            evaluationCriteria.sentiment = 5;
+        }
+
+        const sentenceCount = text.split(/[.!?]+/).length;
         const connectiveWords = [
             'however', 'moreover', 'furthermore', 
             'in addition', 'consequently', 'therefore'
@@ -264,9 +292,9 @@ class ExerciseController {
         const totalScore = Object.values(evaluationCriteria).reduce((a, b) => a + b, 0);
 
         let evaluation;
-        if (totalScore >= 35) evaluation = 'Xuất sắc';
-        else if (totalScore >= 25) evaluation = 'Khá';
-        else if (totalScore >= 15) evaluation = 'Trung bình';
+        if (totalScore >= 45) evaluation = 'Xuất sắc';
+        else if (totalScore >= 35) evaluation = 'Khá';
+        else if (totalScore >= 25) evaluation = 'Trung bình';
         else evaluation = 'Cần cải thiện';
 
         res.json({
@@ -280,7 +308,9 @@ class ExerciseController {
             details: {
                 wordCount: tokens.length,
                 sentenceCount: sentenceCount,
-                uniqueWordCount: uniqueWords.size
+                uniqueWordCount: uniqueWords.size,
+                grammarErrors: evaluationCriteria.grammar < 10 ? 10 - evaluationCriteria.grammar : 0,
+                sentiment: evaluationCriteria.sentiment >= 5 ? 'Positive' : 'Negative'
             }
         });
     } catch (error) {
@@ -288,7 +318,7 @@ class ExerciseController {
             error: error.message 
         });
     }
-  }
+}
 }
 
 module.exports = ExerciseController;

@@ -138,7 +138,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
           : userPosts.isEmpty
           ? const Center(child: Text('No posts found'))
           : Center( // Center the ListView vertically
-        child: Container(
+        child: SizedBox(
           width: 1080, // Width is 80% of the screen width
           child: ListView.builder(
             itemCount: userPosts.length,

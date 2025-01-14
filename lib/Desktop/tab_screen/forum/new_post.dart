@@ -24,7 +24,7 @@ class NewPostButton extends StatefulWidget {
 class _NewPostButtonState extends State<NewPostButton> {
   final TextEditingController _postController = TextEditingController();
   final TextEditingController _hashtagController = TextEditingController();
-  List<dynamic> _images = [];
+  final List<dynamic> _images = [];
 
   Future<void> _pickImages() async {
     final ImagePicker picker = ImagePicker();
@@ -42,7 +42,7 @@ class _NewPostButtonState extends State<NewPostButton> {
           });
         }
       } else {
-        final List<XFile>? images = await picker.pickMultiImage();
+        final List<XFile> images = await picker.pickMultiImage();
         if (images != null) {
           setState(() {
             _images.addAll(images.map((image) => File(image.path)).toList());

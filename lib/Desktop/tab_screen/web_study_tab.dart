@@ -8,6 +8,7 @@ import 'package:my_project/Desktop/tab_screen/Home/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/WritingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListGrammarExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/ListeningExerciseListScreen.dart';
+import 'package:my_project/Desktop/tab_screen/practice_games/SpeakingExercisesDesktopPage.dart';
 import 'package:my_project/Desktop/tab_screen/practice_games/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
@@ -143,17 +144,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                     ),
                     const SizedBox(height: 8),
                     Row(
-                      children: [
-                        buildCustomButton(
-                          icon: FontAwesomeIcons.spellCheck,
-                          iconColor: const Color(0xFF1c49ff),
-                          title: 'Phát âm',
-                          subtitle: 'Cùng luyện phát âm cùng Zap nhé!',
-                          onPressed: () {},
-                        ),
-                      ],
-                    ),
-                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
@@ -224,7 +214,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                               iconColor: Colors.purple,
                               title: 'Speaking',
                               subtitle: 'Cải thiện phát âm và giao tiếp.',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const SpeakingExercisesDesktopPage(),
+                                  ),
+                                );
+                              },
                             ),
                             buildCustomButton(
                               icon: FontAwesomeIcons.keyboard,

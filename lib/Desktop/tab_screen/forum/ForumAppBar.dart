@@ -8,7 +8,6 @@ import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:intl/intl.dart';
 import 'package:badges/badges.dart' as badges;
-import 'package:my_project/Desktop/tab_screen/forum/UserPostsScreen.dart';
 
 class RepublicAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Future<Map<String, dynamic>> userInfo;
