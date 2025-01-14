@@ -71,8 +71,8 @@ class _TestPageMobileState extends State<TestPageMobile> {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
+                        const Padding(
+                          padding: EdgeInsets.all(16.0),
                           child: Text(
                             "Các bài kiểm tra hiện có",
                             style: TextStyle(

@@ -154,14 +154,14 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
           : errorMessage.isNotEmpty
               ? Center(child: Text(errorMessage))
               : userPosts.isEmpty
-                  ? Center(
+                  ? const Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const FaIcon(FontAwesomeIcons.solidFile,
+                          FaIcon(FontAwesomeIcons.solidFile,
                               size: 60, color: Colors.grey),
-                          const SizedBox(height: 16),
-                          const Text(
+                          SizedBox(height: 16),
+                          Text(
                             'No posts found',
                             style: TextStyle(
                               fontSize: 18,

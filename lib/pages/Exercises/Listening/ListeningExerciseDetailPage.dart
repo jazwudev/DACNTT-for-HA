@@ -207,35 +207,34 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (options != null)
-          ...questions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final question = entry.value;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("${index + 1}. $question"),
-                    ...options.map((option) {
-                      return RadioListTile<String>(
-                        title: Text(option),
-                        value: option,
-                        groupValue: userAnswers[question],
-                        onChanged: (value) {
-                          setState(() {
-                            userAnswers[question] = value;
-                          });
-                        },
-                      );
-                    }),
-                  ],
-                ),
+        ...questions.asMap().entries.map((entry) {
+          final index = entry.key;
+          final question = entry.value;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("${index + 1}. $question"),
+                  ...options.map((option) {
+                    return RadioListTile<String>(
+                      title: Text(option),
+                      value: option,
+                      groupValue: userAnswers[question],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question] = value;
+                        });
+                      },
+                    );
+                  }),
+                ],
               ),
-            );
-          }),
+            ),
+          );
+        }),
         const SizedBox(height: 16),
       ],
     );
@@ -258,37 +257,36 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 8),
-        if (definitions != null)
-          ...questions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final question = entry.value;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("${index + 1}. $question"),
-                    DropdownButton<String>(
-                      value: userAnswers[question],
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[question] = value;
-                        });
-                      },
-                      items: definitions.entries.map((entry) {
-                        return DropdownMenuItem<String>(
-                          value: entry.key,
-                          child: Text("${entry.key}: ${entry.value}"),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
+        ...questions.asMap().entries.map((entry) {
+          final index = entry.key;
+          final question = entry.value;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("${index + 1}. $question"),
+                  DropdownButton<String>(
+                    value: userAnswers[question],
+                    onChanged: (value) {
+                      setState(() {
+                        userAnswers[question] = value;
+                      });
+                    },
+                    items: definitions.entries.map((entry) {
+                      return DropdownMenuItem<String>(
+                        value: entry.key,
+                        child: Text("${entry.key}: ${entry.value}"),
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
-            );
-          }),
+            ),
+          );
+        }),
         const SizedBox(height: 16),
       ],
     );
@@ -305,57 +303,51 @@ class _ListeningExerciseDetailPageState extends State<ListeningExerciseDetailPag
         final List<String> gapFillAnswers = List<String>.from(correctAnswers["gap_fill"]);
         final List<String> gapFillQuestions = List<String>.from(widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
 
-        if (gapFillQuestions != null) {
-          for (var i = 0; i < gapFillQuestions.length; i++) {
-            final question = gapFillQuestions[i];
-            final userAnswer = userAnswers[question];
-            final correctAnswer = gapFillAnswers[i];
+        for (var i = 0; i < gapFillQuestions.length; i++) {
+          final question = gapFillQuestions[i];
+          final userAnswer = userAnswers[question];
+          final correctAnswer = gapFillAnswers[i];
 
-            if (userAnswer != null && userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
-              totalCorrect++;
-            }
-            totalQuestions++;
+          if (userAnswer != null && userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
+            totalCorrect++;
           }
+          totalQuestions++;
         }
-      }
+            }
 
       // Multiple Choice Questions Scoring
       if (correctAnswers["multiple_choice"] != null) {
         final List<String> multipleChoiceAnswers = List<String>.from(correctAnswers["multiple_choice"]);
         final List<String> multipleChoiceQuestions = List<String>.from(widget.exercise["exercises"]?["multiple_choice"]?["questions"] ?? []);
 
-        if (multipleChoiceQuestions != null) {
-          for (var i = 0; i < multipleChoiceQuestions.length; i++) {
-            final question = multipleChoiceQuestions[i];
-            final userAnswer = userAnswers[question];
-            final correctAnswer = multipleChoiceAnswers[i];
+        for (var i = 0; i < multipleChoiceQuestions.length; i++) {
+          final question = multipleChoiceQuestions[i];
+          final userAnswer = userAnswers[question];
+          final correctAnswer = multipleChoiceAnswers[i];
 
-            if (userAnswer != null && userAnswer == correctAnswer) {
-              totalCorrect++;
-            }
-            totalQuestions++;
+          if (userAnswer != null && userAnswer == correctAnswer) {
+            totalCorrect++;
           }
+          totalQuestions++;
         }
-      }
+            }
 
       // Preparation Questions Scoring
       if (correctAnswers["preparation"] != null) {
         final List<String> preparationAnswers = List<String>.from(correctAnswers["preparation"]);
         final List<String> preparationQuestions = List<String>.from(widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
 
-        if (preparationQuestions != null) {
-          for (var i = 0; i < preparationQuestions.length; i++) {
-            final question = preparationQuestions[i];
-            final userAnswer = userAnswers[question];
-            final correctAnswer = preparationAnswers[i];
+        for (var i = 0; i < preparationQuestions.length; i++) {
+          final question = preparationQuestions[i];
+          final userAnswer = userAnswers[question];
+          final correctAnswer = preparationAnswers[i];
 
-            if (userAnswer != null && userAnswer == correctAnswer) {
-              totalCorrect++;
-            }
-            totalQuestions++;
+          if (userAnswer != null && userAnswer == correctAnswer) {
+            totalCorrect++;
           }
+          totalQuestions++;
         }
-      }
+            }
 
       // Display Score
       ScaffoldMessenger.of(context).showSnackBar(

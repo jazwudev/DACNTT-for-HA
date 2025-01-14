@@ -4,7 +4,7 @@ import 'package:my_project/reusable_card.dart';
 import 'ReadingDetailScreen.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
-  final List<Map<String, dynamic>>? readingList;
+  final Map<String, dynamic>? readingList;
 
   const ReadingExerciseScreen({
     super.key,

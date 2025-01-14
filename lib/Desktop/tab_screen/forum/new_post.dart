@@ -164,7 +164,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                 borderRadius: BorderRadius.circular(16),
               ),
               backgroundColor: Colors.white,
-              child: Container(
+              child: SizedBox(
                 width: MediaQuery.of(context).size.width * 0.5,
                 height: MediaQuery.of(context).size.height * 0.4,
                 child: Column(
