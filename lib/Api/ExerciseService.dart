@@ -12,7 +12,7 @@ class ExerciseService {
       baseUrl = 'http://localhost:3003/api/exercises';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3003/api/exercises';
-      baseUrl = 'http://192.168.1.4:3003/api/exercises';
+      baseUrl = 'http://192.168.1.2:3003/api/exercises';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';

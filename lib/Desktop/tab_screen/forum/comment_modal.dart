@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/widgets/custom_text_field.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CommentModal extends StatefulWidget {
   final String postId;
@@ -38,16 +40,36 @@ class _CommentModalState extends State<CommentModal> {
   }
 
   Future<void> _addComment(String content) async {
-    String? userId = await const FlutterSecureStorage().read(key: 'userId');
-    final newComment = {
-      'userId': userId,
-      'content': content,
-      'timestamp': DateTime.now().millisecondsSinceEpoch,
-    };
-    setState(() {
-      _comments.add(newComment);
-    });
-    widget.onAddComment(widget.postId, content);
+    try {
+      String? userId;
+      if (kIsWeb) {
+        const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+        userId = await secureStorage.read(key: 'userId');
+      } else {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userId = prefs.getString('userId');
+      }
+      if (userId == null || userId.isEmpty) {
+        throw Exception('User ID is null or empty');
+      }
+      if (content.isEmpty) {
+        throw Exception('Content is empty');
+      }
+
+      final newComment = {
+        'userId': userId,
+        'content': content,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      };
+      setState(() {
+        _comments.add(newComment);
+      });
+      widget.onAddComment(widget.postId, content);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to add comment: $e')),
+      );
+    }
   }
 
   @override
@@ -86,8 +108,7 @@ class _CommentModalState extends State<CommentModal> {
                     return FutureBuilder<Map<String, dynamic>>(
                       future: UserService().getUserProfile(comment['userId']),
                       builder: (context, userSnapshot) {
-                        if (userSnapshot.connectionState ==
-                            ConnectionState.waiting) {
+                        if (userSnapshot.connectionState == ConnectionState.waiting) {
                           return const ListTile(
                             leading: CircularProgressIndicator(),
                             title: Text('Loading...'),
@@ -104,8 +125,7 @@ class _CommentModalState extends State<CommentModal> {
                           );
                         } else {
                           final userProfile = userSnapshot.data!;
-                          final username =
-                              userProfile['displayName'] ?? 'username';
+                          final username = userProfile['displayName'] ?? 'username';
                           final avatarUrl = userProfile['photoUrl'];
 
                           return ListTile(
@@ -132,8 +152,7 @@ class _CommentModalState extends State<CommentModal> {
               ),
               const Divider(),
               Padding(
-                padding: const EdgeInsets.only(
-                    top: 8.0),
+                padding: const EdgeInsets.only(top: 8.0),
                 child: Row(
                   children: [
                     Expanded(
