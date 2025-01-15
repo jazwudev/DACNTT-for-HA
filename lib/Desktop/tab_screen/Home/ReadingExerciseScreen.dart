@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/tab_screen/Home/ReadingDetailScreen.dart';
+import 'package:iconsax/iconsax.dart'; // Import iconsax
+import 'package:my_project/reusable_card.dart'; // Import ReusableCard
 
 class ReadingExerciseScreen extends StatefulWidget {
   final Map<String, dynamic>? reading;
@@ -15,117 +17,114 @@ class ReadingExerciseScreen extends StatefulWidget {
 
 class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   String errorMessage = "";
+  bool _isLoading = false; // Thêm trạng thái loading
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
         title: const Text(
           "Reading Exercises",
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Colors.black87,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-        backgroundColor: Colors.blue,
-        elevation: 4,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (errorMessage.isNotEmpty)
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.red[50],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  "Error: $errorMessage",
-                  style: const TextStyle(color: Colors.red),
-                ),
-              ),
-            const SizedBox(height: 16),
-            if (widget.reading != null)
-              Expanded(
-                child: ListView.builder(
-                  itemCount: widget.reading!.length,
-                  itemBuilder: (context, index) {
-                    final key = widget.reading!.keys.elementAt(index);
-                    final exercise = widget.reading![key];
-                    final content = exercise["content"] as String;
-
-                    final title = content.split("\n")[0].trim();
-
-                    return Card(
-                      elevation: 4,
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+      body: Container(
+        color: const Color(0xFFF8F9FA), // Nền của body
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : errorMessage.isNotEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            errorMessage,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.red,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                errorMessage = "";
+                              });
+                            },
+                            child: const Text("Retry"),
+                          ),
+                        ],
                       ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () {
-                          Navigator.push(context, 
-                            MaterialPageRoute(builder: (context) => ReadingDetailScreen(reading: exercise, isTest: false,))
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.article,
-                                size: 40,
-                                color: Colors.blue,
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      title,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
+                    ),
+                  )
+                : widget.reading == null || widget.reading!.isEmpty
+                    ? const Center(
+                        child: Text(
+                          "No reading exercises available.",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : Center(
+                        child: Container(
+                          width: 800, // Giới hạn chiều rộng
+                          child: ListView.builder(
+                            padding: const EdgeInsets.all(8.0),
+                            itemCount: widget.reading!.length,
+                            itemBuilder: (context, index) {
+                              final key = widget.reading!.keys.elementAt(index);
+                              final exercise = widget.reading![key];
+                              final content = exercise["content"] as String;
+
+                              final title = content.split("\n")[0].trim();
+                              final subtitle = exercise["subtitle"] ??
+                                  "Click to view details";
+
+                              return ReusableCard(
+                                title: title,
+                                subtitle: subtitle,
+                                iconData: Iconsax.document_text,
+                                iconColor: Colors.purple,
+                                iconBgColor: Colors.purple.withOpacity(0.1),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => ReadingDetailScreen(
+                                        reading: exercise,
+                                        isTest: false,
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      "Click to view details",
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Colors.grey[600],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_ios,
-                                size: 20,
-                                color: Colors.grey,
-                              ),
-                            ],
+                                  );
+                                },
+                              );
+                            },
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

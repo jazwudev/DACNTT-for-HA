@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/WritingDetailScreen.dart';
+import 'package:my_project/reusable_card.dart';
 
 class WritingExerciseScreen extends StatefulWidget {
   const WritingExerciseScreen({super.key});
@@ -37,33 +39,80 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text("Writing Exercises"),
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        title: const Text(
+          "Writing Exercises",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildCategorySection("Academic Writing", writingTopics["academic_writing"]),
-                  _buildCategorySection("Creative Writing", writingTopics["creative_writing"]),
-                  _buildCategorySection("Personal Writing", writingTopics["personal_writing"]),
-                ],
+          : Center(
+              child: Container(
+                width: 800, // Giới hạn chiều rộng của nội dung
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildCategorySection("Academic Writing",
+                          writingTopics["academic_writing"]),
+                      _buildCategorySection("Creative Writing",
+                          writingTopics["creative_writing"]),
+                      _buildCategorySection("Personal Writing",
+                          writingTopics["personal_writing"]),
+                    ],
+                  ),
+                ),
               ),
             ),
     );
   }
 
-  Widget _buildCategorySection(String title, List<dynamic> topics) {
+  Widget _buildCategorySection(String title, List<dynamic>? topics) {
+    if (topics == null || topics.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Text(
+          "No topics available for $title.",
+          style: const TextStyle(
+            fontSize: 14,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
           ),
           const SizedBox(height: 8),
           ListView.builder(
@@ -72,8 +121,12 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
             itemCount: topics.length,
             itemBuilder: (context, index) {
               final topic = topics[index];
-              return ListTile(
-                title: Text(topic["topic"]),
+              return ReusableCard(
+                title: topic["topic"] ?? "Untitled Topic",
+                subtitle: "Click to view details",
+                iconData: Iconsax.edit,
+                iconColor: Colors.green,
+                iconBgColor: Colors.greenAccent.withOpacity(0.2),
                 onTap: () {
                   Navigator.push(
                     context,

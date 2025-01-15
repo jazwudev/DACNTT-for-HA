@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:iconsax/iconsax.dart'; // Import iconsax
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/CourseDetailScreen.dart';
@@ -76,12 +76,17 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       child: FutureBuilder<List<dynamic>>(
                         future: courses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                                child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return Center(child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Center(child: Text('No courses available.'));
+                            return Center(
+                                child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData ||
+                              snapshot.data!.isEmpty) {
+                            return const Center(
+                                child: Text('No courses available.'));
                           } else {
                             var courseList = snapshot.data!;
                             return ListView.builder(
@@ -92,13 +97,17 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 return Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: CourseCard(
-                                    courseTitle: course['title'] ?? 'Khóa học không có tên',
-                                    courseDescription: course['description'] ?? '',
+                                    courseTitle: course['title'] ??
+                                        'Khóa học không có tên',
+                                    courseDescription:
+                                        course['description'] ?? '',
                                     onTap: () {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => CourseDetailScreen(course: course),
+                                          builder: (context) =>
+                                              CourseDetailScreen(
+                                                  course: course),
                                         ),
                                       );
                                     },
@@ -128,7 +137,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       mainAxisSpacing: 16,
                       children: [
                         buildCustomButton(
-                          icon: FontAwesomeIcons.book,
+                          icon: Iconsax.book,
                           iconColor: Colors.green,
                           title: 'Vocabulary',
                           subtitle: 'Học từ vựng mỗi ngày!!',
@@ -142,7 +151,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                           },
                         ),
                         buildCustomButton(
-                          icon: FontAwesomeIcons.headphones,
+                          icon: Iconsax.headphone,
                           iconColor: Colors.red,
                           title: 'Listening',
                           subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
@@ -150,13 +159,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const ListeningExerciseListScreen(),
+                                builder: (context) =>
+                                    const ListeningExerciseListScreen(),
                               ),
                             );
                           },
                         ),
                         buildCustomButton(
-                          icon: FontAwesomeIcons.bookReader,
+                          icon: Iconsax.book_1,
                           iconColor: Colors.yellow,
                           title: 'Reading',
                           subtitle: 'Học đọc hiệu quả với Zap.',
@@ -164,13 +174,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => ReadingExerciseScreen(reading: readingExercises),
+                                builder: (context) => ReadingExerciseScreen(
+                                    reading: readingExercises),
                               ),
                             );
                           },
                         ),
                         buildCustomButton(
-                          icon: FontAwesomeIcons.penFancy,
+                          icon: Iconsax.note_text,
                           iconColor: Colors.orange,
                           title: 'Grammar',
                           subtitle: 'Hiểu sâu ngữ pháp tiếng Anh.',
@@ -178,13 +189,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => ListGrammarExerciseScreen(exercisesFuture: _exercisesFuture),
+                                builder: (context) => ListGrammarExerciseScreen(
+                                    exercisesFuture: _exercisesFuture),
                               ),
                             );
                           },
                         ),
                         buildCustomButton(
-                          icon: FontAwesomeIcons.microphone,
+                          icon: Iconsax.microphone_2,
                           iconColor: Colors.purple,
                           title: 'Speaking',
                           subtitle: 'Cải thiện phát âm và giao tiếp.',
@@ -192,13 +204,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const SpeakingExercisesDesktopPage(),
+                                builder: (context) =>
+                                    const SpeakingExercisesDesktopPage(),
                               ),
                             );
                           },
                         ),
                         buildCustomButton(
-                          icon: FontAwesomeIcons.keyboard,
+                          icon: Iconsax.edit,
                           iconColor: Colors.blue,
                           title: 'Writing',
                           subtitle: 'Phát triển kỹ năng viết.',
@@ -206,7 +219,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const WritingExerciseScreen(),
+                                builder: (context) =>
+                                    const WritingExerciseScreen(),
                               ),
                             );
                           },
@@ -218,7 +232,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const TestScreen()),
+                          MaterialPageRoute(
+                              builder: (context) => const TestScreen()),
                         );
                       },
                       child: const Text(
@@ -244,7 +259,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         title: 'Thông tin',
                         buttonText: 'Xem thêm',
                         imagePath: 'assets/images/cardcourseimage/CC001.png',
-                        description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                        description:
+                            'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                         onButtonPressed: () {},
                       ),
                       const SizedBox(height: 20),
@@ -252,7 +268,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         title: 'Thông tin',
                         buttonText: 'Xem thêm',
                         imagePath: 'assets/images/cardcourseimage/CC001.png',
-                        description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
+                        description:
+                            'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
                         onButtonPressed: () {},
                       ),
                     ],
@@ -274,6 +291,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
     required VoidCallback onPressed,
   }) {
     return Card(
+      color: Colors.white,
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
@@ -298,6 +316,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -306,6 +326,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         fontSize: 14,
                         color: Colors.black54,
                       ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     ),
                   ],
                 ),

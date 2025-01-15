@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
@@ -12,35 +13,33 @@ class GrammarExerciseDetailScreen extends StatefulWidget {
 
 class _GrammarExerciseDetailScreenState
     extends State<GrammarExerciseDetailScreen> {
-  // Biến lưu trữ câu trả lời của người dùng
   Map<int, dynamic> userAnswers = {};
 
-  // Biến cho trò chơi matching
-  List<int> selectedIndices = [-1, -1]; // Lưu chỉ số của các mục được chọn
-  List<bool> isMatched = []; // Kiểm tra xem cặp nào đã được ghép đúng
-  List<String> shuffledLeftItems = []; // Danh sách các mục bên trái (đã xáo trộn)
-  List<String> shuffledRightItems = []; // Danh sách các mục bên phải (đã xáo trộn)
+  List<int> selectedIndices = [-1, -1];
+  List<bool> isMatched = [];
+  List<String> shuffledLeftItems = [];
+  List<String> shuffledRightItems = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.exercise['type'] == 'matching') {
-      _initializeMatchingGame(); // Khởi tạo trò chơi matching nếu loại bài tập là matching
+      _initializeMatchingGame();
     }
   }
 
-  // Khởi tạo trò chơi matching
   void _initializeMatchingGame() {
     final questions = widget.exercise['questions'];
     final pairs = questions.map((question) => question['part1']).toList();
-    shuffledLeftItems = List.from(pairs)..shuffle(); // Xáo trộn các mục bên trái
+    shuffledLeftItems = List.from(pairs)..shuffle();
     shuffledRightItems = List.from(pairs.map((part1) {
-      return questions.firstWhere((question) => question['part1'] == part1)['part2'];
-    }))..shuffle(); // Xáo trộn các mục bên phải
-    isMatched = List.filled(shuffledLeftItems.length, false); // Khởi tạo danh sách isMatched
+      return questions
+          .firstWhere((question) => question['part1'] == part1)['part2'];
+    }))
+      ..shuffle();
+    isMatched = List.filled(shuffledLeftItems.length, false);
   }
 
-  // Kiểm tra xem hai mục được chọn có khớp nhau không
   bool isCorrectMatch(int leftIndex, int rightIndex) {
     final leftItem = shuffledLeftItems[leftIndex];
     final rightItem = shuffledRightItems[rightIndex];
@@ -50,21 +49,19 @@ class _GrammarExerciseDetailScreenState
     return question['part2'] == rightItem;
   }
 
-  // Xử lý khi người dùng chọn một mục
   void handleItemTap(int index, bool isLeft) {
     setState(() {
       if (isLeft) {
-        selectedIndices[0] = index; // Chọn mục bên trái
+        selectedIndices[0] = index;
       } else {
-        selectedIndices[1] = index; // Chọn mục bên phải
+        selectedIndices[1] = index;
       }
 
-      // Nếu cả hai mục đã được chọn, kiểm tra xem chúng có khớp nhau không
       if (selectedIndices[0] != -1 && selectedIndices[1] != -1) {
         if (isCorrectMatch(selectedIndices[0], selectedIndices[1])) {
-          isMatched[selectedIndices[0]] = true; // Đánh dấu là đã ghép đúng
+          isMatched[selectedIndices[0]] = true;
         }
-        selectedIndices = [-1, -1]; // Đặt lại chỉ số đã chọn
+        selectedIndices = [-1, -1];
       }
     });
   }
@@ -72,76 +69,114 @@ class _GrammarExerciseDetailScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(widget.exercise['instructions'] ?? 'Grammar Exercise Detail'),
+        title: Text(
+          widget.exercise['instructions'] ?? 'Grammar Exercise Detail',
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Hiển thị hướng dẫn bài tập
-            Text(
-              widget.exercise['instructions'] ?? 'No instructions',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+      body: Center(
+        child: Container(
+          width: 800, // Giới hạn chiều rộng của nội dung
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  widget.exercise['instructions'] ?? 'No instructions',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (widget.exercise['type'] == 'matching') _buildMatchingGame(),
+                if (widget.exercise['type'] == 'multiple_choice')
+                  _buildMultipleChoiceQuestions(widget.exercise['questions']),
+                if (widget.exercise['type'] == 'ordering')
+                  _buildOrderingQuestions(widget.exercise['questions']),
+                if (widget.exercise['type'] == 'gap_fill')
+                  _buildGapFillQuestions(widget.exercise['questions']),
+                if (widget.exercise['type'] == 'grouping')
+                  _buildGroupingQuestions(widget.exercise['groups']),
+                if (widget.exercise['type'] == 'error_correction')
+                  _buildErrorCorrectionQuestions(widget.exercise['questions']),
+                if (widget.exercise['type'] == 'true_false')
+                  _buildTrueFalseQuestions(widget.exercise['questions']),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: _submitAnswers,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xffe5e5e5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    "Kiểm tra",
+                    style: TextStyle(
+                      color: Color(0xffafafaf),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-
-            // Hiển thị các câu hỏi dựa trên loại bài tập
-            if (widget.exercise['type'] == 'matching')
-              _buildMatchingGame(), // Hiển thị trò chơi matching
-            if (widget.exercise['type'] == 'multiple_choice')
-              _buildMultipleChoiceQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'ordering')
-              _buildOrderingQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'gap_fill')
-              _buildGapFillQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'grouping')
-              _buildGroupingQuestions(widget.exercise['groups']),
-            if (widget.exercise['type'] == 'error_correction')
-              _buildErrorCorrectionQuestions(widget.exercise['questions']),
-            if (widget.exercise['type'] == 'true_false')
-              _buildTrueFalseQuestions(widget.exercise['questions']),
-
-            // Nút nộp bài
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(
-                onPressed: _submitAnswers,
-                child: const Text('Submit Answers'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  // Xây dựng giao diện cho trò chơi matching
   Widget _buildMatchingGame() {
-    return Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Column(
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: shuffledLeftItems
                   .asMap()
                   .entries
                   .map((entry) => _buildItem(entry.value, entry.key, true))
                   .toList(),
             ),
-            Column(
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: shuffledRightItems
                   .asMap()
                   .entries
                   .map((entry) => _buildItem(entry.value, entry.key, false))
                   .toList(),
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -181,17 +216,17 @@ class _GrammarExerciseDetailScreenState
                 : isSelected
                     ? Colors.blue
                     : Colors.black87,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
           ),
+          softWrap: true,
+          overflow: TextOverflow.visible,
         ),
       ),
     );
   }
 
-  // Xử lý khi người dùng nộp bài
   void _submitAnswers() {
-    // Kiểm tra các cặp đã được ghép
     if (widget.exercise['type'] == 'matching') {
       for (var i = 0; i < isMatched.length; i++) {
         if (isMatched[i]) {
@@ -201,7 +236,6 @@ class _GrammarExerciseDetailScreenState
         }
       }
     } else {
-      // Kiểm tra đáp án của người dùng cho các loại bài tập khác
       for (var entry in userAnswers.entries) {
         final questionId = entry.key;
         final userAnswer = entry.value;
@@ -210,13 +244,13 @@ class _GrammarExerciseDetailScreenState
         if (userAnswer == correctAnswer) {
           print('Question $questionId: Correct!');
         } else {
-          print('Question $questionId: Incorrect. Correct answer: $correctAnswer');
+          print(
+              'Question $questionId: Incorrect. Correct answer: $correctAnswer');
         }
       }
     }
   }
 
-  // Lấy đáp án đúng từ câu hỏi
   dynamic _getCorrectAnswer(int questionId) {
     final questions = widget.exercise['questions'];
     for (var question in questions) {
@@ -227,194 +261,278 @@ class _GrammarExerciseDetailScreenState
     return null;
   }
 
-  // Hiển thị câu hỏi dạng Multiple Choice
   Widget _buildMultipleChoiceQuestions(List<dynamic> questions) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              ...question['options'].map<Widget>((option) {
-                return RadioListTile(
-                  title: Text(option),
-                  value: option,
-                  groupValue: userAnswers[question['id']],
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (question['options'] != null)
+                  ...question['options'].map<Widget>((option) {
+                    return RadioListTile(
+                      title: Text(
+                        option,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      value: option,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    );
+                  }).toList(),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildOrderingQuestions(List<dynamic> questions) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: questions.map((question) {
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'Arrange the words: ${question['words'].join(', ')}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Your answer',
+                  width: double.infinity,
                   onChanged: (value) {
                     setState(() {
                       userAnswers[question['id']] = value;
                     });
                   },
-                );
-              }).toList(),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  // Hiển thị câu hỏi dạng Ordering
-  Widget _buildOrderingQuestions(List<dynamic> questions) {
-    return Column(
-      children: questions.map((question) {
-        return Card(
-          margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text('Arrange the words: ${question['words'].join(', ')}'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Your answer',
-                  border: OutlineInputBorder(),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         );
       }).toList(),
     );
   }
 
-  // Hiển thị câu hỏi dạng Gap Fill
   Widget _buildGapFillQuestions(List<dynamic> questions) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Your answer',
-                  border: OutlineInputBorder(),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Your answer',
+                  width: double.infinity,
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question['id']] = value;
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
     );
   }
 
-  // Hiển thị câu hỏi dạng Grouping
   Widget _buildGroupingQuestions(List<dynamic> groups) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: groups.map((group) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
           child: ExpansionTile(
-            title: Text(group['name'] ?? 'No group name'),
-            children: group['phrases'].map<Widget>((phrase) {
-              return CheckboxListTile(
-                title: Text(phrase),
-                value: userAnswers[phrase] ?? false,
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[phrase] = value;
-                  });
-                },
-              );
-            }).toList(),
+            title: Text(
+              group['name'] ?? 'No group name',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            children: group['phrases'] != null
+                ? group['phrases'].map<Widget>((phrase) {
+                    return CheckboxListTile(
+                      title: Text(
+                        phrase,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      value: userAnswers[phrase] ?? false,
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[phrase] = value;
+                        });
+                      },
+                    );
+                  }).toList()
+                : [],
           ),
         );
       }).toList(),
     );
   }
 
-  // Hiển thị câu hỏi dạng Error Correction
   Widget _buildErrorCorrectionQuestions(List<dynamic> questions) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Corrected sentence',
-                  border: OutlineInputBorder(),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black87,
+                  ),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    userAnswers[question['id']] = value;
-                  });
-                },
-              ),
-            ],
+                const SizedBox(height: 8),
+                CustomTextField(
+                  controller: TextEditingController(),
+                  label: 'Corrected sentence',
+                  width: double.infinity,
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question['id']] = value;
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
     );
   }
 
-  // Hiển thị câu hỏi dạng True/False
   Widget _buildTrueFalseQuestions(List<dynamic> questions) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: questions.map((question) {
         return Card(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(question['sentence'] ?? 'No sentence'),
-              ),
-              Row(
-                children: [
-                  Radio(
-                    value: true,
-                    groupValue: userAnswers[question['id']],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question['id']] = value;
-                      });
-                    },
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  question['sentence'] ?? 'No sentence',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black87,
                   ),
-                  const Text('True'),
-                  Radio(
-                    value: false,
-                    groupValue: userAnswers[question['id']],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question['id']] = value;
-                      });
-                    },
-                  ),
-                  const Text('False'),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Radio(
+                      value: true,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    ),
+                    const Text('True'),
+                    Radio(
+                      value: false,
+                      groupValue: userAnswers[question['id']],
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question['id']] = value;
+                        });
+                      },
+                    ),
+                    const Text('False'),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),

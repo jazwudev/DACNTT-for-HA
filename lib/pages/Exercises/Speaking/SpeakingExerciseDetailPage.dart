@@ -21,8 +21,13 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
             color: Colors.black87,
           ),
         ),
-        
-        elevation: 1.0,
+        backgroundColor: const Color(0xFFfdfdfd),
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
@@ -49,7 +54,7 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
               style: const TextStyle(fontSize: 16, color: Colors.black54),
             ),
             const SizedBox(height: 20),
-      
+
             // Image if available
             if (exercise['image_url'] != null)
               Padding(
@@ -65,14 +70,14 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 20),
-      
+
             // Dialogues Section
             const Text(
               'Dialogues:',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-      
+
             // List of dialogues
             ...dialogues.map((dialogue) {
               return Padding(
@@ -95,9 +100,9 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
                 ),
               );
             }),
-      
+
             const SizedBox(height: 20),
-      
+
             // Start Speaking Button
             Center(
               child: ElevatedButton(
