@@ -2,15 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
 class HomeScreen extends StatefulWidget {
-  final VoidCallback onTopicPressed;
-  final VoidCallback onListeningPressed;
-  final VoidCallback onWritingPressed;
 
   const HomeScreen({
     super.key,
-    required this.onTopicPressed,
-    required this.onListeningPressed, 
-    required this.onWritingPressed,
   });
 
   @override
@@ -27,21 +21,6 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
-            SingleChildScrollView(
-              child: Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _buildOutlinedButton(context, 'Topic', widget.onTopicPressed),
-                    const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Listening', widget.onListeningPressed),
-                    const SizedBox(height: 20),
-                    _buildOutlinedButton(context, 'Writing', widget.onWritingPressed),
-                  ],
-                ),
-              ),
-            ),
             Expanded(
               flex: 1,
               child: Column(

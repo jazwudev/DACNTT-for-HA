@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/GameService.dart'; // Import GameService
-import 'package:my_project/Desktop/tab_screen/practice_games/ListFillTheBlankGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/ListMatchingGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/practice_games/ListMultipleChoiceGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMatchingGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart'; // Import GameButton
 
 class GameTabMobile extends StatefulWidget {

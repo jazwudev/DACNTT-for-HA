@@ -1,6 +1,6 @@
 // lib/screens/TopicDetailsScreen.dart
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/Home/VocabDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/VocabDetailScreen.dart';
 import 'package:my_project/Desktop/widgets/WordButton.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 

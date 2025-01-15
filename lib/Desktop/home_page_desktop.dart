@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
-import 'package:my_project/Desktop/tab_screen/web_entertainment_tab.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
-import 'package:my_project/Desktop/tab_screen/web_study_tab.dart';
+import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 
 class HomePageDesktop extends StatefulWidget {

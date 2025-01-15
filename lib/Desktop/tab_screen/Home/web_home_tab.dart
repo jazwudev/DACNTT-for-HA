@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Desktop/tab_screen/Home/ListeningDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/ListeningExerciseScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Home/VocabListScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
 import 'package:my_project/Function/VocabFetch.dart';
 
@@ -19,11 +16,9 @@ class _WebHomeTabState extends State<WebHomeTab> {
   bool _isLoading = false;
   bool _hasMore = true;
   int _currentPage = 1;
-  int? _selectedCategoryIndex;
   final ScrollController _scrollController = ScrollController();
 
   List<Map<String, dynamic>>? listeningExercises;
-  Map<String, dynamic>? _selectedListening;
 
 
   String errorMessage = "";
@@ -101,58 +96,7 @@ class _WebHomeTabState extends State<WebHomeTab> {
   @override
   Widget build(BuildContext context) {
     Widget currentScreen;
-    final formWidth = MediaQuery.of(context).size.width * 0.6;
     switch (_current) {
-      // case 'topic':
-      //   currentScreen = TopicScreen(
-      //     categories: _categories,
-      //     isLoading: _isLoading,
-      //     hasMore: _hasMore,
-      //     scrollController: _scrollController,
-      //     onCategoryTap: (index) {
-      //       setState(() {
-      //         _current = 'vocab';
-      //         _selectedCategoryIndex = index;
-      //       });
-      //     },
-      //   );
-      //   break;
-      case 'listening':
-        currentScreen = ListeningExerciseScreen(
-          onListeningTap: (listening) {
-            setState(() {
-              _selectedListening = listening;
-              _current = 'listeningDetail';
-            });
-          },
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-            });
-          },
-        );
-        break;
-      case 'listeningDetail':
-        currentScreen = ListeningDetailScreen(
-          video: _selectedListening!,
-          setState: (newState) {
-            setState(() {
-              _current = newState;
-              _selectedListening = null;
-            });
-          },
-        );
-        break;
-      case 'vocab':
-        if (_selectedCategoryIndex != null && _selectedCategoryIndex! < _categories.length) {
-          currentScreen = VocabListScreen(
-            formWidth: formWidth,
-            category: _categories[_selectedCategoryIndex!],
-          );
-        } else {
-          currentScreen = _buildHomeScreen();
-        }
-        break;
       default:
         currentScreen = _buildHomeScreen();
     }
@@ -163,10 +107,6 @@ class _WebHomeTabState extends State<WebHomeTab> {
   }
 
   Widget _buildHomeScreen() {
-    return HomeScreen(
-      onTopicPressed: () => setState(() => _current = 'topic'),
-      onListeningPressed: () => setState(() => _current = 'listening'),
-      onWritingPressed: () => setState(() => _current = 'writing'),
-    );
+    return const HomeScreen();
   }
 }

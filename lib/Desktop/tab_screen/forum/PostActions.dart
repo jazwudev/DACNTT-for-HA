@@ -62,9 +62,6 @@ static Future<void> handleAddComment(
       if (content.isEmpty) {
         throw Exception('Content is empty');
       }
-      if (posts == null) {
-        throw Exception('Posts list is null');
-      }
 
       await ForumService.addComment(postId, userId, content);
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/VideoService.dart'; // Import VideoService
-import 'package:my_project/Desktop/tab_screen/practice_games/VideoPlayerScreen.dart'; // Import VideoPlayerScreen
+import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart'; // Import VideoPlayerScreen
 
 class VideomusicTabMobile extends StatefulWidget {
   const VideomusicTabMobile({super.key});
