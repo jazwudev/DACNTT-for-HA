@@ -436,7 +436,7 @@ Widget _buildMultipleChoiceQuestions(List<dynamic> questions) {
               if (group['phrases'] != null)
                 ...group['phrases'].map<Widget>((phrase) {
                   return DragTarget<String>(
-                    onAccept: (data) {
+                    onAcceptWithDetails: (data) {
                       setState(() {
                         // Thêm cụm từ vào nhóm hiện tại
                         if (!group['selectedPhrases'].contains(data)) {

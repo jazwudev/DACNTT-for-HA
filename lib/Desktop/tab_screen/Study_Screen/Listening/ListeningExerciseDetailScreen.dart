@@ -5,13 +5,13 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 class ListeningExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
   final bool isTest;
-  final Function(int)? onTestCompleted; // Callback để trả về kết quả
+  final Function(int)? onTestCompleted;
 
   const ListeningExerciseDetailScreen({
     super.key,
     required this.exercise,
     required this.isTest,
-    this.onTestCompleted, // Thêm callback
+    this.onTestCompleted,
   });
 
   @override
