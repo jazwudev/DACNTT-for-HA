@@ -22,6 +22,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: const Color(0xFFfdfdfd),
         shape: const Border(
