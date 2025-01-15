@@ -231,7 +231,7 @@ class UserService {
     required String uid,
     required String displayName,
     required String email,
-    String? photoURL,
+    String? photoUrl,
     required String userType,
   }) async {
     try {
@@ -242,7 +242,7 @@ class UserService {
           'uid': uid,
           'displayName': displayName,
           'email': email,
-          'photoURL': photoURL,
+          'photoUrl': photoUrl,
           'userType': userType
         }),
       );

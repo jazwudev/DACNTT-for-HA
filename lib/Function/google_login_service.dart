@@ -21,7 +21,7 @@ class GoogleLoginService {
 
   Future<void> handleGoogleLogin() async {
     try {
-      await _googleSignIn.signOut();
+      GoogleSignIn().signOut();
       if (kIsWeb) {
         await _handleWebLogin();
       } else {
@@ -78,7 +78,7 @@ class GoogleLoginService {
         uid: user.uid,
         displayName: user.displayName ?? '',
         email: user.email ?? '',
-        photoURL: user.photoURL,
+        photoUrl: user.photoURL,
         userType: "GoogleUser",
       );
 
@@ -97,7 +97,6 @@ class GoogleLoginService {
 Future<void> _saveLoginPreferences(String userId, String email, String? userName) async {
   try {
     if (kIsWeb) {
-      // Sử dụng FlutterSecureStorage cho web
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
       await secureStorage.write(key: 'isLoggedIn', value: 'true');
       await secureStorage.write(key: 'userId', value: userId);

@@ -52,7 +52,7 @@ Future<void> _searchUsers(String query) async {
       return displayName.contains(query.toLowerCase()) || email.contains(query.toLowerCase());
     }).map((user) {
       return {
-        'photoUrl': user['photout'] ?? user['photoURL'] ?? '',
+        'photoUrl': user['photout'] ?? user['photoUrl'] ?? '',
         'displayName': user['displayName'] ?? 'Unknown',
         'email': user['email'] ?? 'No email',
         'uid': user['uid'] ?? '',

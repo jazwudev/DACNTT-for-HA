@@ -2,7 +2,7 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 
 class MultiChoiceGame extends StatefulWidget {
-  final String levelId;
+  final String? levelId;
   final Map<String, dynamic> levelData;
 
   const MultiChoiceGame({

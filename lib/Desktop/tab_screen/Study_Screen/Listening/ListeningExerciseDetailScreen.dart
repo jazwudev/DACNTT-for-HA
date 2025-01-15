@@ -200,65 +200,95 @@ class _ListeningExerciseDetailScreenState
     );
   }
 
-  Widget _buildGapFillExercise(String title, Map<String, dynamic> exercise) {
-    final List<String> questions =
-        List<String>.from(exercise["questions"] ?? []);
+Widget _buildGapFillExercise(String title, Map<String, dynamic> exercise) {
+  final List<String> questions = List<String>.from(exercise["questions"] ?? []);
 
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            blurRadius: 5,
-            offset: const Offset(0, 3),
+  return Container(
+    padding: const EdgeInsets.all(16.0),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.2),
+          blurRadius: 5,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Tiêu đề bài tập
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.blueAccent,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        ),
+        const SizedBox(height: 12),
+
+        // Hướng dẫn (nếu có)
+        if (exercise["instructions"] != null)
           Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            exercise["instructions"],
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.grey,
+              fontStyle: FontStyle.italic,
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            exercise["instructions"] ?? "No instructions",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ...questions.map((question) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blueAccent, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    question,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w500),
+        const SizedBox(height: 16),
+
+        // Danh sách câu hỏi
+        ...questions.map((question) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: Colors.grey[50], // Màu nền nhẹ
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.blueAccent.withOpacity(0.3), width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Câu hỏi
+                Text(
+                  question,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
                   ),
-                  const SizedBox(height: 8),
-                  TextField(
+                ),
+                const SizedBox(height: 8),
+
+                // Ô nhập liệu
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.withOpacity(0.3), width: 1),
+                  ),
+                  child: TextField(
                     cursorColor: const Color(0xFF1c49ff),
                     decoration: const InputDecoration(
                       hintText: "Enter your answer here",
                       hintStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                      ),
                       border: InputBorder.none,
-                      contentPadding:
-                          EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.black87,
                     ),
                     onChanged: (value) {
                       setState(() {
@@ -266,89 +296,143 @@ class _ListeningExerciseDetailScreenState
                       });
                     },
                   ),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
+                ),
+              ],
+            ),
+          );
+        }),
+        const SizedBox(height: 16),
+      ],
+    ),
+  );
+}
 
-  Widget _buildMultipleChoiceExercise(
-      String title, Map<String, dynamic> exercise) {
-    final List<String> questions =
-        List<String>.from(exercise["questions"] ?? []);
-    final List<String> options = List<String>.from(exercise["options"] ?? []);
+Widget _buildMultipleChoiceExercise(String title, Map<String, dynamic> exercise) {
+  final List<Map<String, dynamic>> questions = List<Map<String, dynamic>>.from(exercise["questions"] ?? []);
 
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            blurRadius: 5,
-            offset: const Offset(0, 3),
+  return Container(
+    padding: const EdgeInsets.all(16.0),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.2),
+          blurRadius: 5,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.blueAccent,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        ),
+        const SizedBox(height: 12),
+
+        if (exercise["instructions"] != null)
           Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            exercise["instructions"],
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.grey,
+              fontStyle: FontStyle.italic,
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            exercise["instructions"] ?? "No instructions",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ...questions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final question = entry.value;
+        const SizedBox(height: 16),
 
-            return Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blueAccent, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${index + 1}. $question",
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w500),
+        ...questions.asMap().entries.map((entry) {
+          final index = entry.key;
+          final questionData = entry.value;
+          final question = questionData["question"];
+          final List<String> options = List<String>.from(questionData["options"] ?? []);
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.blueAccent.withOpacity(0.3), width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "${index + 1}. $question",
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
                   ),
-                  const SizedBox(height: 8),
-                  ...options.map((option) {
-                    return RadioListTile<String>(
-                      title: Text(option),
-                      value: option,
-                      groupValue: userAnswers[question],
-                      onChanged: (value) {
+                ),
+                const SizedBox(height: 8),
+
+                ...options.map((option) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () {
                         setState(() {
-                          userAnswers[question] = value;
+                          userAnswers[question] = option;
                         });
                       },
-                    );
-                  }),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
+                      child: Container(
+                        padding: const EdgeInsets.all(12.0),
+                        decoration: BoxDecoration(
+                          color: userAnswers[question] == option
+                              ? Colors.blueAccent.withOpacity(0.1)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: userAnswers[question] == option
+                                ? Colors.blueAccent
+                                : Colors.grey.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.radio_button_checked,
+                              size: 16,
+                              color: userAnswers[question] == option
+                                  ? Colors.blueAccent
+                                  : Colors.grey,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                option,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: userAnswers[question] == option
+                                      ? Colors.blueAccent
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          );
+        }),
+      ],
+    ),
+  );
+}
 
   Widget _buildPreparationExercise(
       String title, Map<String, dynamic> exercise) {

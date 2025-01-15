@@ -261,56 +261,66 @@ class _GrammarExerciseDetailScreenState
     return null;
   }
 
-  Widget _buildMultipleChoiceQuestions(List<dynamic> questions) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: questions.map((question) {
-        return Card(
-          margin: const EdgeInsets.only(bottom: 16),
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  question['sentence'] ?? 'No sentence',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
+Widget _buildMultipleChoiceQuestions(List<dynamic> questions) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: questions.map((question) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Hiển thị câu hỏi
+              Text(
+                question['sentence'] ?? 'No sentence',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // Trường nhập liệu để người dùng nhập đáp án
+              TextField(
+                decoration: InputDecoration(
+                  hintText: "Nhập đáp án của bạn",
+                  hintStyle: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(
+                      color: Colors.grey,
+                      width: 1,
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
                   ),
                 ),
-                const SizedBox(height: 8),
-                if (question['options'] != null)
-                  ...question['options'].map<Widget>((option) {
-                    return RadioListTile(
-                      title: Text(
-                        option,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      value: option,
-                      groupValue: userAnswers[question['id']],
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[question['id']] = value;
-                        });
-                      },
-                    );
-                  }).toList(),
-              ],
-            ),
+                onChanged: (value) {
+                  // Lưu đáp án của người dùng
+                  setState(() {
+                    userAnswers[question['id']] = value;
+                  });
+                },
+              ),
+            ],
           ),
-        );
-      }).toList(),
-    );
-  }
+        ),
+      );
+    }).toList(),
+  );
+}
 
   Widget _buildOrderingQuestions(List<dynamic> questions) {
     return Column(
@@ -397,48 +407,109 @@ class _GrammarExerciseDetailScreenState
   }
 
   Widget _buildGroupingQuestions(List<dynamic> groups) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: groups.map((group) {
-        return Card(
-          margin: const EdgeInsets.only(bottom: 16),
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          color: Colors.white,
-          child: ExpansionTile(
-            title: Text(
-              group['name'] ?? 'No group name',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: groups.map((group) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Hiển thị tên nhóm
+              Text(
+                group['name'] ?? 'No group name',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            children: group['phrases'] != null
-                ? group['phrases'].map<Widget>((phrase) {
-                    return CheckboxListTile(
-                      title: Text(
-                        phrase,
+              const SizedBox(height: 8),
+
+              // Hiển thị các cụm từ và cho phép người dùng chọn
+              if (group['phrases'] != null)
+                ...group['phrases'].map<Widget>((phrase) {
+                  return DragTarget<String>(
+                    onAccept: (data) {
+                      setState(() {
+                        // Thêm cụm từ vào nhóm hiện tại
+                        if (!group['selectedPhrases'].contains(data)) {
+                          group['selectedPhrases'].add(data);
+                        }
+                      });
+                    },
+                    builder: (context, candidateData, rejectedData) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          phrase,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                }).toList(),
+
+              // Hiển thị các cụm từ đã được chọn vào nhóm
+              if (group['selectedPhrases'] != null && group['selectedPhrases'].isNotEmpty)
+                ...group['selectedPhrases'].map<Widget>((selectedPhrase) {
+                  return Draggable<String>(
+                    data: selectedPhrase,
+                    feedback: Material(
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[100],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          selectedPhrase,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+                    childWhenDragging: Container(), // Ẩn cụm từ khi đang kéo
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.blue[100],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        selectedPhrase,
                         style: const TextStyle(
                           fontSize: 12,
                           color: Colors.black87,
                         ),
                       ),
-                      value: userAnswers[phrase] ?? false,
-                      onChanged: (value) {
-                        setState(() {
-                          userAnswers[phrase] = value;
-                        });
-                      },
-                    );
-                  }).toList()
-                : [],
+                    ),
+                  );
+                }).toList(),
+            ],
           ),
-        );
-      }).toList(),
-    );
-  }
+        ),
+      );
+    }).toList(),
+  );
+}
 
   Widget _buildErrorCorrectionQuestions(List<dynamic> questions) {
     return Column(

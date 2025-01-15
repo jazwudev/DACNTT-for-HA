@@ -39,7 +39,7 @@ class FacebookLoginService {
           uid: userData['id'] ?? '', // Facebook ID as uid
           displayName: userData['name'] ?? '',
           email: userData['email'] ?? '',
-          photoURL: userData['picture']?['data']?['url'],
+          photoUrl: userData['picture']?['data']?['url'],
           userType: "FacebookUser",
         );
 
@@ -51,7 +51,7 @@ class FacebookLoginService {
         String userInfoJson = jsonEncode({
           'displayName': userData['name'] ?? '',
           'email': userData['email'] ?? '',
-          'photoURL': userData['picture']?['data']?['url'],
+          'photoUrl': userData['picture']?['data']?['url'],
           'userType': "FacebookUser",
         });
         await prefs.setString('userInfo', userInfoJson);

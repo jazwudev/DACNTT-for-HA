@@ -110,12 +110,6 @@ class _PostItemState extends State<PostItem> {
     });
   }
 
-  void _cancelEditing() {
-    setState(() {
-      isEditing = false;
-      _editController.text = widget.post['content'];
-    });
-  }
 
   void _submitEdit() async {
     final newContent = _editController.text;
@@ -243,8 +237,7 @@ class _PostItemState extends State<PostItem> {
         } else {
           final userProfile = userSnapshot.data!;
           final username = userProfile['displayName'] ?? 'username';
-          final avatarUrl = userProfile['photoUrl'];
-
+          final avatar = userProfile['photoUrl'] ?? '';
           return Container(
             margin: const EdgeInsets.only(bottom: 8.0),
             decoration: BoxDecoration(
@@ -264,15 +257,11 @@ class _PostItemState extends State<PostItem> {
                           CircleAvatar(
                             backgroundColor: Colors.blue.withOpacity(0.1),
                             radius: 15,
-                            child: avatarUrl != null && avatarUrl is String
-                                ? Image.network(
-                                    avatarUrl,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Image.asset(
-                                    'assets/images/profile.png',
-                                    fit: BoxFit.cover,
-                                  ),
+                            backgroundImage: avatar.isNotEmpty
+                                ? NetworkImage(avatar)
+                                : const AssetImage('assets/images/profile.png') as ImageProvider,
+                            onBackgroundImageError: (exception, stackTrace) {
+                            },
                           ),
                           const SizedBox(width: 8),
                           Expanded(

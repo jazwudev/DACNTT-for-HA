@@ -11,7 +11,7 @@ class WebHomeTab extends StatefulWidget {
 }
 
 class _WebHomeTabState extends State<WebHomeTab> {
-  String _current = 'home';
+  final String _current = 'home';
   List<String> _categories = [];
   bool _isLoading = false;
   bool _hasMore = true;

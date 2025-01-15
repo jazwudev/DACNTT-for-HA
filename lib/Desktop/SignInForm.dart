@@ -7,7 +7,7 @@ import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 import 'package:my_project/Desktop/widgets/social_login_button.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Function/facebook_login_service.dart';
-import 'package:my_project/Function/google_login_service.dart';
+import '../Function/google_login_service.dart';
 import 'sign_up_chrome_screen.dart';
 
 class SignInForm extends StatefulWidget {
