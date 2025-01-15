@@ -45,9 +45,29 @@ static Future<void> handleUnlike(String postId, String userId, Function setState
     }
   }
 
-  static Future<void> handleAddComment(String postId, String userId, String content, Function setState, List<dynamic> posts) async {
+static Future<void> handleAddComment(
+    String postId,
+    String userId,
+    String content,
+    Function setState,
+    List<dynamic> posts,
+  ) async {
     try {
+      if (postId.isEmpty) {
+        throw Exception('Post ID is empty');
+      }
+      if (userId.isEmpty) {
+        throw Exception('User ID is empty');
+      }
+      if (content.isEmpty) {
+        throw Exception('Content is empty');
+      }
+      if (posts == null) {
+        throw Exception('Posts list is null');
+      }
+
       await ForumService.addComment(postId, userId, content);
+
       setState(() {
         final postIndex = posts.indexWhere((post) => post['id'] == postId);
         if (postIndex != -1) {
@@ -62,6 +82,8 @@ static Future<void> handleUnlike(String postId, String userId, Function setState
             'likedBy': {}
           };
           posts[postIndex]['comments'].add(newComment);
+        } else {
+          throw Exception('Post not found in the list');
         }
       });
     } catch (e) {

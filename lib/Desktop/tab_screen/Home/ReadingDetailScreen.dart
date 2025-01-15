@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 class ReadingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> reading;
   final bool isTest;
-  final Function(int)? onTestCompleted; // Callback để trả về kết quả
+  final Function(int)? onTestCompleted;
 
   const ReadingDetailScreen({
     super.key,
     required this.reading,
     required this.isTest,
-    this.onTestCompleted, // Thêm callback
+    this.onTestCompleted,
   });
 
   @override
@@ -80,12 +80,10 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
       incorrectCount = incorrect;
     });
 
-    // Nếu là bài test, gọi callback để trả về kết quả
     if (widget.isTest && widget.onTestCompleted != null) {
       widget.onTestCompleted!(correctCount);
     }
 
-    // Trả về kết quả để TestScreen có thể tiếp tục
     Navigator.pop(context, correctCount);
   }
 

@@ -147,7 +147,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
+                  borderSide: const BorderSide(
                     color: Colors.blue,
                     width: 1.5,
                   ),

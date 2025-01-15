@@ -12,7 +12,7 @@ class ChatService {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3009/api/chat';
     } else if (Platform.isAndroid) {
-      baseUrl = 'http://192.168.1.4:3009/api/chat';
+      baseUrl = 'http://192.168.1.2:3009/api/chat';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://192.168.1.13:3009/api/users';
       baseUrl = 'http://192.168.1.7:3009/api/chat';

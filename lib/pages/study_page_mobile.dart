@@ -190,8 +190,22 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                 ),
               ),
             ),
-            //tab kiểm tra
-            const TestPageMobile(),
+            TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const TestPageMobile()),
+                        );
+                      },
+                      child: const Text(
+                        "Làm bài kiểm tra",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    )
           ],
         ),
       ),

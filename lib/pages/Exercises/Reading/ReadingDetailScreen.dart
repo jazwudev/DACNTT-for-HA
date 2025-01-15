@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 class ReadingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> reading;
+  final bool isTest;
+  final Function(int)? onTestCompleted;
 
   const ReadingDetailScreen({
     super.key,
-    required this.reading,
+    required this.reading, required this.isTest, this.onTestCompleted,
   });
 
   @override
@@ -75,6 +77,12 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
       correctCount = correct;
       incorrectCount = incorrect;
     });
+
+    if (widget.isTest && widget.onTestCompleted != null) {
+      widget.onTestCompleted!(correctCount);
+    }
+
+    Navigator.pop(context, correctCount);
   }
 
   @override
@@ -135,7 +143,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
             const SizedBox(height: 16),
             Container(
               color: Colors.white,
-              child: Text(
+              child: const Text(
                 "Questions",
                 style: TextStyle(
                   fontSize: 16,

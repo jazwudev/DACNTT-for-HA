@@ -15,11 +15,13 @@ class ForumPageMobile extends StatefulWidget {
 
 class _ForumPageMobileState extends State<ForumPageMobile> {
   final ScrollController _scrollController = ScrollController();
-  final List<dynamic> _posts = [];
+
+  List<dynamic> _posts = [];
   int _currentPage = 1;
   final int _limit = 10;
   bool _isLoading = false;
   bool _hasMore = true;
+  String errorMessage = '';
 
   @override
   void initState() {
@@ -54,6 +56,7 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
     } catch (e) {
       setState(() {
         _isLoading = false;
+        errorMessage = 'Failed to load posts: $e';
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load posts: $e')),
@@ -67,42 +70,70 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
     }
   }
 
-  void _showCommentModal(String postId, List<dynamic> comments) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) {
-      return CommentModal(
-        postId: postId,
-        comments: comments,
-        onAddComment: (postId, content) async {
-          try {
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            String? userId = prefs.getString('userId');
-            if (userId == null) {
-              throw Exception('User ID is null: $userId');
-            }
-            await PostActions.handleAddComment(postId, userId, content, _updatePostState, _posts);
-          } catch (e) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to add comment: $e')),
-            );
-          }
-        },
-      );
-    },
-  );
-}
+  Future<void> _loadUserPosts() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
 
-  void _updatePostState() {
-    setState(() {});
+      if (userId == null || userId.isEmpty) {
+        throw Exception('User ID is null or empty');
+      }
+
+      final posts = await ForumService.getPostsByUserId(userId);
+      setState(() {
+        _posts = posts;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Failed to load user posts: $e';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load user posts: $e')),
+      );
+    }
+  }
+
+  void _showCommentModal(String postId, List<dynamic> comments) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return CommentModal(
+          postId: postId,
+          comments: comments,
+          onAddComment: (postId, content) async {
+            try {
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              String? userId = prefs.getString('userId');
+              print("USERID: $userId");
+              if (userId == null || userId.isEmpty) {
+                throw Exception('User ID is null or empty');
+              }
+              if (postId.isEmpty) {
+                throw Exception('Post ID is empty');
+              }
+
+              await PostActions.handleAddComment(postId, userId, content, setState, _posts);
+              await _loadUserPosts();
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Failed to add comment: $e')),
+              );
+            }
+          },
+        );
+      },
+    );
   }
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
     return {
       "displayName": "Người dùng",
       "email": "email@example.com",
       "photoUrl": null,
+      "userId": userId ?? '',
     };
   }
 
@@ -144,7 +175,13 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
               child: PostItem(
                 post: post,
                 onComment: (postId) {
-                  _showCommentModal(postId, post['comments'] ?? []);
+                  if (postId.isNotEmpty) {
+                    _showCommentModal(postId, post['comments'] ?? []);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Post ID is invalid')),
+                    );
+                  }
                 },
                 onUpdate: (String postId, String content, String? file) {},
                 onDelete: (String postId) {},

@@ -1,12 +1,15 @@
 // ignore_for_file: deprecated_member_use
 
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import FontAwesome
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PostItem extends StatefulWidget {
   final dynamic post;
@@ -52,8 +55,16 @@ class _PostItemState extends State<PostItem> {
   }
 
   Future<String> _getCurrentUserId() async {
-    const storage = FlutterSecureStorage();
-    return await storage.read(key: 'userId') ?? '';
+    String? userId;
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      userId = await secureStorage.read(key: 'userId');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      userId = prefs.getString('userId');
+    }
+
+    return userId ?? '';
   }
 
   void _toggleLike() async {
