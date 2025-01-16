@@ -13,7 +13,7 @@ class ForumService {
       baseUrl = 'http://localhost:3007/api/forums';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3007/api/forums';
-      baseUrl = 'http://192.168.1.2:3007/api/forums';
+      baseUrl = 'http://192.168.1.13:3007/api/forums';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:3007/api/forums';
       // baseUrl = 'http://192.168.1.6:3007/api/forums';

@@ -58,6 +58,9 @@ class _NewsForumState extends State<NewsForum> {
 
     try {
       final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+
+      newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
+
       setState(() {
         posts.addAll(newPosts);
         isLoading = false;
@@ -129,7 +132,6 @@ class _NewsForumState extends State<NewsForum> {
                     MaterialPageRoute(builder: (context) => const UserPostsScreen()),
                   );
 
-                  // Kiểm tra nếu cần refresh giao diện
                   if (shouldRefresh == true) {
                     _refreshPosts(); 
                   }

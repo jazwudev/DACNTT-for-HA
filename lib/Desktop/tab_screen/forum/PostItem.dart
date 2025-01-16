@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'dart:convert';
@@ -379,14 +380,30 @@ Widget _buildSingleImage(String imageUrl) {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  username,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                  ),
+                                Column(
+                                  children: [
+                                    Text(
+                                      username,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6,),
+                                    Text(
+                                      DateFormat('dd/MM/yyyy HH:mm').format(
+                                        DateTime.fromMillisecondsSinceEpoch(widget.post['timestamp']),
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                                
                                 const SizedBox(height: 4),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8.0),

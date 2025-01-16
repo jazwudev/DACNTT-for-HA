@@ -58,7 +58,7 @@ class CourseDetailScreen extends StatelessWidget {
         ),
       ),
       body: Center(
-        child: Container(
+        child: SizedBox(
           width: 800, 
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),

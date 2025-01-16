@@ -36,7 +36,7 @@ class _QuizWebPageState extends State<QuizWebPage> {
         ),
       ),
       body: Center(
-        child: Container(
+        child: SizedBox(
           width: 800, // Giới hạn chiều rộng của nội dung
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20.0),

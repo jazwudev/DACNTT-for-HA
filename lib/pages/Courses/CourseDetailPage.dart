@@ -105,7 +105,7 @@ class CourseDetailPage extends StatelessWidget {
                           child: ListTile(
                             title: Text(
                               'Error: ${snapshot.error}',
-                              style: TextStyle(fontSize: 14),
+                              style: const TextStyle(fontSize: 14),
                             ),
                           ),
                         );

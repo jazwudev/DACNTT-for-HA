@@ -13,7 +13,7 @@ class TestService {
       baseUrl = 'http://localhost:3006/api/tests';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3006/api/tests';
-      baseUrl = 'http://192.168.1.2:3006/api/tests';
+      baseUrl = 'http://192.168.1.13:3006/api/tests';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:3006/api/tests';
       // baseUrl = 'http://192.168.1.13:3006/api/tests';

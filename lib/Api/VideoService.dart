@@ -10,7 +10,7 @@ class VideoService {
       baseUrl = 'http://localhost:3008/api/videos';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3008/api/videos';
-      baseUrl = 'http://192.168.1.2:3008/api/videos';
+      baseUrl = 'http://192.168.1.13:3008/api/videos';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:3008/api/videos';
       // baseUrl = 'http://192.168.1.6:3008/api/videos';

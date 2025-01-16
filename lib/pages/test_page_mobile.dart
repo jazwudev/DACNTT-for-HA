@@ -1,9 +1,12 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/TestService.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
 import 'dart:math';
@@ -102,11 +105,43 @@ class _TestPageMobileState extends State<TestPageMobile> {
         testResults = resultList;
         _isLoadingResults = false;
       });
-    } catch (e) {
+        } catch (e) {
       setState(() {
         _errorMessage = 'Failed to load test results: $e';
         _isLoadingResults = false;
       });
+    }
+  }
+
+  void handleCheckIn() async {
+    String? uid;
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      uid = await secureStorage.read(key: 'userId');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      uid = prefs.getString('userId');
+    }
+
+    if (uid == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Lỗi: Không tìm thấy thông tin người dùng.')),
+      );
+      return;
+    }
+
+    try {
+      final result = await UserService.checkIn(uid);
+      final message = result['success']
+          ? 'Điểm danh thành công! Chuỗi ngày liên tiếp: ${result['streak']}'
+          : 'Lỗi: ${result['message']}';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi: $e')),
+      );
     }
   }
 
@@ -118,32 +153,43 @@ class _TestPageMobileState extends State<TestPageMobile> {
   }
 
   void startRandomTest(BuildContext context) async {
-    if (listeningExercises.isEmpty ||
-        readingExercises == null ||
-        readingExercises!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không có đủ bài tập để tạo bài test')),
-      );
-      return;
-    }
+  if (listeningExercises.isEmpty || readingExercises == null || readingExercises!.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Không có đủ bài tập để tạo bài test')),
+    );
+    return;
+  }
 
-    final randomListening = getRandomExercise(listeningExercises);
-    final randomReadingKey = readingExercises!.keys
-        .elementAt(Random().nextInt(readingExercises!.length));
-    final randomReading = readingExercises![randomReadingKey];
+  final randomListening = getRandomExercise(listeningExercises);
+  final randomReadingKey = readingExercises!.keys.elementAt(Random().nextInt(readingExercises!.length));
+  final randomReading = readingExercises![randomReadingKey];
 
-    if (randomListening == null || randomReading == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không có đủ bài tập để tạo bài test')),
-      );
-      return;
-    }
+  if (randomListening == null || randomReading == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Không có đủ bài tập để tạo bài test')),
+    );
+    return;
+  }
 
-    final listeningScore = await Navigator.push(
+  final listeningScore = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => ListeningExerciseDetailScreen(
+        exercise: randomListening,
+        isTest: true,
+        onTestCompleted: (int score) {
+          return score;
+        },
+      ),
+    ),
+  );
+
+  if (listeningScore != null) {
+    final readingScore = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ListeningExerciseDetailScreen(
-          exercise: randomListening,
+        builder: (context) => ReadingDetailScreen(
+          reading: randomReading,
           isTest: true,
           onTestCompleted: (int score) {
             return score;
@@ -152,38 +198,26 @@ class _TestPageMobileState extends State<TestPageMobile> {
       ),
     );
 
-    if (listeningScore != null) {
-      final readingScore = await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ReadingDetailScreen(
-            reading: randomReading,
-            isTest: true,
-            onTestCompleted: (int score) {
-              return score;
-            },
-          ),
-        ),
-      );
+    if (readingScore != null) {
+      final totalScore = listeningScore + readingScore;
 
-      if (readingScore != null) {
-        final totalScore = listeningScore + readingScore;
+      try {
+        await TestService().saveTestResult(totalScore);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kết quả bài test đã được lưu thành công!')),
+        );
 
-        try {
-          await TestService().saveTestResult(totalScore);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('Kết quả bài test đã được lưu thành công!')),
-          );
-          _fetchTestResults();
-        } catch (e) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Lỗi khi lưu kết quả: $e')),
-          );
-        }
+        handleCheckIn();
+
+        _fetchTestResults();
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi lưu kết quả: $e')),
+        );
       }
     }
   }
+}
 
   @override
   Widget build(BuildContext context) {
