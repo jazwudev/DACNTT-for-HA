@@ -401,35 +401,36 @@ class UserService {
     }
   }
 
-  static Future<Map<String, dynamic>> checkIn(String uid) async {
-    final url = Uri.parse('$baseUrl/attendance/check-in');
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'uid': uid}),
-      );
+static Future<Map<String, dynamic>> checkIn(String uid) async {
+  final url = Uri.parse('$baseUrl/attendance/check-in');
+  final headers = {'Content-Type': 'application/json'};
+  final body = jsonEncode({'uid': uid});
 
-      if (response.statusCode == 200) {
-        return {
-          'success': true,
-          'data': jsonDecode(response.body),
-        };
-      } else {
-        return {
-          'success': false,
-          'message':
-              jsonDecode(response.body)['message'] ?? 'Điểm danh thất bại.',
-        };
-      }
-    } catch (error) {
+  try {
+    final response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+      return {
+        'success': true,
+        'message': responseData['message'] ?? 'Điểm danh thành công',
+        'streak': responseData['streak'] ?? 0,
+      };
+    } else {
+      final errorData = jsonDecode(response.body);
       return {
         'success': false,
-        'message': 'Không thể kết nối đến server.',
-        'error': error.toString(),
+        'message': errorData['message'] ?? 'Điểm danh thất bại',
       };
     }
+  } catch (e) {
+    print("Error in checkIn: $e");
+    return {
+      'success': false,
+      'message': 'Lỗi kết nối: $e',
+    };
   }
+}
 
   static Future<Map<String, dynamic>> getAttendanceHistory(String uid) async {
     final url = Uri.parse('$baseUrl/attendance/history/$uid');

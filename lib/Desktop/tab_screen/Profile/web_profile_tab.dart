@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
-import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -24,11 +23,29 @@ class _WebProfileTabState extends State<WebProfileTab> {
   final TextEditingController _usernameController = TextEditingController();
   Uint8List? _webImage;
   dynamic _imageFile;
+  late Future<Map<String, dynamic>> _attendanceHistory; 
 
   @override
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
+    _attendanceHistory = _loadAttendanceHistory();
+  }
+
+  Future<Map<String, dynamic>> _loadAttendanceHistory() async {
+    try {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      String? userId = await secureStorage.read(key: 'userId');
+      if (userId == null) {
+        throw 'User not found';
+      }
+      return await UserService.getAttendanceHistory(userId);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading attendance history: $e');
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -314,99 +331,148 @@ class _WebProfileTabState extends State<WebProfileTab> {
     );
   }
 
-  Expanded _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
-    return Expanded(
-      flex: 2,
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UserProfileHeader(
-                userInfo: userInfo,
-                onEditProfile: () => _showEditProfileDialog(userInfo),
-                onLogout: () => _profileService.logout(context),
-                onAvatarTap: () => _showAvatarOptions(userInfo),
-                onPickImage: _pickImage,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.3,
-                      child: const Divider(
-                        color: Colors.black12,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'Thành tích',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildAchievements(),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.3,
-                      child: const Divider(
-                        color: Colors.black12,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'Lịch học tập',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildStudySchedule(),
-            ],
-          ),
-        ),
+  Widget _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
+  return Expanded(
+    flex: 2,
+    child: Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
       ),
-    );
-  }
-
-  Expanded _buildProfileRightColumn() {
-    return Expanded(
-      flex: 1,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildInforContainer(),
-            const SizedBox(height: 20),
-            _buildInforContainer(),
-            const SizedBox(height: 20),
-            _buildInforContainer(),
+            UserProfileHeader(
+              userInfo: userInfo,
+              onEditProfile: () => _showEditProfileDialog(userInfo),
+              onLogout: () => _profileService.logout(context),
+              onAvatarTap: () => _showAvatarOptions(userInfo),
+              onPickImage: _pickImage,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.3,
+                    child: const Divider(
+                      color: Colors.black12,
+                      thickness: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Text(
+              'Thành tích',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildAchievements(),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.3,
+                    child: const Divider(
+                      color: Colors.black12,
+                      thickness: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Text(
+              'Lịch học tập',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildStudySchedule(),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+Widget _buildStreakWidget(int streak) {
+  bool isFireActive = streak >= 3;
+
+  return Column(
+    children: [
+      Icon(
+        Icons.whatshot,
+        color: isFireActive ? Colors.orange : Colors.grey,
+        size: 60,
+      ),
+      const SizedBox(height: 8),
+      Text(
+        '$streak ngày',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: isFireActive ? Colors.orange : Colors.grey,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        isFireActive ? 'Ngọn lửa đang cháy!' : 'Hãy tiếp tục điểm danh!',
+        style: TextStyle(
+          fontSize: 14,
+          color: isFireActive ? Colors.orange : Colors.grey,
+        ),
+      ),
+    ],
+  );
+}
+Expanded _buildProfileRightColumn() {
+  return Expanded(
+    flex: 1,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+      child: FutureBuilder<Map<String, dynamic>>(
+        future: _attendanceHistory,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                'Lỗi: ${snapshot.error}',
+                style: const TextStyle(color: Colors.red),
+              ),
+            );
+          } else if (snapshot.hasData) {
+            final attendanceData = snapshot.data!;
+            final streak = attendanceData['data']['streak'] ?? 0;
+
+            return Column(
+              children: [
+                _buildStreakWidget(streak),
+              ],
+            );
+          } else {
+            return const Center(
+              child: Text('Không có dữ liệu điểm danh'),
+            );
+          }
+        },
+      ),
+    ),
+  );
+}
 
   Row _buildAchievements() {
     return Row(
@@ -450,14 +516,4 @@ class _WebProfileTabState extends State<WebProfileTab> {
     );
   }
 
-  InforContainer _buildInforContainer() {
-    return InforContainer(
-      title: 'Title',
-      buttonText: 'Xem thêm',
-      imagePath: 'assets/images/cardcourseimage/CC001.png',
-      description:
-          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-      onButtonPressed: () {},
-    );
-  }
 }

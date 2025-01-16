@@ -2,14 +2,14 @@ const { admin, database } = require('../../services/firebaseService');
 class AttendanceController {
     static async checkIn(req, res) {
         const { uid } = req.body;
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
-
+        const today = new Date().toISOString().split('T')[0];
+    
         if (!uid) {
             return res.status(400).send('Thiếu thông tin người dùng.');
         }
-
+    
         try {
-            const attendanceRef = admin.database().ref(`attendance/${uid}`);
+            const attendanceRef = database.ref(`attendance/${uid}`);
             const attendanceSnapshot = await attendanceRef.once('value');
             const attendanceData = attendanceSnapshot.val() || {};
 

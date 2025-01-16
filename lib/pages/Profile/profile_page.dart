@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/pages/Profile/setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Thêm thư viện FontAwesome
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

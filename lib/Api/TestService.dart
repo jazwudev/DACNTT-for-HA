@@ -71,17 +71,20 @@ class TestService {
     }
   }
 
-  static Future<Map<String, dynamic>> getTestResults(String userId) async {
-    try {
-      final response =
-          await http.get(Uri.parse("$baseUrl/users/test-results/$userId"));
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception("Failed to load test results");
-      }
-    } catch (e) {
-      throw Exception("Error: $e");
+static Future<Map<String, dynamic>> getTestResults(String userId) async {
+  try {
+    final response = await http.get(Uri.parse("$baseUrl/users/test-results/$userId"));
+
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data is Map<String, dynamic> ? data : {};
+    } else {
+      throw Exception("Failed to load test results: ${response.statusCode}");
     }
+  } catch (e) {
+    print("Error in getTestResults: $e");
+    return {};
   }
+}
 }
