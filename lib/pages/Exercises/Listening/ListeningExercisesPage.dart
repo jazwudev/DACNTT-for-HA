@@ -40,8 +40,9 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+         backgroundColor: Colors.white,
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),

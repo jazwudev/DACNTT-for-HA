@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/VideoService.dart'; // Import VideoService
-import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart'; // Import VideoPlayerScreen
+import 'package:my_project/Api/VideoService.dart';
+import 'package:my_project/pages/VideoPlayerScreenMobile.dart'; 
 
 class VideomusicTabMobile extends StatefulWidget {
   const VideomusicTabMobile({super.key});
@@ -36,74 +36,11 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
   }
 
   void _showVideoPlayer(BuildContext context, Map<String, dynamic> video) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          insetPadding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(16),
-                      ),
-                      color: Colors.white,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                video['title'],
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black54,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                video['description'],
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: VideoPlayerScreen(video: video),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VideoPlayerScreenMobile(video: video),
+      ),
     );
   }
 
@@ -169,6 +106,7 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
                               return GestureDetector(
                                 onTap: () => _showVideoPlayer(context, video),
                                 child: Card(
+                                  color: Colors.white,
                                   margin: const EdgeInsets.symmetric(
                                       horizontal: 8.0),
                                   child: SizedBox(

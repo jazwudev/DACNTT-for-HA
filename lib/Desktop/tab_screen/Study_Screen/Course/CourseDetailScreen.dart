@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/LessonDetailWebPage.dart';
 import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
 
 class CourseDetailScreen extends StatelessWidget {
@@ -23,7 +24,13 @@ class CourseDetailScreen extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(
           title: Text(title),
-          backgroundColor: Colors.blue,
+          backgroundColor: Colors.white,
+          shape: const Border(
+            bottom: BorderSide(
+              color: Color(0xeff4e4e3),
+              width: 1,
+            ),
+          ),
         ),
         body: const Center(
           child: Text('Không có bài học nào.'),
@@ -32,58 +39,179 @@ class CourseDetailScreen extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(title),
-        backgroundColor: Colors.blue,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildCourseInfo(title, description, duration, level, price),
-            const SizedBox(height: 24),
-
-            // _buildLessonList(lessons),
-            // const SizedBox(height: 24),
-
-            _buildRegisterButton(context),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCourseInfo(
-    String title,
-    String description,
-    String duration,
-    String level,
-    String price,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
+        title: Text(
           title,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: 18,
             fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          description,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
+        backgroundColor: Colors.white,
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
           ),
         ),
-        const SizedBox(height: 16),
-        _buildInfoRow('Thời lượng:', duration),
-        _buildInfoRow('Cấp độ:', level),
-        _buildInfoRow('Giá:', price),
-      ],
+      ),
+      body: Center(
+        child: Container(
+          width: 800, 
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thông tin khóa học
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildInfoRow('Cấp độ:', level),
+                _buildInfoRow('Giá:', price),
+                _buildInfoRow('Thời lượng:', duration),
+                const SizedBox(height: 24),
+
+                // Danh sách bài học
+                const Text(
+                  'Nội dung khóa học:',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListView.builder(
+                  shrinkWrap:
+                      true, // Để ListView không chiếm toàn bộ không gian
+                  physics:
+                      const NeverScrollableScrollPhysics(), // Vô hiệu hóa cuộn của ListView
+                  itemCount: lessons.length,
+                  itemBuilder: (context, index) {
+                    var lesson = lessons[index];
+                    return FutureBuilder<Map<String, dynamic>?>(
+                      future: LessonService().getLessonById(lesson['lessonId']),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            color: Colors.grey[100],
+                            child: const ListTile(
+                              title: Text(
+                                'Loading...',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                            ),
+                          );
+                        } else if (snapshot.hasError) {
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            color: Colors.grey[100],
+                            child: ListTile(
+                              title: Text(
+                                'Error: ${snapshot.error}',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                            ),
+                          );
+                        } else if (snapshot.hasData) {
+                          var lessonDetails = snapshot.data;
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            color: Colors.grey[100],
+                            child: ListTile(
+                              title: Text(
+                                lessonDetails?['title'] ?? 'No title available',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(
+                                lessonDetails?['content'] ??
+                                    'No content available',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              trailing:
+                                  const Icon(Icons.arrow_forward_ios, size: 16),
+                              onTap: () {
+                                if (lessonDetails != null) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => LessonDetailWebPage(
+                                          lessonData: lessonDetails),
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            'Lesson details not available')),
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        } else {
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            color: Colors.grey[100],
+                            child: const ListTile(
+                              title: Text(
+                                'No data available',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // Nút đăng ký khóa học
+                Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      _handleRegisterCourse(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 16),
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: const Text(
+                      'Đăng ký khóa học',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -96,8 +224,9 @@ class CourseDetailScreen extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
+              color: Colors.blue,
             ),
           ),
           const SizedBox(width: 8),
@@ -105,7 +234,7 @@ class CourseDetailScreen extends StatelessWidget {
             child: Text(
               value,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 14,
               ),
             ),
           ),
@@ -114,127 +243,75 @@ class CourseDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLessonList(List<dynamic> lessons) {
-    return Column(
-      children: lessons.map((lesson) {
-        return _buildLessonCard(lesson);
-      }).toList(),
-    );
-  }
-
-  Widget _buildLessonCard(Map<String, dynamic> lesson) {
-    final String lessonId = lesson['lessonId'] ?? 'Không có ID';
-    final String lessonTitle = lesson['title'] ?? 'Không có tiêu đề';
-
-    return FutureBuilder<Map<String, dynamic>?>(
-      future: LessonService().getLessonById(lessonId),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Card(
-            margin: EdgeInsets.symmetric(vertical: 8.0),
-            child: ListTile(
-              title: Text('Loading...'),
-            ),
-          );
-        } else if (snapshot.hasError) {
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8.0),
-            child: ListTile(
-              title: Text('Error: ${snapshot.error}'),
-            ),
-          );
-        } else if (snapshot.hasData) {
-          final lessonDetails = snapshot.data;
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8.0),
-            child: ListTile(
-              title: Text(
-                lessonTitle,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              subtitle: Text(
-                lessonDetails?['content'] ?? 'No content available',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                ),
-              ),
-              onTap: () {
-                if (lessonDetails != null) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => LessonDetailPage(lessonData: lessonDetails),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Lesson details not available')),
-                  );
-                }
-              },
-            ),
-          );
-        } else {
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8.0),
-            child: ListTile(
-              title: Text(lessonTitle),
-              subtitle: const Text('No data available'),
-            ),
-          );
-        }
-      },
-    );
-  }
-
-  Widget _buildRegisterButton(BuildContext context) {
-    return Center(
-      child: ElevatedButton(
-        onPressed: () {
-          _handleRegisterCourse(context);
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          textStyle: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        child: const Text(
-          'Đăng ký khóa học',
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-    );
-  }
-
   void _handleRegisterCourse(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Xác nhận đăng ký'),
-          content: const Text('Bạn có chắc chắn muốn đăng ký khóa học này không?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Hủy'),
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: FractionallySizedBox(
+            widthFactor: 0.5,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Xác nhận đăng ký',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Bạn có chắc chắn muốn đăng ký khóa học này không?',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          'Hủy',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () {
+                          _registerCourse(context);
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          'Đăng ký',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.blue,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            TextButton(
-              onPressed: () {
-                _registerCourse(context);
-                Navigator.pop(context);
-              },
-              child: const Text('Đăng ký'),
-            ),
-          ],
+          ),
         );
       },
     );

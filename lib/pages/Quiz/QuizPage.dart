@@ -11,108 +11,116 @@ class QuizPage extends StatefulWidget {
 }
 
 class _QuizPageState extends State<QuizPage> {
-  String? selectedAnswer; 
+  String? selectedAnswer;
   bool? isAnswerCorrect;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.teal.shade300, Colors.teal.shade700],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text(
+          'Câu hỏi trắc nghiệm',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Question: ${widget.quiz['question']}',
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+        backgroundColor: Colors.white,
+        shape: const Border(
+          bottom: BorderSide(
+            color: Color(0xeff4e4e3),
+            width: 1,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Câu hỏi: ${widget.quiz['question']}',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 30.0),
-              const Text(
-                'Choose your answer:',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white70,
-                ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Chọn câu trả lời của bạn:',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 16.0),
-              ...widget.quiz['answers'].map<Widget>((answer) {
-                bool isSelected = selectedAnswer == answer;
-                bool isCorrect = answer == widget.quiz['correctAnswer'];
-                
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedAnswer = answer;
-                      isAnswerCorrect = isCorrect;
-                    });
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    padding: const EdgeInsets.all(18.0),
-                    margin: const EdgeInsets.symmetric(vertical: 12.0),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? (isCorrect ? Colors.green.shade700 : Colors.red.shade700)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(12.0),
-                      boxShadow: [
-                        const BoxShadow(
-                          color: Colors.black26,
-                          offset: Offset(0, 4),
-                          blurRadius: 10.0,
-                        ),
-                      ],
-                    ),
+            ),
+            const SizedBox(height: 16),
+            ...widget.quiz['answers'].map<Widget>((answer) {
+              bool isSelected = selectedAnswer == answer;
+              bool isCorrect = answer == widget.quiz['correctAnswer'];
+
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedAnswer = answer;
+                    isAnswerCorrect = isCorrect;
+                  });
+                },
+                child: Card(
+                  elevation: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 8.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  color: isSelected
+                      ? (isCorrect
+                          ? Colors.green.shade100
+                          : Colors.red.shade100)
+                      : Colors.grey[100],
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
                     child: Text(
                       answer,
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : Colors.teal.shade700,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected
+                            ? (isCorrect
+                                ? Colors.green.shade900
+                                : Colors.red.shade900)
+                            : Colors.black87,
                       ),
                     ),
                   ),
-                );
-              }).toList(),
-              const SizedBox(height: 20.0),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.teal.shade600,
-                    padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 18),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30.0),
-                    ),
+                ),
+              );
+            }).toList(),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1c49ff),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 60, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
-                    'Finish Quiz',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
+                ),
+                child: const Text(
+                  'Kết thúc bài trắc nghiệm',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/TestService.dart';
+import 'package:my_project/Desktop/widgets/test_button.dart';
 import 'package:my_project/pages/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/Exercises/Reading/ReadingExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
 import 'package:my_project/pages/Exercises/Writing/WritingExerciseScreen.dart';
-import 'package:my_project/pages/test_page_mobile.dart';
+import 'package:my_project/pages/test_page_mobile.dart'; // Đảm bảo import này đúng
 import 'package:my_project/reusable_card.dart';
 
 class StudyPageMobile extends StatefulWidget {
@@ -20,12 +22,16 @@ class StudyPageMobile extends StatefulWidget {
 class _StudyPageMobileState extends State<StudyPageMobile> {
   late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
+  Map<String, dynamic>? tests;
+  bool isLoading = false;
   String errorMessage = '';
+
   @override
   void initState() {
     _exercisesFuture = ExerciseService().getGrammarExercises();
     super.initState();
     fetchReadingExercises();
+    fetchTests();
   }
 
   Future<void> fetchReadingExercises() async {
@@ -38,6 +44,34 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
       setState(() {
         errorMessage = e.toString();
       });
+    }
+  }
+
+  Future<void> fetchTests() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = '';
+    });
+
+    try {
+      final data = await TestService.getTests();
+      if (mounted) {
+        setState(() {
+          tests = data;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          errorMessage = 'Failed to load tests: $e';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -190,22 +224,54 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                 ),
               ),
             ),
-            TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const TestPageMobile()),
-                        );
-                      },
-                      child: const Text(
-                        "Làm bài kiểm tra",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+            // tab kiểm tra
+            isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : errorMessage.isNotEmpty
+                    ? Center(
+                        child: Text(
+                          errorMessage,
+                          style:
+                              const TextStyle(color: Colors.red, fontSize: 16),
                         ),
-                      ),
-                    )
+                      )
+                    : tests == null || tests!.isEmpty
+                        ? const Center(
+                            child: Text(
+                              "Không có bài kiểm tra nào",
+                              style:
+                                  TextStyle(fontSize: 16, color: Colors.grey),
+                            ),
+                          )
+                        : Container(
+                            color: Colors.white, // Thêm màu nền trắng
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(16.0),
+                              itemCount: tests!.length,
+                              itemBuilder: (context, index) {
+                                final entry = tests!.entries.elementAt(index);
+                                final test = entry.value;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 16.0),
+                                  child: TestButton(
+                                    title: test["title"],
+                                    description: test["description"],
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const TestPageMobile(),
+                                        ),
+                                      );
+                                    },
+                                    imagePath:
+                                        'assets/images/testimages/TI$index.png',
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
           ],
         ),
       ),

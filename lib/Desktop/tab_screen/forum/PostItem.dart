@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -110,7 +109,6 @@ class _PostItemState extends State<PostItem> {
     });
   }
 
-
   void _submitEdit() async {
     final newContent = _editController.text;
     if (newContent.isNotEmpty) {
@@ -197,16 +195,32 @@ class _PostItemState extends State<PostItem> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Post'),
-        content: const Text('Are you sure you want to delete this post?'),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        title: const Text(
+          'Delete Post',
+          style: TextStyle(fontSize: 18),
+        ),
+        content: const Text(
+          'Are you sure you want to delete this post?',
+          style: TextStyle(fontSize: 14),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontSize: 14),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text(
+              'Delete',
+              style: TextStyle(fontSize: 14, color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -214,10 +228,12 @@ class _PostItemState extends State<PostItem> {
 
     if (confirmed == true) {
       try {
-        await widget.onDelete(widget.post['id']);
+        await widget.onDelete(widget.post['id']); 
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete post: $e')),
+          SnackBar(
+              content:
+                  Text('Failed to delete post: $e')), 
         );
       }
     }
@@ -259,9 +275,9 @@ class _PostItemState extends State<PostItem> {
                             radius: 15,
                             backgroundImage: avatar.isNotEmpty
                                 ? NetworkImage(avatar)
-                                : const AssetImage('assets/images/profile.png') as ImageProvider,
-                            onBackgroundImageError: (exception, stackTrace) {
-                            },
+                                : const AssetImage('assets/images/profile.png')
+                                    as ImageProvider,
+                            onBackgroundImageError: (exception, stackTrace) {},
                           ),
                           const SizedBox(width: 8),
                           Expanded(

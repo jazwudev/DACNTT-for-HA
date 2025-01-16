@@ -177,85 +177,104 @@ class _FillBlankGameState extends State<FillBlankGame> {
   }
 
   Widget _buildQuestionAndAnswerSection() {
-    return Column(
-      children: [
-        const Text(
-          'Fill in the blank!',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+    return Expanded(
+      child: SingleChildScrollView(
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16.0), 
+        child: Column(
           children: [
-            Image.asset(
-              'assets/images/gamebuttonimages/fillblank.png',
-              width: 100,
-              height: 100,
-            ),
-            const SizedBox(width: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(
-                  color: const Color(0xFFe5e5e5),
-                  width: 2.0,
-                ),
-                borderRadius: BorderRadius.circular(10),
+            const SizedBox(height: 20), 
+            const Text(
+              'Fill in the blank!',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Center(
-                  child: Text(
-                    currentQuestion['sentence'] ?? "Question: ______ is what?",
-                    style: const TextStyle(
-                      color: Color(0xff4b4b4b),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+            ),
+            const SizedBox(height: 20), 
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/gamebuttonimages/fillblank.png',
+                  width: 100,
+                  height: 100,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(
+                        color: const Color(0xFFe5e5e5),
+                        width: 2.0,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    textAlign: TextAlign.center,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Center(
+                        child: Text(
+                          currentQuestion['sentence'] ??
+                              "Question: ______ is what?",
+                          style: const TextStyle(
+                            color: Color(0xff4b4b4b),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                          softWrap: true, 
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20), 
+            IconButton(
+              onPressed: toggleSpeak,
+              icon: Icon(
+                isSpeaking ? EvaIcons.volumeOff : EvaIcons.volumeUp,
+                size: 40,
+                color: const Color(0xff1cb0f6),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0), 
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(
+                    color: const Color(0xFFe5e5e5),
+                    width: 2.0,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 8.0),
+                  child: TextField(
+                    controller: _answerController,
+                    onChanged: handleAnswer,
+                    maxLines: null, 
+                    decoration: const InputDecoration(
+                      hintText: "Nhập đáp án của bạn",
+                      border: InputBorder.none, 
+                      focusedBorder:
+                          InputBorder.none, 
+                    ),
                   ),
                 ),
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
-        const SizedBox(height: 20),
-        IconButton(
-          onPressed: toggleSpeak,
-          icon: Icon(
-            isSpeaking ? EvaIcons.volumeOff : EvaIcons.volumeUp,
-            size: 40,
-            color: const Color(0xff1cb0f6),
-          ),
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: MediaQuery.of(context).size.width * 0.6,
-          child: TextField(
-            controller: _answerController,
-            onChanged: handleAnswer,
-            decoration: InputDecoration(
-              hintText: "Nhập đáp án của bạn",
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xffe5e5e5),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xff1cb0f6),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -327,14 +346,18 @@ class _FillBlankGameState extends State<FillBlankGame> {
                       ],
                     ),
                     if (!isCorrect!)
-                      Text(
-                        "Correct Answer: $correctAnswer",
-                        style: const TextStyle(
-                          color: Color(0xffd9534f),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16.0),
+                        child: Text(
+                          "Correct Answer: $correctAnswer",
+                          style: const TextStyle(
+                            color: Color(0xffd9534f),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                          textAlign: TextAlign.center,
+                          softWrap: true, 
                         ),
-                        textAlign: TextAlign.center,
                       ),
                   ],
                 ),

@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/pages/Profile/setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Thêm thư viện FontAwesome
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -206,6 +207,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: 16),
                   Card(
                     elevation: 4,
+                    color: Colors.white, // Thêm màu nền trắng cho Card
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -214,8 +216,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         children: [
                           ListTile(
-                            leading:
-                                const Icon(Icons.phone, color: Colors.black54),
+                            leading: const FaIcon(
+                              FontAwesomeIcons
+                                  .phone, // Đổi icon thành FontAwesome
+                              color: Colors.black54,
+                            ),
                             title: const Text(
                               'Số điện thoại',
                               style: TextStyle(
