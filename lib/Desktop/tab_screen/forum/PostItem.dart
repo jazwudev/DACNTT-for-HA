@@ -3,11 +3,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import FontAwesome
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PostItem extends StatefulWidget {
@@ -25,7 +24,6 @@ class PostItem extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
   _PostItemState createState() => _PostItemState();
 }
 
@@ -128,18 +126,75 @@ class _PostItemState extends State<PostItem> {
   }
 
   Widget _buildImageItem(String imageUrl) {
-    return Container(
-      width: 150,
-      margin: const EdgeInsets.only(right: 8.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.grey.withOpacity(0.1),
+  return Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: Colors.grey.withOpacity(0.1),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.network(
+        imageUrl,
+        fit: BoxFit.contain, // Hiển thị toàn bộ ảnh
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                      loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return const Center(
+            child: Icon(
+              Icons.broken_image,
+              color: Colors.grey,
+            ),
+          );
+        },
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+    ),
+  );
+}
+
+  Widget _buildImageGrid(List<dynamic> fileUrls) {
+    final List<String> imageUrls = fileUrls.map((fileUrl) {
+      return _parseImageUrl(fileUrl as String);
+    }).toList();
+
+    if (imageUrls.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (imageUrls.length == 1) {
+      return _buildSingleImage(imageUrls[0]);
+    } else if (imageUrls.length == 2) {
+      return _buildTwoImages(imageUrls);
+    } else if (imageUrls.length == 3) {
+      return _buildThreeImages(imageUrls);
+    } else {
+      return _buildFourOrMoreImages(imageUrls);
+    }
+  }
+
+Widget _buildSingleImage(String imageUrl) {
+  return Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 8.0),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: Colors.grey.withOpacity(0.1),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
         child: Image.network(
           imageUrl,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
             return Center(
@@ -161,23 +216,65 @@ class _PostItemState extends State<PostItem> {
           },
         ),
       ),
+    ),
+  );
+}
+
+  Widget _buildTwoImages(List<String> imageUrls) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildImageItem(imageUrls[0]),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildImageItem(imageUrls[1]),
+        ),
+      ],
     );
   }
 
-  Widget _buildImageGrid(List<dynamic> fileUrls) {
-    final List<String> imageUrls = fileUrls.map((fileUrl) {
-      return _parseImageUrl(fileUrl as String);
-    }).toList();
-
-    return SizedBox(
-      height: 150,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: imageUrls.length,
-        itemBuilder: (context, index) {
-          return _buildImageItem(imageUrls[index]);
-        },
+  Widget _buildThreeImages(List<String> imageUrls) {
+  return Column(
+    children: [
+      AspectRatio(
+        aspectRatio: 16 / 9,
+        child: _buildImageItem(imageUrls[0]),
       ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: _buildImageItem(imageUrls[1]),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: _buildImageItem(imageUrls[2]),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+  Widget _buildFourOrMoreImages(List<String> imageUrls) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+      ),
+      itemCount: imageUrls.length,
+      itemBuilder: (context, index) {
+        return _buildImageItem(imageUrls[index]);
+      },
     );
   }
 
@@ -228,12 +325,10 @@ class _PostItemState extends State<PostItem> {
 
     if (confirmed == true) {
       try {
-        await widget.onDelete(widget.post['id']); 
+        await widget.onDelete(widget.post['id']);
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-                  Text('Failed to delete post: $e')), 
+          SnackBar(content: Text('Failed to delete post: $e')),
         );
       }
     }
