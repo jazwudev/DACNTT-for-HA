@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Api/CourseService.dart';
@@ -136,7 +137,7 @@ class MyHomePage extends StatelessWidget {
     double screenWidth = MediaQuery.of(context).size.width;
 
     if (screenWidth > 760) {
-      return const OnboardingDesktop();
+      return const AdminPanel();
       // return const HomePageDesktop();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
