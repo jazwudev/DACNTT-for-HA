@@ -347,7 +347,6 @@ class UserService {
     String? username,
   }) async {
     try {
-      // Sử dụng http.put thay vì MultipartRequest
       var url = Uri.parse('$baseUrl/profile');
       var headers = {
         'Authorization': 'Bearer $token',

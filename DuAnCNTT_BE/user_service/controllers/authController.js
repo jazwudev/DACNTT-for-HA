@@ -42,8 +42,7 @@ class AuthController {
             verificationCode: verificationCode,
             isVerified: false,
           });
-      
-          // Gửi email xác thực
+
           const mailOptions = {
             from: process.env.Admin_Email,
             to: email,

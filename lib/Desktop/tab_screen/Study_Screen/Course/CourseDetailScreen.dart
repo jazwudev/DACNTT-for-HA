@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/LessonDetailWebPage.dart';
-import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   final Map<String, dynamic> course;

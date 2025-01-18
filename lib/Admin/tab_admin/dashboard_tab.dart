@@ -45,8 +45,8 @@ class _DashboardTabState extends State<DashboardTab> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Text(
                 'Pages',
                 style: TextStyle(fontSize: 12, color: Colors.grey),

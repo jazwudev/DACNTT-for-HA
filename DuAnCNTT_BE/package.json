@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "concurrently \"nodemon --inspect chat_service/server.js\" \"nodemon --inspect video_service/server.js\" \"nodemon --inspect forum_service/server.js\" \"nodemon --inspect course_service/server.js\" \"nodemon --inspect vocabulary_service/server.js\" \"nodemon --inspect lesson_service/server.js\" \"nodemon --inspect exercise_service/server.js\" \"nodemon --inspect user_service/server.js\" \"nodemon --inspect games_service/server.js\" \"nodemon --inspect test_service/server.js\""
+    "start": "concurrently \"nodemon --inspect admin_service/server.js\" \"nodemon --inspect chat_service/server.js\" \"nodemon --inspect video_service/server.js\" \"nodemon --inspect forum_service/server.js\" \"nodemon --inspect course_service/server.js\" \"nodemon --inspect vocabulary_service/server.js\" \"nodemon --inspect lesson_service/server.js\" \"nodemon --inspect exercise_service/server.js\" \"nodemon --inspect user_service/server.js\" \"nodemon --inspect games_service/server.js\" \"nodemon --inspect test_service/server.js\""
   },
   "keywords": [],
   "author": "",
