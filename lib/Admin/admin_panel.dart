@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart'; // Import package iconsax
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
-import 'package:my_project/Admin/tab_admin/users_tab.dart';
+import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 
 class AdminPanel extends StatefulWidget {
   const AdminPanel({super.key});
@@ -90,7 +90,7 @@ class _AdminPanelState extends State<AdminPanel> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
-                border: Border(
+                border: const Border(
                   top: BorderSide(
                     color: Color(0xffe5e5e5),
                     width: 1.0,

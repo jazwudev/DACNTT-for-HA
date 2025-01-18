@@ -1,5 +1,5 @@
 const { admin, database } = require('../../services/firebaseService');
-const { uploadImageToFirebase } = require('../../services/firebaseService'); // Import hàm uploadImageToFirebase
+const { uploadImageToFirebase } = require('../../services/firebaseService');
 require('dotenv').config();
 
 class UserController {
@@ -78,8 +78,7 @@ class UserController {
     static async updateUserProfile(req, res) {
         const userId = req.user.uid;
         const { displayName, username } = req.body;
-    
-        // Kiểm tra giá trị nhận được từ client
+
         console.log('Received displayName:', displayName);
         console.log('Received username:', username);
     
@@ -92,8 +91,8 @@ class UserController {
         try {
             const userRef = admin.database().ref(`users/${userId}`);
             const updateData = {
-                ...(displayName && { displayName }), // Chỉ thêm nếu có giá trị
-                ...(username && { username }),       // Chỉ thêm nếu có giá trị
+                ...(displayName && { displayName }),
+                ...(username && { username }),
                 updatedAt: admin.database.ServerValue.TIMESTAMP,
             };
     
