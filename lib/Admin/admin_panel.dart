@@ -3,7 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Admin/tab_admin/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
-import 'package:my_project/Admin/tab_admin/lesson_tab.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/lesson_tab.dart';
 
 class AdminPanel extends StatefulWidget {
   const AdminPanel({super.key});
