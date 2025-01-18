@@ -71,7 +71,7 @@ class AdminService {
     }
   }
 
-Future<void> updateUser(String id, Map<String, dynamic> userData) async {
+  Future<void> updateUser(String id, Map<String, dynamic> userData) async {
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/users/$id'),
@@ -85,7 +85,6 @@ Future<void> updateUser(String id, Map<String, dynamic> userData) async {
       throw Exception('Failed to update user: $e');
     }
   }
-
 
   Future<void> deleteUser(String id) async {
     try {
