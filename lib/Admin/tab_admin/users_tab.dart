@@ -64,7 +64,7 @@ class _UsersTabState extends State<UsersTab> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: DataTable(
-                      dataRowColor: MaterialStateProperty.all(Colors.white),
+                      dataRowColor: WidgetStateProperty.all(Colors.white),
                       columns: const [
                         DataColumn(
                             label: Text('Họ và tên',
@@ -198,8 +198,8 @@ class _UsersTabState extends State<UsersTab> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Text(
                 'Pages',
                 style: TextStyle(fontSize: 14, color: Colors.grey),

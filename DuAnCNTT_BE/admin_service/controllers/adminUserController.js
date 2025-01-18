@@ -1,6 +1,6 @@
 const { admin, database } = require('../../services/firebaseService');
 
-class AdminController {
+class AdminUserController {
   static async listUsers(req, res) {
     try {
       const usersSnapshot = await admin.database().ref('users').once('value');
@@ -178,4 +178,4 @@ class AdminController {
   }
 }
 
-module.exports = AdminController;
+module.exports = AdminUserController;

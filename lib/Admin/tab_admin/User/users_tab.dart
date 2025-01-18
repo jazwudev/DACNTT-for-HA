@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/User/modals/UserController.dart';
 import 'package:my_project/Admin/tab_admin/User/modals/user_dialogs.dart';
-import 'package:my_project/Admin/tab_admin/User/models/UserModel.dart';
 import 'package:my_project/Admin/tab_admin/User/widgets/user_widgets.dart';
+import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
 
 class UsersTab extends StatefulWidget {
   const UsersTab({super.key});

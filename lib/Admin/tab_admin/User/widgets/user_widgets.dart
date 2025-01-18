@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/User/models/UserModel.dart';
+import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
 
 class UserWidgets {
   static Widget buildHeader(
