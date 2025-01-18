@@ -266,11 +266,11 @@ class _UsersTabState extends State<UsersTab> {
                       ),
                     );
                   }).toList(),
-                  underline: const SizedBox(), // Loại bỏ gạch chân mặc định
+                  underline: const SizedBox(), 
                   icon: const Icon(Icons.arrow_drop_down, size: 16),
                   isDense: true,
                   dropdownColor:
-                      Colors.white, // Nền màu trắng cho dropdown menu
+                      Colors.white,
                 ),
               ),
             ],
