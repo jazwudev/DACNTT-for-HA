@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart'; // Import package iconsax
+import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 
@@ -22,51 +22,6 @@ class _AdminPanelState extends State<AdminPanel> {
     Center(child: Text('Báo cáo & phản hồi Content')),
     Center(child: Text('Cài đặt Content')),
   ];
-
-  List<Widget> _buildDrawerItems(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    bool isSmallScreen = screenWidth < 760;
-
-    return [
-      _buildDrawerItem(Iconsax.home, 'Dashboard', 0, isSmallScreen),
-      _buildDrawerItem(Iconsax.profile_2user, 'Users', 1, isSmallScreen),
-      _buildDrawerItem(Iconsax.book, 'Courses', 2, isSmallScreen),
-      _buildDrawerItem(Iconsax.video_play, 'Lessons', 3, isSmallScreen),
-      _buildDrawerItem(Iconsax.wallet, 'Transactions', 4, isSmallScreen),
-      _buildDrawerItem(Iconsax.chart, 'Reports & Feedback', 5, isSmallScreen),
-      _buildDrawerItem(Iconsax.setting, 'Settings', 6, isSmallScreen),
-    ];
-  }
-
-  Widget _buildDrawerItem(
-      IconData icon, String title, int index, bool isSmallScreen) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: ListTile(
-        leading: Icon(
-          icon,
-          color: Colors.black54,
-          size: 18,
-        ),
-        title: isSmallScreen
-            ? null
-            : Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-        selected: _selectedIndex == index,
-        onTap: () {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +73,51 @@ class _AdminPanelState extends State<AdminPanel> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  List<Widget> _buildDrawerItems(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
+    bool isSmallScreen = screenWidth < 760;
+
+    return [
+      _buildDrawerItem(Iconsax.home, 'Dashboard', 0, isSmallScreen),
+      _buildDrawerItem(Iconsax.profile_2user, 'Users', 1, isSmallScreen),
+      _buildDrawerItem(Iconsax.book, 'Courses', 2, isSmallScreen),
+      _buildDrawerItem(Iconsax.video_play, 'Lessons', 3, isSmallScreen),
+      _buildDrawerItem(Iconsax.wallet, 'Transactions', 4, isSmallScreen),
+      _buildDrawerItem(Iconsax.chart, 'Reports & Feedback', 5, isSmallScreen),
+      _buildDrawerItem(Iconsax.setting, 'Settings', 6, isSmallScreen),
+    ];
+  }
+
+  Widget _buildDrawerItem(
+      IconData icon, String title, int index, bool isSmallScreen) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: Colors.black54,
+          size: 18,
+        ),
+        title: isSmallScreen
+            ? null
+            : Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+        selected: _selectedIndex == index,
+        onTap: () {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
       ),
     );
   }

@@ -78,8 +78,7 @@ class AdminController {
     try {
       const { id } = req.params;
       const { displayName, email, photoUrl, role } = req.body;
-  
-      // Kiểm tra xem người dùng có tồn tại không
+
       const userRef = database.ref(`users/${id}`);
       const snapshot = await userRef.once('value');
       const user = snapshot.val();
@@ -87,24 +86,19 @@ class AdminController {
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
-  
-      // Tạo một object chứa các trường cần cập nhật
+
       const updates = {};
-  
-      // Nếu trường được cung cấp trong request body, thêm vào object updates
+
       if (displayName !== undefined) updates.displayName = displayName;
       if (email !== undefined) updates.email = email;
       if (photoUrl !== undefined) updates.photoUrl = photoUrl;
       if (role !== undefined) updates.role = role;
-  
-      // Thêm trường updatedAt
+
       updates.updatedAt = Date.now();
-  
-      // Cập nhật các trường trong database
+
       await userRef.update(updates);
-  
-      // Trả về thông tin người dùng đã cập nhật
-      const updatedUser = { ...user, ...updates }; // Kết hợp thông tin cũ và mới
+
+      const updatedUser = { ...user, ...updates };
       res.status(200).json({ id, ...updatedUser });
     } catch (error) {
       console.error('Update user error:', error);
@@ -116,7 +110,6 @@ class AdminController {
     try {
       const { id } = req.params;
 
-      // Bước 1: Xóa người dùng khỏi Realtime Database
       const userRef = admin.database().ref(`users/${id}`);
       const snapshot = await userRef.once('value');
       const user = snapshot.val();
@@ -139,12 +132,11 @@ class AdminController {
       if (posts) {
         const updates = {};
         Object.keys(posts).forEach((postId) => {
-          updates[`posts/${postId}`] = null; // Đánh dấu để xóa
+          updates[`posts/${postId}`] = null;
         });
         await admin.database().ref().update(updates);
       }
 
-      // Trả về phản hồi thành công
       res.status(200).json({ message: 'User and all related data deleted successfully' });
     } catch (error) {
       console.error('Error deleting user:', error);

@@ -30,6 +30,28 @@ class UserService {
     }
   }
 
+  Future<String> getUserRole(String uid) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/getUserRole/$uid'),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        return data['role'] ?? 'user';
+      } else {
+        throw Exception('Failed to load user role: ${response.statusCode}');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching user role: $e');
+      }
+      throw Exception('Failed to load user role: $e');
+    }
+  }
+
+
   Future<List<Map<String, dynamic>>> searchUsers(String query) async {
     try {
       final response = await http.get(

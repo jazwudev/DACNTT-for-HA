@@ -7,6 +7,7 @@ import 'package:my_project/Admin/tab_admin/User/models/UserModel.dart';
 class AdminService {
   static late String baseUrl;
 
+
   static void initialize() {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3010/api/admin';
@@ -15,28 +16,31 @@ class AdminService {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.1.7:3010/api/admin';
+
+      // baseUrl = 'http://192.168.1.13:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
   }
 
-Future<List<UserModel>> listUsers() async {
-  try {
-    final response = await http.get(Uri.parse('$baseUrl/users'));
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      return data.entries.map((entry) {
-        final userData = entry.value as Map<String, dynamic>;
-        userData['uid'] = entry.key;
-        return UserModel.fromMap(userData);
-      }).toList();
-    } else {
-      throw Exception('Failed to load users: ${response.statusCode}');
+  Future<List<UserModel>> listUsers() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/users'));
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return data.entries.map((entry) {
+          final userData = entry.value as Map<String, dynamic>;
+          userData['uid'] = entry.key;
+          return UserModel.fromMap(userData);
+        }).toList();
+      } else {
+        throw Exception('Failed to load users: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Failed to fetch users: $e');
     }
-  } catch (e) {
-    throw Exception('Failed to fetch users: $e');
   }
-}
+
   Future<Map<String, dynamic>> getUserById(String id) async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/users/$id'));

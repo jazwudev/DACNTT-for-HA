@@ -10,6 +10,7 @@ const router = express.Router();
 // Login Controller
 router.post('/login', LoginController.login);
 router.post('/saveUserInfo', LoginController.saveUserInfo);
+router.get('/getUserRole/:uid', LoginController.getUserRole);
 
 // Auth Controller
 router.post('/register', AuthController.register);
