@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Admin/tab_admin/course_tab.dart';
+import 'package:my_project/Admin/tab_admin/Course/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 import 'package:my_project/Admin/tab_admin/lesson_tab.dart';
