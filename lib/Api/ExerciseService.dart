@@ -17,7 +17,7 @@ class ExerciseService {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
       // baseUrl = 'http://192.168.1.13:3004/api/users';
-      baseUrl = 'http://192.168.1.7:3003/api/exercises';
+      baseUrl = 'http://192.168.1.6:3003/api/exercises';
     } else {
       baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }

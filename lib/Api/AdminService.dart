@@ -14,29 +14,30 @@ class AdminService {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.7:3010/api/admin';
+      baseUrl = 'http://192.168.1.6:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
   }
 
-Future<List<UserModel>> listUsers() async {
-  try {
-    final response = await http.get(Uri.parse('$baseUrl/users'));
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      return data.entries.map((entry) {
-        final userData = entry.value as Map<String, dynamic>;
-        userData['uid'] = entry.key;
-        return UserModel.fromMap(userData);
-      }).toList();
-    } else {
-      throw Exception('Failed to load users: ${response.statusCode}');
+  Future<List<UserModel>> listUsers() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/users'));
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return data.entries.map((entry) {
+          final userData = entry.value as Map<String, dynamic>;
+          userData['uid'] = entry.key;
+          return UserModel.fromMap(userData);
+        }).toList();
+      } else {
+        throw Exception('Failed to load users: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Failed to fetch users: $e');
     }
-  } catch (e) {
-    throw Exception('Failed to fetch users: $e');
   }
-}
+
   Future<Map<String, dynamic>> getUserById(String id) async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/users/$id'));
@@ -67,7 +68,7 @@ Future<List<UserModel>> listUsers() async {
     }
   }
 
-Future<void> updateUser(String id, Map<String, dynamic> userData) async {
+  Future<void> updateUser(String id, Map<String, dynamic> userData) async {
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/users/$id'),
@@ -81,7 +82,6 @@ Future<void> updateUser(String id, Map<String, dynamic> userData) async {
       throw Exception('Failed to update user: $e');
     }
   }
-
 
   Future<void> deleteUser(String id) async {
     try {

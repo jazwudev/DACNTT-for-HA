@@ -44,7 +44,6 @@ class _UsersTabState extends State<UsersTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff5f5f5),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -65,41 +64,42 @@ class _UsersTabState extends State<UsersTab> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: DataTable(
+                      dataRowColor: MaterialStateProperty.all(Colors.white),
                       columns: const [
                         DataColumn(
                             label: Text('Họ và tên',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                         DataColumn(
                             label: Text('Email',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                         DataColumn(
                             label: Text('Trạng thái',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                         DataColumn(
                             label: Text('Lịch sử học tập',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                         DataColumn(
                             label: Text('Vai trò',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                         DataColumn(
                             label: Text('Hành động',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ))),
                       ],
@@ -111,14 +111,14 @@ class _UsersTabState extends State<UsersTab> {
                             (user) => DataRow(
                               cells: [
                                 DataCell(Text(user['name'],
-                                    style: const TextStyle(fontSize: 10))),
+                                    style: const TextStyle(fontSize: 14))),
                                 DataCell(Text(user['email'],
-                                    style: const TextStyle(fontSize: 10))),
+                                    style: const TextStyle(fontSize: 14))),
                                 DataCell(
                                   Text(
                                     user['status'],
                                     style: TextStyle(
-                                      fontSize: 10,
+                                      fontSize: 14,
                                       color: user['status'] == 'Đang hoạt động'
                                           ? Colors.green
                                           : Colors.orange,
@@ -126,21 +126,21 @@ class _UsersTabState extends State<UsersTab> {
                                   ),
                                 ),
                                 DataCell(Text(user['learningHistory'],
-                                    style: const TextStyle(fontSize: 10))),
+                                    style: const TextStyle(fontSize: 14))),
                                 DataCell(Text(user['role'],
-                                    style: const TextStyle(fontSize: 10))),
+                                    style: const TextStyle(fontSize: 14))),
                                 DataCell(
                                   Row(
                                     children: [
                                       IconButton(
-                                        icon: const Icon(Icons.edit, size: 12),
+                                        icon: const Icon(Icons.edit, size: 16),
                                         onPressed: () {
                                           // Chỉnh sửa người dùng
                                         },
                                       ),
                                       IconButton(
                                         icon:
-                                            const Icon(Icons.delete, size: 12),
+                                            const Icon(Icons.delete, size: 16),
                                         onPressed: () {
                                           // Xóa người dùng
                                         },
@@ -150,7 +150,7 @@ class _UsersTabState extends State<UsersTab> {
                                           user['status'] == 'Đang hoạt động'
                                               ? Icons.lock
                                               : Icons.lock_open,
-                                          size: 12,
+                                          size: 16,
                                         ),
                                         onPressed: () {
                                           // Khóa/mở tài khoản
@@ -160,7 +160,7 @@ class _UsersTabState extends State<UsersTab> {
                                       ),
                                       IconButton(
                                         icon: const Icon(Icons.visibility,
-                                            size: 12),
+                                            size: 16),
                                         onPressed: () {
                                           // Xem báo cáo tiến độ cá nhân
                                         },
@@ -194,10 +194,25 @@ class _UsersTabState extends State<UsersTab> {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: const Color(0xfff5f5f5),
+      color: Colors.white,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Row(
+            children: const [
+              Text(
+                'Pages',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              SizedBox(width: 4),
+              Icon(Icons.chevron_right, size: 14, color: Colors.grey),
+              SizedBox(width: 4),
+              Text(
+                'Users',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
           Row(
             children: [
               SizedBox(
@@ -208,7 +223,7 @@ class _UsersTabState extends State<UsersTab> {
                   decoration: InputDecoration(
                     labelText: 'Searching...',
                     labelStyle:
-                        const TextStyle(color: Color(0xff828282), fontSize: 10),
+                        const TextStyle(color: Colors.grey, fontSize: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
@@ -236,7 +251,7 @@ class _UsersTabState extends State<UsersTab> {
                     ),
                     isDense: true,
                     hintStyle:
-                        const TextStyle(fontSize: 10, color: Color(0xff828282)),
+                        const TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                 ),
               ),
@@ -262,31 +277,15 @@ class _UsersTabState extends State<UsersTab> {
                       value: value,
                       child: Text(
                         value,
-                        style: const TextStyle(fontSize: 10),
+                        style: const TextStyle(fontSize: 14),
                       ),
                     );
                   }).toList(),
-                  underline: const SizedBox(), 
+                  underline: const SizedBox(),
                   icon: const Icon(Icons.arrow_drop_down, size: 16),
                   isDense: true,
-                  dropdownColor:
-                      Colors.white,
+                  dropdownColor: Colors.white,
                 ),
-              ),
-            ],
-          ),
-          Row(
-            children: const [
-              Text(
-                'Pages',
-                style: TextStyle(fontSize: 10, color: Colors.grey),
-              ),
-              SizedBox(width: 4),
-              Icon(Icons.chevron_right, size: 10, color: Colors.grey),
-              SizedBox(width: 4),
-              Text(
-                'Users',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ],
           ),

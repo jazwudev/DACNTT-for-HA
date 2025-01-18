@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart'; 
+import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Admin/tab_admin/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
+import 'package:my_project/Admin/tab_admin/lesson_tab.dart';
 
 class AdminPanel extends StatefulWidget {
   const AdminPanel({super.key});
@@ -16,8 +18,8 @@ class _AdminPanelState extends State<AdminPanel> {
   final List<Widget> _pages = const [
     Center(child: DashboardTab()),
     Center(child: UsersTab()),
-    Center(child: Text('Quản lý khóa học Content')),
-    Center(child: Text('Quản lý bài học Content')),
+    Center(child: CoursesTab()),
+    Center(child: LessonTab()),
     Center(child: Text('Quản lý giao dịch Content')),
     Center(child: Text('Báo cáo & phản hồi Content')),
     Center(child: Text('Cài đặt Content')),
