@@ -5,10 +5,10 @@ class ManageContentDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onSave;
 
   const ManageContentDialog({
-    Key? key,
+    super.key,
     required this.lesson,
     required this.onSave,
-  }) : super(key: key);
+  });
 
   @override
   _ManageContentDialogState createState() => _ManageContentDialogState();
@@ -56,7 +56,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
                   },
                 ),
               );
-            }).toList(),
+            }),
             TextButton(
               onPressed: () {
                 setState(() {
@@ -79,7 +79,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
                   },
                 ),
               );
-            }).toList(),
+            }),
             TextButton(
               onPressed: () {
                 setState(() {
@@ -102,7 +102,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
                   },
                 ),
               );
-            }).toList(),
+            }),
             TextButton(
               onPressed: () {
                 setState(() {

@@ -5,7 +5,7 @@ import 'package:my_project/api/AdminService.dart';
 class AddCourseDialog extends StatefulWidget {
   final Function() onCourseAdded;
 
-  const AddCourseDialog({Key? key, required this.onCourseAdded}) : super(key: key);
+  const AddCourseDialog({super.key, required this.onCourseAdded});
 
   @override
   _AddCourseDialogState createState() => _AddCourseDialogState();
@@ -25,7 +25,7 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
   String? _description;
   String? _duration;
   String? _price;
-  List<Lesson> _lessons = [];
+  final List<Lesson> _lessons = [];
 
   Future<void> _addCourse() async {
     if (_formKey.currentState!.validate()) {

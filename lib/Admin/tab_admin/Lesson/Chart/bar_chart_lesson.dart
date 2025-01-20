@@ -6,10 +6,10 @@ class BarChartWidget extends StatelessWidget {
   final List<String> skills;
 
   const BarChartWidget({
-    Key? key,
+    super.key,
     required this.skillCounts,
     required this.skills,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -67,15 +67,15 @@ class BarChartWidget extends StatelessWidget {
                         },
                       ),
                     ),
-                    topTitles: AxisTitles(
+                    topTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
-                    rightTitles: AxisTitles(
+                    rightTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
                   ),
                   borderData: FlBorderData(show: false),
-                  gridData: FlGridData(show: false),
+                  gridData: const FlGridData(show: false),
                 ),
               ),
             ),

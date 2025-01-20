@@ -5,10 +5,10 @@ class AddLessonDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddLesson;
 
   const AddLessonDialog({
-    Key? key,
+    super.key,
     required this.skills,
     required this.onAddLesson,
-  }) : super(key: key);
+  });
 
   @override
   _AddLessonDialogState createState() => _AddLessonDialogState();

@@ -4,9 +4,9 @@ class ViewLessonDetailsDialog extends StatelessWidget {
   final Map<String, dynamic> lesson;
 
   const ViewLessonDetailsDialog({
-    Key? key,
+    super.key,
     required this.lesson,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

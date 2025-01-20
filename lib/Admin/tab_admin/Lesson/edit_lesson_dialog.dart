@@ -6,11 +6,11 @@ class EditLessonDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onSave;
 
   const EditLessonDialog({
-    Key? key,
+    super.key,
     required this.lesson,
     required this.skills,
     required this.onSave,
-  }) : super(key: key);
+  });
 
   @override
   _EditLessonDialogState createState() => _EditLessonDialogState();

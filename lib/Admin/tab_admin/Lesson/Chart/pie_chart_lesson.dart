@@ -5,9 +5,9 @@ class PieChartWidget extends StatelessWidget {
   final Map<String, int> statusCounts;
 
   const PieChartWidget({
-    Key? key,
+    super.key,
     required this.statusCounts,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

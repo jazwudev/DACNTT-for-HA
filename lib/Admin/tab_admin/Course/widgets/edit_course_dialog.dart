@@ -7,10 +7,10 @@ class EditCourseDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onSave;
 
   const EditCourseDialog({
-    Key? key,
+    super.key,
     required this.course,
     required this.onSave,
-  }) : super(key: key);
+  });
 
   @override
   State<EditCourseDialog> createState() => _EditCourseDialogState();

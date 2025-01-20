@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/Chart/bar_chart_lesson.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/Chart/line_chart_lesson.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/manage_content_dialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/Chart/pie_chart_lesson.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/view_lesson_details_dialog.dart';
@@ -120,7 +119,7 @@ class _LessonTabState extends State<LessonTab> {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
-                    dataRowColor: MaterialStateProperty.all(Colors.white),
+                    dataRowColor: WidgetStateProperty.all(Colors.white),
                     columns: const [
                       DataColumn(
                           label: Text('Tiêu đề bài học',
@@ -334,8 +333,8 @@ class _LessonTabState extends State<LessonTab> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Text(
                 'Pages',
                 style: TextStyle(fontSize: 10, color: Colors.grey),

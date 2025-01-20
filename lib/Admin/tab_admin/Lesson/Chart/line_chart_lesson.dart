@@ -5,9 +5,9 @@ class LineChartWidget extends StatelessWidget {
   final List<double> completedLessons;
 
   const LineChartWidget({
-    Key? key,
+    super.key,
     required this.completedLessons,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class LineChartWidget extends StatelessWidget {
               height: 150,
               child: LineChart(
                 LineChartData(
-                  gridData: FlGridData(show: true, drawVerticalLine: true),
+                  gridData: const FlGridData(show: true, drawVerticalLine: true),
                   borderData: FlBorderData(
                     show: true,
                     border:
@@ -47,7 +47,7 @@ class LineChartWidget extends StatelessWidget {
                           .toList(),
                       isCurved: true,
                       color: Colors.blue,
-                      dotData: FlDotData(show: true),
+                      dotData: const FlDotData(show: true),
                       belowBarData: BarAreaData(show: false),
                     ),
                   ],
@@ -74,10 +74,10 @@ class LineChartWidget extends StatelessWidget {
                         },
                       ),
                     ),
-                    rightTitles: AxisTitles(
+                    rightTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
-                    topTitles: AxisTitles(
+                    topTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
                   ),
