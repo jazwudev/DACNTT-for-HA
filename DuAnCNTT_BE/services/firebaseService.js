@@ -111,7 +111,6 @@ const uploadPost = async (file, destinationPath) => {
                 reject(new Error('Error during upload to Firebase Storage'));
             });
 
-            // Sử dụng buffer đã chuyển đổi
             stream.end(buffer);
         });
     } catch (error) {

@@ -9,6 +9,10 @@ const router = express.Router();
 router.post('/simulated-conversations', ExerciseController.addSimulatedConversations);
 router.post('/speaking-exercises', ExerciseController.addSpeakingExercise);
 router.post('/listening-exercises', upload.single('audioFile'), ExerciseController.addListeningExercise);
+router.delete('/exercises/:skill/:id', ExerciseController.deleteExercise);
+    // Grammar
+router.post('/grammar-exercises', ExerciseController.addGrammarExercise);
+router.put('/grammar-exercises/:id', ExerciseController.updateGrammarExercise);
 
 // User Controller
 router.get('/users', AdminUserController.listUsers);

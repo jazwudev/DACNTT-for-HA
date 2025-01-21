@@ -65,16 +65,31 @@ class _LessonTabState extends State<LessonTab> {
                   });
                 },
               ),
-              LessonCharts(lessons: lessons),
-              const SizedBox(height: 16),
-              LessonTable(
-                lessons: lessons,
-                selectedSkill: _selectedSkill,
-                onEditLesson: _editLesson,
-                onDeleteLesson: _deleteLesson,
-                onViewLessonDetails: _viewLessonDetails,
-                onManageContent: _manageContent,
-              ),
+              if (_isLoading)
+                const Center(child: CircularProgressIndicator())
+              else if (_errorMessage.isNotEmpty)
+                Center(
+                  child: Text(
+                    _errorMessage,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                )
+              else
+                Column(
+                  children: [
+                    LessonCharts(lessons: lessons),
+                    const SizedBox(height: 16),
+                    LessonTable(
+                      lessons: lessons,
+                      selectedSkill: _selectedSkill,
+                      onEditLesson: _editLesson,
+                      onDeleteLesson: _deleteLesson,
+                      onViewLessonDetails: _viewLessonDetails,
+                      onManageContent: _manageContent,
+                      onFetchData: _fetchData,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -86,28 +101,38 @@ class _LessonTabState extends State<LessonTab> {
     );
   }
 
-  void _addLesson() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AddLessonDialog(
-          skills: const [
-            'Reading',
-            'Listening',
-            'Speaking',
-            'Writing',
-            'Grammar',
-            'Kiểm tra',
-          ],
-          onAddLesson: (newLesson) {
+void _addLesson() {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AddLessonDialog(
+        onFetchData: _fetchData,
+        skills: const [
+          'Reading',
+          'Listening',
+          'Speaking',
+          'Writing',
+          'Grammar',
+          'Kiểm tra',
+        ],
+        onAddLesson: (newLesson) async {
+          try {
             setState(() {
               lessons.add(newLesson);
             });
-          },
-        );
-      },
-    );
-  }
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Bài học đã được thêm thành công.')),
+            );
+          } catch (e) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Lỗi khi thêm bài học: $e')),
+            );
+          }
+        },
+      );
+    },
+  );
+}
 
   void _editLesson(int index) {
     showDialog(
@@ -123,10 +148,17 @@ class _LessonTabState extends State<LessonTab> {
             'Grammar',
             'Kiểm tra',
           ],
-          onSave: (updatedLesson) {
-            setState(() {
-              lessons[index] = updatedLesson;
-            });
+          onSave: (updatedLesson) async {
+            try {
+              _fetchData();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Bài học đã được cập nhật thành công.')),
+              );
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Lỗi khi cập nhật bài học: $e')),
+              );
+            }
           },
         );
       },
@@ -139,20 +171,34 @@ class _LessonTabState extends State<LessonTab> {
       builder: (context) {
         return ManageContentDialog(
           lesson: lessons[index],
-          onSave: (updatedContent) {
-            setState(() {
-              lessons[index] = lessons[index].copyWith(content: updatedContent);
-            });
+          onSave: (updatedContent) async {
+            try {
+              _fetchData(); // Làm mới dữ liệu sau khi cập nhật nội dung thành công
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Nội dung bài học đã được cập nhật thành công.')),
+              );
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Lỗi khi cập nhật nội dung: $e')),
+              );
+            }
           },
         );
       },
     );
   }
 
-  void _deleteLesson(int index) {
-    setState(() {
-      lessons.removeAt(index);
-    });
+  void _deleteLesson(int index) async {
+    try {
+      _fetchData(); // Làm mới dữ liệu sau khi xóa thành công
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bài học đã được xóa thành công.')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
+      );
+    }
   }
 
   void _viewLessonDetails(int index) {

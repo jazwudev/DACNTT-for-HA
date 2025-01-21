@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddGrammarExerciseDialog.dart';
+import 'package:uuid/uuid.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 class AddLessonDialog extends StatefulWidget {
   final List<String> skills;
   final Function(Lesson) onAddLesson;
+  final VoidCallback onFetchData;
 
   const AddLessonDialog({
     super.key,
     required this.skills,
     required this.onAddLesson,
+    required this.onFetchData,
   });
 
   @override
@@ -19,6 +23,12 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
   late String title;
   late String selectedSkill;
   late String status;
+  late String instructions;
+  late String questionType;
+  late String questionText;
+  late String answer;
+
+  final Uuid _uuid = const Uuid();
 
   @override
   void initState() {
@@ -26,6 +36,10 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     title = '';
     selectedSkill = widget.skills.first;
     status = 'Chưa kiểm tra';
+    instructions = '';
+    questionType = '';
+    questionText = '';
+    answer = '';
   }
 
   @override
@@ -49,7 +63,11 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                 'Kỹ năng',
                 widget.skills,
                 selectedSkill,
-                (value) => selectedSkill = value!,
+                (value) {
+                  setState(() {
+                    selectedSkill = value!;
+                  });
+                },
               ),
               const SizedBox(height: 12),
               _buildDropdown(
@@ -58,6 +76,15 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                 status,
                 (value) => status = value!,
               ),
+              const SizedBox(height: 12),
+              if (selectedSkill == 'Grammar') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showAddGrammarExerciseDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Thêm bài tập ngữ pháp'),
+                ),
+              ],
             ],
           ),
         ),
@@ -73,8 +100,9 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
           ),
         ),
         OutlinedButton(
-          onPressed: () {
+          onPressed: () async {
             final newLesson = Lesson(
+              id: _uuid.v4(), // Tạo ID duy nhất
               title: title,
               skill: selectedSkill,
               status: status,
@@ -85,6 +113,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                 errors: [],
               ),
             );
+
+            // Gọi callback để thêm bài học mới
             widget.onAddLesson(newLesson);
             Navigator.of(context).pop();
           },
@@ -100,6 +130,19 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
           ),
         ),
       ],
+    );
+  }
+
+  void _showAddGrammarExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AddGrammarExerciseDialog(
+          onAddExercise: (exerciseData) {
+            onFetchData();
+          },
+        );
+      },
     );
   }
 

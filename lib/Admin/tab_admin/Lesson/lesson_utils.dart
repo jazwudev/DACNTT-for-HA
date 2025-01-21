@@ -1,23 +1,21 @@
-
-
-
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
   final List<Lesson> lessons = [];
   for (var entry in readingData.entries) {
     final lesson = Lesson(
+      id: entry.key.toString(),
       title: (entry.value['content'].split("\n")[0].trim() ?? 'Bài đọc ${entry.key}').toString(),
       skill: 'Reading',
       status: 'Chưa kiểm tra',
       content: LessonContent(
-        video: '',
-        exercises: _extractExercises(entry.value),
+        video: entry.value['id']?.toString() ?? '',
+        exercises: _extractExercises(entry.value),  
         images: [],
         errors: [],
       ),
       readingExercise: {
-        'id': entry.key,
+        'id': entry.key.toString(),
         'content': entry.value['content'] ?? '',
         'questions': entry.value['questions'] ?? [],
         'source': entry.value['source'] ?? 'Không rõ nguồn',
@@ -31,6 +29,7 @@ List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
 List<Lesson> createLessonsFromSpeaking(List<Map<String, dynamic>> speakingData) {
   return speakingData.map((data) {
     return Lesson(
+      id: data['id']?.toString() ?? data['title']?.toString() ?? 'No ID',
       title: data['title'] ?? 'No Title',
       skill: 'Speaking',
       status: 'Chưa kiểm tra',
@@ -67,6 +66,7 @@ List<Lesson> createLessonsFromWriting(Map<String, dynamic> writingData) {
 
 Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
   return Lesson(
+    id: writingData['id']?.toString() ?? writingData['topic']?.toString() ?? 'No ID', // Chuyển đổi id thành String
     title: writingData['topic'] ?? 'No Topic',
     skill: 'Writing',
     status: 'Chưa kiểm tra',
@@ -86,7 +86,8 @@ Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
 List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData) {
   return listeningData.map((data) {
     return Lesson(
-      title: data['id'] ?? 'No Title',
+      id: data['id']?.toString() ?? data['audio_url']?.toString() ?? 'No ID', // Chuyển đổi id thành String
+      title: data['id']?.toString() ?? 'No Title',
       skill: 'Listening',
       status: 'Chưa kiểm tra',
       content: LessonContent(
@@ -96,7 +97,7 @@ List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData
         errors: [],
       ),
       listeningExercise: {
-        'id': data['id'],
+        'id': data['id']?.toString(), // Chuyển đổi id thành String
         'audio_url': data['audio_url'],
       },
     );
@@ -106,6 +107,7 @@ List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData
 List<Lesson> createLessonsFromGrammar(List<Map<String, dynamic>> grammarData) {
   return grammarData.map((data) {
     return Lesson(
+      id: data['id']?.toString() ?? data['instructions']?.toString() ?? 'No ID',
       title: data['instructions'] ?? 'Grammar Exercise',
       skill: 'Grammar',
       status: 'Chưa kiểm tra',

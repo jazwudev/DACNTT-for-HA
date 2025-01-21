@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/DeleteExerciseScreen.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:my_project/Api/AdminService.dart';
 
-class LessonTable extends StatelessWidget {
+class LessonTable extends StatefulWidget {
   final List<Lesson> lessons;
   final String selectedSkill;
   final Function(int) onEditLesson;
   final Function(int) onDeleteLesson;
   final Function(int) onViewLessonDetails;
   final Function(int) onManageContent;
+  final VoidCallback onFetchData;
 
   const LessonTable({
     super.key,
@@ -17,33 +20,48 @@ class LessonTable extends StatelessWidget {
     required this.onDeleteLesson,
     required this.onViewLessonDetails,
     required this.onManageContent,
+    required this.onFetchData,
   });
 
   @override
+  State<LessonTable> createState() => _LessonTableState();
+}
+
+class _LessonTableState extends State<LessonTable> {
+  @override
+  void initState() {
+    super.initState();
+    AdminService.initialize();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final filteredLessons = lessons
+    final filteredLessons = widget.lessons
         .where((lesson) =>
-            selectedSkill == 'All' || 
-            (lesson.skill != null && lesson.skill == selectedSkill))
+            widget.selectedSkill == 'All' ||
+            (lesson.skill != null && lesson.skill == widget.selectedSkill))
         .toList();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: constraints.maxWidth,
-            ),
-            child: DataTable(
-              columnSpacing: 20,
-              dataRowColor: WidgetStateProperty.all(Colors.white),
-              columns: _buildColumns(),
-              rows: _buildRows(filteredLessons),
-            ),
-          ),
-        );
-      },
+    if (filteredLessons.isEmpty) {
+      return const Center(
+        child: Text(
+          'Không có bài học nào để hiển thị.',
+          style: TextStyle(fontSize: 16, color: Colors.grey),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width,
+        child: DataTable(
+          columnSpacing: 20,
+          dataRowColor: WidgetStateProperty.all(Colors.white),
+          columns: _buildColumns(),
+          rows: _buildRows(filteredLessons, context),
+        ),
+      ),
     );
   }
 
@@ -88,21 +106,23 @@ class LessonTable extends StatelessWidget {
     ];
   }
 
-  List<DataRow> _buildRows(List<Lesson> filteredLessons) {
+  List<DataRow> _buildRows(List<Lesson> filteredLessons, BuildContext context) {
     return filteredLessons.map((lesson) {
-      final lessonIndex = lessons.indexOf(lesson);
+      final lessonIndex = widget.lessons.indexOf(lesson);
       return DataRow(
         cells: [
-          DataCell(Text(
-            lesson.title,
-            style: const TextStyle(fontSize: 12),
-          )),
-
-          DataCell(Text(
-            lesson.skill ?? 'Unknown',
-            style: const TextStyle(fontSize: 12),
-          )),
-
+          DataCell(
+            Text(
+              lesson.title,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+          DataCell(
+            Text(
+              lesson.skill ?? 'Unknown',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
           DataCell(
             Text(
               lesson.status,
@@ -112,9 +132,8 @@ class LessonTable extends StatelessWidget {
               ),
             ),
           ),
-
           DataCell(
-            _buildActionButtons(lessonIndex),
+            _buildActionButtons(lessonIndex, lesson, context),
           ),
         ],
       );
@@ -132,30 +151,68 @@ class LessonTable extends StatelessWidget {
     }
   }
 
-  Widget _buildActionButtons(int lessonIndex) {
+  Widget _buildActionButtons(int lessonIndex, Lesson lesson, BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           icon: const Icon(Icons.edit, size: 16),
-          onPressed: () => onEditLesson(lessonIndex),
+          onPressed: () => widget.onEditLesson(lessonIndex),
         ),
-
         IconButton(
           icon: const Icon(Icons.delete, size: 16),
-          onPressed: () => onDeleteLesson(lessonIndex),
+          onPressed: () async {
+            final confirmed = await _showDeleteConfirmationDialog(context, lesson.skill ?? 'Unknown', lesson.id, widget.onFetchData,);
+            if (confirmed) {
+              try {
+                await AdminService.deleteExercise(lesson.skill ?? 'Unknown', lesson.id);
+                widget.onDeleteLesson(lessonIndex);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Bài học đã được xóa thành công.')),
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
+                );
+              }
+            }
+          },
         ),
-
         IconButton(
           icon: const Icon(Icons.visibility, size: 16),
-          onPressed: () => onViewLessonDetails(lessonIndex),
+          onPressed: () => widget.onViewLessonDetails(lessonIndex),
         ),
-
         IconButton(
           icon: const Icon(Icons.assignment, size: 16),
-          onPressed: () => onManageContent(lessonIndex),
+          onPressed: () => widget.onManageContent(lessonIndex),
         ),
       ],
     );
   }
+
+Future<bool> _showDeleteConfirmationDialog(
+  BuildContext context,
+  String skill,
+  String id,
+  VoidCallback onFetchData,
+) async {
+  return await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return DeleteExerciseDialog(
+        skill: skill,
+        id: id,
+        onDelete: (isDeleted) {
+          if (isDeleted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Bài học đã được xóa thành công.')),
+            );
+            onFetchData();
+          }
+        },
+      );
+    },
+  ) ?? false;
 }
+}
+

@@ -26,6 +26,66 @@ class AdminService {
     }
   }
 
+static Future<void> addGrammarExercise(Map<String, dynamic> exerciseData) async {
+    final url = Uri.parse('$baseUrl/grammar-exercises');
+    try {
+      final response = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(exerciseData),
+      );
+
+      if (response.statusCode == 201) {
+        print('Grammar exercise added successfully');
+      } else {
+        print('Failed to add grammar exercise: ${response.body}');
+        throw Exception('Failed to add grammar exercise');
+      }
+    } catch (e) {
+      print('Error adding grammar exercise: $e');
+      throw Exception('Error adding grammar exercise');
+    }
+  }
+
+  static Future<void> updateGrammarExercise(String exerciseId, Map<String, dynamic> exerciseData) async {
+    final url = Uri.parse('$baseUrl/grammar-exercises/$exerciseId');
+    try {
+      final response = await http.put(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(exerciseData),
+      );
+
+      if (response.statusCode == 200) {
+        print('Grammar exercise updated successfully');
+      } else {
+        print('Failed to update grammar exercise: ${response.body}');
+        throw Exception('Failed to update grammar exercise');
+      }
+    } catch (e) {
+      print('Error updating grammar exercise: $e');
+      throw Exception('Error updating grammar exercise');
+    }
+  }
+
+static Future<void> deleteExercise(String skillLower, String id) async {
+    try {
+      String skill = skillLower.toLowerCase();
+      final url = Uri.parse('$baseUrl/exercises/$skill/$id');
+
+      final response = await http.delete(url);
+
+      if (response.statusCode == 200) {
+        print('Exercise deleted successfully');
+      } else {
+        final errorMessage = jsonDecode(response.body)['message'];
+        throw Exception('Failed to delete exercise: $errorMessage');
+      }
+    } catch (e) {
+      throw Exception('Failed to delete exercise: $e');
+    }
+  }
+
 Future<List<Course>> getAllCourses() async {
     final url = Uri.parse('$baseUrl/courses');
     final response = await http.get(url);

@@ -120,11 +120,8 @@ class AdminUserController {
 
       await userRef.remove();
 
-      // Bước 2: Xóa người dùng khỏi Firebase Authentication
       await admin.auth().deleteUser(id);
 
-      // Bước 3: Xóa các dữ liệu liên quan khác (nếu có)
-      // Ví dụ: Xóa các bài viết của người dùng trong Realtime Database
       const postsRef = admin.database().ref('posts');
       const postsSnapshot = await postsRef.orderByChild('userId').equalTo(id).once('value');
       const posts = postsSnapshot.val();

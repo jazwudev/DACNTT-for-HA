@@ -1,4 +1,5 @@
 class Lesson {
+  final String id; // Thêm trường id
   final String title;
   final String? skill;
   final String status;
@@ -10,6 +11,7 @@ class Lesson {
   final Map<String, dynamic>? grammarExercise;
 
   Lesson({
+    required this.id,
     required this.title,
     this.skill,
     required this.status,
@@ -23,6 +25,7 @@ class Lesson {
 
   Map<String, dynamic> toMap() {
     return {
+      'id': id,
       'title': title,
       'skill': skill,
       'status': status,
@@ -31,10 +34,12 @@ class Lesson {
       'readingExercise': readingExercise,
       'speakingExercise': speakingExercise,
       'writingExercise': writingExercise,
+      'grammarExercise': grammarExercise,
     };
   }
 
   Lesson copyWith({
+    String? id,
     String? title,
     String? skill,
     String? status,
@@ -43,8 +48,10 @@ class Lesson {
     Map<String, dynamic>? readingExercise,
     Map<String, dynamic>? speakingExercise,
     Map<String, dynamic>? writingExercise,
+    Map<String, dynamic>? grammarExercise,
   }) {
     return Lesson(
+      id: id ?? this.id,
       title: title ?? this.title,
       skill: skill ?? this.skill,
       status: status ?? this.status,
@@ -53,10 +60,26 @@ class Lesson {
       readingExercise: readingExercise ?? this.readingExercise,
       speakingExercise: speakingExercise ?? this.speakingExercise,
       writingExercise: writingExercise ?? this.writingExercise,
+      grammarExercise: grammarExercise ?? this.grammarExercise,
+    );
+  }
+
+  // Thêm phương thức fromMap nếu cần
+  factory Lesson.fromMap(Map<String, dynamic> map) {
+    return Lesson(
+      id: map['id'], // Đọc id từ map
+      title: map['title'],
+      skill: map['skill'],
+      status: map['status'],
+      content: LessonContent.fromMap(map['content']),
+      listeningExercise: map['listeningExercise'],
+      readingExercise: map['readingExercise'],
+      speakingExercise: map['speakingExercise'],
+      writingExercise: map['writingExercise'],
+      grammarExercise: map['grammarExercise'],
     );
   }
 }
-
 
 class LessonContent {
   final String video;
