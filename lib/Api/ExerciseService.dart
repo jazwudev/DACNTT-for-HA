@@ -114,22 +114,26 @@ class ExerciseService {
       throw Exception('Lỗi kết nối: $e');
     }
   }
-
-  static Future<Map<String, dynamic>> getReadingExercises() async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/reading-exercises"));
-
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else if (response.statusCode == 404) {
-        throw Exception("No exercises found");
-      } else {
-        throw Exception("Failed to load reading exercises");
-      }
-    } catch (e) {
-      throw Exception("Error: $e");
+  
+static Future<Map<String, dynamic>> getReadingExercises() async {
+  try {
+    final response = await http.get(Uri.parse("$baseUrl/reading-exercises"));
+    
+    if (response.statusCode == 200) {
+      // Parse JSON
+      final Map<String, dynamic> data = json.decode(response.body);
+      
+      return data;
+    } else {
+      print('Failed to load reading exercises. Status code: ${response.statusCode}');
+      throw Exception('Failed to load reading exercises');
     }
+  } catch (e) {
+    print('Error in getReadingExercises: $e');
+    throw Exception('Error fetching reading exercises');
   }
+}
+
 
   static Future<Map<String, dynamic>> getReadingExerciseById(String id) async {
     try {
@@ -148,16 +152,28 @@ class ExerciseService {
     }
   }
 
-  Future<List<dynamic>> getListeningExercises() async {
+Future<List<Map<String, dynamic>>> getListeningExercises() async {
+  try {
     final response = await http.get(Uri.parse('$baseUrl/listening-exercises'));
-
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return data['exercise'];
+      if (data != null && data is Map<String, dynamic>) {
+        final exercises = data['exercise'];
+        if (exercises != null && exercises is List) {
+          return List<Map<String, dynamic>>.from(exercises);
+        } else {
+          throw Exception('Invalid data format: Expected a List under key "exercise"');
+        }
+      } else {
+        throw Exception('Invalid data format: Expected a Map');
+      }
     } else {
-      throw Exception('Failed to load exercises');
+      throw Exception('Failed to load listening exercises: ${response.statusCode}');
     }
+  } catch (e) {
+    throw Exception('Failed to load listening exercises: $e');
   }
+}
 
   static Future<Map<String, dynamic>> addListeningExercise({
     required File audioFile,

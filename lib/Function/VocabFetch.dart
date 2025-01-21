@@ -20,7 +20,6 @@ class CategoryHelper {
     required this.limit,
   });
 
-  // Hàm fetchCategories không phụ thuộc vào setState, nên vẫn để static
   static Future<Map<String, dynamic>> fetchCategories(
       BuildContext context, int currentPage, int limit, Function(String) showErrorSnackBar) async {
     try {
@@ -32,7 +31,6 @@ class CategoryHelper {
     }
   }
 
-  // Hàm hiển thị Snackbar thông qua context
   static void showErrorSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -70,7 +68,7 @@ class CategoryHelper {
         limit: limit,
         startAfter: lastKey,
       );
-      print('API Response (More Data): $result'); // Log dữ liệu từ API
+      print('API Response (More Data): $result');
       final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       setState(() {
         vocabList.addAll(newData);
@@ -78,7 +76,7 @@ class CategoryHelper {
         isEnd = newData.isEmpty;
       });
     } catch (error) {
-      print('Error fetching more data: $error'); // Log lỗi
+      print('Error fetching more data: $error');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading more vocab: $error')),
       );

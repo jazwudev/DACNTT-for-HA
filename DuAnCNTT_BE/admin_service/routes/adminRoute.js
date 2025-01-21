@@ -1,8 +1,14 @@
 const express = require('express');
 const AdminUserController = require('../controllers/adminUserController');
 const AdminCourseController = require('../controllers/adminCourseController');
-
+const ExerciseController = require('../controllers/adminExerciseController');
+const { upload } = require('../../services/firebaseService');
 const router = express.Router();
+
+// Exercise Controller
+router.post('/simulated-conversations', ExerciseController.addSimulatedConversations);
+router.post('/speaking-exercises', ExerciseController.addSpeakingExercise);
+router.post('/listening-exercises', upload.single('audioFile'), ExerciseController.addListeningExercise);
 
 // User Controller
 router.get('/users', AdminUserController.listUsers);

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 class ManageContentDialog extends StatefulWidget {
-  final Map<String, dynamic> lesson;
-  final Function(Map<String, dynamic>) onSave;
+  final Lesson lesson;
+  final Function(LessonContent) onSave;
 
   const ManageContentDialog({
     super.key,
@@ -23,10 +24,10 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
   @override
   void initState() {
     super.initState();
-    video = widget.lesson['content']['video'];
-    exercises = List.from(widget.lesson['content']['exercises']);
-    images = List.from(widget.lesson['content']['images']);
-    errors = List.from(widget.lesson['content']['errors']);
+    video = widget.lesson.content.video;
+    exercises = List.from(widget.lesson.content.exercises);
+    images = List.from(widget.lesson.content.images);
+    errors = List.from(widget.lesson.content.errors);
   }
 
   @override
@@ -123,12 +124,13 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
         ),
         ElevatedButton(
           onPressed: () {
-            widget.onSave({
-              'video': video,
-              'exercises': exercises,
-              'images': images,
-              'errors': errors,
-            });
+            final updatedContent = LessonContent(
+              video: video,
+              exercises: exercises,
+              images: images,
+              errors: errors,
+            );
+            widget.onSave(updatedContent);
             Navigator.of(context).pop();
           },
           child: const Text('Lưu'),

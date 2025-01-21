@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/Chart/bar_chart_lesson.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/manage_content_dialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/Chart/pie_chart_lesson.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/view_lesson_details_dialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/add_lesson_dialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/edit_lesson_dialog.dart';
+import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'lesson_service.dart';
+import 'lesson_table.dart';
+import 'lesson_charts.dart';
+import 'lesson_header.dart';
+import 'add_lesson_dialog.dart';
+import 'edit_lesson_dialog.dart';
+import 'view_lesson_details_dialog.dart';
+import 'manage_content_dialog.dart';
 
 class LessonTab extends StatefulWidget {
   const LessonTab({super.key});
@@ -14,86 +17,36 @@ class LessonTab extends StatefulWidget {
 }
 
 class _LessonTabState extends State<LessonTab> {
-  final List<String> skills = [
-    'Vocabulary',
-    'Reading',
-    'Listening',
-    'Speaking',
-    'Writing',
-    'Grammar',
-    'Kiểm tra',
-  ];
+  String _errorMessage = '';
+  bool _isLoading = true;
+  List<Lesson> lessons = [];
+  String _selectedSkill = 'Listening';
 
-  final List<Map<String, dynamic>> lessons = [
-    {
-      'title': 'Bài 1: Từ vựng cơ bản',
-      'skill': 'Vocabulary',
-      'status': 'Đã kiểm tra',
-      'content': {
-        'video': 'https://example.com/video1',
-        'exercises': ['Bài tập 1', 'Bài tập 2'],
-        'images': ['https://example.com/image1.jpg'],
-        'errors': [],
-      },
-    },
-    {
-      'title': 'Bài 2: Đọc hiểu cơ bản',
-      'skill': 'Reading',
-      'status': 'Lỗi chính tả',
-      'content': {
-        'video': 'https://example.com/video2',
-        'exercises': ['Bài tập 3'],
-        'images': ['https://example.com/image2.jpg'],
-        'errors': ['Lỗi chính tả trong bài tập 3'],
-      },
-    },
-    {
-      'title': 'Bài 3: Nghe cơ bản',
-      'skill': 'Listening',
-      'status': 'Chưa kiểm tra',
-      'content': {
-        'video': 'https://example.com/video3',
-        'exercises': ['Bài tập 4'],
-        'images': ['https://example.com/image3.jpg'],
-        'errors': [],
-      },
-    },
-    {
-      'title': 'Bài 4: Phát âm cơ bản',
-      'skill': 'Speaking',
-      'status': 'Đã kiểm tra',
-      'content': {
-        'video': 'https://example.com/video4',
-        'exercises': ['Bài tập 5'],
-        'images': ['https://example.com/image4.jpg'],
-        'errors': [],
-      },
-    },
-    {
-      'title': 'Bài 5: Viết câu đơn giản',
-      'skill': 'Writing',
-      'status': 'Chưa kiểm tra',
-      'content': {
-        'video': 'https://example.com/video5',
-        'exercises': ['Bài tập 6'],
-        'images': ['https://example.com/image5.jpg'],
-        'errors': [],
-      },
-    },
-    {
-      'title': 'Bài 6: Ngữ pháp cơ bản',
-      'skill': 'Grammar',
-      'status': 'Đã kiểm tra',
-      'content': {
-        'video': 'https://example.com/video6',
-        'exercises': ['Bài tập 7'],
-        'images': ['https://example.com/image6.jpg'],
-        'errors': [],
-      },
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchData();
+  }
 
-  String _selectedSkill = 'All';
+  Future<void> _fetchData() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+    });
+
+    try {
+      final lessonService = LessonService();
+      lessons = await lessonService.fetchAllLessons();
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Failed to load data: $e';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,111 +57,23 @@ class _LessonTabState extends State<LessonTab> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              _buildHeader(),
-              _buildCharts(),
+              LessonHeader(
+                selectedSkill: _selectedSkill,
+                onSkillChanged: (newValue) {
+                  setState(() {
+                    _selectedSkill = newValue;
+                  });
+                },
+              ),
+              LessonCharts(lessons: lessons),
               const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                    width: 1,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    dataRowColor: WidgetStateProperty.all(Colors.white),
-                    columns: const [
-                      DataColumn(
-                          label: Text('Tiêu đề bài học',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ))),
-                      DataColumn(
-                          label: Text('Kỹ năng',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ))),
-                      DataColumn(
-                          label: Text('Trạng thái',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ))),
-                      DataColumn(
-                          label: Text('Hành động',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ))),
-                    ],
-                    rows: lessons
-                        .where((lesson) =>
-                            _selectedSkill == 'All' ||
-                            lesson['skill'] == _selectedSkill)
-                        .map(
-                          (lesson) => DataRow(
-                            cells: [
-                              DataCell(Text(lesson['title'],
-                                  style: const TextStyle(fontSize: 10))),
-                              DataCell(Text(lesson['skill'],
-                                  style: const TextStyle(fontSize: 10))),
-                              DataCell(
-                                Text(
-                                  lesson['status'],
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: lesson['status'] == 'Đã kiểm tra'
-                                        ? Colors.green
-                                        : lesson['status'] == 'Lỗi chính tả'
-                                            ? Colors.red
-                                            : Colors.orange,
-                                  ),
-                                ),
-                              ),
-                              DataCell(
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit, size: 14),
-                                      onPressed: () {
-                                        _editLesson(lessons.indexOf(lesson));
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete, size: 14),
-                                      onPressed: () {
-                                        _deleteLesson(lessons.indexOf(lesson));
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.visibility,
-                                          size: 14),
-                                      onPressed: () {
-                                        _viewLessonDetails(
-                                            lessons.indexOf(lesson));
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.assignment,
-                                          size: 14),
-                                      onPressed: () {
-                                        _manageContent(lessons.indexOf(lesson));
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
+              LessonTable(
+                lessons: lessons,
+                selectedSkill: _selectedSkill,
+                onEditLesson: _editLesson,
+                onDeleteLesson: _deleteLesson,
+                onViewLessonDetails: _viewLessonDetails,
+                onManageContent: _manageContent,
               ),
             ],
           ),
@@ -221,52 +86,19 @@ class _LessonTabState extends State<LessonTab> {
     );
   }
 
-  Widget _buildCharts() {
-    final Map<String, int> skillCounts = {};
-    for (var lesson in lessons) {
-      skillCounts[lesson['skill']] = (skillCounts[lesson['skill']] ?? 0) + 1;
-    }
-
-    final Map<String, int> statusCounts = {};
-    for (var lesson in lessons) {
-      statusCounts[lesson['status']] =
-          (statusCounts[lesson['status']] ?? 0) + 1;
-    }
-
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        const Text(
-          'Thống kê bài học',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: BarChartWidget(
-                skillCounts: skillCounts,
-                skills: skills,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: PieChartWidget(
-                statusCounts: statusCounts,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   void _addLesson() {
     showDialog(
       context: context,
       builder: (context) {
         return AddLessonDialog(
-          skills: skills,
+          skills: const [
+            'Reading',
+            'Listening',
+            'Speaking',
+            'Writing',
+            'Grammar',
+            'Kiểm tra',
+          ],
           onAddLesson: (newLesson) {
             setState(() {
               lessons.add(newLesson);
@@ -283,10 +115,33 @@ class _LessonTabState extends State<LessonTab> {
       builder: (context) {
         return EditLessonDialog(
           lesson: lessons[index],
-          skills: skills,
+          skills: const [
+            'Reading',
+            'Listening',
+            'Speaking',
+            'Writing',
+            'Grammar',
+            'Kiểm tra',
+          ],
           onSave: (updatedLesson) {
             setState(() {
               lessons[index] = updatedLesson;
+            });
+          },
+        );
+      },
+    );
+  }
+
+  void _manageContent(int index) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return ManageContentDialog(
+          lesson: lessons[index],
+          onSave: (updatedContent) {
+            setState(() {
+              lessons[index] = lessons[index].copyWith(content: updatedContent);
             });
           },
         );
@@ -308,131 +163,6 @@ class _LessonTabState extends State<LessonTab> {
           lesson: lessons[index],
         );
       },
-    );
-  }
-
-  void _manageContent(int index) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return ManageContentDialog(
-          lesson: lessons[index],
-          onSave: (updatedContent) {
-            setState(() {
-              lessons[index]['content'] = updatedContent;
-            });
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Row(
-            children: [
-              Text(
-                'Pages',
-                style: TextStyle(fontSize: 10, color: Colors.grey),
-              ),
-              SizedBox(width: 4),
-              Icon(Icons.chevron_right, size: 14, color: Colors.grey),
-              SizedBox(width: 4),
-              Text(
-                'Lessons',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              SizedBox(
-                height: 40,
-                width: 200,
-                child: TextField(
-                  cursorColor: const Color(0xFF1c49ff),
-                  decoration: InputDecoration(
-                    labelText: 'Searching...',
-                    labelStyle:
-                        const TextStyle(color: Colors.grey, fontSize: 10),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                        width: 1.5,
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                        width: 1.5,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade500,
-                        width: 1.5,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                      horizontal: 12,
-                    ),
-                    isDense: true,
-                    hintStyle:
-                        const TextStyle(fontSize: 10, color: Colors.grey),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.grey.shade300, width: 1.5),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: DropdownButton<String>(
-                  value: _selectedSkill,
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _selectedSkill = newValue!;
-                    });
-                  },
-                  items: <String>[
-                    'All',
-                    'Vocabulary',
-                    'Reading',
-                    'Listening',
-                    'Speaking',
-                    'Writing',
-                    'Grammar',
-                    'Kiểm tra'
-                  ].map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(
-                        value,
-                        style: const TextStyle(fontSize: 10),
-                      ),
-                    );
-                  }).toList(),
-                  underline: const SizedBox(),
-                  icon: const Icon(Icons.arrow_drop_down, size: 16),
-                  isDense: true,
-                  dropdownColor: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

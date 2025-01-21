@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 class AddLessonDialog extends StatefulWidget {
   final List<String> skills;
-  final Function(Map<String, dynamic>) onAddLesson;
+  final Function(Lesson) onAddLesson;
 
   const AddLessonDialog({
     super.key,
@@ -73,17 +74,18 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
         ),
         OutlinedButton(
           onPressed: () {
-            widget.onAddLesson({
-              'title': title,
-              'skill': selectedSkill,
-              'status': status,
-              'content': {
-                'video': '',
-                'exercises': [],
-                'images': [],
-                'errors': [],
-              },
-            });
+            final newLesson = Lesson(
+              title: title,
+              skill: selectedSkill,
+              status: status,
+              content: LessonContent(
+                video: '',
+                exercises: [],
+                images: [],
+                errors: [],
+              ),
+            );
+            widget.onAddLesson(newLesson);
             Navigator.of(context).pop();
           },
           style: OutlinedButton.styleFrom(

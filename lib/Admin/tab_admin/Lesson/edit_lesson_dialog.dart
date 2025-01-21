@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 class EditLessonDialog extends StatefulWidget {
-  final Map<String, dynamic> lesson;
+  final Lesson lesson;
   final List<String> skills;
-  final Function(Map<String, dynamic>) onSave;
+  final Function(Lesson) onSave;
 
   const EditLessonDialog({
     super.key,
@@ -18,15 +19,15 @@ class EditLessonDialog extends StatefulWidget {
 
 class _EditLessonDialogState extends State<EditLessonDialog> {
   late String title;
-  late String selectedSkill;
+  late String? selectedSkill;
   late String status;
 
   @override
   void initState() {
     super.initState();
-    title = widget.lesson['title'];
-    selectedSkill = widget.lesson['skill'];
-    status = widget.lesson['status'];
+    title = widget.lesson.title;
+    selectedSkill = widget.lesson.skill;
+    status = widget.lesson.status;
   }
 
   @override
@@ -51,7 +52,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                 'Kỹ năng',
                 widget.skills,
                 selectedSkill,
-                (value) => selectedSkill = value!,
+                (value) => selectedSkill = value,
               ),
               const SizedBox(height: 12),
               _buildDropdown(
@@ -76,12 +77,12 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
         ),
         OutlinedButton(
           onPressed: () {
-            widget.onSave({
-              'title': title,
-              'skill': selectedSkill,
-              'status': status,
-              'content': widget.lesson['content'],
-            });
+            final updatedLesson = widget.lesson.copyWith(
+              title: title,
+              skill: selectedSkill,
+              status: status,
+            );
+            widget.onSave(updatedLesson);
             Navigator.of(context).pop();
           },
           style: OutlinedButton.styleFrom(
@@ -132,7 +133,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  Widget _buildDropdown(String label, List<String> items, String value,
+  Widget _buildDropdown(String label, List<String> items, String? value,
       ValueChanged<String?> onChanged) {
     return SizedBox(
       height: 40,
