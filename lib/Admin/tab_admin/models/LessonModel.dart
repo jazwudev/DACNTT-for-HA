@@ -1,8 +1,10 @@
 class Lesson {
-  final String id; // Thêm trường id
+  final String id;
   final String title;
+  final String? subtitle;
   final String? skill;
   final String status;
+  final String? topic;
   final LessonContent content;
   final Map<String, dynamic>? listeningExercise;
   final Map<String, dynamic>? readingExercise;
@@ -13,8 +15,10 @@ class Lesson {
   Lesson({
     required this.id,
     required this.title,
+    this.subtitle,
     this.skill,
     required this.status,
+    this.topic,
     required this.content,
     this.listeningExercise,
     this.readingExercise,
@@ -27,8 +31,10 @@ class Lesson {
     return {
       'id': id,
       'title': title,
+      'subtitle': subtitle,
       'skill': skill,
       'status': status,
+      'topic': topic,
       'content': content.toMap(),
       'listeningExercise': listeningExercise,
       'readingExercise': readingExercise,
@@ -41,8 +47,10 @@ class Lesson {
   Lesson copyWith({
     String? id,
     String? title,
+    String? subtitle,
     String? skill,
     String? status,
+    String? topic,
     LessonContent? content,
     Map<String, dynamic>? listeningExercise,
     Map<String, dynamic>? readingExercise,
@@ -53,8 +61,10 @@ class Lesson {
     return Lesson(
       id: id ?? this.id,
       title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
       skill: skill ?? this.skill,
       status: status ?? this.status,
+      topic: topic ?? this.topic,
       content: content ?? this.content,
       listeningExercise: listeningExercise ?? this.listeningExercise,
       readingExercise: readingExercise ?? this.readingExercise,
@@ -64,19 +74,32 @@ class Lesson {
     );
   }
 
-  // Thêm phương thức fromMap nếu cần
   factory Lesson.fromMap(Map<String, dynamic> map) {
     return Lesson(
-      id: map['id'], // Đọc id từ map
-      title: map['title'],
+      id: map['id'] ?? '',
+      title: map['title'] ?? '',
+      subtitle: map['subtitle'],
       skill: map['skill'],
-      status: map['status'],
-      content: LessonContent.fromMap(map['content']),
+      status: map['status'] ?? '',
+      topic: map['topic'],
+      content: map['content'] is Map 
+          ? LessonContent.fromMap(map['content']) 
+          : LessonContent.empty(),
       listeningExercise: map['listeningExercise'],
       readingExercise: map['readingExercise'],
       speakingExercise: map['speakingExercise'],
       writingExercise: map['writingExercise'],
       grammarExercise: map['grammarExercise'],
+    );
+  }
+
+  // Thêm phương thức để tạo một Lesson trống
+  factory Lesson.empty() {
+    return Lesson(
+      id: '',
+      title: '',
+      status: 'draft',
+      content: LessonContent.empty(),
     );
   }
 }
@@ -86,12 +109,14 @@ class LessonContent {
   final List<String> exercises;
   final List<String> images;
   final List<String> errors;
+  final String? type;
 
   LessonContent({
-    required this.video,
-    required this.exercises,
-    required this.images,
-    required this.errors,
+    this.video = '',
+    this.exercises = const [],
+    this.images = const [],
+    this.errors = const [],
+    this.type,
   });
 
   Map<String, dynamic> toMap() {
@@ -100,15 +125,52 @@ class LessonContent {
       'exercises': exercises,
       'images': images,
       'errors': errors,
+      'type': type,
     };
   }
 
   factory LessonContent.fromMap(Map<String, dynamic> map) {
     return LessonContent(
-      video: map['video'],
-      exercises: List<String>.from(map['exercises']),
-      images: List<String>.from(map['images']),
-      errors: List<String>.from(map['errors']),
+      video: map['video'] ?? '',
+      exercises: map['exercises'] != null 
+          ? List<String>.from(map['exercises']) 
+          : [],
+      images: map['images'] != null 
+          ? List<String>.from(map['images']) 
+          : [],
+      errors: map['errors'] != null 
+          ? List<String>.from(map['errors']) 
+          : [],
+      type: map['type'],
+    );
+  }
+
+  factory LessonContent.empty() {
+    return LessonContent(
+      video: '',
+      exercises: [],
+      images: [],
+      errors: [],
+    );
+  }
+
+  LessonContent addExercise(String exercise) {
+    return LessonContent(
+      video: video,
+      exercises: [...exercises, exercise],
+      images: images,
+      errors: errors,
+      type: type,
+    );
+  }
+
+  LessonContent updateExercises(List<String> newExercises) {
+    return LessonContent(
+      video: video,
+      exercises: newExercises,
+      images: images,
+      errors: errors,
+      type: type,
     );
   }
 }

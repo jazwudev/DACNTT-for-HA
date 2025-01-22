@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class LessonHeader extends StatelessWidget {
   final String selectedSkill;
   final Function(String) onSkillChanged;
+  final ValueChanged<String> onSearchChanged;
 
   const LessonHeader({
     super.key,
     required this.selectedSkill,
     required this.onSkillChanged,
+    required this.onSearchChanged,
   });
 
   @override
@@ -41,8 +43,7 @@ class LessonHeader extends StatelessWidget {
                   cursorColor: const Color(0xFF1c49ff),
                   decoration: InputDecoration(
                     labelText: 'Searching...',
-                    labelStyle:
-                        const TextStyle(color: Colors.grey, fontSize: 10),
+                    labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(
@@ -69,9 +70,9 @@ class LessonHeader extends StatelessWidget {
                       horizontal: 12,
                     ),
                     isDense: true,
-                    hintStyle:
-                        const TextStyle(fontSize: 10, color: Colors.grey),
+                    hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
                   ),
+                  onChanged: onSearchChanged,
                 ),
               ),
               const SizedBox(width: 16),

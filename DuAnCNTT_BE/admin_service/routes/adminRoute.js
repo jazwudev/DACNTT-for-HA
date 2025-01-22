@@ -13,6 +13,12 @@ router.delete('/exercises/:skill/:id', ExerciseController.deleteExercise);
     // Grammar
 router.post('/grammar-exercises', ExerciseController.addGrammarExercise);
 router.put('/grammar-exercises/:id', ExerciseController.updateGrammarExercise);
+    // Speaking
+router.post('/speaking-exercises', ExerciseController.addSpeakingExercise);
+router.put('/speaking-exercises/:id', ExerciseController.updateSpeakingExercise);
+    // Writing
+router.post('/writing-topics', ExerciseController.addWritingTopic);
+router.put('/writing-topics/:id', ExerciseController.updateWritingTopic);
 
 // User Controller
 router.get('/users', AdminUserController.listUsers);

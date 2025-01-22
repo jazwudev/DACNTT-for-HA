@@ -26,6 +26,70 @@ class AdminService {
     }
   }
 
+Future<void> addWritingTopic(String id, String topic, String category) async {
+    final url = Uri.parse('$baseUrl/writing-topics');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'id': id,
+        'topic': topic,
+        'category': category,
+      }),
+    );
+
+    if (response.statusCode != 201) {
+      throw Exception('Failed to add writing topic: ${response.body}');
+    }
+  }
+
+  // Cập nhật chủ đề viết
+  Future<void> updateWritingTopic(String id, String topic, String category) async {
+    final url = Uri.parse('$baseUrl/writing-topics/$id');
+    final response = await http.put(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'topic': topic,
+        'category': category,
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update writing topic: ${response.body}');
+    }
+  }
+
+Future<void> addSpeakingExercise(Map<String, dynamic> exerciseData) async {
+    final url = Uri.parse('$baseUrl/speaking-exercises');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(exerciseData),
+    );
+
+    if (response.statusCode == 201) {
+      print('Speaking exercise added successfully');
+    } else {
+      throw Exception('Failed to add speaking exercise');
+    }
+  }
+
+  Future<void> updateSpeakingExercise(String id, Map<String, dynamic> exerciseData) async {
+    final url = Uri.parse('$baseUrl/speaking-exercises/$id');
+    final response = await http.put(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(exerciseData),
+    );
+
+    if (response.statusCode == 200) {
+      print('Speaking exercise updated successfully');
+    } else {
+      throw Exception('Failed to update speaking exercise');
+    }
+  }
+
 static Future<void> addGrammarExercise(Map<String, dynamic> exerciseData) async {
     final url = Uri.parse('$baseUrl/grammar-exercises');
     try {
@@ -47,26 +111,26 @@ static Future<void> addGrammarExercise(Map<String, dynamic> exerciseData) async 
     }
   }
 
-  static Future<void> updateGrammarExercise(String exerciseId, Map<String, dynamic> exerciseData) async {
-    final url = Uri.parse('$baseUrl/grammar-exercises/$exerciseId');
-    try {
-      final response = await http.put(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(exerciseData),
-      );
+static Future<void> updateGrammarExercise(String exerciseId, Map<String, dynamic> exerciseData) async {
+  final url = Uri.parse('$baseUrl/grammar-exercises/$exerciseId');
+  try {
+    final response = await http.put(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(exerciseData),
+    );
 
-      if (response.statusCode == 200) {
-        print('Grammar exercise updated successfully');
-      } else {
-        print('Failed to update grammar exercise: ${response.body}');
-        throw Exception('Failed to update grammar exercise');
-      }
-    } catch (e) {
-      print('Error updating grammar exercise: $e');
-      throw Exception('Error updating grammar exercise');
+    if (response.statusCode == 200) {
+      print('Grammar exercise updated successfully');
+    } else {
+      print('Failed to update grammar exercise: ${response.body}');
+      throw Exception('Failed to update grammar exercise');
     }
+  } catch (e) {
+    print('Error updating grammar exercise: $e');
+    throw Exception('Error updating grammar exercise');
   }
+}
 
 static Future<void> deleteExercise(String skillLower, String id) async {
     try {

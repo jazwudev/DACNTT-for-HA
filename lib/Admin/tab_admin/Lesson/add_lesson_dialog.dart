@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddGrammarExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddSpeakingExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddWritingTopicDialog.dart';
 import 'package:uuid/uuid.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
@@ -85,6 +87,22 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                   child: const Text('Thêm bài tập ngữ pháp'),
                 ),
               ],
+              if (selectedSkill == 'Speaking') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showAddSpeakingExerciseDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Thêm bài tập Speaking'),
+                ),
+              ],
+              if (selectedSkill == 'Writing') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showAddWritingTopicDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Thêm bài tập Writing'),
+                ),
+              ],
             ],
           ),
         ),
@@ -102,7 +120,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
         OutlinedButton(
           onPressed: () async {
             final newLesson = Lesson(
-              id: _uuid.v4(), // Tạo ID duy nhất
+              id: _uuid.v4(),
               title: title,
               skill: selectedSkill,
               status: status,
@@ -114,7 +132,6 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
               ),
             );
 
-            // Gọi callback để thêm bài học mới
             widget.onAddLesson(newLesson);
             Navigator.of(context).pop();
           },
@@ -139,6 +156,32 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
       builder: (context) {
         return AddGrammarExerciseDialog(
           onAddExercise: (exerciseData) {
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+  
+  void _showAddSpeakingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AddSpeakingExerciseDialog(
+          onAddExercise: (exerciseData) {
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+
+  void _showAddWritingTopicDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AddWritingTopicDialog(
+          onAddTopic: (topicData) {
             onFetchData();
           },
         );

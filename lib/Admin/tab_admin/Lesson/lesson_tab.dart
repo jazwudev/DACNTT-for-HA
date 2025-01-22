@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:my_project/Api/AdminService.dart';
 import 'lesson_service.dart';
 import 'lesson_table.dart';
 import 'lesson_charts.dart';
@@ -20,7 +21,9 @@ class _LessonTabState extends State<LessonTab> {
   String _errorMessage = '';
   bool _isLoading = true;
   List<Lesson> lessons = [];
+  List<Lesson> filteredLessons = [];
   String _selectedSkill = 'Listening';
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -37,6 +40,7 @@ class _LessonTabState extends State<LessonTab> {
     try {
       final lessonService = LessonService();
       lessons = await lessonService.fetchAllLessons();
+      _applyFilters();
     } catch (e) {
       setState(() {
         _errorMessage = 'Failed to load data: $e';
@@ -46,6 +50,23 @@ class _LessonTabState extends State<LessonTab> {
         _isLoading = false;
       });
     }
+  }
+
+  void _applyFilters() {
+    setState(() {
+      filteredLessons = lessons.where((lesson) {
+        final matchesSkill = _selectedSkill == 'All' || lesson.skill == _selectedSkill;
+        final matchesSearch = lesson.title.toLowerCase().contains(_searchQuery.toLowerCase());
+        return matchesSkill && matchesSearch;
+      }).toList();
+    });
+  }
+
+  void _onSearchChanged(String newQuery) {
+    setState(() {
+      _searchQuery = newQuery;
+      _applyFilters(); // Áp dụng bộ lọc khi từ khóa tìm kiếm thay đổi
+    });
   }
 
   @override
@@ -62,8 +83,10 @@ class _LessonTabState extends State<LessonTab> {
                 onSkillChanged: (newValue) {
                   setState(() {
                     _selectedSkill = newValue;
+                    _applyFilters();
                   });
                 },
+                onSearchChanged: _onSearchChanged,
               ),
               if (_isLoading)
                 const Center(child: CircularProgressIndicator())
@@ -77,10 +100,10 @@ class _LessonTabState extends State<LessonTab> {
               else
                 Column(
                   children: [
-                    LessonCharts(lessons: lessons),
+                    LessonCharts(lessons: lessons), 
                     const SizedBox(height: 16),
                     LessonTable(
-                      lessons: lessons,
+                      lessons: filteredLessons,
                       selectedSkill: _selectedSkill,
                       onEditLesson: _editLesson,
                       onDeleteLesson: _deleteLesson,
@@ -101,45 +124,12 @@ class _LessonTabState extends State<LessonTab> {
     );
   }
 
-void _addLesson() {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return AddLessonDialog(
-        onFetchData: _fetchData,
-        skills: const [
-          'Reading',
-          'Listening',
-          'Speaking',
-          'Writing',
-          'Grammar',
-          'Kiểm tra',
-        ],
-        onAddLesson: (newLesson) async {
-          try {
-            setState(() {
-              lessons.add(newLesson);
-            });
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Bài học đã được thêm thành công.')),
-            );
-          } catch (e) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Lỗi khi thêm bài học: $e')),
-            );
-          }
-        },
-      );
-    },
-  );
-}
-
-  void _editLesson(int index) {
+  void _addLesson() {
     showDialog(
       context: context,
       builder: (context) {
-        return EditLessonDialog(
-          lesson: lessons[index],
+        return AddLessonDialog(
+          onFetchData: _fetchData,
           skills: const [
             'Reading',
             'Listening',
@@ -148,9 +138,48 @@ void _addLesson() {
             'Grammar',
             'Kiểm tra',
           ],
-          onSave: (updatedLesson) async {
+          onAddLesson: (newLesson) async {
             try {
-              _fetchData();
+              setState(() {
+                lessons.add(newLesson);
+                _applyFilters();
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Bài học đã được thêm thành công.')),
+              );
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Lỗi khi thêm bài học: $e')),
+              );
+            }
+          },
+        );
+      },
+    );
+  }
+
+  void _editLesson(int index) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return EditLessonDialog(
+          onFetchData: _fetchData,
+          lesson: filteredLessons[index], // Sử dụng filteredLessons thay vì lessons
+          skills: const [
+            'Reading',
+            'Listening',
+            'Speaking',
+            'Writing',
+            'Grammar',
+            'Kiểm tra',
+          ],
+          onEditLesson: (updatedLesson) async {
+            try {
+              setState(() {
+                final lessonIndex = lessons.indexOf(filteredLessons[index]);
+                lessons[lessonIndex] = updatedLesson;
+                _applyFilters(); // Áp dụng bộ lọc sau khi cập nhật bài học
+              });
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Bài học đã được cập nhật thành công.')),
               );
@@ -170,10 +199,10 @@ void _addLesson() {
       context: context,
       builder: (context) {
         return ManageContentDialog(
-          lesson: lessons[index],
+          lesson: filteredLessons[index],
           onSave: (updatedContent) async {
             try {
-              _fetchData(); // Làm mới dữ liệu sau khi cập nhật nội dung thành công
+              _fetchData(); // Tải lại dữ liệu sau khi cập nhật nội dung
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Nội dung bài học đã được cập nhật thành công.')),
               );
@@ -190,7 +219,12 @@ void _addLesson() {
 
   void _deleteLesson(int index) async {
     try {
-      _fetchData(); // Làm mới dữ liệu sau khi xóa thành công
+      final lesson = filteredLessons[index];
+      await AdminService.deleteExercise(lesson.skill ?? 'Unknown', lesson.id);
+      setState(() {
+        lessons.removeWhere((l) => l.id == lesson.id);
+        _applyFilters();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bài học đã được xóa thành công.')),
       );
@@ -206,7 +240,7 @@ void _addLesson() {
       context: context,
       builder: (context) {
         return ViewLessonDetailsDialog(
-          lesson: lessons[index],
+          lesson: filteredLessons[index],
         );
       },
     );
