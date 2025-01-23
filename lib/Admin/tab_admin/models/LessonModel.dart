@@ -2,6 +2,7 @@ class Lesson {
   final String id;
   final String title;
   final String? subtitle;
+  final String? category;
   final String? skill;
   final String status;
   final String? topic;
@@ -16,6 +17,7 @@ class Lesson {
     required this.id,
     required this.title,
     this.subtitle,
+    this.category,
     this.skill,
     required this.status,
     this.topic,
@@ -32,6 +34,7 @@ class Lesson {
       'id': id,
       'title': title,
       'subtitle': subtitle,
+      'category': category,
       'skill': skill,
       'status': status,
       'topic': topic,
@@ -48,6 +51,7 @@ class Lesson {
     String? id,
     String? title,
     String? subtitle,
+    String? category,
     String? skill,
     String? status,
     String? topic,
@@ -62,6 +66,7 @@ class Lesson {
       id: id ?? this.id,
       title: title ?? this.title,
       subtitle: subtitle ?? this.subtitle,
+      category: category ?? this.category,
       skill: skill ?? this.skill,
       status: status ?? this.status,
       topic: topic ?? this.topic,
@@ -79,6 +84,7 @@ class Lesson {
       id: map['id'] ?? '',
       title: map['title'] ?? '',
       subtitle: map['subtitle'],
+      category: map['category'],
       skill: map['skill'],
       status: map['status'] ?? '',
       topic: map['topic'],
@@ -93,7 +99,6 @@ class Lesson {
     );
   }
 
-  // Thêm phương thức để tạo một Lesson trống
   factory Lesson.empty() {
     return Lesson(
       id: '',

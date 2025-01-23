@@ -3,7 +3,6 @@ import 'package:my_project/Api/ExerciseService.dart';
 import 'lesson_utils.dart';
 
 class LessonService {
-  // Phương thức để lấy tất cả các bài học
   Future<List<Lesson>> fetchAllLessons() async {
     final List<Lesson> lessons = [];
     

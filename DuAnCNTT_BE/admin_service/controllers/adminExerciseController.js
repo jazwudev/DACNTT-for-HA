@@ -4,29 +4,26 @@ class AdminExerciseController {
 // Writing
 static async addWritingTopic(req, res) {
   try {
-    const { id, topic, category } = req.body;
+    const { topic, category } = req.body;
 
-    if (!id || !topic || !category) {
-      return res.status(400).json({ error: 'Missing required fields: id, topic, and category' });
+    if (!topic || !category) {
+      return res.status(400).json({ error: 'Missing required fields: topic and category' });
     }
 
-    // Kiểm tra xem danh mục có hợp lệ không
     const validCategories = ['academic_writing', 'creative_writing', 'personal_writing'];
     if (!validCategories.includes(category)) {
       return res.status(400).json({ error: 'Invalid category' });
     }
 
+    const newTopicRef = database.ref(`writing_topics/${category}`).push();
     const newTopic = {
-      id,
-      topic,
-      timestamp: admin.database.ServerValue.TIMESTAMP,
+      id: newTopicRef.key,
+      topic: topic,
     };
 
-    // Thêm chủ đề vào danh mục tương ứng
-    const ref = database.ref(`writing_topics/${category}/${id}`);
-    await ref.set(newTopic);
+    await newTopicRef.set(newTopic);
 
-    res.status(201).json({ message: 'Writing topic added successfully', id, category });
+    res.status(201).json({ message: 'Writing topic added successfully', id: newTopicRef.key, category });
   } catch (error) {
     console.error('Error adding writing topic:', error);
     res.status(500).json({ error: 'Failed to add writing topic', details: error.message });
@@ -42,7 +39,6 @@ static async updateWritingTopic(req, res) {
       return res.status(400).json({ error: 'Missing required fields: topic and category' });
     }
 
-    // Kiểm tra xem danh mục có hợp lệ không
     const validCategories = ['academic_writing', 'creative_writing', 'personal_writing'];
     if (!validCategories.includes(category)) {
       return res.status(400).json({ error: 'Invalid category' });
@@ -247,46 +243,51 @@ static async updateSpeakingExercise(req, res) {
           res.status(500).json({ error: error.message });
         }
       }
+      
       static async deleteExercise(req, res) {
         try {
-            const exerciseId = req.params.id;
-            const skill = req.params.skill;
-            
-            let exerciseRef;
-    
-            switch (skill) {
-                case 'listening':
-                    exerciseRef = database.ref(`listening_exercises/${exerciseId}`);
-                    break;
-                case 'reading':
-                    exerciseRef = database.ref(`reading_exercises/${exerciseId}`);
-                    break;
-                case 'grammar':
-                    exerciseRef = database.ref(`grammar_exercises/${exerciseId}`);
-                    break;
-                case 'speaking':
-                    exerciseRef = database.ref(`speaking_exercises/${exerciseId}`);
-                    break;
-                case 'writing':
-                    exerciseRef = database.ref(`writing_topics/${exerciseId}`);
-                    break;
-                default:
-                    return res.status(400).json({ message: 'Invalid skill type' });
-            }
-    
-            const snapshot = await exerciseRef.once('value');
-            if (!snapshot.exists()) {
-                return res.status(404).json({ message: 'Exercise not found' });
-            }
-    
-            await exerciseRef.remove();
-    
-            res.status(200).json({ message: 'Exercise deleted successfully' });
+          const exerciseId = req.params.id;
+          const skill = req.params.skill;
+          const category = req.body.category;
+      
+          let exerciseRef;
+      
+          switch (skill) {
+            case 'listening':
+              exerciseRef = database.ref(`listening_exercises/${exerciseId}`);
+              break;
+            case 'reading':
+              exerciseRef = database.ref(`reading_exercises/${exerciseId}`);
+              break;
+            case 'grammar':
+              exerciseRef = database.ref(`grammar_exercises/${exerciseId}`);
+              break;
+            case 'speaking':
+              exerciseRef = database.ref(`speaking_exercises/${exerciseId}`);
+              break;
+            case 'writing':
+              if (!category) {
+                return res.status(400).json({ message: 'Category is required for writing topics' });
+              }
+              exerciseRef = database.ref(`writing_topics/${category}/${exerciseId}`);
+              break;
+            default:
+              return res.status(400).json({ message: 'Invalid skill type' });
+          }
+      
+          const snapshot = await exerciseRef.once('value');
+          if (!snapshot.exists()) {
+            return res.status(404).json({ message: 'Exercise not found' });
+          }
+      
+          await exerciseRef.remove();
+      
+          res.status(200).json({ message: 'Exercise deleted successfully' });
         } catch (error) {
-            console.error('Error deleting exercise:', error);
-            res.status(500).json({ message: 'Internal server error' });
+          console.error('Error deleting exercise:', error);
+          res.status(500).json({ message: 'Internal server error' });
         }
-    }
+      }
 }
 
 module.exports = AdminExerciseController;

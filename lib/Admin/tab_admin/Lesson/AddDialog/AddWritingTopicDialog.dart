@@ -1,5 +1,8 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/AdminService.dart';
+import 'package:uuid/uuid.dart'; // Import gói uuid
 
 class AddWritingTopicDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddTopic;
@@ -7,12 +10,14 @@ class AddWritingTopicDialog extends StatefulWidget {
   const AddWritingTopicDialog({super.key, required this.onAddTopic});
 
   @override
+  // ignore: library_private_types_in_public_api
   _AddWritingTopicDialogState createState() => _AddWritingTopicDialogState();
 }
 
 class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
   final TextEditingController _topicController = TextEditingController();
   String? _selectedCategory;
+  final Uuid _uuid = const Uuid(); 
 
   @override
   void initState() {
@@ -73,10 +78,12 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
 
             if (topic.isNotEmpty && category != null) {
               try {
-                await AdminService().addWritingTopic('1', topic, category);
+                final id = _uuid.v4();
+
+                await AdminService().addWritingTopic(id, topic, category);
 
                 widget.onAddTopic({
-                  'id': '1',
+                  'id': id,
                   'topic': topic,
                   'category': category,
                 });

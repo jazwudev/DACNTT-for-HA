@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateGrammarExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateSpeakingExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateWritingTopicDialog.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 class EditLessonDialog extends StatefulWidget {
@@ -14,11 +15,10 @@ class EditLessonDialog extends StatefulWidget {
     required this.lesson,
     required this.skills,
     required this.onEditLesson,
-    required this.onFetchData
+    required this.onFetchData,
   });
 
   @override
-  // ignore: library_private_types_in_public_api
   _EditLessonDialogState createState() => _EditLessonDialogState();
 }
 
@@ -26,7 +26,6 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
   late String title;
   late String? selectedSkill;
   late String status;
-
 
   @override
   void initState() {
@@ -67,7 +66,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                 status,
                 (value) => status = value!,
               ),
-              const SizedBox(height: 12,),
+              const SizedBox(height: 12),
               if (selectedSkill == 'Speaking') ...[
                 ElevatedButton(
                   onPressed: () {
@@ -81,7 +80,15 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                   onPressed: () {
                     _showUpdateGrammarExerciseDialog(context, widget.onFetchData);
                   },
-                  child: const Text('Chỉnh sửa bài tập Speaking'),
+                  child: const Text('Chỉnh sửa bài tập Grammar'),
+                ),
+              ],
+              if (selectedSkill == 'Writing') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showUpdateWritingTopicDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Chỉnh sửa bài tập Writing'),
                 ),
               ],
             ],
@@ -115,57 +122,74 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  
-void _showUpdateSpeakingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return UpdateSpeakingExerciseDialog(
-        lesson: widget.lesson,
-        onUpdate: (updatedLesson) {
-          widget.onEditLesson(updatedLesson);
-          onFetchData();
-        },
-      );
-    },
-  );
-}
-
-void _showUpdateGrammarExerciseDialog(BuildContext context, VoidCallback onFetchData) {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return UpdateGrammarExerciseDialog(
-        lesson: widget.lesson,
-        onUpdate: (updatedLesson) {
-          widget.onEditLesson(updatedLesson);
-          onFetchData();
-        },
-      );
-    },
-  );
-}
-
-void _saveLesson() async {
-  final updatedLesson = widget.lesson.copyWith(
-    title: title,
-    skill: selectedSkill,
-    status: status,
-  );
-
-  widget.onEditLesson(updatedLesson);
-
-  try {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Cập nhật bài học thành công')),
-    );
-    Navigator.of(context).pop();
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lỗi: $e')),
+  void _showUpdateSpeakingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return UpdateSpeakingExerciseDialog(
+          lesson: widget.lesson,
+          onUpdate: (updatedLesson) {
+            widget.onEditLesson(updatedLesson);
+            onFetchData();
+          },
+        );
+      },
     );
   }
-}
+
+  void _showUpdateGrammarExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return UpdateGrammarExerciseDialog(
+          lesson: widget.lesson,
+          onUpdate: (updatedLesson) {
+            widget.onEditLesson(updatedLesson);
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+
+  void _showUpdateWritingTopicDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return UpdateWritingTopicDialog(
+          initialTopic: {
+            'id': widget.lesson.id, 
+            'topic': widget.lesson.title,
+            'category': widget.lesson.category,
+          },
+          onUpdateTopic: (updatedTopic) {
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+
+  void _saveLesson() async {
+    final updatedLesson = widget.lesson.copyWith(
+      title: title,
+      skill: selectedSkill,
+      status: status,
+    );
+
+    widget.onEditLesson(updatedLesson);
+
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cập nhật bài học thành công')),
+      );
+      Navigator.of(context).pop();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi: $e')),
+      );
+    }
+  }
 
   Widget _buildTextField(String label, Function(String) onChanged,
       {String? initialValue}) {

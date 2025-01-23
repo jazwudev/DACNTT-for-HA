@@ -25,9 +25,29 @@ class ExerciseController {
     try {
       const snapshot = await database.ref('writing_topics').once('value');
       const data = snapshot.val();
-      res.json(data);
+
+      if (!data) {
+        return res.status(404).json({ message: 'No writing topics found' });
+      }
+
+      const filterValidTopics = (topics) => {
+        if (Array.isArray(topics)) {
+          return topics.filter(item => item !== null);
+        } else if (typeof topics === 'object' && topics !== null) {
+          return Object.values(topics).filter(item => item !== null);
+        }
+        return [];
+      };
+
+      const filteredData = {
+        academic_writing: data.academic_writing ? filterValidTopics(data.academic_writing) : [],
+        creative_writing: data.creative_writing ? filterValidTopics(data.creative_writing) : [],
+        personal_writing: data.personal_writing ? filterValidTopics(data.personal_writing) : [],
+      };
+  
+      res.json(filteredData);
     } catch (error) {
-      res.status(500).send(error);
+      res.status(500).send(error.message);
     }
   }
 

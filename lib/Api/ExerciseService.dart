@@ -120,7 +120,6 @@ static Future<Map<String, dynamic>> getReadingExercises() async {
     final response = await http.get(Uri.parse("$baseUrl/reading-exercises"));
     
     if (response.statusCode == 200) {
-      // Parse JSON
       final Map<String, dynamic> data = json.decode(response.body);
       
       return data;

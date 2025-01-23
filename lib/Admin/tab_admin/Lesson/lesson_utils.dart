@@ -46,33 +46,34 @@ List<Lesson> createLessonsFromSpeaking(List<Map<String, dynamic>> speakingData) 
 
 List<Lesson> createLessonsFromWriting(Map<String, dynamic> writingData) {
   final List<Lesson> lessons = [];
-  if (writingData['academic_writing'] != null) {
-    for (var data in writingData['academic_writing']) {
-      lessons.add(_createLessonFromWriting(data, 'academic'));
+
+  final writingTypes = {
+    'academic_writing': 'academic_writing',
+    'creative_writing': 'creative_writing',
+    'personal_writing': 'personal_writing',
+  };
+
+  writingTypes.forEach((key, type) {
+    if (writingData[key] != null) {
+      for (var data in writingData[key]) {
+        lessons.add(_createLessonFromWriting(data, type));
+      }
     }
-  }
-  if (writingData['creative_writing'] != null) {
-    for (var data in writingData['creative_writing']) {
-      lessons.add(_createLessonFromWriting(data, 'creative'));
-    }
-  }
-  if (writingData['personal_writing'] != null) {
-    for (var data in writingData['personal_writing']) {
-      lessons.add(_createLessonFromWriting(data, 'personal'));
-    }
-  }
+  });
+
   return lessons;
 }
 
 Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
   return Lesson(
-    id: writingData['id']?.toString() ?? writingData['topic']?.toString() ?? 'No ID', // Chuyển đổi id thành String
+    id: writingData['id']?.toString() ?? writingData['topic']?.toString() ?? 'No ID',
     title: writingData['topic'] ?? 'No Topic',
+    category: type,
     skill: 'Writing',
     status: 'Chưa kiểm tra',
     content: LessonContent(
       video: '',
-      exercises: [writingData['topic']],
+      exercises: [writingData['topic'] ?? 'No Topic'],
       images: [],
       errors: [],
     ),

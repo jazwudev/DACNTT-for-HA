@@ -43,7 +43,6 @@ Future<void> addWritingTopic(String id, String topic, String category) async {
     }
   }
 
-  // Cập nhật chủ đề viết
   Future<void> updateWritingTopic(String id, String topic, String category) async {
     final url = Uri.parse('$baseUrl/writing-topics/$id');
     final response = await http.put(
@@ -132,23 +131,32 @@ static Future<void> updateGrammarExercise(String exerciseId, Map<String, dynamic
   }
 }
 
-static Future<void> deleteExercise(String skillLower, String id) async {
-    try {
-      String skill = skillLower.toLowerCase();
-      final url = Uri.parse('$baseUrl/exercises/$skill/$id');
+static Future<void> deleteExercise(String skill, String id, {String? category}) async {
+  try {
+    final skillLower = skill.toLowerCase();
+    final url = Uri.parse('$baseUrl/exercises/$skillLower/$id');
 
-      final response = await http.delete(url);
-
-      if (response.statusCode == 200) {
-        print('Exercise deleted successfully');
-      } else {
-        final errorMessage = jsonDecode(response.body)['message'];
-        throw Exception('Failed to delete exercise: $errorMessage');
-      }
-    } catch (e) {
-      throw Exception('Failed to delete exercise: $e');
+    final Map<String, String> body = {};
+    if (skillLower == 'writing' && category != null) {
+      body['category'] = category;
     }
+
+    final response = await http.delete(
+      url,
+      body: body.isNotEmpty ? jsonEncode(body) : null,
+      headers: {'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode == 200) {
+      print('Exercise deleted successfully');
+    } else {
+      final errorMessage = jsonDecode(response.body)['message'];
+      throw Exception('Failed to delete exercise: $errorMessage');
+    }
+  } catch (e) {
+    throw Exception('Failed to delete exercise: $e');
   }
+}
 
 Future<List<Course>> getAllCourses() async {
     final url = Uri.parse('$baseUrl/courses');
