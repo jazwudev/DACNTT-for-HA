@@ -76,7 +76,7 @@ static Future<Map<String, dynamic>> updateListeningExercise({
   }) async {
     try {
       final uri = Uri.parse('$baseUrl/listening-exercises/$id');
-      final response = await http.put(
+      final response = await http.patch(
         uri,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({

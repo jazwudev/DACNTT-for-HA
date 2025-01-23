@@ -89,12 +89,10 @@ List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData
     Map<String, dynamic> exercises = {};
     Map<String, dynamic> answers = {};
 
-    // Kiểm tra và gán exercises
     if (data['exercises'] is Map) {
       exercises = Map<String, dynamic>.from(data['exercises']);
     }
 
-    // Kiểm tra và gán answers
     if (data['answers'] is Map) {
       answers = Map<String, dynamic>.from(data['answers']);
     }
@@ -103,7 +101,7 @@ List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData
       id: data['id']?.toString() ?? 'No ID',
       title: data['title']?.toString() ?? 'No Title',
       level: data['level']?.toString() ?? 'No Level',
-      transcript: data['transcript']?.toString() ?? 'No Transcript',
+      transcript: data['transcript'] ?? 'No Transcript',
       skill: 'Listening',
       status: 'Chưa kiểm tra',
       content: LessonContent(

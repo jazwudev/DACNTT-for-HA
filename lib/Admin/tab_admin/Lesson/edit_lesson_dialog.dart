@@ -167,7 +167,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
       builder: (context) {
         return UpdateWritingTopicDialog(
           initialTopic: {
-            'id': widget.lesson.id, 
+            'title': widget.lesson.title, 
             'topic': widget.lesson.title,
             'category': widget.lesson.category,
           },
