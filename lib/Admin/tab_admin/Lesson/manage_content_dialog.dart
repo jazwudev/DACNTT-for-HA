@@ -17,7 +17,7 @@ class ManageContentDialog extends StatefulWidget {
 
 class _ManageContentDialogState extends State<ManageContentDialog> {
   late String video;
-  late List<String> exercises;
+  late Map<String, dynamic> exercises;
   late List<String> images;
   late List<String> errors;
 
@@ -25,7 +25,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
   void initState() {
     super.initState();
     video = widget.lesson.content.video;
-    exercises = List.from(widget.lesson.content.exercises);
+    exercises = Map<String, dynamic>.from(widget.lesson.content.exercises);
     images = List.from(widget.lesson.content.images);
     errors = List.from(widget.lesson.content.errors);
   }
@@ -45,14 +45,14 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
             ),
             const SizedBox(height: 12),
             const Text('Bài tập:', style: TextStyle(fontSize: 12)),
-            ...exercises.map((exercise) {
+            ...exercises.entries.map((entry) {
               return ListTile(
-                title: Text(exercise),
+                title: Text(entry.value.toString()),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete, size: 14),
                   onPressed: () {
                     setState(() {
-                      exercises.remove(exercise);
+                      exercises.remove(entry.key);
                     });
                   },
                 ),
@@ -61,7 +61,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
             TextButton(
               onPressed: () {
                 setState(() {
-                  exercises.add('Bài tập mới');
+                  exercises['exercise${exercises.length + 1}'] = 'Bài tập mới';
                 });
               },
               child: const Text('Thêm bài tập'),

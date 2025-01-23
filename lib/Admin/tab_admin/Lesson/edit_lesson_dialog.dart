@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateGrammarExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateListeningExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateSpeakingExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateWritingTopicDialog.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
@@ -30,7 +31,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
   @override
   void initState() {
     super.initState();
-    title = widget.lesson.title;
+    title = widget.lesson.id;
     selectedSkill = widget.lesson.skill;
     status = widget.lesson.status;
   }
@@ -89,6 +90,14 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                     _showUpdateWritingTopicDialog(context, widget.onFetchData);
                   },
                   child: const Text('Chỉnh sửa bài tập Writing'),
+                ),
+              ],
+              if (selectedSkill == 'Listening') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showUpdateListeningExerciseDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Chỉnh sửa bài tập Listening'),
                 ),
               ],
             ],
@@ -163,6 +172,21 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
             'category': widget.lesson.category,
           },
           onUpdateTopic: (updatedTopic) {
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+
+  void _showUpdateListeningExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return UpdateListeningExerciseDialog(
+          lesson: widget.lesson,
+          onUpdate: (updatedLesson) {
+            widget.onEditLesson(updatedLesson);
             onFetchData();
           },
         );

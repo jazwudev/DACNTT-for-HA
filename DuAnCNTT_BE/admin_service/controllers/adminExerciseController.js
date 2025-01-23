@@ -1,5 +1,5 @@
 const { admin, database, uploadFileToFirebase } = require('../../services/firebaseService');
-
+const { v4: uuidv4 } = require('uuid'); 
 class AdminExerciseController {
 // Writing
 static async addWritingTopic(req, res) {
@@ -66,7 +66,6 @@ static async updateWritingTopic(req, res) {
 }
 
 // Grammar
-
   static async addGrammarExercise(req, res) {
     try {
         const { instructions, questions, type, id } = req.body;
@@ -197,38 +196,122 @@ static async updateSpeakingExercise(req, res) {
 }
 
 // Listening
-    static async addListeningExercise(req, res) {
-        try {
-          if (!req.file) {
-            return res.status(400).json({ error: 'No file uploaded' });
-          }
-    
-          const audioUrl = await uploadFileToFirebase(req.file);
-    
-          const newExercise = {
-            title: req.body.title,
-            level: req.body.level,
-            transcript: req.body.transcript,
-            questions: req.body.questions,
-            audioUrl: audioUrl,
-            timestamp: admin.database.ServerValue.TIMESTAMP,
-          };
-    
-          const ref = database.ref('listening_exercises').push();
-          await ref.set(newExercise);
-    
-          res.status(200).json({
-            message: 'Listening exercise added successfully',
-            url: audioUrl,
-          });
-        } catch (error) {
-          console.error('Error adding listening exercise:', error);
-          res.status(500).json({ error: 'Failed to add listening exercise' });
-        }
+static async addListeningExercise(req, res) {
+  const { title, level, transcript, exercises, answers } = req.body;
+  const audioFile = req.file;
+
+  if (!title || !level || !transcript || !exercises || !answers) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+
+  if (!audioFile) {
+    return res.status(400).json({ error: 'No audio file uploaded' });
+  }
+
+  try {
+    const newExerciseRef = database.ref('listening_exercises').push();
+    const flutterId = newExerciseRef.key;
+
+    const filePath = `listening_audios/${flutterId}/${audioFile.originalname}`;
+    const audio_url = await uploadFileToFirebase(audioFile);
+
+    let parsedExercises;
+    try {
+      const parsedData = typeof exercises === 'string' ? JSON.parse(exercises) : exercises;
+      if (!Array.isArray(parsedData)) {
+        throw new Error('Exercises should be an array');
       }
 
+      parsedExercises = parsedData.map((exercise) => {
+        if (!exercise.type || !exercise.questions) {
+          throw new Error('Each exercise must have a type and questions');
+        }
+        return { ...exercise, id: uuidv4() };
+      });
+    } catch (err) {
+      console.error('Invalid exercises format:', err.message);
+      return res.status(400).json({ error: 'Invalid exercises format. Ensure it is a JSON array.' });
+    }
 
-    
+    let parsedAnswers;
+    try {
+      parsedAnswers = typeof answers === 'string' ? JSON.parse(answers) : answers;
+      if (typeof parsedAnswers !== 'object' || parsedAnswers === null) {
+        throw new Error('Answers should be a valid JSON object');
+      }
+    } catch (err) {
+      console.error('Invalid answers format:', err.message);
+      return res.status(400).json({ error: 'Invalid answers format. Ensure it is a valid JSON object.' });
+    }
+
+    const newListeningExercise = {
+      id: flutterId,
+      title: title,
+      level,
+      transcript,
+      exercises: parsedExercises,
+      answers: parsedAnswers,
+      audio_url: audio_url.url,
+    };
+
+    await newExerciseRef.set(newListeningExercise);
+
+    console.log('Listening exercise added successfully');
+    res.status(201).json({ message: 'Listening exercise added successfully', id: flutterId });
+  } catch (error) {
+    console.error('Error adding listening exercise:', error);
+    res.status(500).json({ error: 'Failed to add listening exercise', details: error.message });
+  }
+}
+
+static async updateListeningExercise(req, res) {
+  const { id } = req.params;
+  const { title, level, transcript, exercises, answers, audio_url } = req.body;
+
+  try {
+    const exerciseRef = database.ref(`listening_exercises/${id}`);
+    const snapshot = await exerciseRef.once('value');
+    if (!snapshot.exists()) {
+      return res.status(404).json({ error: 'Listening exercise not found' });
+    }
+
+    const currentData = snapshot.val();
+
+    const updatedFields = {};
+
+    if (title !== undefined && title !== currentData.title) {
+      updatedFields.title = title;
+    }
+    if (level !== undefined && level !== currentData.level) {
+      updatedFields.level = level;
+    }
+    if (transcript !== undefined && transcript !== currentData.transcript) {
+      updatedFields.transcript = transcript;
+    }
+    if (exercises !== undefined && JSON.stringify(exercises) !== JSON.stringify(currentData.exercises)) {
+      updatedFields.exercises = exercises;
+    }
+    if (answers !== undefined && JSON.stringify(answers) !== JSON.stringify(currentData.answers)) {
+      updatedFields.answers = answers;
+    }
+    if (audio_url !== undefined && audio_url !== currentData.audio_url) {
+      updatedFields.audio_url = audio_url;
+    }
+
+    if (Object.keys(updatedFields).length === 0) {
+      return res.status(200).json({ message: 'No changes detected', id });
+    }
+
+    await exerciseRef.update(updatedFields);
+
+    console.log('Listening exercise updated successfully');
+    res.status(200).json({ message: 'Listening exercise updated successfully', id });
+  } catch (error) {
+    console.error('Error updating listening exercise:', error);
+    res.status(500).json({ error: 'Failed to update listening exercise', details: error.message });
+  }
+}
+// Simulated Conversations
       static async addSimulatedConversations(req, res) {
         try {
           const { title, participants, script } = req.body;

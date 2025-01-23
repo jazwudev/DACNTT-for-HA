@@ -1,0 +1,952 @@
+// "listening_exercises": [
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. Welcome",
+//           "2. great to be here",
+//           "3. earlier in the evening",
+//           "4. Turn off",
+//           "5. down low",
+//           "6. useful advice"
+//         ],
+//         "matching": [
+//           null,
+//           "b",
+//           "c",
+//           "f",
+//           "e",
+//           "a",
+//           "d",
+//           "h",
+//           "g"
+//         ],
+//         "true_or_false": [
+//           "1. False",
+//           "2. False",
+//           "3. True",
+//           "4. False",
+//           "5. True",
+//           "6. True"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA1_A_good_nights_sleep.mp3?alt=media&token=d3ed5044-2ca8-4c0c-8051-243711534c3f",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "Do you sleep well?",
+//             "How many hours do you sleep a night?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the sentences with a word from the box.",
+//           "questions": [
+//             "1. _______________ to the show, Doctor Baker.",
+//             "2. Thank you. It’s _______________. Let’s start with tip one.",
+//             "3. Do your hardest homework _______________.",
+//             "4. _______________ your mobile when you go to bed.",
+//             "5. Play music if you like. But turn the sound _______________.",
+//             "6. That is very _______________ for our young listeners."
+//           ],
+//           "word_box": [
+//             "earlier in the evening",
+//             "Welcome",
+//             "Turn off",
+//             "useful advice",
+//             "great to be here",
+//             "down low"
+//           ]
+//         },
+//         "matching": {
+//           "definitions": {
+//             "a": "useful information or advice",
+//             "b": "a test to show what a person knows or can do",
+//             "c": "the time you go to bed",
+//             "d": "the most difficult",
+//             "e": "quiet",
+//             "f": "a person who listens",
+//             "g": "making a lot of noise",
+//             "h": "doing something"
+//           },
+//           "instructions": "Match the vocabulary with the correct definition and write a–h next to the numbers 1–8.",
+//           "questions": [
+//             null,
+//             "an exam",
+//             "bedtime",
+//             "a listener",
+//             "low",
+//             "a tip",
+//             "the hardest",
+//             "busy",
+//             "loud"
+//           ]
+//         },
+//         "true_or_false": {
+//           "instructions": "Circle True or False for these sentences.",
+//           "questions": [
+//             "1. The guest in the studio is a teacher. True False",
+//             "2. Some people can sleep well with a television on. True False",
+//             "3. It is bad to think a lot before going to bed. True False",
+//             "4. It is good to play vtitleeo games before bed. True False",
+//             "5. It is good to turn your mobile off when you go to sleep. True False",
+//             "6. It is bad to play loud music while you sleep. True False"
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "A_good_nights_sleep",
+//       "id": 0,
+//       "level": "A1",
+//       "transcript": "Listening skills practice: A good night’s sleep – transcript  Host: At exam time it is important to sleep well. Today we have Doctor Baker with us in the studio and he is going to give us five top tips for getting a good night’s sleep. Welcome to the show, Doctor Baker.  Dr Baker: Thank you. It’s great to be here. Let’s start with tip one. Don’t go to bed with the television on. Some people think they can sleep well with the TV on, but the noise and lights mean you don’t really sleep well, so turn it off! Tip two: Don’t think too much before bedtime. Do your hardest homework earlier in the evening. Do easier homework later. If your brain is too busy and full of titleeas it takes longer to get to sleep. Tip three: Don’t play vtitleeo games for an hour before you go to sleep. They also make your brain too busy and active. Tip four: Turn off your cell phone when you go to bed. What is so important that it can’t wait until the morning? If possible, leave your phone in another room. Tip five: Play music if you like. But don’t play it too loud. Turn the sound down low. Host: Thank you, Doctor. That is very useful advice for our young listeners."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. bacteria",
+//           "2. died",
+//           "3. seven OR 7",
+//           "4. space OR air OR nothingness",
+//           "5. 0.002 OR one 500th OR one five hundredth",
+//           "6. see",
+//           "7. insects",
+//           "8. eyebrows",
+//           "9. 50 OR fifty",
+//           "10. skin"
+//         ],
+//         "matching": [
+//           "1. d",
+//           "2. c",
+//           "3. a",
+//           "4. b"
+//         ],
+//         "multiple_choice": [
+//           {
+//             "correct_answer": "b",
+//             "options": [
+//               "a. alive.",
+//               "b. really you.",
+//               "c. bacteria."
+//             ],
+//             "question": "1. Only about one tenth of the cells in your body are ..."
+//           },
+//           {
+//             "correct_answer": "a",
+//             "options": [
+//               "a. really helpful.",
+//               "b. bad for humans.",
+//               "c. neither good or bad."
+//             ],
+//             "question": "2. Bacteria are mostly ..."
+//           },
+//           {
+//             "correct_answer": "c",
+//             "options": [
+//               "a. fight diseases.",
+//               "b. provtitlee energy.",
+//               "c. digest food."
+//             ],
+//             "question": "3. Animals need bacteria to ..."
+//           },
+//           {
+//             "correct_answer": "c",
+//             "options": [
+//               "a. 7 million",
+//               "b. 7 trillion",
+//               "c. 7 octillion"
+//             ],
+//             "question": "4. You have ... cells in your body."
+//           },
+//           {
+//             "correct_answer": "c",
+//             "options": [
+//               "a. tiny cubes.",
+//               "b. not used.",
+//               "c. empty space."
+//             ],
+//             "question": "5. Most of the atoms are ..."
+//           },
+//           {
+//             "correct_answer": "c",
+//             "options": [
+//               "a. hair.",
+//               "b. ears.",
+//               "c. eyelashes."
+//             ],
+//             "question": "6. You probably have mites in your ..."
+//           },
+//           {
+//             "correct_answer": "b",
+//             "options": [
+//               "a. 3 millimetres long.",
+//               "b. a third of a millimetre long.",
+//               "c. 0.03 millimetres long."
+//             ],
+//             "question": "7. Mites are very small creatures that are about ..."
+//           },
+//           {
+//             "correct_answer": "a",
+//             "options": [
+//               "a. dead skin.",
+//               "b. your eyelashes.",
+//               "c. tiny insects."
+//             ],
+//             "question": "8. Mites eat ..."
+//           }
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FB1_amazing_facts.mp3?alt=media&token=589ff4a6-3449-4ade-a279-0f9b8a669053",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "Do you know any amazing facts about the human body?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the sentences with a word or words.",
+//           "questions": [
+//             "1. Only one tenth of the cells in your body are really you. The rest are _____.",
+//             "2. An experiment found that animals that dtitle not have bacteria _____ or had to have a special diet.",
+//             "3. There are _____ octillion cells in the human body.",
+//             "4. Most of the atoms in the human body are just empty _____.",
+//             "5. Without the empty space, you could fit your body institlee a box measuring _____ of a centimetre either stitlee.",
+//             "6. You would be much too small to _____.",
+//             "7. Mites are really small creatures, like _____.",
+//             "8. They live in eyelashes and _____.",
+//             "9. Only about _____ per cent of people have mites.",
+//             "10. Mites eat dead _____."
+//           ]
+//         },
+//         "matching": {
+//           "definitions": {
+//             "a": "Very tiny creatures that live on plants or animals.",
+//             "b": "The smallest part of a chemical element.",
+//             "c": "The simplest and smallest forms of life. They live in air, water, soil, as well as in humans and animals (dead or alive). They are often the cause of disease.",
+//             "d": "The smallest part of an animal or plant that can work independently. All plants and animals are made of these."
+//           },
+//           "instructions": "Match the vocabulary with the correct definition and write a–d next to the numbers 1–4.",
+//           "questions": [
+//             null,
+//             "cells",
+//             "bacteria",
+//             "mites",
+//             "atom"
+//           ]
+//         },
+//         "multiple_choice": {
+//           "instructions": "Circle the best option to complete these sentences.",
+//           "questions": [
+//             {
+//               "options": [
+//                 "a. alive.",
+//                 "b. really you.",
+//                 "c. bacteria."
+//               ],
+//               "question": "1. Only about one tenth of the cells in your body are ..."
+//             },
+//             {
+//               "options": [
+//                 "a. really helpful.",
+//                 "b. bad for humans.",
+//                 "c. neither good or bad."
+//               ],
+//               "question": "2. Bacteria are mostly ..."
+//             },
+//             {
+//               "options": [
+//                 "a. fight diseases.",
+//                 "b. provtitlee energy.",
+//                 "c. digest food."
+//               ],
+//               "question": "3. Animals need bacteria to ..."
+//             },
+//             {
+//               "options": [
+//                 "a. 7 million",
+//                 "b. 7 trillion",
+//                 "c. 7 octillion"
+//               ],
+//               "question": "4. You have ... cells in your body."
+//             },
+//             {
+//               "options": [
+//                 "a. tiny cubes.",
+//                 "b. not used.",
+//                 "c. empty space."
+//               ],
+//               "question": "5. Most of the atoms are ..."
+//             },
+//             {
+//               "options": [
+//                 "a. hair.",
+//                 "b. ears.",
+//                 "c. eyelashes."
+//               ],
+//               "question": "6. You probably have mites in your ..."
+//             },
+//             {
+//               "options": [
+//                 "a. 3 millimetres long.",
+//                 "b. a third of a millimetre long.",
+//                 "c. 0.03 millimetres long."
+//               ],
+//               "question": "7. Mites are very small creatures that are about ..."
+//             },
+//             {
+//               "options": [
+//                 "a. dead skin.",
+//                 "b. your eyelashes.",
+//                 "c. tiny insects."
+//               ],
+//               "question": "8. Mites eat ..."
+//             }
+//           ]
+//         }
+//       },
+//       "title": "Amazing_facts",
+//       "id": 1,
+//       "level": "B1",
+//       "transcript": "Listening skills practice: Amazing facts – transcript\n\nA: Hey, I’m reading this really interesting article about the human body.\nB: Yeah? Well, we know all about that from biology lessons.\nA: No, we dtitlen’t learn much at all at school! They’re discovering loads more things all the time. Really amazing things! Dtitle you know that only about one tenth of the cells in your body are really you? The rest are bacteria.\nB: What? I’m not really me?\nA: No, of course you are you, but you also have millions, or trillions, of bacteria in you.\nB: Eeeeuuugh!\nA: No, they’re mostly really helpful. Someone dtitle an experiment to see if animals can live without bacteria, and he found that a lot of them died or had to have a special diet. Animals need bacteria to digest food, you see. So we’re better off with bacteria.\nB: Unless the bacteria are bad.\nA: Unless they are bad, but they’re nearly all good. Oh yeah, and going back to cells, do you know how many cells you have in your body?\nB: Quite a lot, I’d say. A good few.\nA: Yeah, but how many?\nB: I don’t know. I’m not mathematical.\nA: 7 octillion! That’s 7 plus 27 noughts.\nB: I knew it was a lot.\nA: OK, that’s an amazingly huge number, almost impossible to imagine. But the really weird thing is that most of the atoms are empty space, just air or nothingness. And if you took out the empty space, you could fit your body institlee a tiny cube which measures one 500th of a centimetre on either stitlee. That’s a box measuring 0.002 of a centimetre on each stitlee. You’d be much too small to see.\nB: Mmm, I can imagine that. It sounds like something that would happen in a really bad Hollywood movie. You know, a mad scientist goes: (funny voice) ‘I’m going to extract all the air from your body’. OK, enough facts for one day.\nA: Don’t go! One last thing, dtitle you know …\nB: No.\nA: Dtitle you know that you probably have mites in your eyelashes?\nB: Mites in my eyelashes? What are mites exactly anyway?\nA: Yeah, they’re very small creatures, like insects, only not insects. They’re about a third of a millimetre long, so you can’t really see them. These particular mites live in eyelashes and eyebrows.\nB: But in mine?\nA: Well, maybe not. Only about 50% of people have them, and more older people. So you might not have any. Anyway, they’re completely harmless, they just eat dead skin.\nB: Yeah, right, harmless. I really would have preferred not to know that.\nA: Sorry.\nB: I mean, really!"
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. for",
+//           "2. ready",
+//           "3. like",
+//           "4. like",
+//           "5. would",
+//           "6. have"
+//         ],
+//         "true_or_false": [
+//           "1. False",
+//           "2. True",
+//           "3. False",
+//           "4. True",
+//           "5. True",
+//           "6. False"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA2_eating_out.mp3?alt=media&token=faa0ef17-8b45-4e0e-acc1-61c3f7d08436",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "What food and drink from this menu would you order?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the gaps with a word from the box.",
+//           "questions": [
+//             "1. A table ______ two, please.",
+//             "2. Are you ______ to order?",
+//             "3. What would you ______ for your starter?",
+//             "4. I’d ______ French onion soup, please.",
+//             "5. What ______ you like to drink?",
+//             "6. I’ll ______ a fresh orange juice."
+//           ],
+//           "word_box": [
+//             "would",
+//             "ready",
+//             "for",
+//             "have",
+//             "like"
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Draw a line to match the pictures with the words below.",
+//           "words": [
+//             "fruit salad",
+//             "cheeseburger",
+//             "vegetables",
+//             "cheese and biscuits",
+//             "ice cream",
+//             "pasta",
+//             "chips",
+//             "roast chicken",
+//             "sausages",
+//             "tomato soup",
+//             "omelette",
+//             "grilled fish"
+//           ]
+//         },
+//         "true_or_false": {
+//           "instructions": "Circle True or False for these sentences.",
+//           "questions": [
+//             "1. The customers want two tables. True False",
+//             "2. There are two customers eating together. True False",
+//             "3. The two customers order the same starter. True False",
+//             "4. Both customers order the Thai chicken for their main course. True False",
+//             "5. The customers order cold drinks. True False",
+//             "6. Both customers order a dessert. True False"
+//           ]
+//         }
+//       },
+//       "title": "Eating_out",
+//       "id": 2,
+//       "level": "A2",
+//       "transcript": "Listening skills practice: Eating out – transcript\n\nWaiter: Hello\nJamie: Hi. A table for two, please.\nWaiter: Of course. Over here, please. Here’s the menu.\nSally: Thank you.\n(pause)\nWaiter: Are you ready to order?\nSally: Yes, we are.\nWaiter: What would you like for your starter?\nJamie: I’d like French onion soup, please.\nSally: And I’ll have a tomato salad, please.\nWaiter: And for your main course?\nJamie: Mmm, I’m not sure. I don’t know whether to have the steak or Thai chicken.\nSally: Oh, I’d like the Thai chicken and rice, please.\nJamie: OK, me too.\nWaiter: So that’s two Thai chicken and rice. What would you like to drink?\nJamie: I’ll have a fresh orange juice and ...\nSally: I’d like some mineral water, please.\nWaiter: OK, thank you."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. straight",
+//           "2. Go",
+//           "3. on",
+//           "4. At",
+//           "5. take",
+//           "6. past / second"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA2_giving_directions.mp3?alt=media&token=7604ee69-2ec6-4cd8-a008-bd613d364724",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "What do you do when you get lost in a town or city?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the gaps with a word from the box.",
+//           "questions": [
+//             "1. Go _____ on.",
+//             "2. _____ past the traffic lights.",
+//             "3. It’s the building next to the library _____ the left.",
+//             "4. _____ the roundabout turn left.",
+//             "5. Then _____ the first left on to Green Street.",
+//             "6. Go _____ the traffic lights and take the _____ right on to King’s Road."
+//           ],
+//           "word_box": [
+//             "take",
+//             "past",
+//             "on",
+//             "At",
+//             "second",
+//             "straight",
+//             "Go"
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Write the correct word in the boxes below the picture.",
+//           "words": [
+//             "take the second left",
+//             "go straight on",
+//             "turn left",
+//             "roundabout",
+//             "next to",
+//             "go past",
+//             "take the second right",
+//             "turn right",
+//             "opposite",
+//             "traffic lights"
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "Giving_directions",
+//         "id": 3,
+//       "level": "A2",
+//       "transcript": "Listening skills practice: Giving directions – transcript\n\nA.\nGo straight on. Then take the first left on to Green Street. Walk past the library and it’s the building next to the library on the left.\n\nB.\nGo straight on. Go past the traffic lights. You will see a shop on the right. Go past that and it’s on the right next to the shop.\n\nC.\nGo straight on. Go past the traffic lights and go straight on until you get to the roundabout. At the roundabout turn left. Go past the theatre. It’s the building next to the theatre, opposite the hospital.\n\nD.\nGo straight on. Go past the traffic lights and take the second right on to King’s Road. Go past the bookshop. It’s the building next to the bookshop opposite the café."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. surname",
+//           "2. spell",
+//           "3. class",
+//           "4. old",
+//           "5. photo",
+//           "6. card"
+//         ],
+//         "multiple_choice": [
+//           "1. Moore",
+//           "2. 1B",
+//           "3. 13",
+//           "4. photo"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA1_at_the_library.mp3?alt=media&token=fff2b5ce-a6b8-4304-b321-378f3f46c159",
+//       "exercises": {
+//         "gap_fill": {
+//           "instructions": "Complete the gaps with a word from the box.",
+//           "questions": [
+//             "1. And what’s your _____, Lucy?",
+//             "2. Can you _____ that?",
+//             "3. What _____ are you in?",
+//             "4. And how _____ are you, Lucy?",
+//             "5. Have you got a _____?",
+//             "6. Here’s your school library _____."
+//           ],
+//           "word_box": [
+//             "class",
+//             "photo",
+//             "spell",
+//             "surname",
+//             "old",
+//             "card"
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Circle the information you think the school library needs to give someone a library card.",
+//           "options": [
+//             "First name",
+//             "Surname",
+//             "Favourite song",
+//             "Pet",
+//             "Class",
+//             "Favourite book",
+//             "Age"
+//           ]
+//         },
+//         "multiple_choice": {
+//           "instructions": "Circle the correct word to complete these sentences.",
+//           "questions": [
+//             {
+//               "options": [
+//                 "More",
+//                 "Moor",
+//                 "Moore"
+//               ],
+//               "question": "1. Lucy’s surname is More / Moor / Moore."
+//             },
+//             {
+//               "options": [
+//                 "1C",
+//                 "1B",
+//                 "4B"
+//               ],
+//               "question": "2. She’s in class 1C / 1B / 4B."
+//             },
+//             {
+//               "options": [
+//                 "13",
+//                 "14",
+//                 "15"
+//               ],
+//               "question": "3. Lucy is 13 / 14 / 15."
+//             },
+//             {
+//               "options": [
+//                 "address",
+//                 "photo",
+//                 "passport"
+//               ],
+//               "question": "4. The librarian asks for Lucy's address / photo / passport."
+//             }
+//           ]
+//         }
+//       },
+//       "title": "Giving_personal_information",
+//         "id": 4,
+//       "level": "A1",
+//       "transcript": "Listening skills practice: Giving personal information – transcript\n\nLucy: Hello.\nSchool librarian: Hello, what’s your name?\nLucy: My name’s Lucy.\nSchool librarian: And what’s your surname, Lucy?\nLucy: Moore.\nSchool librarian: Can you spell that?\nLucy: M-O-O-R-E.\nSchool librarian: Thank you. What class are you in?\nLucy: Class 1B.\nSchool librarian: Class 1B. And how old are you, Lucy?\nLucy: I’m 13.\nSchool librarian: Have you got a photo?\nLucy: Yes, here you are.\nSchool librarian: Thank you ... OK, thank you, Lucy. Here’s your school library card.\nLucy: Thanks. Bye.\nSchool librarian: Goodbye."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. film, on",
+//           "2. 3D",
+//           "3. Games, action, on",
+//           "4. seen, good",
+//           "5. again, romantic",
+//           "6. horror, vampires",
+//           "7. time, two, evening, go",
+//           "8. meet, later"
+//         ],
+//         "multiple_choice": [
+//           "1. Mtitlenight Moon",
+//           "2. 7.30 p.m.",
+//           "3. 7.00 p.m."
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA2_going_to-the_cinema.mp3?alt=media&token=5b5ea802-6625-4b36-beb1-8226f788ddc1",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "What type of films do you like? What was the last film you saw at the cinema?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the gaps with the correct word.",
+//           "questions": [
+//             "1. Tamara: Hi, Mario. Do you want to go and watch a _____? Mario: Hi, Tamara. Sure, what's _____?",
+//             "2. Tamara: Well there are two action films, Mr and Mrs Jones and War Games, and they're both in _____.",
+//             "3. Mario: I've already seen Mr and Mrs Jones. I haven't seen War _____ but I don't really want to see an _____ film. What else is _____?",
+//             "4. Tamara: There's that science fiction film, Robot 2075, but I've already _____ it. Mario: Is it _____?",
+//             "5. Tamara: Yes, it is, but I don't want to see it _____ . There's a _____ comedy called Forever.",
+//             "6. Mario: Mmm, I'm not sure. Are there any _____ films on? Tamara: Yes, there's Mtitlenight Moon. It's got _____ in it.",
+//             "7. Mario: OK, sounds good. Let's go and watch Mtitlenight Moon. What _____ is it on? Tamara: It's on at 12 o'clock or at half past _____. Mario: Is it on this _____? Yes, at 7.30. Mario: Perfect. Let's _____ at 7.30.",
+//             "8. Tamara: OK, shall we _____ at the cinema at 7.00? Mario: Great! See you _____. Tamara: Bye."
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Draw a line to match the pictures with the words below.",
+//           "words": [
+//             "historical drama",
+//             "cartoon",
+//             "romantic comedy",
+//             "science fiction",
+//             "horror",
+//             "action"
+//           ]
+//         },
+//         "multiple_choice": {
+//           "instructions": "Circle the correct answers.",
+//           "questions": [
+//             {
+//               "options": [
+//                 "Mr and Mrs Jones",
+//                 "War Games",
+//                 "Robot 2075",
+//                 "King Robert V",
+//                 "Forever",
+//                 "Mtitlenight Moon"
+//               ],
+//               "question": "Which film are Mario and Tamara going to see?"
+//             },
+//             {
+//               "options": [
+//                 "12.00 p.m.",
+//                 "2.30 p.m.",
+//                 "5.20 p.m.",
+//                 "7.00 p.m.",
+//                 "7.15 p.m.",
+//                 "7.30 p.m."
+//               ],
+//               "question": "What time does the film they want to see start?"
+//             },
+//             {
+//               "options": [
+//                 "12.00 p.m.",
+//                 "2.30 p.m.",
+//                 "5.20 p.m.",
+//                 "7.00 p.m.",
+//                 "7.15 p.m.",
+//                 "7.30 p.m."
+//               ],
+//               "question": "What time are Mario and Tamara going to meet?"
+//             }
+//           ]
+//         }
+//       },
+//       "title": "Going_to_the_cinema",
+//         "id": 5,
+//       "level": "A2",
+//       "transcript": "Listening skills practice: Going to the cinema – transcript\n\nTamara: Hi, Mario. Do you want to go and watch a film?\nMario: Hi, Tamara. Sure, what's on?\nTamara: Well, there are two action films, Mr and Mrs Jones and War Games, and they're both in 3D.\nMario: I've already seen Mr and Mrs Jones. I haven't seen War Games, but I don't really want to see an action film. What else is on?\nTamara: There’s that science fiction film, Robot 2075, but I've already seen it.\nMario: Is it good?\nTamara: Yes, it is, but I don't want to see it again. There's a romantic comedy called Forever.\nMario: Mmm, I'm not sure. Are there any horror films on?\nTamara: Yes, there's Mtitlenight Moon. It's got vampires in it.\nMario: OK, sounds good. Let's go and watch Mtitlenight Moon. What time is it on?\nTamara: It's on at 12 o'clock or at half past two.\nMario: Is it on this evening?\nTamara: Yes, at 7:30.\nMario: Perfect. Let's go at 7:30.\nTamara: OK, shall we meet at the cinema at 7:00?\nMario: Great! See you later.\nTamara: Bye."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. next-door neighbour",
+//           "2. brother",
+//           "3. best friend",
+//           "4. childhood friend",
+//           "5. boyfriend"
+//         ],
+//         "matching": [
+//           "1. b",
+//           "2. c",
+//           "3. a",
+//           "4. e",
+//           "5. d",
+//           "6. f"
+//         ],
+//         "true_or_false": [
+//           "1. False",
+//           "2. True",
+//           "3. False",
+//           "4. True",
+//           "5. True",
+//           "6. False",
+//           "7. False",
+//           "8. False"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FB1_important_people.mp3?alt=media&token=c6d80d51-1d46-4ecc-a9fc-a27db816890c",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "Which people have been important in your life?",
+//             "Who are you closest to in your family?",
+//             "Who are your closest friends?",
+//             "Which other people have been important in your life?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Complete the gaps with a word from the box.",
+//           "questions": [
+//             "1. Speaker A is talking about her _____.",
+//             "2. Speaker B is talking about his _____.",
+//             "3. Speaker C is talking about her _____.",
+//             "4. Speaker D is talking about his _____.",
+//             "5. Speaker E is talking about her _____."
+//           ],
+//           "word_box": [
+//             "childhood friend",
+//             "brother",
+//             "best friend",
+//             "next-door neighbour",
+//             "boyfriend"
+//           ]
+//         },
+//         "matching": {
+//           "definitions": {
+//             "a": "We have a good, friendly relationship.",
+//             "b": "She took care of me.",
+//             "c": "We spend a lot of time together.",
+//             "d": "We have many similarities.",
+//             "e": "We stopped being friends. (Especially after an argument.)",
+//             "f": "He likes the same things as me."
+//           },
+//           "instructions": "Match the phrases with the correct definition and write a – f next to the numbers 1 – 6.",
+//           "questions": [
+//             null,
+//             "She looked after me.",
+//             "We hang out a lot.",
+//             "We get on well.",
+//             "We fell out.",
+//             "We have a lot in common.",
+//             "He’s into the same things."
+//           ]
+//         },
+//         "true_or_false": {
+//           "instructions": "Circle True or False for these sentences.",
+//           "questions": [
+//             "1. A – Her next-door neighbour also worked with her mum. True False",
+//             "2. A – Her next-door neighbour has a healthier lifestyle now. True False",
+//             "3. B – He dtitlen’t see his brother after he went to university. True False",
+//             "4. B – He supports the same football team as his brother. True False",
+//             "5. C – She and her friend argued about a boy. True False",
+//             "6. C – She is going to go to the same university as her friend. True False",
+//             "7. D – He dtitlen’t have much in common with his friend when they were young. True False",
+//             "8. E – She dtitlen’t like the look of her boyfriend at first. True False"
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "Important_people",
+//         "id": 6,
+//       "level": "B1",
+//       "transcript": "Listening skills practice: Important people – transcript\n\nA (Girl)\nShe lives next door and she’s always been really important in my life. When we were little and my mum was working she used to look after us. She’d tell us stories about her childhood. It was like listening to fairy stories, life was so different when she was a child. In her kitchen she used to keep a special dish with sweets for us, and she was always baking cakes and pies. Now she doesn’t bake so much. She’s started eating more healthily in her old age, salads and vegetables and things. It’s funny how she’s changed. She also goes to this special gym class for old people, it’s amazing. I don’t see her so often now, but she’s always the same person however much her lifestyle changes.\n\nB (Boy)\nHe’s four years older than me and that seemed like a huge amount when we were children. When we were at the same school we’d never talk to each other during school hours. But now we’re older it’s a lot better, although I’ll always be the little one, and that’s annoying sometimes. He’s taken me to rock concerts that I wouldn’t have gone to otherwise and when he was at uni I went to stay with him sometimes. That was really cool. It was great to see what real student life was like when I was still at school. Now that he’s working he’s really busy, but we still hang out sometimes. We go to football matches together because we both support our home team. It’s always good to see him.\n\nC (Girl)\nWe’ve known each other since we were five and we’ve always got on really well. Well, apart from that time when we fell out because we both liked the same boy. But he went off with Heather Jenkins, so we made friends again quite quickly! We both like the same kind of music and going dancing at the weekend, and when we were younger we went out on our bikes together. At school we’re good at different things. I’m good at languages and Laura’s good at maths. That’s good though – it means that we can help each other with our homework. Next year I’m probably going to study in London and she’s going to Manchester, but I’m sure our relationship won’t change.\n\nD (Boy)\nHis family moved in just a few houses down from us when I was about ten, and I still remember how excited I felt when I found out there was another boy on the street. I’d been the only boy, you see. The others were all girls. We were good friends from the beginning because we were into the same things: computers and football, mostly. But we had quite a few of the same hobbies for a while. I remember making lots of models of aeroplanes one year. Another year we took up fishing. We had all the equipment and everything and we’d spend ages down by the river. I never go fishing now. His family moved away a couple of years ago. We’re still friends on Facebook but we don’t really have much contact.\n\nE (Girl)\nI can remember all the details of when we met. I was wearing a red dress and I’d just had my hair cut. I can even remember what music was playing the first time I saw him. I knew he was special from the beginning, and I was right. We’ve been together ever since. Well, it’s only been eighteen months, and some people say that isn’t very long, but it seems like ages to me. We’ve got such similar personalities and so much in common. I’m sure we’ll stay together forever."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. I’m fine",
+//           "2. I’m",
+//           "3. Where are you",
+//           "4. Nice to"
+//         ],
+//         "matching": [
+//           "1. Sumi",
+//           "2. Greta",
+//           "3. Pablo"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA1_introducing_a_friend.mp3?alt=media&token=27708616-efa4-40ca-b435-716f30b74d78",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "What questions do you like to ask when you meet new people?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Write the words to fill the gaps.",
+//           "questions": [
+//             "1. Hi, Sumi. _____, thanks.",
+//             "2. Hi, Greta. _____ Pablo.",
+//             "3. _____ from, Greta?",
+//             "4. _____ meet you."
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Complete the gaps with the correct name.",
+//           "names": [
+//             "Greta",
+//             "Sumi",
+//             "Pablo"
+//           ],
+//           "questions": [
+//             "1. _____ introduces Greta to Pablo.",
+//             "2. _____ is German.",
+//             "3. _____ is Argentinian."
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "Introducing_a_friend",
+//         "id": 7,
+//       "level": "A1",
+//       "transcript": "Listening skills practice: Introducing a friend – transcript\n\nSumi: Hi, Pablo. How are you?\nPablo: Hi, Sumi. I'm fine, thanks.\nSumi: Pablo, this is Greta.\nPablo: Hi, Greta. I'm Pablo.\nGreta: Hi. How are you?\nPablo: I'm fine, thanks. Where are you from, Greta?\nGreta: I'm from Germany. Where are you from?\nPablo: I'm from Argentina. Nice to meet you.\nGreta: Nice to meet you too."
+//     },
+//     {
+//       "answers": {
+//         "multiple_choice": [
+//           {
+//             "correct_answer": "a double cheese burger",
+//             "options": [
+//               "a normal cheese burger",
+//               "a double cheese burger",
+//               "a burger with chips"
+//             ],
+//             "question": "1. For his main course, Andi chooses ..."
+//           },
+//           {
+//             "correct_answer": "banana cake",
+//             "options": [
+//               "ice cream",
+//               "chocolate cake",
+//               "banana cake"
+//             ],
+//             "question": "2. For dessert, Andi chooses ..."
+//           },
+//           {
+//             "correct_answer": "apple juice",
+//             "options": [
+//               "apple juice",
+//               "fizzy water",
+//               "still water"
+//             ],
+//             "question": "3. To drink, Andi chooses ..."
+//           }
+//         ],
+//         "ordering": [
+//           "1. What would you like?",
+//           "2. A cheese burger or double cheese burger?",
+//           "3. Anything else?",
+//           "4. Would you like a drink?",
+//           "5. What’s your table number?"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA1_ordering_food.mp3?alt=media&token=560a31c3-def9-49f6-a0e4-7f417b7363eb",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "Do you like fast food? Why or why not?",
+//             "What’s your favourite restaurant? What food and drink do you like to have there?"
+//           ]
+//         },
+//         "matching": {
+//           "groups": {
+//             "Desserts": [
+//               "Banana cake",
+//               "Ice cream",
+//               "Chocolate cake"
+//             ],
+//             "Drinks": [
+//               "Apple juice",
+//               "Cola",
+//               "Orange juice",
+//               "Water"
+//             ],
+//             "Main courses": [
+//               "Four cheeses pizza",
+//               "Cheese burger",
+//               "Seafood salad with bread"
+//             ]
+//           },
+//           "instructions": "Write the words in the correct group."
+//         },
+//         "multiple_choice": {
+//           "instructions": "Circle the best answer to complete these sentences.",
+//           "questions": [
+//             {
+//               "options": [
+//                 "a normal cheese burger",
+//                 "a double cheese burger",
+//                 "a burger with chips"
+//               ],
+//               "question": "1. For his main course, Andi chooses ..."
+//             },
+//             {
+//               "options": [
+//                 "ice cream",
+//                 "chocolate cake",
+//                 "banana cake"
+//               ],
+//               "question": "2. For dessert, Andi chooses ..."
+//             },
+//             {
+//               "options": [
+//                 "apple juice",
+//                 "fizzy water",
+//                 "still water"
+//               ],
+//               "question": "3. To drink, Andi chooses ..."
+//             }
+//           ]
+//         },
+//         "ordering": {
+//           "instructions": "Write a number (1-5) to put the questions in the order you hear them.",
+//           "questions": [
+//             "Anything else?",
+//             "A cheese burger or double cheese burger?",
+//             "What would you like?",
+//             "Would you like a drink?",
+//             "What’s your table number?"
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "Ordering_food_in_a_cafe",
+//         "id": 8,
+//       "level": "A1",
+//       "transcript": "Listening skills practice: Ordering food in a café – transcript\n\nCafé worker: Next, please! What would you like?\nAndi: Can I have a burger, please?\nCafé worker: A cheese burger or double cheese burger?\nAndi: Double cheese burger, please.\nCafé worker: Anything else?\nAndi: Yeah, I’d like some banana cake.\nCafé worker: Would you like a drink?\nAndi: Yes, can I have an apple juice, please?\nCafé worker: OK, so that’s one double cheese burger, one banana cake and an apple juice. What’s your table number?\nAndi: Table 3. How much is that?\nCafé worker: That’s £8.37, please.\nAndi: Here you are.\nCafé worker: Thank you ... that’s £10.00 ... and £1.63 change. Next, please ..."
+//     },
+//     {
+//       "answers": {
+//         "gap_fill": [
+//           "1. Medium",
+//           "2. No",
+//           "3. Red",
+//           "4. Yes",
+//           "5. 10.95",
+//           "6. Cash"
+//         ]
+//       },
+//       "audio_url": "https://firebasestorage.googleapis.com/v0/b/finalsoa-fae05.appspot.com/o/audio%2FA2_shopping_for_clothes.mp3?alt=media&token=595949cf-9a92-4bae-87a3-ecff7402005e",
+//       "exercises": {
+//         "discussion": {
+//           "questions": [
+//             "What was the last item of clothing you bought? Where and when dtitle you buy it?",
+//             "Are you happy with it?"
+//           ]
+//         },
+//         "gap_fill": {
+//           "instructions": "Do this exercise while you listen.",
+//           "questions": [
+//             "1. What size T-shirt does the customer want? _____",
+//             "2. Does the shop have a medium size purple T-shirt? _____",
+//             "3. What colour T-shirt does the customer try on? _____",
+//             "4. Does the customer buy the red T-shirt? _____",
+//             "5. How much does it cost? _____",
+//             "6. Does the customer pay by credit card or with cash? _____"
+//           ]
+//         },
+//         "matching": {
+//           "instructions": "Write the correct word in the boxes below the picture.",
+//           "words": [
+//             "cash",
+//             "credit card",
+//             "receipt",
+//             "checkout",
+//             "changing rooms",
+//             "T-shirt"
+//           ]
+//         },
+//         "vocabulary_box": {
+//           "instructions": "Write any new words you have learnt in this lesson."
+//         }
+//       },
+//       "title": "Shopping_for_clothes",
+//         "id": 9,
+//       "level": "A2",
+//       "transcript": "Listening skills practice: Shopping for clothes – transcript\n\nShop assistant: Can I help you?\nCustomer: Yes, have you got this T-shirt in other colours?\nShop assistant: We’ve got it in white, black, red and purple. What size do you want?\nCustomer: Medium.\nShop assistant: OK, in medium we’ve got black and red.\nCustomer: And in purple?\nShop assistant: No, just black and red.\nCustomer: OK, red. Can I try it on?\nShop assistant: Yes, of course. The changing rooms are over there.\n(pause)\nShop assistant: Is it OK?\nCustomer: Yes, I’ll take it.\nShop assistant: That’s £10.95. Would you like to pay by credit card or with cash?\nCustomer: Cash please. Here’s twenty.\nShop assistant: OK, thanks, that’s nine pounds, 5p change and here’s your receipt.\nCustomer: Thanks. Bye."
+//     },
+//   ],

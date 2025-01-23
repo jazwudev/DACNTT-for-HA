@@ -10,7 +10,7 @@ List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: entry.value['id']?.toString() ?? '',
-        exercises: _extractExercises(entry.value),  
+        exercises: {'questions': _extractExercises(entry.value)},  
         images: [],
         errors: [],
       ),
@@ -19,7 +19,7 @@ List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
         'content': entry.value['content'] ?? '',
         'questions': entry.value['questions'] ?? [],
         'source': entry.value['source'] ?? 'Không rõ nguồn',
-      },
+      }, level: '', transcript: '',
     );
     lessons.add(lesson);
   }
@@ -35,11 +35,11 @@ List<Lesson> createLessonsFromSpeaking(List<Map<String, dynamic>> speakingData) 
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: '',
-        exercises: List<String>.from(data['sample_sentences'] ?? []),
+        exercises: {'sample_sentences': List<String>.from(data['sample_sentences'] ?? [])},
         images: [],
         errors: [],
       ),
-      speakingExercise: data,
+      speakingExercise: data, level: '', transcript: '',
     );
   }).toList();
 }
@@ -73,37 +73,55 @@ Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
     status: 'Chưa kiểm tra',
     content: LessonContent(
       video: '',
-      exercises: [writingData['topic'] ?? 'No Topic'],
+      exercises: {'topic': writingData['topic'] ?? 'No Topic'},
       images: [],
       errors: [],
     ),
     writingExercise: {
       ...writingData,
       'type': type,
-    },
+    }, level: '', transcript: '',
   );
 }
 
 List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData) {
   return listeningData.map((data) {
+    Map<String, dynamic> exercises = {};
+    Map<String, dynamic> answers = {};
+
+    // Kiểm tra và gán exercises
+    if (data['exercises'] is Map) {
+      exercises = Map<String, dynamic>.from(data['exercises']);
+    }
+
+    // Kiểm tra và gán answers
+    if (data['answers'] is Map) {
+      answers = Map<String, dynamic>.from(data['answers']);
+    }
+
     return Lesson(
-      id: data['id']?.toString() ?? data['audio_url']?.toString() ?? 'No ID', // Chuyển đổi id thành String
-      title: data['id']?.toString() ?? 'No Title',
+      id: data['id']?.toString() ?? 'No ID',
+      title: data['title']?.toString() ?? 'No Title',
+      level: data['level']?.toString() ?? 'No Level',
+      transcript: data['transcript']?.toString() ?? 'No Transcript',
       skill: 'Listening',
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: data['audio_url'] ?? '',
-        exercises: [],
+        exercises: exercises,
         images: [],
         errors: [],
       ),
       listeningExercise: {
-        'id': data['id']?.toString(), // Chuyển đổi id thành String
+        'id': data['id']?.toString(),
         'audio_url': data['audio_url'],
+        'answers': answers,
+        'exercises': exercises,
       },
     );
   }).toList();
 }
+
 
 List<Lesson> createLessonsFromGrammar(List<Map<String, dynamic>> grammarData) {
   return grammarData.map((data) {
@@ -114,11 +132,11 @@ List<Lesson> createLessonsFromGrammar(List<Map<String, dynamic>> grammarData) {
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: '',
-        exercises: _extractGrammarExercises(data),
+        exercises: {'questions': _extractGrammarExercises(data)},
         images: [],
         errors: [],
       ),
-      grammarExercise: data,
+      grammarExercise: data, level: '', transcript: '',
     );
   }).toList();
 }

@@ -229,7 +229,9 @@ class _LessonTabState extends State<LessonTab> {
         const SnackBar(content: Text('Bài học đã được xóa thành công.')),
       );
     } catch (e) {
+      
       ScaffoldMessenger.of(context).showSnackBar(
+        
         SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
       );
     }

@@ -12,6 +12,8 @@ class Lesson {
   final Map<String, dynamic>? speakingExercise;
   final Map<String, dynamic>? writingExercise;
   final Map<String, dynamic>? grammarExercise;
+  final String level;
+  final String transcript;
 
   Lesson({
     required this.id,
@@ -27,6 +29,8 @@ class Lesson {
     this.speakingExercise,
     this.writingExercise,
     this.grammarExercise,
+    required this.level,
+    required this.transcript,
   });
 
   Map<String, dynamic> toMap() {
@@ -44,6 +48,8 @@ class Lesson {
       'speakingExercise': speakingExercise,
       'writingExercise': writingExercise,
       'grammarExercise': grammarExercise,
+      'level': level,
+      'transcript': transcript,
     };
   }
 
@@ -61,6 +67,8 @@ class Lesson {
     Map<String, dynamic>? speakingExercise,
     Map<String, dynamic>? writingExercise,
     Map<String, dynamic>? grammarExercise,
+    String? level,
+    String? transcript,
   }) {
     return Lesson(
       id: id ?? this.id,
@@ -76,6 +84,8 @@ class Lesson {
       speakingExercise: speakingExercise ?? this.speakingExercise,
       writingExercise: writingExercise ?? this.writingExercise,
       grammarExercise: grammarExercise ?? this.grammarExercise,
+      level: level ?? this.level,
+      transcript: transcript ?? this.transcript,
     );
   }
 
@@ -96,6 +106,8 @@ class Lesson {
       speakingExercise: map['speakingExercise'],
       writingExercise: map['writingExercise'],
       grammarExercise: map['grammarExercise'],
+      level: map['level'] ?? '',
+      transcript: map['transcript'] ?? '',
     );
   }
 
@@ -105,20 +117,22 @@ class Lesson {
       title: '',
       status: 'draft',
       content: LessonContent.empty(),
+      level: '',
+      transcript: '',
     );
   }
 }
 
 class LessonContent {
   final String video;
-  final List<String> exercises;
+  final Map<String, dynamic> exercises;
   final List<String> images;
   final List<String> errors;
   final String? type;
 
   LessonContent({
     this.video = '',
-    this.exercises = const [],
+    this.exercises = const {},
     this.images = const [],
     this.errors = const [],
     this.type,
@@ -137,13 +151,13 @@ class LessonContent {
   factory LessonContent.fromMap(Map<String, dynamic> map) {
     return LessonContent(
       video: map['video'] ?? '',
-      exercises: map['exercises'] != null 
-          ? List<String>.from(map['exercises']) 
-          : [],
-      images: map['images'] != null 
+      exercises: map['exercises'] is Map 
+          ? Map<String, dynamic>.from(map['exercises']) 
+          : {},
+      images: map['images'] is List 
           ? List<String>.from(map['images']) 
           : [],
-      errors: map['errors'] != null 
+      errors: map['errors'] is List 
           ? List<String>.from(map['errors']) 
           : [],
       type: map['type'],
@@ -153,23 +167,23 @@ class LessonContent {
   factory LessonContent.empty() {
     return LessonContent(
       video: '',
-      exercises: [],
+      exercises: {},
       images: [],
       errors: [],
     );
   }
 
-  LessonContent addExercise(String exercise) {
+  LessonContent addExercise(String key, dynamic value) {
     return LessonContent(
       video: video,
-      exercises: [...exercises, exercise],
+      exercises: {...exercises, key: value},
       images: images,
       errors: errors,
       type: type,
     );
   }
 
-  LessonContent updateExercises(List<String> newExercises) {
+  LessonContent updateExercises(Map<String, dynamic> newExercises) {
     return LessonContent(
       video: video,
       exercises: newExercises,

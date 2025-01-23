@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddGrammarExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddListeningExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddSpeakingExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddWritingTopicDialog.dart';
 import 'package:uuid/uuid.dart';
@@ -23,6 +24,7 @@ class AddLessonDialog extends StatefulWidget {
 
 class _AddLessonDialogState extends State<AddLessonDialog> {
   late String title;
+  late String level;
   late String selectedSkill;
   late String status;
   late String instructions;
@@ -36,6 +38,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
   void initState() {
     super.initState();
     title = '';
+    level = '';
     selectedSkill = widget.skills.first;
     status = 'Chưa kiểm tra';
     instructions = '';
@@ -103,6 +106,14 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                   child: const Text('Thêm bài tập Writing'),
                 ),
               ],
+              if (selectedSkill == 'Listening') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showAddListeningTopicDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Thêm bài tập Listening'),
+                ),
+              ],
             ],
           ),
         ),
@@ -121,15 +132,17 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
           onPressed: () async {
             final newLesson = Lesson(
               id: _uuid.v4(),
+              level: level,
+              transcript: '',
               title: title,
               skill: selectedSkill,
               status: status,
               content: LessonContent(
                 video: '',
-                exercises: [],
+                exercises: {},
                 images: [],
                 errors: [],
-              ),
+              ), 
             );
 
             widget.onAddLesson(newLesson);
@@ -182,6 +195,19 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
       builder: (context) {
         return AddWritingTopicDialog(
           onAddTopic: (topicData) {
+            onFetchData();
+          },
+        );
+      },
+    );
+  }
+
+  void _showAddListeningTopicDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AddListeningExerciseDialog(
+          onAddExercise: (topicData) {
             onFetchData();
           },
         );

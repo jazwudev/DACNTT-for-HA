@@ -154,14 +154,17 @@ static Future<Map<String, dynamic>> getReadingExercises() async {
 Future<List<Map<String, dynamic>>> getListeningExercises() async {
   try {
     final response = await http.get(Uri.parse('$baseUrl/listening-exercises'));
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
+
       if (data != null && data is Map<String, dynamic>) {
-        final exercises = data['exercise'];
+        final exercises = data['exercises'] ?? data['exercise'];
+
         if (exercises != null && exercises is List) {
           return List<Map<String, dynamic>>.from(exercises);
         } else {
-          throw Exception('Invalid data format: Expected a List under key "exercise"');
+          throw Exception('Invalid data format: Expected a List under key "exercises" or "exercise"');
         }
       } else {
         throw Exception('Invalid data format: Expected a Map');

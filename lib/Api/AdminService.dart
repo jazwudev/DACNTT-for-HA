@@ -26,6 +26,79 @@ class AdminService {
     }
   }
 
+static Future<Map<String, dynamic>> addListeningExercise({
+  required String title,
+  required String level,
+  required String transcript,
+  required List<Map<String, dynamic>> exercises,
+  required Map<String, dynamic> answers,
+  Uint8List? audioFile,
+}) async {
+  try {
+    var uri = Uri.parse('$baseUrl/listening-exercises');
+    var request = http.MultipartRequest('POST', uri);
+
+    request.fields['title'] = title;
+    request.fields['level'] = level;
+    request.fields['transcript'] = transcript;
+    request.fields['exercises'] = jsonEncode(exercises);
+    request.fields['answers'] = jsonEncode(answers);
+
+    if (audioFile != null) {
+      var multipartFile = http.MultipartFile.fromBytes(
+        'audioFile',
+        audioFile,
+        filename: 'audio.mp3',
+      );
+      request.files.add(multipartFile);
+    }
+
+    var response = await request.send();
+    if (response.statusCode == 201) {
+      var responseData = await response.stream.bytesToString();
+      return jsonDecode(responseData);
+    } else {
+      throw Exception('Failed to add listening exercise: ${response.statusCode}');
+    }
+  } catch (e) {
+    throw Exception('Error adding listening exercise: $e');
+  }
+}
+
+static Future<Map<String, dynamic>> updateListeningExercise({
+    required String id,
+    required String title,
+    required String level,
+    required String transcript,
+    required Map<String, dynamic> exercises,
+    required Map<String, dynamic> answers,
+    String? audioUrl,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/listening-exercises/$id');
+      final response = await http.put(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'title': title,
+          'level': level,
+          'transcript': transcript,
+          'exercises': exercises,
+          'answers': answers,
+          'audio_url': audioUrl,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Failed to update listening exercise: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error updating listening exercise: $e');
+    }
+  }
+
 Future<void> addWritingTopic(String id, String topic, String category) async {
     final url = Uri.parse('$baseUrl/writing-topics');
     final response = await http.post(

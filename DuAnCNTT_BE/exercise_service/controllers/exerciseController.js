@@ -54,20 +54,27 @@ class ExerciseController {
   static async getListeningExercises(req, res) {
     try {
       const snapshot = await database.ref('listening_exercises').once('value');
-
+  
       if (!snapshot.exists()) {
         return res.status(404).json({ message: 'No exercises found' });
       }
-
-      const exercise = snapshot.val();
-
-      res.status(200).json({ exercise });
+  
+      const exercises = snapshot.val(); // Lấy tất cả bài tập
+  
+      // Chuyển đổi dữ liệu từ Firebase thành mảng
+      const exerciseList = Object.keys(exercises).map((key) => {
+        return {
+          id: key, // ID tự động của bài tập
+          ...exercises[key], // Dữ liệu bài tập
+        };
+      });
+  
+      res.status(200).json({ exercises: exerciseList });
     } catch (error) {
       console.error('Error retrieving exercises:', error);
       res.status(500).json({ error: 'Failed to retrieve exercises' });
     }
   }
-
   static async getSpeakingExercises(req, res) {
     try {
       let query = database.ref('speaking_exercises');

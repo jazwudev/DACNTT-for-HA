@@ -166,7 +166,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
         subtitle: subtitle,
         content: LessonContent(
           video: widget.lesson.content.video,
-          exercises: exercisesList,
+          exercises: {for (int i = 0; i < exercisesList.length; i++) i.toString(): exercisesList[i]},
           images: widget.lesson.content.images,
           errors: widget.lesson.content.errors,
         ),

@@ -17,7 +17,7 @@ class ViewLessonDetailsDialog extends StatelessWidget {
           Text('Kỹ năng: ${lesson.skill ?? "Unknown"}'),
           Text('Trạng thái: ${lesson.status}'),
           Text('Video: ${lesson.content.video}'),
-          Text('Bài tập: ${lesson.content.exercises.join(", ")}'),
+          Text('Bài tập: ${lesson.content.exercises.values.join(", ")}'),
           Text('Hình ảnh: ${lesson.content.images.join(", ")}'),
           Text('Lỗi: ${lesson.content.errors.join(", ")}'),
         ],
