@@ -23,6 +23,9 @@ router.put('/writing-topics/:id', ExerciseController.updateWritingTopic);
 router.post('/listening-exercises', upload.single('audioFile'), ExerciseController.addListeningExercise);
 router.patch('/listening-exercises/:id', ExerciseController.updateListeningExercise);
     // Reading
+router.post('/reading-exercises', ExerciseController.addReadingExercise);
+router.patch('/reading-exercises/:id', ExerciseController.updateReadingExercise);
+    // Vocabulary
 
 // User Controller
 router.get('/users', AdminUserController.listUsers);

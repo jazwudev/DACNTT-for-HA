@@ -104,7 +104,6 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
       return;
     }
 
-    // Chuyển đổi Map<int, String> thành Map<String, String>
     final Map<String, String> encodedSampleSentences = sampleSentences.map((key, value) {
       return MapEntry(key.toString(), value);
     });

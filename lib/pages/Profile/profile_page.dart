@@ -35,10 +35,18 @@ class _ProfilePageState extends State<ProfilePage> {
       if (userId == null) {
         throw 'User not found';
       }
+      
       final history = await UserService.getAttendanceHistory(userId);
 
+      if (history == null || history['data'] == null) {
+        setState(() {
+          streak = 0;
+        });
+        return {};
+      }
+
       setState(() {
-        streak = history['data']['streak'] ?? 0;
+        streak = (history['data'] as Map<String, dynamic>?)?['streak'] ?? 0;
       });
 
       return history;
@@ -46,9 +54,15 @@ class _ProfilePageState extends State<ProfilePage> {
       if (kDebugMode) {
         print('Error loading attendance history: $e');
       }
+
+      setState(() {
+        streak = 0;
+      });
+      
       rethrow;
     }
   }
+
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {

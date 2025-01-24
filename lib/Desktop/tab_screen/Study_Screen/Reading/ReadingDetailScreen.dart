@@ -27,38 +27,29 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   void initState() {
     super.initState();
-    final extractedData =
-        extractQuestionsAndSolution(widget.reading["content"]);
-    questions = extractedData["questions"] as List<Map<String, dynamic>>;
+    questions = _parseQuestions(widget.reading["questions"]);
     selectedAnswers = List.filled(questions.length, null);
     isCorrect = List.filled(questions.length, false);
   }
 
-  Map<String, dynamic> extractQuestionsAndSolution(String content) {
-    final questionPart = content.split("Did you understand the text?\n")[1];
-    final List<Map<String, dynamic>> questions = [];
-    final questionRegex = RegExp(r'(\d+)\)(.*?)\n(.*?)\n(.*?)\n(.*?)\n(.*?)\)');
-    final matches = questionRegex.allMatches(questionPart);
-
-    for (final match in matches) {
-      final questionText = match.group(2)?.trim() ?? '';
-      final options = [
-        'a) ${match.group(3)?.trim() ?? ''}',
-        'b) ${match.group(4)?.trim() ?? ''}',
-        'c) ${match.group(5)?.trim() ?? ''}',
-        'd) ${match.group(6)?.trim() ?? ''}'
-      ];
-
-      questions.add({
-        "question": questionText,
-        "options": options,
-        "correctAnswer": options[0],
-      });
+  List<Map<String, dynamic>> _parseQuestions(dynamic rawQuestions) {
+    if (rawQuestions is List) {
+      return rawQuestions
+          .map<Map<String, dynamic>>((item) => {
+                "question": item["question"] ?? "No question available",
+                "options": _parseOptions(item["options"]),
+                "answer": item["answer"] ?? "",
+              })
+          .toList();
     }
+    return [];
+  }
 
-    return {
-      "questions": questions,
-    };
+  List<String> _parseOptions(dynamic rawOptions) {
+    if (rawOptions is List) {
+      return rawOptions.map((option) => option.toString()).toList();
+    }
+    return [];
   }
 
   void checkAnswers() {
@@ -66,7 +57,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
     int incorrect = 0;
 
     for (int i = 0; i < questions.length; i++) {
-      if (selectedAnswers[i] == questions[i]["correctAnswer"]) {
+      if (selectedAnswers[i] == questions[i]["answer"]) {
         isCorrect[i] = true;
         correct++;
       } else {
@@ -93,7 +84,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          "Reading: ${widget.reading["content"].split("\n")[0].trim()}",
+          "Reading: ${widget.reading["title"]}",
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -133,11 +124,9 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                     padding: const EdgeInsets.all(16.0),
                     child: SingleChildScrollView(
                       child: Text(
-                        widget.reading["content"]
-                            .split("Did you understand the text?")[0]
-                            .trim(),
+                        widget.reading["content"] ?? "No content available",
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 18,
                           height: 1.5,
                           color: Colors.black87,
                         ),
@@ -173,86 +162,98 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                         Expanded(
                           child: SingleChildScrollView(
                             child: Column(
-                              children: [
-                                ...questions.map<Widget>((question) {
-                                  final index = questions.indexOf(question);
-                                  return Card(
-                                    elevation: 1,
-                                    margin: const EdgeInsets.only(bottom: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Container(
-                                      color: Colors.white,
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            question["question"],
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.black87,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          ...question["options"]
-                                              .map<Widget>((option) {
-                                            return Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 4),
-                                              child: Row(
-                                                children: [
-                                                  Radio<String>(
-                                                    value: option,
-                                                    groupValue:
-                                                        selectedAnswers[index],
-                                                    onChanged: (value) {
-                                                      setState(() {
-                                                        selectedAnswers[index] =
-                                                            value;
-                                                      });
-                                                    },
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  Expanded(
-                                                    child: Text(
-                                                      option,
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                        color: Colors.black87,
+                              children: questions.isNotEmpty
+                                  ? questions.map<Widget>((question) {
+                                      final index = questions.indexOf(question);
+                                      return Card(
+                                        elevation: 1,
+                                        margin: const EdgeInsets.only(bottom: 12),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Container(
+                                          color: Colors.white,
+                                          padding: const EdgeInsets.all(12.0),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                question["question"] ??
+                                                    "No question available",
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black87,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              ...(question["options"]
+                                                      as List<String>)
+                                                  .map<Widget>((option) {
+                                                return Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          vertical: 4),
+                                                  child: Row(
+                                                    children: [
+                                                      Radio<String>(
+                                                        value: option,
+                                                        groupValue:
+                                                            selectedAnswers[index],
+                                                        onChanged: (value) {
+                                                          setState(() {
+                                                            selectedAnswers[index] =
+                                                                value;
+                                                          });
+                                                        },
                                                       ),
-                                                    ),
+                                                      const SizedBox(width: 8),
+                                                      Expanded(
+                                                        child: Text(
+                                                          option,
+                                                          style: const TextStyle(
+                                                            fontSize: 14,
+                                                            color: Colors.black87,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
+                                                );
+                                              }).toList(),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.only(top: 8),
+                                                child: Text(
+                                                  isCorrect[index]
+                                                      ? "Correct!"
+                                                      : "Incorrect!",
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: isCorrect[index]
+                                                        ? Colors.green
+                                                        : Colors.red,
+                                                  ),
+                                                ),
                                               ),
-                                            );
-                                          }).toList(),
-                                          Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 8),
-                                            child: Text(
-                                              isCorrect[index]
-                                                  ? "Correct!"
-                                                  : "Incorrect!",
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                                color: isCorrect[index]
-                                                    ? Colors.green
-                                                    : Colors.red,
-                                              ),
-                                            ),
+                                            ],
                                           ),
-                                        ],
+                                        ),
+                                      );
+                                    }).toList()
+                                  : [
+                                      const Center(
+                                        child: Text(
+                                          "No questions available",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                }),
-                              ],
+                                    ],
                             ),
                           ),
                         ),

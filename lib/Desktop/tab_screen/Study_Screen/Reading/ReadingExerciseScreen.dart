@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
-import 'package:iconsax/iconsax.dart'; // Import iconsax
-import 'package:my_project/reusable_card.dart'; // Import ReusableCard
+import 'package:iconsax/iconsax.dart';
+import 'package:my_project/reusable_card.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
   final Map<String, dynamic>? reading;
@@ -17,7 +17,7 @@ class ReadingExerciseScreen extends StatefulWidget {
 
 class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   String errorMessage = "";
-  final bool _isLoading = false; // Thêm trạng thái loading
+  final bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA), // Nền của body
+        color: const Color(0xFFF8F9FA),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : errorMessage.isNotEmpty
@@ -91,16 +91,14 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                       )
                     : Center(
                         child: SizedBox(
-                          width: 800, // Giới hạn chiều rộng
+                          width: 800,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(8.0),
                             itemCount: widget.reading!.length,
                             itemBuilder: (context, index) {
                               final key = widget.reading!.keys.elementAt(index);
                               final exercise = widget.reading![key];
-                              final content = exercise["content"] as String;
-
-                              final title = content.split("\n")[0].trim();
+                              final title = exercise["title"] ?? '';
                               final subtitle = exercise["subtitle"] ??
                                   "Click to view details";
 

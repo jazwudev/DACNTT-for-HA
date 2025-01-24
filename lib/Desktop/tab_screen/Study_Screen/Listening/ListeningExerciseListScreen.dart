@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'ListeningExerciseDetailScreen.dart';
 import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/reusable_card.dart'; // Import ReusableCard
+import 'package:my_project/reusable_card.dart';
 
 class ListeningExerciseListScreen extends StatefulWidget {
   const ListeningExerciseListScreen({super.key});
@@ -60,7 +60,7 @@ class _ListeningExerciseListScreenState
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA), // Nền của body
+        color: const Color(0xFFF8F9FA),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage.isNotEmpty
@@ -100,16 +100,15 @@ class _ListeningExerciseListScreenState
                       )
                     : Center(
                         child: SizedBox(
-                          width: 800, // Giới hạn chiều rộng
+                          width: 800,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(8.0),
                             itemCount: listeningExercises.length,
                             itemBuilder: (context, index) {
                               final exercise = listeningExercises[index];
                               return ReusableCard(
-                                title: exercise["id"] ?? "No Title",
-                                subtitle:
-                                    exercise["description"] ?? "No Description",
+                                title: exercise["title"] ?? "No Title",
+                                subtitle: "No Description",
                                 iconData: Iconsax.headphone,
                                 iconColor: Colors.green,
                                 iconBgColor: Colors.green.withOpacity(0.1),

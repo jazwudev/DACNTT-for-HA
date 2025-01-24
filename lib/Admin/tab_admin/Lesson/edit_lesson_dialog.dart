@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateReadingExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateGrammarExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateListeningExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateSpeakingExerciseDialog.dart';
@@ -100,6 +101,13 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
                   child: const Text('Chỉnh sửa bài tập Listening'),
                 ),
               ],
+              if(selectedSkill == 'Reading') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showUpdateReadingExerciseDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Chỉnh sửa bài tập Reading'),
+                ),]
             ],
           ),
         ),
@@ -128,6 +136,21 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
           ),
         ),
       ],
+    );
+  }
+
+  void _showUpdateReadingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return UpdateReadingExerciseDialog(
+          exercise: widget.lesson,
+          onUpdate: (updatedLesson) {
+            widget.onEditLesson(updatedLesson);
+            onFetchData();
+          },
+        );
+      },
     );
   }
 

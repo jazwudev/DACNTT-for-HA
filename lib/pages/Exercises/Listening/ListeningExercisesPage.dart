@@ -59,7 +59,7 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA), // Nền của body
+        color: const Color(0xFFF8F9FA),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage.isNotEmpty
@@ -103,9 +103,8 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
                         itemBuilder: (context, index) {
                           final exercise = listeningExercises[index];
                           return ReusableCard(
-                            title: exercise["id"] ?? "No Title",
-                            subtitle:
-                                exercise["description"] ?? "No Description",
+                            title: exercise["title"] ?? "No Title",
+                            subtitle: '',
                             iconData: Iconsax.headphone,
                             iconColor: Colors.green,
                             iconBgColor: Colors.green,
@@ -115,7 +114,7 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       ListeningExerciseDetailPage(
-                                    exercise: exercise,
+                                    exercise: exercise, isTest: false,
                                   ),
                                 ),
                               );

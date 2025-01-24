@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
@@ -16,13 +17,70 @@ class AdminService {
       baseUrl = 'http://localhost:3010/api/admin';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
-      baseUrl = 'http://192.168.1.13:3010/api/admin';
+      baseUrl = 'http://192.168.1.9:3010/api/admin';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.1.7:3010/api/admin';
 
       // baseUrl = 'http://192.168.1.13:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
+    }
+  }
+
+static Future<Map<String, dynamic>> addReadingExercise({
+  required String id,
+  required String title,
+  required String content,
+  required List<Map<String, dynamic>> questions,
+}) async {
+  try {
+    final uri = Uri.parse('$baseUrl/reading-exercises');
+    final response = await http.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'id': id,
+        'title': title,
+        'content': content,
+        'questions': questions,
+      }),
+    );
+
+    if (response.statusCode == 201) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to add reading exercise: ${response.statusCode}');
+    }
+  } catch (e) {
+    throw Exception('Error adding reading exercise: $e');
+  }
+}
+
+static Future<Map<String, dynamic>> updateReadingExercise({
+    required String id,
+    required String title,
+    required String content,
+    required List<Map<String, dynamic>> questions,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/reading-exercises/$id');
+      final response = await http.patch(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'title': title,
+          'content': content,
+          'questions': questions,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Failed to update reading exercise: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error updating reading exercise: $e');
     }
   }
 
@@ -221,7 +279,7 @@ static Future<void> deleteExercise(String skill, String id, {String? category}) 
     );
 
     if (response.statusCode == 200) {
-      print('Exercise deleted successfully');
+      const SnackBar(content: Text('Bài học đã được xóa thành công.'));
     } else {
       final errorMessage = jsonDecode(response.body)['message'];
       throw Exception('Failed to delete exercise: $errorMessage');

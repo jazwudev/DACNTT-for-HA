@@ -5,20 +5,18 @@ List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
   for (var entry in readingData.entries) {
     final lesson = Lesson(
       id: entry.key.toString(),
-      title: (entry.value['content'].split("\n")[0].trim() ?? 'Bài đọc ${entry.key}').toString(),
+      title: entry.value['title']?.toString() ?? 'No Title',
       skill: 'Reading',
       status: 'Chưa kiểm tra',
       content: LessonContent(
-        video: entry.value['id']?.toString() ?? '',
+        video: '',
         exercises: {'questions': _extractExercises(entry.value)},  
         images: [],
         errors: [],
       ),
       readingExercise: {
-        'id': entry.key.toString(),
         'content': entry.value['content'] ?? '',
         'questions': entry.value['questions'] ?? [],
-        'source': entry.value['source'] ?? 'Không rõ nguồn',
       }, level: '', transcript: '',
     );
     lessons.add(lesson);

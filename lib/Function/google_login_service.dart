@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Admin/admin_panel.dart'; // Thêm import AdminPanel
+import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,43 +14,50 @@ class GoogleLoginService {
   final BuildContext context;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: '79853946102-f1bbei70h1v27iabjkj95anha05t1a5r.apps.googleusercontent.com',
+    scopes: [
+      'email',
+      'profile',
+    ],
   );
 
   GoogleLoginService(this.context);
 
   Future<void> handleGoogleLogin() async {
     try {
-      GoogleSignIn().signOut();
+      await _googleSignIn.signOut();
+      await _auth.signOut();
+
       if (kIsWeb) {
         await _handleWebLogin();
       } else {
         await _handleMobileLogin();
       }
     } catch (e) {
-      _handleLoginError(e);
+      _handleDetailedLoginError(e);
     }
   }
 
   Future<void> _handleWebLogin() async {
     try {
       GoogleAuthProvider googleProvider = GoogleAuthProvider();
-
       googleProvider.addScope('email');
       googleProvider.addScope('profile');
 
       final UserCredential userCredential = await _auth.signInWithPopup(googleProvider);
-
       await _processFirebaseUser(userCredential.user);
     } catch (e) {
-      _handleLoginError(e);
+      _handleDetailedLoginError(e);
     }
   }
 
   Future<void> _handleMobileLogin() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return;
+      
+      if (googleUser == null) {
+        _showError('Đăng nhập bị hủy');
+        return;
+      }
 
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
@@ -59,10 +67,9 @@ class GoogleLoginService {
       );
 
       final UserCredential userCredential = await _auth.signInWithCredential(credential);
-
       await _processFirebaseUser(userCredential.user);
     } catch (e) {
-      _handleLoginError(e);
+      _handleDetailedLoginError(e);
     }
   }
 
@@ -73,7 +80,6 @@ class GoogleLoginService {
     }
 
     try {
-      // Lưu thông tin người dùng vào API hoặc Firebase
       await UserService().saveUserInfo(
         uid: user.uid,
         displayName: user.displayName ?? '',
@@ -82,10 +88,8 @@ class GoogleLoginService {
         userType: "GoogleUser",
       );
 
-      // Lấy thông tin role của người dùng từ API hoặc Firebase
       final String role = await UserService().getUserRole(user.uid);
 
-      // Lưu thông tin đăng nhập và role
       await _saveLoginPreferences(
         user.uid,
         user.email ?? '',
@@ -93,10 +97,9 @@ class GoogleLoginService {
         role,
       );
 
-      // Điều hướng dựa trên role
       _navigateBasedOnRole(role);
     } catch (e) {
-      _handleLoginError(e);
+      _handleDetailedLoginError(e);
     }
   }
 
@@ -131,7 +134,6 @@ class GoogleLoginService {
     try {
       Widget targetPage = _selectHomePageByPlatform();
 
-      // Kiểm tra role và điều hướng
       if (role == 'admin') {
         targetPage = const AdminPanel();
       }
@@ -159,13 +161,39 @@ class GoogleLoginService {
     );
   }
 
-  void _handleLoginError(dynamic error) {
-    String errorMessage = 'Lỗi không xác định';
+  void _handleDetailedLoginError(dynamic error) {
+    String errorMessage = 'Lỗi đăng nhập không xác định';
 
-    print('Chi tiết lỗi Google Sign In: $error');
 
-    if (error.toString().contains('network')) {
-      errorMessage = 'Lỗi kết nối mạng';
+    if (error is FirebaseAuthException) {
+      switch (error.code) {
+        case 'account-exists-with-different-credential':
+          errorMessage = 'Tài khoản đã tồn tại với thông tin đăng nhập khác';
+          break;
+        case 'invalid-credential':
+          errorMessage = 'Thông tin đăng nhập không hợp lệ';
+          break;
+        case 'operation-not-allowed':
+          errorMessage = 'Phương thức đăng nhập này không được phép';
+          break;
+        case 'user-disabled':
+          errorMessage = 'Tài khoản đã bị vô hiệu hóa';
+          break;
+        case 'user-not-found':
+          errorMessage = 'Không tìm thấy người dùng';
+          break;
+      }
+    } else if (error is PlatformException) {
+      switch (error.code) {
+        case 'sign_in_failed':
+          errorMessage = 'Đăng nhập thất bại';
+          break;
+        case 'network_error':
+          errorMessage = 'Lỗi kết nối mạng';
+          break;
+        default:
+          errorMessage = 'Lỗi: ${error.message}';
+      }
     } else if (error.toString().contains('canceled')) {
       errorMessage = 'Đăng nhập bị hủy';
     }
@@ -178,12 +206,13 @@ class GoogleLoginService {
       await _auth.signOut();
       await _googleSignIn.signOut();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.remove('isLoggedIn');
-      await prefs.remove('userId');
-      await prefs.remove('userEmail');
-      await prefs.remove('userName');
-      await prefs.remove('role'); // Xóa role khi đăng xuất
+      if (kIsWeb) {
+        const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+        await secureStorage.deleteAll();
+      } else {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.clear();
+      }
     } catch (e) {
       print('Lỗi đăng xuất: $e');
     }

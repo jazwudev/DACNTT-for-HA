@@ -28,11 +28,8 @@
         <meta-data
             android:name="com.facebook.sdk.ClientToken"
             android:value="@string/facebook_client_token"/>
-        
-        <!-- Cấu hình Google Sign In -->
-        <meta-data
-            android:name="com.google.android.gms.auth.api.signin.DEPRECATED_API_KEY"
-            android:value="@string/google_sign_in_api_key"/>
+
+
 
         <activity
             android:name=".MainActivity"

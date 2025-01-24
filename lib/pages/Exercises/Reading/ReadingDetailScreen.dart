@@ -7,7 +7,9 @@ class ReadingDetailScreen extends StatefulWidget {
 
   const ReadingDetailScreen({
     super.key,
-    required this.reading, required this.isTest, this.onTestCompleted,
+    required this.reading,
+    required this.isTest,
+    this.onTestCompleted,
   });
 
   @override
@@ -25,65 +27,75 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   void initState() {
     super.initState();
-    final extractedData =
-        extractQuestionsAndSolution(widget.reading["content"]);
-    questions = extractedData["questions"] as List<Map<String, dynamic>>;
+    questions = _parseQuestions(widget.reading["questions"]);
     selectedAnswers = List.filled(questions.length, null);
     isCorrect = List.filled(questions.length, false);
   }
 
-  Map<String, dynamic> extractQuestionsAndSolution(String content) {
-    final questionPart = content.split("Did you understand the text?\n")[1];
-    final List<Map<String, dynamic>> questions = [];
-    final questionRegex = RegExp(r'(\d+)\)(.*?)\n(.*?)\n(.*?)\n(.*?)\n(.*?)\)');
-    final matches = questionRegex.allMatches(questionPart);
-
-    for (final match in matches) {
-      final questionText = match.group(2)?.trim() ?? '';
-      final options = [
-        'a) ${match.group(3)?.trim() ?? ''}',
-        'b) ${match.group(4)?.trim() ?? ''}',
-        'c) ${match.group(5)?.trim() ?? ''}',
-        'd) ${match.group(6)?.trim() ?? ''}'
-      ];
-
-      questions.add({
-        "question": questionText,
-        "options": options,
-        "correctAnswer": options[0],
-      });
+  List<Map<String, dynamic>> _parseQuestions(dynamic rawQuestions) {
+    if (rawQuestions is List) {
+      return rawQuestions
+          .map<Map<String, dynamic>>((item) => {
+                "question": item["question"] ?? "No question available",
+                "options": _parseOptions(item["options"]),
+                "answer": item["answer"] ?? "",
+              })
+          .toList();
     }
-
-    return {
-      "questions": questions,
-    };
+    return [];
   }
 
-  void checkAnswers() {
-    int correct = 0;
-    int incorrect = 0;
-
-    for (int i = 0; i < questions.length; i++) {
-      if (selectedAnswers[i] == questions[i]["correctAnswer"]) {
-        isCorrect[i] = true;
-        correct++;
-      } else {
-        isCorrect[i] = false;
-        incorrect++;
-      }
+  List<String> _parseOptions(dynamic rawOptions) {
+    if (rawOptions is List) {
+      return rawOptions.map((option) => option.toString()).toList();
     }
-
-    setState(() {
-      correctCount = correct;
-      incorrectCount = incorrect;
-    });
-
-    if (widget.isTest && widget.onTestCompleted != null) {
-      widget.onTestCompleted!(correctCount);
-    }
-
-    Navigator.pop(context, correctCount);
+    return [];
   }
+
+void checkAnswers() {
+  int correct = 0;
+  int incorrect = 0;
+
+  for (int i = 0; i < questions.length; i++) {
+    if (selectedAnswers[i] == questions[i]["answer"]) {
+      isCorrect[i] = true;
+      correct++;
+    } else {
+      isCorrect[i] = false;
+      incorrect++;
+    }
+  }
+
+  setState(() {
+    correctCount = correct;
+    incorrectCount = incorrect;
+  });
+
+  if (widget.isTest && widget.onTestCompleted != null) {
+    widget.onTestCompleted!(correctCount);
+  }
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text("Kết quả"),
+        content: Text(
+          "Điểm của bạn: $correctCount / ${questions.length}",
+          style: const TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text("OK"),
+          ),
+        ],
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +103,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          "Reading: ${widget.reading["content"].split("\n")[0].trim()}",
+          "Reading: ${widget.reading["title"]}",
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -113,7 +125,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -124,32 +136,24 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
               ),
               child: Container(
                 color: Colors.white,
-                width: double.infinity,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Text(
-                    widget.reading["content"]
-                        .split("Did you understand the text?")[0]
-                        .trim(),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: Colors.black87,
-                    ),
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  widget.reading["content"] ?? "No content available",
+                  style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.5,
+                    color: Colors.black87,
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            Container(
-              color: Colors.white,
-              child: const Text(
-                "Questions",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
+            const Text(
+              "Questions",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
               ),
             ),
             const SizedBox(height: 12),
@@ -163,66 +167,63 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                 ),
                 child: Container(
                   color: Colors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          question["question"],
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        question["question"] ?? "No question available",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
-                        const SizedBox(height: 8),
-                        ...question["options"].map<Widget>((option) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Radio<String>(
-                                  value: option,
-                                  groupValue: selectedAnswers[index],
-                                  onChanged: (value) {
-                                    setState(() {
-                                      selectedAnswers[index] = value;
-                                    });
-                                  },
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    option,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black87,
-                                    ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...(question["options"] as List<String>).map<Widget>((option) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Radio<String>(
+                                value: option,
+                                groupValue: selectedAnswers[index],
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedAnswers[index] = value;
+                                  });
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  option,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black87,
                                   ),
                                 ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            isCorrect[index] ? "Correct!" : "Incorrect!",
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color:
-                                  isCorrect[index] ? Colors.green : Colors.red,
-                            ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          isCorrect[index] ? "Correct!" : "Incorrect!",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: isCorrect[index] ? Colors.green : Colors.red,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
-            }),
+            }).toList(),
             const SizedBox(height: 16),
             Center(
               child: ElevatedButton(
@@ -251,51 +252,49 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
               ),
               child: Container(
                 color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Column(
-                        children: [
-                          Text(
-                            "Correct",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                            ),
+                padding: const EdgeInsets.all(12.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Column(
+                      children: [
+                        Text(
+                          "Correct",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
                           ),
-                          Text(
-                            "$correctCount",
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green,
-                            ),
+                        ),
+                        Text(
+                          "$correctCount",
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green,
                           ),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          Text(
-                            "Incorrect",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                            ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Text(
+                          "Incorrect",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
                           ),
-                          Text(
-                            "$incorrectCount",
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.red,
-                            ),
+                        ),
+                        Text(
+                          "$incorrectCount",
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),

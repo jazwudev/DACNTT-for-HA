@@ -59,13 +59,12 @@ class ExerciseController {
         return res.status(404).json({ message: 'No exercises found' });
       }
   
-      const exercises = snapshot.val(); // Lấy tất cả bài tập
-  
-      // Chuyển đổi dữ liệu từ Firebase thành mảng
+      const exercises = snapshot.val();
+
       const exerciseList = Object.keys(exercises).map((key) => {
         return {
-          id: key, // ID tự động của bài tập
-          ...exercises[key], // Dữ liệu bài tập
+          id: key,
+          ...exercises[key],
         };
       });
   

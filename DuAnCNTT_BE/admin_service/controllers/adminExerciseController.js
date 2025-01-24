@@ -195,6 +195,68 @@ static async updateSpeakingExercise(req, res) {
   }
 }
 
+// Reading
+static async addReadingExercise(req, res) {
+  try {
+    const { title, content, id, questions } = req.body;
+
+    const existIdSnapshot = await database.ref('reading_exercises').orderByChild('id').equalTo(id).once('value');
+    if (existIdSnapshot.exists()) {
+      return res.status(400).json({ error: 'Id already exists' });
+    }
+
+    if (!title || !content || !id || !questions || questions.length === 0) {
+      return res.status(400).json({ error: 'Missing required fields: title, id, content, and questions' });
+    }
+
+    const newExerciseRef = database.ref(`reading_exercises/${id}`);
+    const newExercise = {
+      title,
+      content,
+      questions: questions,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+    };
+
+    await newExerciseRef.set(newExercise);
+
+    res.status(201).json({ message: 'Reading exercise added successfully', id: id });
+  } catch (error) {
+    console.error('Error adding reading exercise:', error);
+    res.status(500).json({ error: 'Failed to add reading exercise', details: error.message });
+  }
+}
+
+static async updateReadingExercise(req, res) {
+  try {
+    const exerciseId = req.params.id;
+    const { title, content, questions } = req.body;
+
+    const exerciseRef = database.ref(`reading_exercises/${exerciseId}`);
+    const snapshot = await exerciseRef.once('value');
+    if (!snapshot.exists()) {
+      return res.status(404).json({ error: 'Exercise not found' });
+    }
+
+    if (!title || !content || !questions || questions.length === 0) {
+      return res.status(400).json({ error: 'Missing required fields: title, content, and questions' });
+    }
+
+    const updatedExercise = {
+      title,
+      content,
+      questions,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+    };
+
+    await exerciseRef.update(updatedExercise);
+
+    res.status(200).json({ message: 'Reading exercise updated successfully', id: exerciseId });
+  } catch (error) {
+    console.error('Error updating reading exercise:', error);
+    res.status(500).json({ error: 'Failed to update reading exercise', details: error.message });
+  }
+}
+
 // Listening
 static async addListeningExercise(req, res) {
   const { title, level, transcript, exercises, answers } = req.body;

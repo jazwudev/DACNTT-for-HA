@@ -4,8 +4,15 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ListeningExerciseDetailPage extends StatefulWidget {
   final Map<String, dynamic> exercise;
+  final bool isTest;
+  final Function(int)? onTestCompleted;
 
-  const ListeningExerciseDetailPage({super.key, required this.exercise});
+  const ListeningExerciseDetailPage({
+    super.key,
+    required this.exercise,
+    required this.isTest,
+    this.onTestCompleted,
+  });
 
   @override
   State<ListeningExerciseDetailPage> createState() =>
@@ -45,7 +52,7 @@ class _ListeningExerciseDetailPageState
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          widget.exercise["id"] ?? "Listening Exercise",
+          widget.exercise["title"] ?? "Listening Exercise",
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -53,12 +60,6 @@ class _ListeningExerciseDetailPageState
           ),
         ),
         backgroundColor: const Color(0xFFfdfdfd),
-        shape: const Border(
-          bottom: BorderSide(
-            color: Color(0xeff4e4e3),
-            width: 1,
-          ),
-        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
@@ -71,13 +72,15 @@ class _ListeningExerciseDetailPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSection(
-              title: widget.exercise["id"] ?? "No Title",
-            ),
             if (widget.exercise["audio_url"] != null)
               _buildAudioSection(widget.exercise["audio_url"]!),
+
+            if (widget.exercise["transcript"] != null)
+              _buildTranscriptSection(widget.exercise["transcript"]!),
+
             if (widget.exercise["exercises"] != null)
-              _buildExercisesSection(widget.exercise["exercises"]!),
+              _buildExercisesSections(widget.exercise["exercises"]!),
+
             const SizedBox(height: 24),
             Center(
               child: ElevatedButton(
@@ -104,313 +107,255 @@ class _ListeningExerciseDetailPageState
     );
   }
 
-  Widget _buildSection(
-      {required String title, String? subtitle, String? content}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        if (subtitle != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(
-              subtitle,
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-          ),
-        if (content != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(
-              content,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
   Widget _buildAudioSection(String audioUrl) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Text(
-          "Audio",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              "Audio",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            IconButton(
+              icon: FaIcon(
+                _isPlaying ? FontAwesomeIcons.volumeHigh : FontAwesomeIcons.volumeXmark,
+                size: 24,
+              ),
+              onPressed: () => _playAudio(audioUrl),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        IconButton(
-          icon: FaIcon(
-            _isPlaying
-                ? FontAwesomeIcons.volumeHigh
-                : FontAwesomeIcons.volumeXmark,
-            size: 30,
-          ),
-          onPressed: () => _playAudio(audioUrl),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildExercisesSection(Map<String, dynamic> exercises) {
+  Widget _buildTranscriptSection(String transcript) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(
+          transcript,
+          style: const TextStyle(fontSize: 14, height: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExercisesSections(Map<String, dynamic> exercises) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (exercises["gap_fill"] != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: _buildGapFillExercise(
-              "Gap Fill Exercise",
-              exercises["gap_fill"]!,
-            ),
-          ),
-        if (exercises["multiple_choice"] != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: _buildMultipleChoiceExercise(
-              "Multiple Choice Exercise",
-              exercises["multiple_choice"]!,
-            ),
-          ),
-        if (exercises["preparation"] != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: _buildPreparationExercise(
-              "Preparation Exercise",
-              exercises["preparation"]!,
-            ),
-          ),
+          _buildGapFillExercise(exercises["gap_fill"]),
+
+        if (exercises["matching"] != null)
+          _buildMatchingExercise(exercises["matching"]),
+
+        if (exercises["true_or_false"] != null)
+          _buildTrueOrFalseExercise(exercises["true_or_false"]),
+
+        if (exercises["discussion"] != null)
+          _buildDiscussionExercise(exercises["discussion"]),
       ],
     );
   }
 
-  Widget _buildGapFillExercise(String title, Map<String, dynamic> exercise) {
-    final List<String> questions =
-        List<String>.from(exercise["questions"] ?? []);
-
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            blurRadius: 5,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            exercise["instructions"] ?? "No instructions",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ...questions.map((question) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blueAccent, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    question,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    cursorColor: const Color(0xFF1c49ff),
-                    decoration: const InputDecoration(
-                      hintText: "Enter your answer here",
-                      hintStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey),
-                      border: InputBorder.none,
-                      contentPadding:
-                          EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                    ),
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question] = value;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMultipleChoiceExercise(
-      String title, Map<String, dynamic> exercise) {
-    final List<String> questions =
-        List<String>.from(exercise["questions"] ?? []);
-    final List<String> options = List<String>.from(exercise["options"] ?? []);
-
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            blurRadius: 5,
-            offset: const Offset(0, 3), // Shadow position
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            exercise["instructions"] ?? "No instructions",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ...questions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final question = entry.value;
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blueAccent, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${index + 1}. $question",
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 8),
-                  ...options.map((option) {
-                    return RadioListTile<String>(
-                      title: Text(option),
-                      value: option,
-                      groupValue: userAnswers[question],
+  Widget _buildGapFillExercise(Map<String, dynamic> gapFill) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Gap Fill Exercise",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              gapFill["instructions"] ?? "",
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            ...gapFill["questions"].asMap().entries.map((entry) {
+              final index = entry.key;
+              final question = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("${index + 1}. $question"),
+                    TextField(
+                      decoration: const InputDecoration(
+                        hintText: "Điền vào chỗ trống",
+                        border: OutlineInputBorder(),
+                      ),
                       onChanged: (value) {
                         setState(() {
                           userAnswers[question] = value;
                         });
                       },
-                    );
-                  }),
-                ],
-              ),
-            );
-          }),
-        ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildPreparationExercise(
-      String title, Map<String, dynamic> exercise) {
-    final List<String> questions =
-        List<String>.from(exercise["questions"] ?? []);
-    final Map<String, String> definitions =
-        Map<String, String>.from(exercise["definitions"] ?? {});
+  Widget _buildMatchingExercise(Map<String, dynamic> matching) {
+    final List<dynamic> questions = matching["questions"] ?? [];
+    final Map<String, dynamic> definitions = matching["definitions"] ?? {};
 
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            blurRadius: 5,
-            offset: const Offset(0, 3), // Shadow position
-          ),
-        ],
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Matching Exercise",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              matching["instructions"] ?? "",
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            ...questions.map((question) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      question,
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                    TextField(
+                      decoration: const InputDecoration(
+                        hintText: "Ghép",
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          userAnswers[question] = value;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            exercise["instructions"] ?? "No instructions",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ...questions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final question = entry.value;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blueAccent, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${index + 1}. $question",
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w500),
+    );
+  }
+
+  Widget _buildTrueOrFalseExercise(Map<String, dynamic> trueOrFalse) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "True or False Exercise",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              trueOrFalse["instructions"] ?? "",
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            ...trueOrFalse["questions"].asMap().entries.map((entry) {
+              final index = entry.key;
+              final question = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("${index + 1}. $question"),
+                    Row(
+                      children: [
+                        Radio<String>(
+                          value: "True",
+                          groupValue: userAnswers[question],
+                          onChanged: (value) {
+                            setState(() {
+                              userAnswers[question] = value;
+                            });
+                          },
+                        ),
+                        const Text("Đúng"),
+                        Radio<String>(
+                          value: "False",
+                          groupValue: userAnswers[question],
+                          onChanged: (value) {
+                            setState(() {
+                              userAnswers[question] = value;
+                            });
+                          },
+                        ),
+                        const Text("Sai"),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDiscussionExercise(Map<String, dynamic> discussion) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Discussion Exercise",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            ...discussion["questions"].map((question) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: question,
+                    border: const OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 8),
-                  DropdownButton<String>(
-                    value: userAnswers[question],
-                    onChanged: (value) {
-                      setState(() {
-                        userAnswers[question] = value;
-                      });
-                    },
-                    items: definitions.entries.map((entry) {
-                      return DropdownMenuItem<String>(
-                        value: entry.key,
-                        child: Text("${entry.key}: ${entry.value}"),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 16),
-        ],
+                  onChanged: (value) {
+                    setState(() {
+                      userAnswers[question] = value;
+                    });
+                  },
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -421,39 +366,48 @@ class _ListeningExerciseDetailPageState
       int totalCorrect = 0;
       int totalQuestions = 0;
 
-      // Gap Fill Questions Scoring
       if (correctAnswers["gap_fill"] != null) {
-        final List<String> gapFillAnswers =
-            List<String>.from(correctAnswers["gap_fill"]);
-        final List<String> gapFillQuestions = List<String>.from(
-            widget.exercise["exercises"]?["gap_fill"]?["questions"] ?? []);
+        final List<dynamic> gapFillCorrectAnswers = correctAnswers["gap_fill"];
+        final List<dynamic> gapFillQuestions =
+            widget.exercise["exercises"]["gap_fill"]["questions"];
 
-        for (var i = 0; i < gapFillQuestions.length; i++) {
-          final question = gapFillQuestions[i];
-          final userAnswer = userAnswers[question];
-          final correctAnswer = gapFillAnswers[i];
+        for (int i = 0; i < gapFillQuestions.length; i++) {
+          final userAnswer = userAnswers[gapFillQuestions[i]];
+          final correctAnswer = gapFillCorrectAnswers[i];
 
           if (userAnswer != null &&
-              userAnswer.toLowerCase().trim() ==
-                  correctAnswer.toLowerCase().trim()) {
+              userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
             totalCorrect++;
           }
           totalQuestions++;
         }
       }
 
-      // Multiple Choice Questions Scoring
-      if (correctAnswers["multiple_choice"] != null) {
-        final List<String> multipleChoiceAnswers =
-            List<String>.from(correctAnswers["multiple_choice"]);
-        final List<String> multipleChoiceQuestions = List<String>.from(
-            widget.exercise["exercises"]?["multiple_choice"]?["questions"] ??
-                []);
+      if (correctAnswers["matching"] != null) {
+        final List<dynamic> matchingCorrectAnswers = correctAnswers["matching"];
+        final List<dynamic> matchingQuestions =
+            widget.exercise["exercises"]["matching"]["questions"];
 
-        for (var i = 0; i < multipleChoiceQuestions.length; i++) {
-          final question = multipleChoiceQuestions[i];
-          final userAnswer = userAnswers[question];
-          final correctAnswer = multipleChoiceAnswers[i];
+        for (int i = 0; i < matchingQuestions.length; i++) {
+          final userAnswer = userAnswers[matchingQuestions[i]];
+          final correctAnswer = matchingCorrectAnswers[i];
+
+          if (userAnswer != null &&
+              userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
+            totalCorrect++;
+          }
+          totalQuestions++;
+        }
+      }
+
+      if (correctAnswers["true_or_false"] != null) {
+        final List<dynamic> trueOrFalseCorrectAnswers = correctAnswers["true_or_false"];
+        final List<dynamic> trueOrFalseQuestions =
+            widget.exercise["exercises"]["true_or_false"]["questions"];
+
+        for (int i = 0; i < trueOrFalseQuestions.length; i++) {
+          final userAnswer = userAnswers[trueOrFalseQuestions[i]];
+          final correctAnswer = trueOrFalseCorrectAnswers[i];
 
           if (userAnswer != null && userAnswer == correctAnswer) {
             totalCorrect++;
@@ -462,35 +416,21 @@ class _ListeningExerciseDetailPageState
         }
       }
 
-      // Preparation Questions Scoring
-      if (correctAnswers["preparation"] != null) {
-        final List<String> preparationAnswers =
-            List<String>.from(correctAnswers["preparation"]);
-        final List<String> preparationQuestions = List<String>.from(
-            widget.exercise["exercises"]?["preparation"]?["questions"] ?? []);
-
-        for (var i = 0; i < preparationQuestions.length; i++) {
-          final question = preparationQuestions[i];
-          final userAnswer = userAnswers[question];
-          final correctAnswer = preparationAnswers[i];
-
-          if (userAnswer != null && userAnswer == correctAnswer) {
-            totalCorrect++;
-          }
-          totalQuestions++;
-        }
-      }
-
-      // Display Score
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "Your score: $totalCorrect / $totalQuestions",
+            "Điểm của bạn: $totalCorrect / $totalQuestions",
             style: const TextStyle(fontSize: 16),
           ),
           duration: const Duration(seconds: 3),
         ),
       );
+
+      if (widget.isTest && widget.onTestCompleted != null) {
+        widget.onTestCompleted!(totalCorrect);
+      }
+
+      Navigator.pop(context, totalCorrect);
     }
   }
 }

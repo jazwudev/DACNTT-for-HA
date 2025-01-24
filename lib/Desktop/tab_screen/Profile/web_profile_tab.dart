@@ -141,14 +141,14 @@ class _WebProfileTabState extends State<WebProfileTab> {
           title: const Text(
             'Tùy chọn Avatar',
             style: TextStyle(
-              fontSize: 20, // Tăng kích thước font
+              fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.black87, // Màu chữ đậm hơn
+              color: Colors.black87,
             ),
           ),
           content: SizedBox(
             width:
-                MediaQuery.of(context).size.width * 0.4, // Độ rộng của Dialog
+                MediaQuery.of(context).size.width * 0.4,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -456,7 +456,7 @@ Expanded _buildProfileRightColumn() {
             );
           } else if (snapshot.hasData) {
             final attendanceData = snapshot.data!;
-            final streak = attendanceData['data']['streak'] ?? 0;
+            final streak = (attendanceData['data'] as Map<String, dynamic>?)?['streak'] ?? 0;
 
             return Column(
               children: [

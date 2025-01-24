@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddGrammarExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddListeningExerciseDialog.dart';
+import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddReadingExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddSpeakingExerciseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/AddDialog/AddWritingTopicDialog.dart';
 import 'package:uuid/uuid.dart';
@@ -114,6 +115,14 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                   child: const Text('Thêm bài tập Listening'),
                 ),
               ],
+              if (selectedSkill == 'Reading') ...[
+                ElevatedButton(
+                  onPressed: () {
+                    _showAddReadingExerciseDialog(context, widget.onFetchData);
+                  },
+                  child: const Text('Thêm bài tập Reading'),
+                ),
+              ],
             ],
           ),
         ),
@@ -160,6 +169,19 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
           ),
         ),
       ],
+    );
+  }
+
+  _showAddReadingExerciseDialog (BuildContext context, VoidCallback onFetchData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AddReadingExerciseDialog(
+          onAddExercise: (exerciseData) {
+            onFetchData();
+          },
+        );
+      },
     );
   }
 

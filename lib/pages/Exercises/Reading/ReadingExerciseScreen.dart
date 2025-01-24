@@ -80,9 +80,8 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                       // ignore: collection_methods_unrelated_type
                       final key = widget.readingList!.keys.elementAt(index);
                       final exercise = widget.readingList![key];
-                      final content = exercise["content"] as String;
 
-                      final title = content.split("\n")[0].trim();
+                      final title = exercise["title"] ?? "Reading Exercise";
                       final subtitle =
                           exercise["subtitle"] ?? "Click to view details";
 
@@ -92,15 +91,31 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                         iconData: Iconsax.book_1,
                         iconColor: Colors.purple,
                         iconBgColor: Colors.purple,
-                        onTap: () {
-                          Navigator.push(
+                        onTap: () async {
+                          // Chuyển đến màn hình chi tiết và chờ kết quả trả về
+                          final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => ReadingDetailScreen(
-                                reading: exercise, isTest: false,
+                                reading: exercise,
+                                isTest: false,
                               ),
                             ),
                           );
+
+                          // Kiểm tra nếu có kết quả trả về (điểm số)
+                          if (result != null && result is int) {
+                            // Hiển thị điểm ở màn hình này
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "Điểm của bạn: $result / ${exercise["questions"].length}",
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
                         },
                       );
                     },
