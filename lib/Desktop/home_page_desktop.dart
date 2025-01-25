@@ -44,7 +44,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     );
   }
 
-  // Sidebar cho màn hình nhỏ
   Widget _buildSmallScreen() {
     return Container(
       decoration: const BoxDecoration(
@@ -76,7 +75,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     );
   }
 
-  // Sidebar cho màn hình lớn
   Widget _buildLargeScreen() {
     return Container(
       decoration: const BoxDecoration(
@@ -108,7 +106,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     );
   }
 
-  // Widget menu item
   Widget _buildMenuItem(
       IconData icon, String title, int index, bool isSmallScreen) {
     final bool isSelected = _selectedIndex == index;

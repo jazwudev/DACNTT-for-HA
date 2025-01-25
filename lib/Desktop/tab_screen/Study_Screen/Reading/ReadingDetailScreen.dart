@@ -221,7 +221,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                                                     ],
                                                   ),
                                                 );
-                                              }).toList(),
+                                              }),
                                               Padding(
                                                 padding:
                                                     const EdgeInsets.only(top: 8),

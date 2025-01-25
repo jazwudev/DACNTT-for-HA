@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "concurrently \"nodemon --inspect admin_service/server.js\" \"nodemon --inspect chat_service/server.js\" \"nodemon --inspect video_service/server.js\" \"nodemon --inspect forum_service/server.js\" \"nodemon --inspect course_service/server.js\" \"nodemon --inspect vocabulary_service/server.js\" \"nodemon --inspect lesson_service/server.js\" \"nodemon --inspect exercise_service/server.js\" \"nodemon --inspect user_service/server.js\" \"nodemon --inspect games_service/server.js\" \"nodemon --inspect test_service/server.js\""
+    "start": "concurrently \"nodemon --inspect ChatBot_service/server.js\" \"nodemon --inspect admin_service/server.js\" \"nodemon --inspect chat_service/server.js\" \"nodemon --inspect video_service/server.js\" \"nodemon --inspect forum_service/server.js\" \"nodemon --inspect course_service/server.js\" \"nodemon --inspect vocabulary_service/server.js\" \"nodemon --inspect lesson_service/server.js\" \"nodemon --inspect exercise_service/server.js\" \"nodemon --inspect user_service/server.js\" \"nodemon --inspect games_service/server.js\" \"nodemon --inspect test_service/server.js\""
   },
   "keywords": [],
   "author": "",
@@ -12,7 +12,9 @@
   "description": "",
   "dependencies": {
     "@google-cloud/language": "^6.5.0",
+    "@huggingface/transformers": "^3.3.2",
     "axios": "^1.7.9",
+    "axios-retry": "^4.5.0",
     "bcrypt": "^5.1.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.3",
@@ -32,7 +34,9 @@
     "natural": "^8.0.1",
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.9",
-    "socket.io": "^4.8.1"
+    "openai": "^4.80.0",
+    "socket.io": "^4.8.1",
+    "torch": "^0.2.7"
   },
   "devDependencies": {
     "concurrently": "^9.1.1"

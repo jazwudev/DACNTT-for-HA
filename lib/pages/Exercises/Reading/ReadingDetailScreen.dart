@@ -207,7 +207,7 @@ void checkAnswers() {
                             ],
                           ),
                         );
-                      }).toList(),
+                      }),
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
@@ -223,7 +223,7 @@ void checkAnswers() {
                   ),
                 ),
               );
-            }).toList(),
+            }),
             const SizedBox(height: 16),
             Center(
               child: ElevatedButton(

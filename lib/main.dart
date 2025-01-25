@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/ChatService.dart';
+import 'package:my_project/Api/ChatbotService.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/ForumService.dart';
@@ -16,7 +17,6 @@ import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Api/YoutubeService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
-import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
@@ -68,6 +68,7 @@ void main() async {
   ForumService.initialize();
   VideoService.initialize();
   ChatService.initialize();
+  ChatbotService.initialize();
 
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(

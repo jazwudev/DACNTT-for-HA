@@ -1,21 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:my_project/Api/ChatbotService.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
+import 'ChatDialog.dart'; // Import ChatDialog
 
 class HomeScreen extends StatefulWidget {
-
-  const HomeScreen({
-    super.key,
-  });
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  void _showChatbot() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return const ChatDialog();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showChatbot,
+        backgroundColor: Colors.blue,
+        child: const Icon(Icons.chat, size: 30),
+      ),
       backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -46,32 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOutlinedButton(
-      BuildContext context, String label, VoidCallback onPressed) {
-    return SizedBox(
-      width: MediaQuery.of(context).size.width * 0.4,
-      height: MediaQuery.of(context).size.height * 0.2,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFF1c49ff)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.0),
-          ),
-          foregroundColor: Colors.black,
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
         ),
       ),
     );
