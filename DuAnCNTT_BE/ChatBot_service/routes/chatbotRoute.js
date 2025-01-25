@@ -2,13 +2,13 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const router = express.Router();
 
-// Sử dụng body-parser middleware để parse JSON
-router.use(bodyParser.json());
-
-// Import controller
+// Import chatbotController
 const chatbotController = require('../controllers/chatbotController');
 
-// Đăng ký route
+// Sử dụng bodyParser để phân tích JSON
+router.use(bodyParser.json());
+
+// Định tuyến POST request đến phương thức ChatBot
 router.post('/', chatbotController.ChatBot);
 
 module.exports = router;

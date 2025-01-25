@@ -36,7 +36,7 @@ static void streamMessage(
       },
       method: SSERequestType.POST,
       body: {
-        "message": message, // Đảm bảo trường này được gửi
+        "message": message,
         "sessionId": sessionId,
         "contextHistory": contextHistory,
       },
@@ -60,7 +60,7 @@ static void streamMessage(
   }
 }
 
-  static void _handleEventData(
+static void _handleEventData(
   String data,
   Function(String) onData,
   Function(dynamic) onError,
@@ -69,12 +69,25 @@ static void streamMessage(
     final decodedData = jsonDecode(data);
     
     if (decodedData is Map) {
-      if (decodedData['word'] != null) {
-        onData(decodedData['word']);
-      } else if (decodedData['generated_text'] != null) {
-        onData(decodedData['generated_text']);
+      String message = '';
+      if (decodedData['generated_text'] != null) {
+        message = decodedData['generated_text'];
       } else if (decodedData['text'] != null) {
-        onData(decodedData['text']);
+        message = decodedData['text'];
+      } else if (decodedData['message'] != null) {
+        message = decodedData['message'];
+      } else if (decodedData['word'] != null) {
+        message = decodedData['word'];
+      }
+
+      // Split the message into words
+      List<String> words = message.split(' ');
+
+      // Send each word with a delay
+      for (int i = 0; i < words.length; i++) {
+        Future.delayed(Duration(milliseconds: 100 * i), () {
+          onData('${words[i]} ');
+        });
       }
 
       if (decodedData['isLast'] == true || decodedData['is_last'] == true) {
@@ -89,6 +102,7 @@ static void streamMessage(
     SSEClient.unsubscribeFromSSE();
   }
 }
+
 
   static void _handleError(dynamic error, Function(dynamic) onError) {
   print("SSE Error: $error");

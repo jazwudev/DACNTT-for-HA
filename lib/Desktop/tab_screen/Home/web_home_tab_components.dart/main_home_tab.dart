@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ChatbotService.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'ChatDialog.dart'; // Import ChatDialog
 
