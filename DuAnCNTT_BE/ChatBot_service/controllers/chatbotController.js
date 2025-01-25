@@ -1,9 +1,9 @@
 require('dotenv').config();
 const axios = require('axios');
-const cors = require('cors'); // Thêm CORS middleware
+const cors = require('cors');
+const _ = require('lodash');
 
 class ChatbotController {
-    
     static async ChatBot(req, res) {
         try {
             const { message } = req.body;
@@ -58,17 +58,15 @@ class ChatbotController {
             }
           }, (index + 1) * 100);
         });
-      }
-    
+    }
 
-      static selectAppropriateModel(message) {
+    static selectAppropriateModel(message) {
         const models = [
             'mistralai/Mistral-7B-v0.1', // Mistral 7B
             'meta-llama/Llama-2-7b-chat-hf', // LLaMA 2 7B
             'tiiuae/falcon-7b-instruct' // Falcon 7B
         ];
     
-        // Chọn model phù hợp với nội dung
         const modelSelectors = [
             { 
                 keywords: ['code', 'programming'], 
@@ -84,19 +82,14 @@ class ChatbotController {
             }
         ];
     
-        // Tìm model phù hợp với từ khóa
-        for (const selector of modelSelectors) {
-            if (selector.keywords.some(keyword => 
+        const selectedModel = _.find(modelSelectors, selector => 
+            _.some(selector.keywords, keyword => 
                 message.toLowerCase().includes(keyword)
-            )) {
-                return selector.model;
-            }
-        }
+            )
+        );
     
-        // Trả về model mặc định ngẫu nhiên
-        return models[Math.floor(Math.random() * models.length)];
+        return selectedModel ? selectedModel.model : models[_.random(models.length - 1)];
     }
-    
 
     static async queryHuggingFaceAPI(message, model) {
         const apiEndpoint = 'https://api-inference.huggingface.co/models/';
@@ -132,7 +125,6 @@ class ChatbotController {
                     }
                 );
     
-                // Xử lý phản hồi với nhiều định dạng
                 const processedResponse = this.processResponse(response.data);
                 
                 if (processedResponse) {
@@ -142,7 +134,6 @@ class ChatbotController {
             } catch (error) {
                 console.error(`Error with model ${currentModel}:`, error.message);
                 
-                // Kiểm tra lỗi cụ thể
                 if (error.response) {
                     console.error('Response status:', error.response.status);
                     console.error('Response data:', error.response.data);
@@ -150,7 +141,6 @@ class ChatbotController {
             }
         }
     
-        // Nếu tất cả model đều thất bại, sử dụng fallback
         return this.fallbackResponse(message);
     }
 
@@ -162,31 +152,25 @@ class ChatbotController {
             "I'm experiencing some technical difficulties. Please try again later."
         ];
     
-        // Trả về phản hồi ngẫu nhiên
-        return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+        return fallbackResponses[_.random(fallbackResponses.length - 1)];
     }
 
     static processResponse(data) {
         try {
-            // Kiểm tra nhiều định dạng phản hồi
             if (Array.isArray(data)) {
-                // Trường hợp Hugging Face trả về mảng
                 if (data[0] && data[0].generated_text) {
                     return data[0].generated_text;
                 }
                 
-                // Trường hợp mảng văn bản
                 if (data.length > 0 && typeof data[0] === 'string') {
                     return data[0];
                 }
             }
     
-            // Kiểm tra đối tượng
             if (data && data.generated_text) {
                 return data.generated_text;
             }
     
-            // Kiểm tra chuỗi trực tiếp
             if (typeof data === 'string') {
                 return data;
             }
@@ -199,8 +183,6 @@ class ChatbotController {
         }
     }
     
-    
-
     static handleError(res, error) {
         console.error('Detailed Chatbot Error:', error);
     
@@ -215,7 +197,6 @@ class ChatbotController {
         let statusCode = 500;
         let message = errorTypes.default;
     
-        // Phân loại lỗi chi tiết
         if (error.response) {
             switch (error.response.status) {
                 case 401:
