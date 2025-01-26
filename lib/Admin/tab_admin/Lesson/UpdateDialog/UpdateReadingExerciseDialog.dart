@@ -100,7 +100,7 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
                     ),
                   ),
                 );
-              }).toList(),
+              }),
 
               const SizedBox(height: 20),
 

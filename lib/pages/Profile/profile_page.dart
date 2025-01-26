@@ -38,7 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
       
       final history = await UserService.getAttendanceHistory(userId);
 
-      if (history == null || history['data'] == null) {
+      if (history['data'] == null) {
         setState(() {
           streak = 0;
         });

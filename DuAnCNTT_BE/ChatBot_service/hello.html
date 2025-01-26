@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSE Test</title>
+</head>
+<body>
+    <h1>SSE Test</h1>
+    <input type="text" id="message" placeholder="Enter your message">
+    <button onclick="sendMessage()">Send</button>
+    <pre id="response"></pre>
+
+    <script>
+        let eventSource;
+
+        // Hàm gửi POST request và mở kết nối SSE
+        function sendMessage() {
+            const message = document.getElementById('message').value;
+
+            // Gửi POST request đến server
+            fetch('http://localhost:3011/api/chatbot/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message }),
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Mở kết nối SSE sau khi gửi POST request thành công
+                    eventSource = new EventSource('http://localhost:3011/api/chatbot/');
+
+                    // Nhận phản hồi từ server
+                    eventSource.onmessage = (event) => {
+                        const data = JSON.parse(event.data);
+                        document.getElementById('response').textContent += data.reply + '\n';
+                    };
+
+                    // Xử lý lỗi SSE
+                    eventSource.onerror = (error) => {
+                        console.error('SSE Error:', error);
+                        eventSource.close();
+                    };
+                } else {
+                    console.error('Failed to send message');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html>

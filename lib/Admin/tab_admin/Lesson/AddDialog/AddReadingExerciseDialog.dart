@@ -89,7 +89,7 @@ class _AddReadingExerciseDialogState extends State<AddReadingExerciseDialog> {
                     ),
                   ),
                 );
-              }).toList(),
+              }),
 
               const SizedBox(height: 20),
 
