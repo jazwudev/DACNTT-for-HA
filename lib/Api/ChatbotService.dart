@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_client_sse/flutter_client_sse.dart';
-import 'package:flutter_client_sse/constants/sse_request_type_enum.dart';
+import 'package:http/http.dart' as http;
 
 class ChatbotService {
   static late final String baseUrl;
@@ -19,44 +18,60 @@ class ChatbotService {
     }
   }
 
+
 static void streamMessage(
   String message,
-  String? sessionId,
-  List<Map<String, dynamic>>? contextHistory,
-  Function(String) onData,
-  Function(dynamic) onError,
-) {
+  List<dynamic>? conversationHistory,
+  dynamic learningContext,
+  Function(String) onResponse,
+  Function(dynamic) onError, {
+  Function()? onComplete,
+}) async {
+  conversationHistory ??= [];
   try {
-    final sse = SSEClient.subscribeToSSE(
-      url: baseUrl,
-      header: {
-        "Content-Type": "application/json",
-        "Accept": "text/event-stream",
-        "Cache-Control": "no-cache",
-      },
-      method: SSERequestType.POST,
-      body: {
-        "message": message,
-        "sessionId": sessionId,
-        "contextHistory": contextHistory,
-      },
-    );
+    final url = '$baseUrl/';
+    print('Sending request to: $url');
 
-    sse.listen(
-      (event) {
-        if (event.data != null) {
-          _handleEventData(event.data!, onData, onError);
-        }
-      },
-      onError: (error) {
-        _handleError(error, onError);
-      },
-      onDone: () {
-        _handleDone();
-      },
-    );
+    final request = http.Request('POST', Uri.parse(url))
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Accept'] = 'text/event-stream'
+      ..body = jsonEncode({
+        'message': message,
+        'conversationHistory': conversationHistory,
+        'learningContext': learningContext,
+      });
+
+    final response = await request.send();
+    print('Response status code: ${response.statusCode}');
+
+    if (response.statusCode == 200) {
+      String accumulatedData = '';
+      response.stream.listen(
+        (data) {
+          final chunk = String.fromCharCodes(data);
+          accumulatedData += chunk;
+
+          final events = accumulatedData.split('\n\n');
+          for (var event in events) {
+            if (event.isNotEmpty) {
+              _handleEventData(event, onResponse, onError);
+            }
+          }
+
+          accumulatedData = events.last;
+        },
+        onDone: () {
+          _handleDone();
+          onComplete?.call();
+        },
+        onError: (error) => _handleError(error, onError),
+        cancelOnError: true,
+      );
+    } else {
+      onError('Stream error: ${response.statusCode}');
+    }
   } catch (e) {
-    _handleError(e, onError);
+    onError(e);
   }
 }
 
@@ -66,52 +81,70 @@ static void _handleEventData(
   Function(dynamic) onError,
 ) {
   try {
+    if (data.startsWith('data: ')) {
+      data = data.substring(6).trim();
+    }
+
+    if (data.isEmpty || !data.startsWith('{')) {
+      return;
+    }
+
     final decodedData = jsonDecode(data);
-    
+
     if (decodedData is Map) {
-      String message = '';
-      if (decodedData['generated_text'] != null) {
-        message = decodedData['generated_text'];
-      } else if (decodedData['text'] != null) {
-        message = decodedData['text'];
-      } else if (decodedData['message'] != null) {
-        message = decodedData['message'];
-      } else if (decodedData['word'] != null) {
-        message = decodedData['word'];
-      }
+      if (decodedData.containsKey('word')) {
+        final word = decodedData['word'] ?? '';
+        final isLast = decodedData['isLast'] ?? false;
 
-      // Split the message into words
-      List<String> words = message.split(' ');
+        onData(word);
 
-      // Send each word with a delay
-      for (int i = 0; i < words.length; i++) {
-        Future.delayed(Duration(milliseconds: 100 * i), () {
-          onData('${words[i]} ');
-        });
-      }
+        if (isLast) {
+          _unsubscribeFromSSE();
+        }
+      } 
+      else {
+        final message = decodedData['generated_text'] ??
+            decodedData['text'] ??
+            decodedData['message'] ??
+            '';
 
-      if (decodedData['isLast'] == true || decodedData['is_last'] == true) {
-        SSEClient.unsubscribeFromSSE();
+        if (message.isNotEmpty) {
+          onData(message);
+        }
       }
     } else if (decodedData is String) {
       onData(decodedData);
     }
   } catch (e) {
-    print("Error decoding data: $e");
-    onError('Invalid response format');
-    SSEClient.unsubscribeFromSSE();
+    try {
+      final jsonMatch = RegExp(r'\{.*\}').firstMatch(data);
+      if (jsonMatch != null) {
+        final partialJson = jsonMatch.group(0);
+        if (partialJson != null) {
+          final partialData = jsonDecode(partialJson);
+          if (partialData is Map && partialData.containsKey('word')) {
+            onData(partialData['word'] ?? '');
+          }
+        }
+      }
+    } catch (parseError) {
+      print("Failed to parse partial data: $parseError");
+      onError('Invalid response format');
+    }
   }
 }
 
-
   static void _handleError(dynamic error, Function(dynamic) onError) {
-  print("SSE Error: $error");
-  onError(error);
-  SSEClient.unsubscribeFromSSE();
-}
+    print("SSE Error: $error");
+    onError(error);
+    _unsubscribeFromSSE();
+  }
 
-static void _handleDone() {
-  print("SSE Done");
-  SSEClient.unsubscribeFromSSE();
-}
+  static void _handleDone() {
+    print("SSE Done");
+    _unsubscribeFromSSE();
+  }
+
+  static void _unsubscribeFromSSE() {
+  }
 }

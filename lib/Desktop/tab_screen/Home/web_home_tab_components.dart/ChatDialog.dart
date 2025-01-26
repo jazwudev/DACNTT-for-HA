@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 
@@ -21,7 +20,6 @@ class _ChatDialogState extends State<ChatDialog> {
   @override
   void initState() {
     super.initState();
-    // Initial welcome message
     _addInitialMessage();
   }
 
@@ -47,11 +45,10 @@ class _ChatDialogState extends State<ChatDialog> {
     ));
     _controller.clear();
     _isLoading = true;
+    _scrollToBottom();
   });
 
-  _scrollToBottom();
-
-  _currentBotMessage = ''; // Reset the current bot message
+  _currentBotMessage = '';
 
   ChatbotService.streamMessage(
     message,
@@ -81,6 +78,11 @@ class _ChatDialogState extends State<ChatDialog> {
         ));
         _isLoading = false;
         _scrollToBottom();
+      });
+    },
+    onComplete: () {
+      setState(() {
+        _isLoading = false;
       });
     },
   );
@@ -164,10 +166,7 @@ class _ChatDialogState extends State<ChatDialog> {
       itemCount: _messages.length,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       itemBuilder: (context, index) {
-        return ChatBubble(message: _messages[index])
-            .animate()
-            .fadeIn(duration: 300.ms)
-            .slideX(begin: 0.1, end: 0);
+        return ChatBubble(message: _messages[index]);
       },
     );
   }

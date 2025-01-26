@@ -4,7 +4,19 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "concurrently \"nodemon --inspect ChatBot_service/server.js\" \"nodemon --inspect admin_service/server.js\" \"nodemon --inspect chat_service/server.js\" \"nodemon --inspect video_service/server.js\" \"nodemon --inspect forum_service/server.js\" \"nodemon --inspect course_service/server.js\" \"nodemon --inspect vocabulary_service/server.js\" \"nodemon --inspect lesson_service/server.js\" \"nodemon --inspect exercise_service/server.js\" \"nodemon --inspect user_service/server.js\" \"nodemon --inspect games_service/server.js\" \"nodemon --inspect test_service/server.js\""
+    "start:chatbot": "nodemon --inspect ChatBot_service/server.js",
+    "start:admin": "nodemon --inspect admin_service/server.js",
+    "start:chat": "nodemon --inspect chat_service/server.js",
+    "start:video": "nodemon --inspect video_service/server.js",
+    "start:forum": "nodemon --inspect forum_service/server.js",
+    "start:course": "nodemon --inspect course_service/server.js",
+    "start:vocabulary": "nodemon --inspect vocabulary_service/server.js",
+    "start:lesson": "nodemon --inspect lesson_service/server.js",
+    "start:exercise": "nodemon --inspect exercise_service/server.js",
+    "start:user": "nodemon --inspect user_service/server.js",
+    "start:games": "nodemon --inspect games_service/server.js",
+    "start:test": "nodemon --inspect test_service/server.js",
+    "start": "concurrently \"npm run start:chatbot\" \"npm run start:admin\" \"npm run start:chat\" \"npm run start:video\" \"npm run start:forum\" \"npm run start:course\" \"npm run start:vocabulary\" \"npm run start:lesson\" \"npm run start:exercise\" \"npm run start:user\" \"npm run start:games\" \"npm run start:test\""
   },
   "keywords": [],
   "author": "",
@@ -12,7 +24,9 @@
   "description": "",
   "dependencies": {
     "@google-cloud/language": "^6.5.0",
+    "@google-cloud/translate": "^8.5.0",
     "@huggingface/transformers": "^3.3.2",
+    "@vitalets/google-translate-api": "^9.2.1",
     "axios": "^1.7.9",
     "axios-retry": "^4.5.0",
     "bcrypt": "^5.1.1",
@@ -27,8 +41,11 @@
     "firebase": "^11.1.0",
     "firebase-admin": "^13.0.2",
     "google-auth-library": "^9.15.0",
+    "grammar-checker": "^0.0.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "language-tool": "^1.4.0",
+    "lodash": "^4.17.21",
     "mongoose": "^8.9.4",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
@@ -36,8 +53,11 @@
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.9",
     "openai": "^4.80.0",
+    "sentiment": "^5.0.2",
     "socket.io": "^4.8.1",
-    "torch": "^0.2.7"
+    "torch": "^0.2.7",
+    "translate": "^3.0.1",
+    "translate-google": "^1.5.0"
   },
   "devDependencies": {
     "concurrently": "^9.1.1"
