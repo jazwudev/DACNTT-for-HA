@@ -17,6 +17,7 @@ import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Api/YoutubeService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Admin/admin_panel.dart';
+import 'package:my_project/Desktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
@@ -126,7 +127,7 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       home: isLoggedIn
-          ? (kIsWeb ? const HomePageDesktop() : const HomeScreen())
+          ? (kIsWeb ? const OnboardingDesktop() : const HomeScreen())
           : const MyHomePage(),
     );
   }
@@ -141,7 +142,7 @@ class MyHomePage extends StatelessWidget {
 
     if (screenWidth > 760) {
       // return const AdminPanel();
-      return const HomePageDesktop();
+      return const OnboardingDesktop();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
     } else {

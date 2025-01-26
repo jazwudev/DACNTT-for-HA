@@ -16,8 +16,8 @@ class TestService {
       baseUrl = 'http://192.168.1.9:3006/api/tests';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:3006/api/tests';
-      // baseUrl = 'http://192.168.1.13:3006/api/tests';
-      baseUrl = 'http://192.168.1.6:3006/api/tests';
+      baseUrl = 'http://192.168.1.246:3006/api/tests';
+      // baseUrl = 'http://192.168.1.6:3006/api/tests';
     } else {
       baseUrl = 'http://192.168.1.13:3006/api/tests';
     }

@@ -19,8 +19,8 @@ class LessonService {
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
       // baseUrl = 'http://192.168.1.6:3004/api/users';
-      // baseUrl = 'http://192.168.1.13:3002/api/users';
-      baseUrl = 'http://192.168.1.6:3002/api/lessons';
+      baseUrl = 'http://192.168.1.246:3002/api/lessons';
+      // baseUrl = 'http://192.168.1.6:3002/api/lessons';
     } else {
       baseUrl = 'http://192.168.1.13:3002/api/lessons';
     }
