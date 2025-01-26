@@ -1,10 +1,16 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomePageDesktop extends StatefulWidget {
   const HomePageDesktop({super.key});
@@ -15,14 +21,44 @@ class HomePageDesktop extends StatefulWidget {
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
   int _selectedIndex = 0;
+  String? userRole;
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
-    const Forum(groupId: '', groupName: '',),
+    const Forum(groupId: '', groupName: ''),
     const WebStudyTab(),
     const WebEntertainmentTab(),
     const WebProfileTab(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _checkUserRole();
+  }
+
+  Future<void> _checkUserRole() async {
+    final role = await _getUserRole();
+    setState(() {
+      userRole = role;
+    });
+
+    if (userRole == 'admin') {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const AdminPanel()),
+      );
+    }
+  }
+
+  Future<String?> _getUserRole() async {
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      return await secureStorage.read(key: 'role');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      return prefs.getString('role');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

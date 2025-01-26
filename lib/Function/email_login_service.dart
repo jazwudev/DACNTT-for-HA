@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Admin/admin_panel.dart'; // Thêm import AdminPanel
+import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,8 +21,7 @@ class EmailLoginService {
         final String token = response['token'];
         const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
-        // Lấy thông tin role từ phản hồi
-        final String role = response['role'] ?? 'user'; // Giả sử role được trả về từ API
+        final String role = response['role'] ?? 'user'; 
 
         if (kIsWeb) {
           await secureStorage.write(key: 'isLoggedIn', value: 'true');
@@ -30,18 +29,7 @@ class EmailLoginService {
           await secureStorage.write(key: 'token', value: token);
           await secureStorage.write(key: 'role', value: role); // Lưu role
 
-          // Kiểm tra role và điều hướng
-          if (role == 'admin') {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const AdminPanel()),
-            );
-          } else {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-            );
-          }
+          _navigateBasedOnRole(context, role);
         } else {
           // Lưu trữ vào SharedPreferences nếu không phải web
           SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -51,23 +39,38 @@ class EmailLoginService {
           await prefs.setString('role', role); // Lưu role
 
           // Kiểm tra role và điều hướng
-          if (role == 'admin') {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const AdminPanel()),
-            );
-          } else {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const HomeScreen()),
-            );
-          }
+          _navigateBasedOnRole(context, role);
         }
       } else {
         _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
       }
     } catch (error) {
       _showDialog(context, 'Đăng nhập thất bại: $error');
+    }
+  }
+
+  void _navigateBasedOnRole(BuildContext context, String role) {
+    try {
+      Widget targetPage = _selectHomePageByPlatform();
+
+      if (role == 'admin') {
+        targetPage = const AdminPanel();
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => targetPage),
+      );
+    } catch (e) {
+      print('Lỗi chuyển trang: $e');
+    }
+  }
+
+  Widget _selectHomePageByPlatform() {
+    if (kIsWeb) {
+      return const HomePageDesktop();
+    } else {
+      return const HomeScreen();
     }
   }
 
