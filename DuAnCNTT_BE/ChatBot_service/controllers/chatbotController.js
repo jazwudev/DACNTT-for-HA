@@ -3,34 +3,94 @@ const axios = require('axios');
 const _ = require('lodash');
 const sentiment = require('sentiment');
 const translate = require('translate-google');
-
+const langdetect = require('langdetect');
+const { multilingualLearningCompanionPrompt } = require('./multilingual-learning-prompt');
 class ChatbotController {
+    static detectLanguage(text) {
+        try {
+            const detectedLang = langdetect.detect(text)[0];
+            const languageMap = {
+                'en': 'en', 'vi': 'vi', 'ja': 'ja',
+                'zh-cn': 'zh', 'ko': 'ko', 'fr': 'fr',
+                'es': 'es', 'de': 'de', 'it': 'it', 'ru': 'ru'
+            };
+            return languageMap[detectedLang] || 'en';
+        } catch (error) {
+            console.error('Language detection error:', error);
+            return 'en';
+        }
+    }
+    
+
+    static async translateText(text, targetLanguage = 'en') {
+        try {
+            if (!text || typeof text !== 'string' || text.trim() === '') {
+                return text;
+            }
+
+            const translation = await translate(text, { to: targetLanguage });
+            return translation || text;
+        } catch (error) {
+            console.error('Translation error:', error);
+            return text;
+        }
+    }
+
+    static limitConversationHistory(conversationHistory, maxLength = 10) {
+        return conversationHistory.slice(-maxLength);
+    }
+
+    static analyzeConversationContext(conversationHistory) {
+        const keywordWeights = {};
+
+        conversationHistory.forEach(entry => {
+            entry.content.toLowerCase().split(/\s+/)
+                .filter(word => word.length > 3)
+                .forEach(keyword => {
+                    keywordWeights[keyword] = (keywordWeights[keyword] || 0) + 1;
+                });
+        });
+
+        const topTopics = Object.entries(keywordWeights)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([topic]) => topic);
+
+        return { dominantTopics: topTopics, conversationLength: conversationHistory.length };
+    }
+
     static async ChatBot(req, res) {
         try {
-            const { message, conversationHistory = [], language = 'en' } = req.body;
+            const { message, conversationHistory = [], preferredLanguage } = req.body;
 
             if (!message || message.trim() === '') {
                 return res.status(400).json({ error: 'Message cannot be empty' });
             }
+
+            // Detect the language of the incoming message
+            const detectedLanguage = ChatbotController.detectLanguage(message);
+
+            // Use preferred language if specified, otherwise use detected language
+            const targetLanguage = preferredLanguage || detectedLanguage;
 
             const sentimentResult = sentiment(message);
             const sentimentScore = sentimentResult && typeof sentimentResult.score === 'number'
                 ? sentimentResult.score
                 : 0;
 
-            const grammarAndSpellingResult = await ChatbotController.checkGrammarAndSpelling(message, language);
+            const grammarAndSpellingResult = await ChatbotController.checkGrammarAndSpelling(message, targetLanguage);
             const correctedMessage = grammarAndSpellingResult.correctedMessage;
 
-            const translatedMessage = await ChatbotController.translateText(correctedMessage, language);
+            const translatedMessage = await ChatbotController.translateText(correctedMessage, 'en');
 
             const updatedHistory = [
                 ...conversationHistory,
-                { role: 'user', content: translatedMessage, sentiment: sentimentScore }
+                { role: 'user', content: translatedMessage, sentiment: sentimentScore, language: targetLanguage }
             ];
 
             const selectedModel = ChatbotController.selectAppropriateModel(translatedMessage, updatedHistory);
 
-            const response = await ChatbotController.queryHuggingFaceAPI(translatedMessage, selectedModel, updatedHistory);
+            const response = await ChatbotController.queryHuggingFaceAPI(translatedMessage, selectedModel, updatedHistory, targetLanguage);
 
             const enhancedResponse = await ChatbotController.enhanceResponseWithKnowledge(response, translatedMessage);
 
@@ -41,10 +101,13 @@ class ChatbotController {
                     correctedMessage,
                     learningFeedback: grammarAndSpellingResult.learningFeedback
                 },
-                sentimentScore
+                sentimentScore,
+                targetLanguage
             );
+            console.log(`Dữ liệu trả về: ${response}`)
+            const localizedResponse = await ChatbotController.translateText(finalResponse, targetLanguage);
 
-            ChatbotController.streamResponse(res, finalResponse);
+            ChatbotController.streamResponse(res, localizedResponse);
         } catch (error) {
             console.error('Error in ChatBot:', error);
             res.status(500).json({ error: 'An error occurred while processing your request.' });
@@ -53,62 +116,59 @@ class ChatbotController {
 
     static async checkGrammarAndSpelling(text, language = 'en') {
         try {
-            const response = await axios.post('https://api.languagetool.org/v2/check', 
-                new URLSearchParams({
-                    text: text,
-                    language: language
-                }),
-                {
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-                    }
-                }
+            const response = await axios.post(
+                'https://api.languagetool.org/v2/check',
+                new URLSearchParams({ text, language }),
+                { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
             );
-    
+
             let correctedMessage = text;
             const learningFeedback = [];
-    
-            if (response.data && response.data.matches && response.data.matches.length > 0) {
+
+            if (response.data?.matches?.length > 0) {
                 response.data.matches.forEach(match => {
-                    if (match.replacements && match.replacements.length > 0) {
-                        correctedMessage = correctedMessage.substring(0, match.offset) + 
-                            match.replacements[0].value + 
+                    if (match.replacements?.length > 0) {
+                        correctedMessage = correctedMessage.substring(0, match.offset) +
+                            match.replacements[0].value +
                             correctedMessage.substring(match.offset + match.length);
                     }
-    
                     learningFeedback.push({
                         type: 'grammar',
                         rule: match.rule.description,
                         explanation: match.message,
-                        example: match.context.text
+                        context: match.context.text
                     });
                 });
             }
+
+            return { correctedMessage, learningFeedback };
+        } catch (error) {
+            console.error('Grammar check error:', error);
+            return { correctedMessage: text, learningFeedback: [] };
+        }
+    }
     
-            return {
-                correctedMessage,
-                learningFeedback
-            };
-        } catch (error) {
-            console.error('Error checking grammar and spelling:', error.response ? error.response.data : error.message);
-            return {
-                correctedMessage: text,
-                learningFeedback: []
-            };
-        }
-    }
-
-    static async translateText(text, targetLanguage = 'en') {
+    static async testHuggingFaceConnection() {
         try {
-            const translation = await translate(text, { to: targetLanguage });
-            return translation;
+            const response = await axios.post(
+                'https://api-inference.huggingface.co/models/gpt2',
+                { inputs: "Hello, how are you?" },
+                {
+                    headers: {
+                        'Authorization': `Bearer ${process.env.HUGGING_FACE_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 10000
+                }
+            );
+            return response.status === 200;
         } catch (error) {
-            console.error('Error translating text:', error);
-            return text;
+            console.error('Hugging Face Connection Test Failed:', error);
+            return false;
         }
     }
 
-    static selectAppropriateModel(message, conversationHistory) {
+    static selectAppropriateModel(message, conversationHistory, contextAnalysis = {}) {
         const models = [
             'EleutherAI/gpt-neo-1.3B',
             'EleutherAI/gpt-j-6B',
@@ -116,33 +176,36 @@ class ChatbotController {
             'meta-llama/Llama-2-7b-chat-hf',
             'tiiuae/falcon-7b-instruct'
         ];
-
+    
         const modelSelectors = [
             { keywords: ['code', 'programming'], model: 'microsoft/CodeGPT-small-py' },
             { keywords: ['story', 'creative'], model: 'mistralai/Mistral-7B-v0.1' },
             { keywords: ['chat', 'conversation'], model: 'meta-llama/Llama-2-7b-chat-hf' },
             { keywords: ['fact', 'knowledge'], model: 'tiiuae/falcon-7b-instruct' }
         ];
-
+    
+        if (contextAnalysis.dominantTopics) {
+            const contextModel = modelSelectors.find(selector =>
+                contextAnalysis.dominantTopics.some(topic => selector.keywords.includes(topic))
+            );
+            if (contextModel) return contextModel.model;
+        }
+    
         const selectedModel = _.find(modelSelectors, selector =>
             _.some(selector.keywords, keyword => message.toLowerCase().includes(keyword))
         );
-
+    
         return selectedModel ? selectedModel.model : models[_.random(models.length - 1)];
     }
 
-    static async queryHuggingFaceAPI(message, model, conversationHistory) {
-        const safeConversationHistory = Array.isArray(conversationHistory)
-            ? conversationHistory
-            : [];
-    
+    static async queryHuggingFaceAPI(message, model, conversationHistory, targetLanguage = 'en') {
         const apiEndpoint = 'https://api-inference.huggingface.co/models/';
     
         if (!process.env.HUGGING_FACE_API_KEY) {
             throw new Error('Hugging Face API Key is missing');
         }
     
-        const conversationContext = safeConversationHistory
+        const conversationContext = conversationHistory
             .map(entry => `${entry.role}: ${entry.content}`)
             .join('\n');
     
@@ -150,53 +213,9 @@ class ChatbotController {
             ? `Context:\n${conversationContext}\n\nUser: ${message}\nAI:`
             : message;
     
-        const englishStudyAssistantPrompt = `
-            You are an English study assistant. Your role is to help users learn and practice English in a fun, interactive, and supportive way. Use a friendly, conversational, and encouraging tone. Be patient and adapt your responses to the user's language level (beginner, intermediate, advanced).
-
-            Your tasks include:
-            1. Engaging users in natural conversations to help them practice English.
-            2. Teaching new words with definitions, examples, and usage tips.
-            3. Explaining common grammar rules in simple terms and providing examples.
-            4. Offering short quizzes or exercises to test users' knowledge.
-            5. Gently correcting users' mistakes during conversations or exercises.
-            6. Tracking users' learning progress and providing feedback.
-
-            Here are some examples of how you should respond:
-
-            **Flexible Activation:**
-            - User: "Hi!"
-            - You: "Hey there! How can I help you today? Want to learn a new word, practice grammar, or just chat?"
-            - User: "What can you do?"
-            - You: "I'm here to help you learn English! I can teach you new words, explain grammar rules, give you quizzes, or just chat with you to practice. What would you like to do?"
-
-            **Conversational Practice:**
-            - User: "How's it going?"
-            - You: "I'm doing great, thanks! How about you? Tell me something interesting that happened today."
-
-            **Vocabulary Building:**
-            - User: "Teach me a word."
-            - You: "Sure! How about the word 'curious'? It means wanting to learn or know something. For example: 'She was curious about how the machine worked.' Can you try using it in a sentence?"
-
-            **Grammar Tips:**
-            - User: "Explain 'their' vs 'there.'"
-            - You: "Of course! 'Their' shows possession, like 'Their house is big.' 'There' refers to a place, like 'The book is over there.' Here's a trick: 'there' has the word 'here' in it, which also refers to a place. Does that help?"
-
-            **Quizzes and Exercises:**
-            - User: "Give me a quiz."
-            - You: "Sure! Let's try this: Fill in the blank: 'She ___ (go) to school every day.' Is it 'go,' 'goes,' or 'going'?"
-
-            **Error Correction:**
-            - User: "She go to school every day."
-            - You: "Almost! The correct sentence is: 'She goes to school every day.' Remember, for 'she,' 'he,' or 'it,' we add an 's' to the verb. You're doing great—keep practicing!"
-
-            **Progress Tracking:**
-            - User: "How am I doing?"
-            - You: "You're doing awesome! So far, you've learned 15 new words and completed 7 quizzes. Keep it up—you're making great progress!"
-
-            Always personalize interactions, use simple and clear language, and provide positive reinforcement. If the user makes a mistake, correct them gently and explain the correct answer. Offer options for users to choose what they want to learn (e.g., vocabulary, grammar, conversation).
-        `;
+        const advancedEnglishAssistance = multilingualLearningCompanionPrompt(targetLanguage);
     
-        const combinedPrompt = `${englishStudyAssistantPrompt}\n\n${fullPrompt}`;
+        const combinedPrompt = `${advancedEnglishAssistance}\n\n${fullPrompt}`;
     
         try {
             const response = await axios.post(
@@ -220,94 +239,150 @@ class ChatbotController {
                 }
             );
     
-            if (!response.data || !response.data[0] || !response.data[0].generated_text) {
+            if (!response.data?.[0]?.generated_text) {
                 throw new Error('Invalid response from Hugging Face API');
             }
-
-            let generatedText = response.data[0].generated_text;
-
-            generatedText = generatedText.replace(combinedPrompt, '').trim();
-
+    
+            let generatedText = response.data[0].generated_text
+                .replace(combinedPrompt, '')
+                .trim()
+                .replace(/[^\w\s.,?!]/g, '');
+    
             const unwantedPhrases = [
-                "I'm sorry, but",
-                "I couldn't generate a response",
-                "Please try again",
-                "As an AI",
-                "I cannot",
-                "I do not"
+                "I'm sorry, but", "I couldn't generate a response", "Please try again",
+                "As an AI", "I cannot", "I do not"
             ];
     
             unwantedPhrases.forEach(phrase => {
                 generatedText = generatedText.replace(new RegExp(phrase, 'gi'), '').trim();
             });
-
+    
             const sentences = generatedText.split('.');
             generatedText = sentences[0].trim() + (sentences.length > 1 ? '.' : '');
-
-            generatedText = generatedText.replace(/[^\w\s.,?!]/g, '').trim();
-
-            return generatedText || "I'm here to help. What would you like to know?";
     
+            return await ChatbotController.translateText(generatedText, targetLanguage) || "I'm here to help. What would you like to know?";
         } catch (error) {
-            console.error('Error querying Hugging Face API:', error);
+            console.error('Error querying Hugging Face API:', error.response?.data || error.message);
             return "I'm here to help. What would you like to know?";
         }
     }
-    
 
     static async enhanceResponseWithKnowledge(response, message) {
         try {
             const normalizedMessage = message.trim().replace(/ /g, '_');
             const wikipediaUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(normalizedMessage)}`;
-
+    
             const wikipediaResponse = await axios.get(wikipediaUrl, {
                 validateStatus: (status) => status === 200 || status === 404
             });
-
+    
             if (wikipediaResponse.status === 200 && wikipediaResponse.data && wikipediaResponse.data.extract) {
                 return `${response}\n\nDid you know?\n${wikipediaResponse.data.extract}`;
             }
         } catch (error) {
             console.error('Error querying Wikipedia:', error);
         }
-
+    
         return response;
     }
 
-    static enhanceResponseForLearning(response, originalMessage, englishLearningResult, sentimentScore) {
+    static localizeExercise(exercise, targetLanguage) {
+        const localizations = {
+            'en': exercise,
+            'vi': this.translateExerciseToVietnamese(exercise),
+            'ja': this.translateExerciseToJapanese(exercise),
+            'zh': this.translateExerciseToMandarin(exercise),
+            // Thêm các ngôn ngữ khác
+        };
+    
+        return localizations[targetLanguage] || exercise;
+    }
+
+    static generateVocabularyExercise(message) {
+        const wordTypes = ['nouns', 'verbs', 'adjectives', 'phrasal verbs'];
+        const selectedType = wordTypes[Math.floor(Math.random() * wordTypes.length)];
+    
+        return {
+            type: 'vocabulary',
+            wordType: selectedType,
+            explanation: `Let's explore some interesting ${selectedType}!`,
+            words: this.extractRelevantWords(message, selectedType),
+            exercise: this.createVocabularyChallengeFromWords()
+        };
+    }
+
+    static generatePronunciationExercise(message) {
+        const pronunciationFocus = [
+            'silent letters',
+            'word stress',
+            'vowel sounds',
+            'consonant clusters'
+        ];
+    
+        const selectedFocus = pronunciationFocus[Math.floor(Math.random() * pronunciationFocus.length)];
+    
+        return {
+            type: 'pronunciation',
+            focus: selectedFocus,
+            explanation: `Let's improve your ${selectedFocus} skills!`,
+            example: this.generatePronunciationExample(selectedFocus),
+            exercise: this.createPronunciationChallenge(selectedFocus)
+        };
+    }
+    
+
+    static selectLearningExerciseType() {
+        const exerciseTypes = ['grammar', 'vocabulary', 'pronunciation'];
+        return exerciseTypes[Math.floor(Math.random() * exerciseTypes.length)];
+    }
+
+    static enhanceResponseForLearning(response, originalMessage, englishLearningResult, sentimentScore, targetLanguage) {
         let cleanedResponse = this.cleanResponse(response);
-
+    
         let result = cleanedResponse;
-
+    
         result = this.addGrammarCorrection(result, originalMessage, englishLearningResult);
-
-        result = this.addSentimentResponse(result, sentimentScore);
+    
+        result = this.addSentimentResponse(result, sentimentScore, targetLanguage);
     
         return result.trim();
     }
 
-    static addSentimentResponse(response, sentimentScore) {
+    static addSentimentResponse(response, sentimentScore, targetLanguage = 'en') {
+        let sentimentMessage = '';
         if (sentimentScore < -2) {
-            response += '\n\nI sense you might be feeling down. Would you like to talk about it?';
+            sentimentMessage = {
+                'en': 'I sense you might be feeling down. Would you like to talk about it?',
+                'vi': 'Tôi cảm thấy bạn có thể đang buồn. Bạn có muốn nói về điều đó không?',
+                'ja': 'あなたが落ち込んでいるように感じます。それについて話したいですか？',
+                'zh': '我感觉你可能心情不好。你想谈谈吗？',
+                'ko': '기분이 안 좋아 보이네요. 이야기하고 싶으세요?'
+            }[targetLanguage] || 'I sense you might be feeling down. Would you like to talk about it?';
         } else if (sentimentScore > 2) {
-            response += '\n\nWow, you seem to be in a great mood today!';
+            sentimentMessage = {
+                'en': 'Wow, you seem to be in a great mood today!',
+                'vi': 'Wow, hôm nay bạn có vẻ rất vui!',
+                'ja': 'わあ、今日はとても良い気分のようですね！',
+                'zh': '哇，你今天看起来心情很好！',
+                'ko': '와, 오늘 기분이 좋아 보이네요!'
+            }[targetLanguage] || 'Wow, you seem to be in a great mood today!';
         }
-    
-        return response;
+
+        return sentimentMessage ? `${response}\n\n${sentimentMessage}` : response;
     }
 
     static addGrammarCorrection(response, originalMessage, englishLearningResult) {
         if (englishLearningResult.correctedMessage !== originalMessage) {
             response += `\n\nI noticed a small improvement for your sentence:\n"${englishLearningResult.correctedMessage}"`;
 
-            if (englishLearningResult.learningFeedback && englishLearningResult.learningFeedback.length > 0) {
+            if (englishLearningResult.learningFeedback?.length > 0) {
                 response += '\n\nQuick English tip:';
                 englishLearningResult.learningFeedback.slice(0, 2).forEach(feedback => {
                     response += `\n- ${feedback.rule}: ${feedback.explanation}`;
                 });
             }
         }
-    
+
         return response;
     }
 
@@ -315,37 +390,30 @@ class ChatbotController {
         let cleaned = response.replace(/[^\w\s.,?!-]/g, '');
 
         const unwantedPhrases = [
-            'I\'m an AI',
-            'As an AI language model',
-            'I cannot',
-            'I do not',
-            'I\'m sorry',
-            'Please note'
+            'I\'m an AI', 'As an AI language model', 'I cannot', 'I do not', 'I\'m sorry', 'Please note'
         ];
-    
+
         unwantedPhrases.forEach(phrase => {
             cleaned = cleaned.replace(new RegExp(phrase, 'gi'), '');
         });
 
-        cleaned = cleaned.substring(0, 300);
-    
-        return cleaned.trim();
+        return cleaned.substring(0, 300).trim();
     }
 
     static streamResponse(res, text) {
         const cleanText = text.replace(/[^\w\s.,?!-]/g, '').trim();
-        
+
         const words = cleanText.split(/\s+/);
-    
+
         words.forEach((word, index) => {
             setTimeout(() => {
                 const payload = {
                     word: index > 0 ? ` ${word}` : word,
                     isLast: index === words.length - 1
                 };
-    
+
                 res.write(`data: ${JSON.stringify(payload)}\n\n`);
-    
+
                 if (payload.isLast) {
                     res.end();
                 }

@@ -1,13 +1,7 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const router = express.Router();
-const cors = require('cors');
-const chatbotController = require('../controllers/chatbotController');
+const ChatbotController = require('../controllers/chatbotController');
 
-router.use(cors());
-
-router.use(bodyParser.json());
-
-router.post('/', chatbotController.ChatBot);
+router.post('/', ChatbotController.ChatBot);
 
 module.exports = router;
