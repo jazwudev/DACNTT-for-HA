@@ -5,53 +5,60 @@ const jwt = require('jsonwebtoken');
 class LoginController {
     static async login(req, res) {
         const { email, password } = req.body;
-
+      
         try {
-            const userSnapshot = await admin.database()
-                .ref('users')
-                .orderByChild('email')
-                .equalTo(email)
-                .once('value');
-
-            const users = userSnapshot.val();
-
-            if (!users) {
-                return res.status(401).json({ message: 'Invalid email or password' });
-            }
-
-            const userId = Object.keys(users)[0];
-            const user = users[userId];
-
-            const isMatch = await bcrypt.compare(password, user.password);
-            if (!isMatch) {
-                return res.status(401).json({ message: 'Invalid email or password' });
-            }
-
-            const token = jwt.sign(
-                {
-                    uid: userId,
-                    email: user.email,
-                    username: user.username,
-                    role: user.role,
-                },
-                process.env.JWT_SECRET,
-                { expiresIn: '1h' }
-            );
-
-            res.status(200).json({
-                token: token,
-                uid: userId,
-                email: user.email,
-                username: user.username,
-                role: user.role,
-                isVerified: user.isVerified,
-            });
-
+          const userSnapshot = await admin.database()
+            .ref('users')
+            .orderByChild('email')
+            .equalTo(email)
+            .once('value');
+      
+          const users = userSnapshot.val();
+      
+          if (!users) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+          }
+      
+          const userId = Object.keys(users)[0];
+          const user = users[userId];
+      
+          // Kiểm tra xem user có trường password không
+          if (!user.password) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+          }
+      
+          // So sánh mật khẩu
+          const isMatch = await bcrypt.compare(password, user.password);
+          if (!isMatch) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+          }
+      
+          // Tạo token JWT
+          const token = jwt.sign(
+            {
+              uid: userId,
+              email: user.email,
+              username: user.username,
+              role: user.role,
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+          );
+      
+          res.status(200).json({
+            token: token,
+            uid: userId,
+            email: user.email,
+            username: user.username,
+            role: user.role,
+            isVerified: user.isVerified,
+          });
+      
         } catch (error) {
-            console.error('Login error:', error);
-            res.status(500).json({ message: 'Login failed', error: error.message });
+          console.error('Login error:', error);
+          res.status(500).json({ message: 'Login failed', error: error.message });
         }
-    }
+      }
 
     static async saveUserInfo(req, res) {
         const { uid, displayName, email, photoUrl, userType, role } = req.body;

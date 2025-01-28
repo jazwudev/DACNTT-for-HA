@@ -1,4 +1,41 @@
 const { admin, database } = require('../../services/firebaseService');
+const bcrypt = require('bcryptjs');
+const nodemailer = require('nodemailer');
+require('dotenv').config();
+
+function generateRandomPassword(length = 10) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let password = '';
+  for (let i = 0; i < length; i++) {
+    const randomIndex = Math.floor(Math.random() * chars.length);
+    password += chars[randomIndex];
+  }
+  return password;
+}
+
+async function generateHashedPassword(length = 10) {
+  const password = generateRandomPassword(length);
+  const hashedPassword = await bcrypt.hash(password, 10);
+  return { password, hashedPassword };
+}
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.Admin_Email,
+    pass: 'qtnp mtzy ukvq mklr',
+  },
+});
+
+async function sendEmail(to, subject, text) {
+  const mailOptions = {
+    from: process.env.Admin_Email,
+    to,
+    subject,
+    text,
+  };
+  await transporter.sendMail(mailOptions);
+}
 
 class AdminUserController {
   static async listUsers(req, res) {
@@ -38,16 +75,18 @@ class AdminUserController {
   static async createUser(req, res) {
     try {
       const { displayName, email, photoUrl, role } = req.body;
-
+  
       if (!displayName || !email) {
         return res.status(400).json({
           message: 'Missing required fields: displayName and email are required',
         });
       }
 
+      const { password, hashedPassword } = await generateHashedPassword();
+
       const userRecord = await admin.auth().createUser({
         email,
-        password: 'defaultPassword',
+        password: hashedPassword,
         displayName,
         photoURL: photoUrl || 'https://via.placeholder.com/150',
       });
@@ -56,14 +95,17 @@ class AdminUserController {
         uid: userRecord.uid,
         displayName,
         email,
+        password: hashedPassword,
         photoUrl: photoUrl || 'https://via.placeholder.com/150',
         role: role || 'user',
-        isVerified: false,
+        isVerified: true,
         createdAt: Date.now(),
       };
   
       await database.ref(`users/${userRecord.uid}`).set(userData);
 
+      await sendEmail(email, 'Your Temporary Password', `Your temporary password is: ${password}`);
+  
       res.status(201).json(userData);
     } catch (error) {
       console.error('Create user error:', error);
@@ -74,6 +116,7 @@ class AdminUserController {
     }
   }
 
+  // Cập nhật thông tin người dùng
   static async updateUser(req, res) {
     try {
       const { id } = req.params;
@@ -82,7 +125,7 @@ class AdminUserController {
       const userRef = database.ref(`users/${id}`);
       const snapshot = await userRef.once('value');
       const user = snapshot.val();
-  
+
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
@@ -106,6 +149,7 @@ class AdminUserController {
     }
   }
 
+  // Xóa người dùng
   static async deleteUser(req, res) {
     try {
       const { id } = req.params;
@@ -141,6 +185,7 @@ class AdminUserController {
     }
   }
 
+  // Bật/tắt trạng thái xác minh của người dùng
   static async toggleUserStatus(req, res) {
     try {
       const { id } = req.params;
@@ -157,6 +202,7 @@ class AdminUserController {
     }
   }
 
+  // Cập nhật vai trò của người dùng
   static async updateUserRole(req, res) {
     try {
       const { id } = req.params;

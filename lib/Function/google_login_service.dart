@@ -53,7 +53,7 @@ class GoogleLoginService {
   Future<void> _handleMobileLogin() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      
+
       if (googleUser == null) {
         _showError('Đăng nhập bị hủy');
         return;
@@ -163,7 +163,6 @@ class GoogleLoginService {
 
   void _handleDetailedLoginError(dynamic error) {
     String errorMessage = 'Lỗi đăng nhập không xác định';
-
 
     if (error is FirebaseAuthException) {
       switch (error.code) {

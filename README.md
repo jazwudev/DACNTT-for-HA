@@ -1,20 +1,28 @@
-<<<<<<< HEAD
-# my_project
+Hướng dẫn chạy ứng dụng
 
-A new Flutter project.
+Back End (Terminal 1):
+1. Chuyển đến thư mục backend:
+cd DuAnCNTT_BE  
 
-## Getting Started
+2. Cài đặt các thư viện:
+npm install  
 
-This project is a starting point for a Flutter application.
+3. Khởi động server:
+npm start  
 
-A few resources to get you started if this is your first Flutter project:
+Front End (Terminal 2):
+1. Tải các dependencies:
+flutter pub get  
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+2. Chạy ứng dụng và chọn nền tảng:
+flutter run  
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-=======
-# D-n-CNTT
->>>>>>> 1c0bea8260368057a969b1213a0fa20f57ca835d
+Đăng nhập ứng dụng:
+- Admin (chỉ hỗ trợ nền tảng web):
+	Email: admin@gmail.com
+	Password: admin123
+- Người dùng thông thường:
+	Email: kaedehara411@gmail.com
+	Password: X3ESLKl5xz
+
+* Lưu ý: Chatbot sử dụng API miễn phí nên tốc độ phản hồi có thể chậm.

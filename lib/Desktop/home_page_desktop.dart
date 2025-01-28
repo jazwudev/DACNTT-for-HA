@@ -1,13 +1,24 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomePageDesktop extends StatefulWidget {
-  const HomePageDesktop({super.key});
+  final bool isFromAdmin;
+
+  const HomePageDesktop({
+    super.key, 
+    this.isFromAdmin = false
+  });
 
   @override
   State<HomePageDesktop> createState() => _HomePageDesktopState();
@@ -15,14 +26,62 @@ class HomePageDesktop extends StatefulWidget {
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
   int _selectedIndex = 0;
+  String? userRole;
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
-    const Forum(groupId: '', groupName: '',),
+    const Forum(groupId: '', groupName: ''),
     const WebStudyTab(),
     const WebEntertainmentTab(),
     const WebProfileTab(),
   ];
+
+  final List<MenuItemData> _menuItems = [
+    MenuItemData(FontAwesomeIcons.house, 'Trang chủ'),
+    MenuItemData(FontAwesomeIcons.hippo, 'Diễn đàn'),
+    MenuItemData(FontAwesomeIcons.solidLightbulb, 'Học'),
+    MenuItemData(FontAwesomeIcons.gamepad, 'Giải trí'),
+    MenuItemData(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isFromAdmin) {
+      _checkUserRole();
+    } else {
+      _getUserRole().then((role) {
+        setState(() {
+          userRole = role;
+        });
+      });
+    }
+  }
+
+  Future<void> _checkUserRole() async {
+    final role = await _getUserRole();
+    setState(() {
+      userRole = role;
+    });
+
+    if (userRole == 'admin') {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => const AdminPanel(),
+        ),
+      );
+    }
+  }
+
+  Future<String?> _getUserRole() async {
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      return await secureStorage.read(key: 'role');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      return prefs.getString('role');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +93,14 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         backgroundColor: Colors.white,
         body: Row(
           children: [
-            isSmallScreen ? _buildSmallScreen() : _buildLargeScreen(),
+            _buildSidebar(isSmallScreen),
             Expanded(
-              child: _tabContents[_selectedIndex],
+              child: Stack(
+                children: [
+                  _tabContents[_selectedIndex],
+                  _buildAdminButton(),
+                ],
+              ),
             ),
           ],
         ),
@@ -44,8 +108,9 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     );
   }
 
-  Widget _buildSmallScreen() {
+  Widget _buildSidebar(bool isSmallScreen) {
     return Container(
+      width: isSmallScreen ? 80 : 180,
       decoration: const BoxDecoration(
         border: Border(
           right: BorderSide(
@@ -54,60 +119,60 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           ),
         ),
       ),
-      width: 80,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           const SizedBox(height: 16),
-          Image.asset(
-            'assets/images/logo.png',
-            width: 40,
-            height: 40,
-          ),
+          _buildLogo(isSmallScreen),
           const SizedBox(height: 10),
-          _buildMenuItem(FontAwesomeIcons.house, 'Trang chủ', 0, true),
-          _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, true),
-          _buildMenuItem(FontAwesomeIcons.solidLightbulb, 'Học', 2, true),
-          _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, true),
-          _buildMenuItem(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ', 4, true),
+          ...List.generate(
+            _menuItems.length,
+            (index) => _buildMenuItem(
+              _menuItems[index].icon,
+              _menuItems[index].title,
+              index,
+              isSmallScreen,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildLargeScreen() {
-    return Container(
-      decoration: const BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color: Color(0xFFe5e5e5),
-            width: 1.0,
-          ),
-        ),
-      ),
-      width: 180,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          const SizedBox(height: 16),
-          Image.asset(
-            'assets/images/logo.png',
-            width: 100,
-            height: 100,
-          ),
-          const SizedBox(height: 10),
-          _buildMenuItem(FontAwesomeIcons.house, 'Trang chủ', 0, false),
-          _buildMenuItem(FontAwesomeIcons.hippo, 'Diễn đàn', 1, false),
-          _buildMenuItem(FontAwesomeIcons.solidLightbulb, 'Học', 2, false),
-          _buildMenuItem(FontAwesomeIcons.gamepad, 'Giải trí', 3, false),
-          _buildMenuItem(FontAwesomeIcons.solidFaceSmile, 'Hồ sơ', 4, false),
-        ],
-      ),
+  Widget _buildLogo(bool isSmallScreen) {
+    return Image.asset(
+      'assets/images/logo.png',
+      width: isSmallScreen ? 40 : 100,
+      height: isSmallScreen ? 40 : 100,
     );
+  }
+
+  Widget _buildAdminButton() {
+    return userRole == 'admin'
+        ? Positioned(
+            top: 10,
+            right: 10,
+            child: IconButton(
+              icon: const Icon(Icons.admin_panel_settings),
+              onPressed: () {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => const AdminPanel(),
+                  ),
+                );
+              },
+              tooltip: 'Trang quản trị',
+            ),
+          )
+        : const SizedBox.shrink();
   }
 
   Widget _buildMenuItem(
-      IconData icon, String title, int index, bool isSmallScreen) {
+    IconData icon,
+    String title,
+    int index,
+    bool isSmallScreen,
+  ) {
     final bool isSelected = _selectedIndex == index;
 
     return GestureDetector(
@@ -117,17 +182,12 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         });
       },
       child: Padding(
-        padding: const EdgeInsets.only(right: 8.0, left: 8, top: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 2.0),
           padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
           decoration: isSelected
               ? BoxDecoration(
-                  border: Border.all(
-                    // ignore: deprecated_member_use
-                    color: const Color(0xFF1c49ff).withOpacity(0.2),
-                    width: 2.0,
-                  ),
+                  color: const Color(0xFF1c49ff).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 )
               : null,
@@ -143,14 +203,15 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
               ),
               if (!isSmallScreen)
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.only(left: 8.0),
                   child: Text(
                     title,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color:
-                          isSelected ? const Color(0xFF1c49ff) : Colors.black54,
+                      color: isSelected
+                          ? const Color(0xFF1c49ff)
+                          : Colors.black54,
                     ),
                   ),
                 ),
@@ -160,4 +221,11 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
       ),
     );
   }
+}
+
+class MenuItemData {
+  final IconData icon;
+  final String title;
+
+  MenuItemData(this.icon, this.title);
 }

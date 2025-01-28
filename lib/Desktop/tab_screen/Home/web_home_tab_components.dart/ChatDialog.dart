@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 
 class ChatDialog extends StatefulWidget {
-  const ChatDialog({Key? key}) : super(key: key);
+  const ChatDialog({super.key});
 
   @override
   State<ChatDialog> createState() => _ChatDialogState();
@@ -125,7 +125,7 @@ class _ChatDialogState extends State<ChatDialog> {
         children: [
           CircleAvatar(
             backgroundColor: Colors.blueAccent.withOpacity(0.1),
-            child: Icon(Icons.android, color: Colors.blueAccent),
+            child: const Icon(Icons.android, color: Colors.blueAccent),
           ),
           const SizedBox(width: 10),
           Column(
@@ -258,7 +258,7 @@ class ChatMessage {
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
 
-  const ChatBubble({Key? key, required this.message}) : super(key: key);
+  const ChatBubble({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

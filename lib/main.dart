@@ -17,11 +17,7 @@ import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Api/YoutubeService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
-<<<<<<< HEAD
-import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/onboarding_desktop.dart';
-=======
->>>>>>> 3e586da2269be10d70eaf57fbf6b61c870933a0c
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
@@ -146,7 +142,6 @@ class MyHomePage extends StatelessWidget {
     double screenWidth = MediaQuery.of(context).size.width;
 
     if (screenWidth > 760) {
-      // return const AdminPanel();
       return const OnboardingDesktop();
     } else if (screenWidth > 500) {
       return const OnboardingDesktopSmall();
