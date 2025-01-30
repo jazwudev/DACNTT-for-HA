@@ -128,7 +128,7 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       home: isLoggedIn
-          ? (kIsWeb ? const OnboardingDesktop() : const HomeScreen())
+          ? (kIsWeb ? const HomePageDesktop() : const HomeScreen())
           : const MyHomePage(),
     );
   }

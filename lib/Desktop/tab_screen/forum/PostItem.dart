@@ -127,75 +127,16 @@ class _PostItemState extends State<PostItem> {
   }
 
   Widget _buildImageItem(String imageUrl) {
-  return Container(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
-      color: Colors.grey.withOpacity(0.1),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Image.network(
-        imageUrl,
-        fit: BoxFit.contain, // Hiển thị toàn bộ ảnh
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Center(
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                      loadingProgress.expectedTotalBytes!
-                  : null,
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return const Center(
-            child: Icon(
-              Icons.broken_image,
-              color: Colors.grey,
-            ),
-          );
-        },
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey.withOpacity(0.1),
       ),
-    ),
-  );
-}
-
-  Widget _buildImageGrid(List<dynamic> fileUrls) {
-    final List<String> imageUrls = fileUrls.map((fileUrl) {
-      return _parseImageUrl(fileUrl as String);
-    }).toList();
-
-    if (imageUrls.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    if (imageUrls.length == 1) {
-      return _buildSingleImage(imageUrls[0]);
-    } else if (imageUrls.length == 2) {
-      return _buildTwoImages(imageUrls);
-    } else if (imageUrls.length == 3) {
-      return _buildThreeImages(imageUrls);
-    } else {
-      return _buildFourOrMoreImages(imageUrls);
-    }
-  }
-
-Widget _buildSingleImage(String imageUrl) {
-  return Container(
-    width: double.infinity,
-    margin: const EdgeInsets.only(top: 8.0),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
-      color: Colors.grey.withOpacity(0.1),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
         child: Image.network(
           imageUrl,
-          fit: BoxFit.contain,
+          fit: BoxFit.contain, // Hiển thị toàn bộ ảnh
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
             return Center(
@@ -217,9 +158,68 @@ Widget _buildSingleImage(String imageUrl) {
           },
         ),
       ),
-    ),
-  );
-}
+    );
+  }
+
+  Widget _buildImageGrid(List<dynamic> fileUrls) {
+    final List<String> imageUrls = fileUrls.map((fileUrl) {
+      return _parseImageUrl(fileUrl as String);
+    }).toList();
+
+    if (imageUrls.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (imageUrls.length == 1) {
+      return _buildSingleImage(imageUrls[0]);
+    } else if (imageUrls.length == 2) {
+      return _buildTwoImages(imageUrls);
+    } else if (imageUrls.length == 3) {
+      return _buildThreeImages(imageUrls);
+    } else {
+      return _buildFourOrMoreImages(imageUrls);
+    }
+  }
+
+  Widget _buildSingleImage(String imageUrl) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8.0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey.withOpacity(0.1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Image.network(
+            imageUrl,
+            fit: BoxFit.contain,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Center(
+                child: CircularProgressIndicator(
+                  value: loadingProgress.expectedTotalBytes != null
+                      ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                      : null,
+                ),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return const Center(
+                child: Icon(
+                  Icons.broken_image,
+                  color: Colors.grey,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildTwoImages(List<String> imageUrls) {
     return Row(
@@ -236,33 +236,34 @@ Widget _buildSingleImage(String imageUrl) {
   }
 
   Widget _buildThreeImages(List<String> imageUrls) {
-  return Column(
-    children: [
-      AspectRatio(
-        aspectRatio: 16 / 9,
-        child: _buildImageItem(imageUrls[0]),
-      ),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: _buildImageItem(imageUrls[1]),
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 16 / 9,
+          child: _buildImageItem(imageUrls[0]),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: _buildImageItem(imageUrls[1]),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: _buildImageItem(imageUrls[2]),
+            const SizedBox(width: 8),
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: _buildImageItem(imageUrls[2]),
+              ),
             ),
-          ),
-        ],
-      ),
-    ],
-  );
-}
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildFourOrMoreImages(List<String> imageUrls) {
     return GridView.builder(
       shrinkWrap: true,
@@ -390,10 +391,13 @@ Widget _buildSingleImage(String imageUrl) {
                                         color: Colors.black,
                                       ),
                                     ),
-                                    const SizedBox(height: 6,),
+                                    const SizedBox(
+                                      height: 6,
+                                    ),
                                     Text(
                                       DateFormat('dd/MM/yyyy HH:mm').format(
-                                        DateTime.fromMillisecondsSinceEpoch(widget.post['timestamp']),
+                                        DateTime.fromMillisecondsSinceEpoch(
+                                            widget.post['timestamp']),
                                       ),
                                       style: const TextStyle(
                                         fontSize: 10,
@@ -403,7 +407,6 @@ Widget _buildSingleImage(String imageUrl) {
                                     ),
                                   ],
                                 ),
-                                
                                 const SizedBox(height: 4),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8.0),
