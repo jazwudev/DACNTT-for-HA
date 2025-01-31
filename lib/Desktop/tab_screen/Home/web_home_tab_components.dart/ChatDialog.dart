@@ -155,7 +155,7 @@ class _ChatDialogState extends State<ChatDialog> {
             onPressed: () {
               // Navigator.pop(context);
             },
-            icon: Icon(
+            icon: const Icon(
               FontAwesomeIcons.close,
               size: 20,
               color: Colors.black54,

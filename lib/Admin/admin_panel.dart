@@ -54,7 +54,7 @@ class _AdminPanelState extends State<AdminPanel> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: isSmallScreen
-                      ? FlutterLogo(size: 40)
+                      ? const FlutterLogo(size: 40)
                       : Text(
                           'Admin Panel',
                           style: TextStyle(
