@@ -50,11 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          Positioned(
-            bottom: 20,
-            right: 20,
-            child: _buildChatBox(),
-          ),
+          // Positioned(
+          //   bottom: 20,
+          //   right: 20,
+          //   child: _buildChatBox(),
+          // ),
         ],
       ),
     );

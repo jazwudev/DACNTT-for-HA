@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 
@@ -34,59 +35,59 @@ class _ChatDialogState extends State<ChatDialog> {
   }
 
   void _sendMessage() {
-  final message = _controller.text.trim();
-  if (message.isEmpty) return;
+    final message = _controller.text.trim();
+    if (message.isEmpty) return;
 
-  setState(() {
-    _messages.add(ChatMessage(
-      text: message,
-      isUser: true,
-      type: MessageType.text,
-    ));
-    _controller.clear();
-    _isLoading = true;
-    _scrollToBottom();
-  });
+    setState(() {
+      _messages.add(ChatMessage(
+        text: message,
+        isUser: true,
+        type: MessageType.text,
+      ));
+      _controller.clear();
+      _isLoading = true;
+      _scrollToBottom();
+    });
 
-  _currentBotMessage = '';
+    _currentBotMessage = '';
 
-  ChatbotService.streamMessage(
-    message,
-    null,
-    null,
-    (response) {
-      setState(() {
-        _currentBotMessage += response;
-        if (_messages.isNotEmpty && _messages.last.isUser == false) {
-          _messages.last.text = _currentBotMessage;
-        } else {
+    ChatbotService.streamMessage(
+      message,
+      null,
+      null,
+      (response) {
+        setState(() {
+          _currentBotMessage += response;
+          if (_messages.isNotEmpty && _messages.last.isUser == false) {
+            _messages.last.text = _currentBotMessage;
+          } else {
+            _messages.add(ChatMessage(
+              text: _currentBotMessage,
+              isUser: false,
+              type: MessageType.text,
+            ));
+          }
+          _scrollToBottom();
+        });
+      },
+      (error) {
+        setState(() {
           _messages.add(ChatMessage(
-            text: _currentBotMessage,
+            text: 'Error: $error',
             isUser: false,
-            type: MessageType.text,
+            type: MessageType.error,
           ));
-        }
-        _scrollToBottom();
-      });
-    },
-    (error) {
-      setState(() {
-        _messages.add(ChatMessage(
-          text: 'Error: $error',
-          isUser: false,
-          type: MessageType.error,
-        ));
-        _isLoading = false;
-        _scrollToBottom();
-      });
-    },
-    onComplete: () {
-      setState(() {
-        _isLoading = false;
-      });
-    },
-  );
-}
+          _isLoading = false;
+          _scrollToBottom();
+        });
+      },
+      onComplete: () {
+        setState(() {
+          _isLoading = false;
+        });
+      },
+    );
+  }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -134,15 +135,15 @@ class _ChatDialogState extends State<ChatDialog> {
               Text(
                 'AI Assistant',
                 style: GoogleFonts.roboto(
-                  color: Colors.black87,
-                  fontWeight: FontWeight.bold,
-                ),
+                    color: Colors.black87,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14),
               ),
               Text(
                 'Online',
                 style: GoogleFonts.roboto(
                   color: Colors.green,
-                  fontSize: 12,
+                  fontSize: 10,
                 ),
               ),
             ],
@@ -151,11 +152,14 @@ class _ChatDialogState extends State<ChatDialog> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.more_vert, color: Colors.black54),
-          onPressed: () {
-            // Add settings or more options
-          },
-        ),
+            onPressed: () {
+              // Navigator.pop(context);
+            },
+            icon: Icon(
+              FontAwesomeIcons.close,
+              size: 20,
+              color: Colors.black54,
+            )),
       ],
     );
   }
@@ -183,6 +187,7 @@ class _ChatDialogState extends State<ChatDialog> {
 
   Widget _buildMessageInput() {
     return Container(
+      height: 60,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -197,19 +202,24 @@ class _ChatDialogState extends State<ChatDialog> {
       child: SafeArea(
         child: Row(
           children: [
-            IconButton(
-              icon: const Icon(Icons.attach_file, color: Colors.blueAccent),
-              onPressed: () {
-                // Implement file attachment
-              },
-            ),
+            // IconButton(
+            //   icon: const Icon(
+            //     FontAwesomeIcons.paperclip,
+            //     color: Colors.black54,
+            //     size: 20,
+            //   ),
+            //   onPressed: () {
+            //     // Implement file attachment
+            //   },
+            // ),
             Expanded(
               child: TextField(
                 controller: _controller,
                 focusNode: _focusNode,
                 decoration: InputDecoration(
                   hintText: 'Type a message...',
-                  hintStyle: GoogleFonts.roboto(color: Colors.grey),
+                  hintStyle:
+                      GoogleFonts.roboto(color: Colors.grey, fontSize: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
                     borderSide: BorderSide.none,
@@ -228,9 +238,13 @@ class _ChatDialogState extends State<ChatDialog> {
             ),
             const SizedBox(width: 8),
             CircleAvatar(
-              backgroundColor: Colors.blueAccent,
+              backgroundColor: Colors.white,
               child: IconButton(
-                icon: const Icon(Icons.send, color: Colors.white),
+                icon: const Icon(
+                  FontAwesomeIcons.solidPaperPlane,
+                  color: Colors.black54,
+                  size: 20,
+                ),
                 onPressed: _sendMessage,
               ),
             ),
@@ -285,7 +299,7 @@ class ChatBubble extends StatelessWidget {
           message.text,
           style: GoogleFonts.roboto(
             color: _getTextColor(),
-            fontSize: 16,
+            fontSize: 12,
           ),
         ),
       ),
