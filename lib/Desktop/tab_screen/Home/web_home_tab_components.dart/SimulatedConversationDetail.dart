@@ -9,7 +9,7 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 class DialoguePage extends StatefulWidget {
   final Map<String, dynamic> dialogue;
 
-  const DialoguePage({Key? key, required this.dialogue}) : super(key: key);
+  const DialoguePage({super.key, required this.dialogue});
 
   @override
   _DialoguePageState createState() => _DialoguePageState();
@@ -273,11 +273,11 @@ class DialogueBubble extends StatelessWidget {
   final IconData avatar;
 
   const DialogueBubble({
-    Key? key,
+    super.key,
     required this.text,
     required this.isUser,
     required this.avatar,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -299,9 +299,8 @@ class DialogueBubble extends StatelessWidget {
 
   Widget _buildAvatar() {
     return CircleAvatar(
-      child: Icon(avatar, size: 20, color: Colors.white),
       radius: 16,
-      backgroundColor: const Color(0xff1cb0f6),
+      child: Icon(avatar, size: 20),
     );
   }
 
