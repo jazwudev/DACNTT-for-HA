@@ -77,6 +77,12 @@ dependencies:
   multi_select_flutter: ^4.1.3
   flutter_client_sse: ^2.0.3
   google_fonts: ^6.2.1
+  flutter_downloader: ^1.12.0
+  path_provider: ^2.1.5
+  file_saver: ^0.2.14
+  pdf: ^3.11.2
+  printing: ^5.14.0
+  open_file: ^3.5.10
 
 dev_dependencies:
   flutter_test:
@@ -106,6 +112,7 @@ flutter:
     - assets/images/cardcourseimage/
     - assets/images/gamebuttonimages/
     - assets/images/testimages/
+    - assets/fonts/FZ Poppins-Bold.ttf
   fonts:
     - family: Poppins
       fonts:

@@ -8,7 +8,7 @@ import 'package:my_project/Api/UserService.dart';
 class DialoguePage extends StatefulWidget {
   final Map<String, dynamic> dialogue;
 
-  const DialoguePage({Key? key, required this.dialogue}) : super(key: key);
+  const DialoguePage({super.key, required this.dialogue});
 
   @override
   _DialoguePageState createState() => _DialoguePageState();
@@ -195,11 +195,11 @@ class DialogueBubble extends StatelessWidget {
   final IconData avatar;
 
   const DialogueBubble({
-    Key? key,
+    super.key,
     required this.text,
     required this.isUser,
     required this.avatar,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -221,8 +221,8 @@ class DialogueBubble extends StatelessWidget {
 
   Widget _buildAvatar() {
     return CircleAvatar(
-      child: Icon(avatar, size: 20),
       radius: 16,
+      child: Icon(avatar, size: 20),
     );
   }
 
