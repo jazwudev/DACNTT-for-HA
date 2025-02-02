@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/SimulatedConversationService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/SimulatedConversationDetail.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/TopicScreen.dart';
@@ -25,6 +27,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
   late Future<List<dynamic>> courses;
   late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  List<Map<String, dynamic>>? _dialogues;
 
   @override
   void initState() {
@@ -32,6 +36,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
     courses = CourseService().getAllCourses();
     fetchReadingExercises();
     _exercisesFuture = ExerciseService().getGrammarExercises();
+    _fetchDialogues();
   }
 
   Future<void> fetchReadingExercises() async {
@@ -45,6 +50,35 @@ class _WebStudyTabState extends State<WebStudyTab> {
         errorMessage = e.toString();
       });
     }
+  }
+
+  Future<void> _fetchDialogues() async {
+    try {
+      _isLoadingNotifier.value = true;
+      final dialogues = await SimulatedConversationService.getAllDialogues();
+      if (mounted) {
+        setState(() {
+          _dialogues = dialogues;
+        });
+      }
+    } catch (e) {
+      _showErrorSnackBar(e);
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  void _showErrorSnackBar(dynamic error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Failed to load dialogue: $error')),
+    );
+  }
+
+  void _navigateToDetail(Map<String, dynamic> dialogue) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => DialoguePage(dialogue: dialogue)));
   }
 
   @override
@@ -244,7 +278,61 @@ class _WebStudyTabState extends State<WebStudyTab> {
                           color: Colors.black87,
                         ),
                       ),
-                    )
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _isLoadingNotifier,
+                          builder: (context, isLoading, child) {
+                            if (isLoading) {
+                              return const Center(
+                                  child: CircularProgressIndicator());
+                            }
+                        
+                            if (_dialogues == null || _dialogues!.isEmpty) {
+                              return const Center(
+                                  child: Text('No dialogues available'));
+                            }
+                        
+                            return Expanded(
+                              child: ListView.builder(
+                                itemCount: _dialogues!.length,
+                                itemBuilder: (context, index) {
+                                  Map<String, dynamic> currentDialogue =
+                                      _dialogues![index];
+                        
+                                  List<String> dialogueKeys =
+                                      currentDialogue.keys.toList();
+                        
+                                  List<Widget> dialogueWidgets =
+                                      dialogueKeys.map((dialogueKey) {
+                                    Map<String, dynamic> dialogue =
+                                        currentDialogue[dialogueKey];
+                        
+                                    return InforContainer(
+                                      title: dialogue['title'] ?? 'No Title',
+                                      buttonText: 'Xem thêm',
+                                      imagePath:
+                                          'assets/images/cardcourseimage/CC001.png',
+                                      description:
+                                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này.',
+                                      onButtonPressed: () =>
+                                          _navigateToDetail(
+                                              {dialogueKey: dialogue}),
+                                    );
+                                  }).toList();
+                        
+                                  return Column(
+                                    children: dialogueWidgets,
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        )
+                      ],
+                    ),
                   ],
                 ),
               ),

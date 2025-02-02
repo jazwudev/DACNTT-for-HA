@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_project/Api/SimulatedConversationService.dart';
 import 'package:my_project/Api/UserService.dart';
+import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 
 class DialoguePage extends StatefulWidget {
   final Map<String, dynamic> dialogue;
@@ -30,7 +31,7 @@ class _DialoguePageState extends State<DialoguePage> {
     super.initState();
     _dialogueKey = widget.dialogue.keys.first;
     _dialogueData = widget.dialogue[_dialogueKey];
-    
+
     _initializeDialogue();
   }
 
@@ -48,8 +49,8 @@ class _DialoguePageState extends State<DialoguePage> {
 
   Future<String?> _getUserId() async {
     return kIsWeb
-      ? await _secureStorage.read(key: 'userId')
-      : (await SharedPreferences.getInstance()).getString('userId');
+        ? await _secureStorage.read(key: 'userId')
+        : (await SharedPreferences.getInstance()).getString('userId');
   }
 
   void _navigateScene(bool isNext) {
@@ -68,7 +69,7 @@ class _DialoguePageState extends State<DialoguePage> {
 
   Future<void> _saveDialogueProgress() async {
     if (_currentUserId == null) return;
-    
+
     try {
       await SimulatedConversationService.saveUserProgress(
         userId: _currentUserId!,
@@ -84,13 +85,26 @@ class _DialoguePageState extends State<DialoguePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hoàn thành đối thoại'),
-        content: Text('Điểm số của bạn: $_totalScore'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Hoàn thành đối thoại',
+          style: TextStyle(fontSize: 16),
+        ),
+        content: Text(
+          'Điểm số của bạn: $_totalScore',
+          style: TextStyle(fontSize: 14),
+        ),
         actions: [
-          TextButton(
+          ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
             child: const Text('Đóng'),
           ),
         ],
@@ -100,7 +114,7 @@ class _DialoguePageState extends State<DialoguePage> {
 
   void _handleError(String message, dynamic error) {
     if (kDebugMode) print('$message: $error');
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -112,12 +126,27 @@ class _DialoguePageState extends State<DialoguePage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentScene = _dialogueData['scenes']['scene${_currentSceneIndex + 1}'];
+    final currentScene =
+        _dialogueData['scenes']['scene${_currentSceneIndex + 1}'];
     final totalScenes = _getTotalScenes();
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(_dialogueData['title']),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(EvaIcons.arrowBack, color: Color(0xffafafaf)),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          _dialogueData['title'],
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
         actions: [
           Chip(
             label: Text('Điểm: $_totalScore'),
@@ -127,45 +156,84 @@ class _DialoguePageState extends State<DialoguePage> {
       ),
       body: Column(
         children: [
-          LinearProgressIndicator(
-            value: (_currentSceneIndex + 1) / totalScenes,
-            backgroundColor: Colors.grey[300],
-            valueColor: const AlwaysStoppedAnimation(Colors.blue),
-          ),
-
+          // Phần Dialog (nội dung đối thoại)
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  DialogueBubble(
-                    text: currentScene['role1'],
-                    isUser: false,
-                    avatar: Icons.person,
-                  ),
-                  const SizedBox(height: 20),
-                  DialogueBubble(
-                    text: currentScene['role2'],
-                    isUser: true,
-                    avatar: Icons.person_outline,
-                  ),
-                ],
+            child: Center(
+              child: Container(
+                width: MediaQuery.of(context).size.width *
+                    0.8, 
+                height: MediaQuery.of(context).size.height *
+                    0.5, 
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LinearProgressIndicator(
+                      value: (_currentSceneIndex + 1) / totalScenes,
+                      backgroundColor: Colors.grey[300],
+                      valueColor: const AlwaysStoppedAnimation(Colors.green),
+                    ),
+                    const SizedBox(height: 16.0),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            DialogueBubble(
+                              text: currentScene['role1'],
+                              isUser: false,
+                              avatar: EvaIcons.person,
+                            ),
+                            const SizedBox(height: 8.0),
+                            DialogueBubble(
+                              text: currentScene['role2'],
+                              isUser: true,
+                              avatar: EvaIcons.personOutline,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-
-          Padding(
+          // Footer
+          Container(
             padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: Colors.grey.withOpacity(0.2),
+                  width: 1.0,
+                ),
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (_currentSceneIndex > 0)
-                  ElevatedButton(
+                  TextButton(
                     onPressed: () => _navigateScene(false),
-                    child: const Text('Quay lại'),
+                    child: const Text(
+                      'Quay lại',
+                      style: TextStyle(
+                          color: Color(0xffafafaf),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14),
+                    ),
                   ),
-
+                Spacer(),
                 ElevatedButton(
                   onPressed: () {
                     if (_currentSceneIndex == totalScenes - 1) {
@@ -174,10 +242,20 @@ class _DialoguePageState extends State<DialoguePage> {
                       _navigateScene(true);
                     }
                   },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff1cb0f6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   child: Text(
-                    _currentSceneIndex < totalScenes - 1 
-                      ? 'Tiếp theo' 
-                      : 'Hoàn thành',
+                    _currentSceneIndex < totalScenes - 1
+                        ? 'Tiếp theo'
+                        : 'Hoàn thành',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14),
                   ),
                 ),
               ],
@@ -221,8 +299,9 @@ class DialogueBubble extends StatelessWidget {
 
   Widget _buildAvatar() {
     return CircleAvatar(
-      child: Icon(avatar, size: 20),
+      child: Icon(avatar, size: 20, color: Colors.white),
       radius: 16,
+      backgroundColor: const Color(0xff1cb0f6),
     );
   }
 
@@ -233,12 +312,15 @@ class DialogueBubble extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 250),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isUser ? Colors.blue[100] : Colors.grey[200],
+          color: isUser ? const Color(0xff1cb0f6) : const Color(0xffe5e5e5),
           borderRadius: BorderRadius.circular(15),
         ),
         child: Text(
           text,
-          style: const TextStyle(fontSize: 16),
+          style: TextStyle(
+            fontSize: 14,
+            color: isUser ? Colors.white : Colors.black87,
+          ),
         ),
       ),
     );
