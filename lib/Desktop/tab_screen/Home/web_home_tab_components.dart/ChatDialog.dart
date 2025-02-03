@@ -14,7 +14,6 @@ class _ChatDialogState extends State<ChatDialog> {
   final TextEditingController _controller = TextEditingController();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
-  String _currentBotMessage = '';
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
 
@@ -24,70 +23,163 @@ class _ChatDialogState extends State<ChatDialog> {
     _addInitialMessage();
   }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    _scrollController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
   void _addInitialMessage() {
     setState(() {
-      _messages.add(ChatMessage(
-        text: 'Hello! How can I assist you today?',
-        isUser: false,
-        type: MessageType.text,
-      ));
+      _messages.add(
+        ChatMessage(
+          text: 'Hello! How can I assist you today?',
+          isUser: false,
+          type: MessageType.text,
+        ),
+      );
     });
   }
 
-  void _sendMessage() {
-    final message = _controller.text.trim();
-    if (message.isEmpty) return;
+Future<void> _sendMessage() async {
+  final message = _controller.text.trim();
+  if (message.isEmpty) return;
 
-    setState(() {
-      _messages.add(ChatMessage(
+  setState(() {
+    _isLoading = true;
+    _messages.add(
+      ChatMessage(
         text: message,
         isUser: true,
         type: MessageType.text,
-      ));
-      _controller.clear();
-      _isLoading = true;
-      _scrollToBottom();
-    });
-
-    _currentBotMessage = '';
-
-    ChatbotService.streamMessage(
-      message,
-      null,
-      null,
-      (response) {
-        setState(() {
-          _currentBotMessage += response;
-          if (_messages.isNotEmpty && _messages.last.isUser == false) {
-            _messages.last.text = _currentBotMessage;
-          } else {
-            _messages.add(ChatMessage(
-              text: _currentBotMessage,
-              isUser: false,
-              type: MessageType.text,
-            ));
-          }
-          _scrollToBottom();
-        });
-      },
-      (error) {
-        setState(() {
-          _messages.add(ChatMessage(
-            text: 'Error: $error',
-            isUser: false,
-            type: MessageType.error,
-          ));
-          _isLoading = false;
-          _scrollToBottom();
-        });
-      },
-      onComplete: () {
-        setState(() {
-          _isLoading = false;
-        });
-      },
+      ),
     );
+    _controller.clear();
+  });
+
+  _scrollToBottom();
+
+  final detectedLanguage = _detectLanguage(message);
+
+  try {
+    final response = await ChatbotService.sendMessage(
+      message: message,
+      preferredLanguage: detectedLanguage,
+      context: {},
+    );
+
+    setState(() {
+      _isLoading = false;
+      _messages.add(
+        ChatMessage(
+          text: response['response'],
+          isUser: false,
+          type: MessageType.text,
+        ),
+      );
+    });
+  } catch (e) {
+    setState(() {
+      _isLoading = false;
+      _messages.add(
+        ChatMessage(
+          text: 'An error occurred. Please try again.',
+          isUser: false,
+          type: MessageType.error,
+        ),
+      );
+    });
   }
+
+  _scrollToBottom();
+}
+
+  String _detectLanguage(String message) {
+    final vietnameseRegex = RegExp(
+      r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]',
+      caseSensitive: false,
+    );
+    if (vietnameseRegex.hasMatch(message)) {
+      return 'vi';
+    }
+
+    final spanishRegex = RegExp(
+      r'[ñáéíóúü]',
+      caseSensitive: false,
+    );
+    if (spanishRegex.hasMatch(message)) {
+      return 'es';
+    }
+
+    final frenchRegex = RegExp(
+      r'[àâçéèêëîïôùûüÿ]',
+      caseSensitive: false,
+    );
+    if (frenchRegex.hasMatch(message)) {
+      return 'fr';
+    }
+
+    final germanRegex = RegExp(
+      r'[äöüß]',
+      caseSensitive: false,
+    );
+    if (germanRegex.hasMatch(message)) {
+      return 'de';
+    }
+
+    final russianRegex = RegExp(
+      r'[а-яё]',
+      caseSensitive: false,
+    );
+    if (russianRegex.hasMatch(message)) {
+      return 'ru';
+    }
+
+    final arabicRegex = RegExp(
+      r'[\u0600-\u06FF]',
+      caseSensitive: false,
+    );
+    if (arabicRegex.hasMatch(message)) {
+      return 'ar';
+    }
+
+    final koreanRegex = RegExp(
+      r'[\uAC00-\uD7AF]',
+      caseSensitive: false,
+    );
+    if (koreanRegex.hasMatch(message)) {
+      return 'ko';
+    }
+
+    final japaneseRegex = RegExp(
+      r'[\u3040-\u30ff\u31f0-\u31ff]',
+      caseSensitive: false,
+    );
+    if (japaneseRegex.hasMatch(message)) {
+      return 'ja';
+    }
+
+    final chineseRegex = RegExp(
+      r'[\u4e00-\u9fff]',
+      caseSensitive: false,
+    );
+    if (chineseRegex.hasMatch(message)) {
+      return 'zh';
+    }
+
+    final turkishRegex = RegExp(
+      r'[ğüşıöç]',
+      caseSensitive: false,
+    );
+    if (turkishRegex.hasMatch(message)) {
+      return 'tr';
+    }
+
+    return 'en';
+  }
+
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -135,9 +227,10 @@ class _ChatDialogState extends State<ChatDialog> {
               Text(
                 'AI Assistant',
                 style: GoogleFonts.roboto(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14),
+                  color: Colors.black87,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
               Text(
                 'Online',
@@ -152,14 +245,13 @@ class _ChatDialogState extends State<ChatDialog> {
       ),
       actions: [
         IconButton(
-            onPressed: () {
-              // Navigator.pop(context);
-            },
-            icon: const Icon(
-              FontAwesomeIcons.close,
-              size: 20,
-              color: Colors.black54,
-            )),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(
+            FontAwesomeIcons.close,
+            size: 20,
+            color: Colors.black54,
+          ),
+        ),
       ],
     );
   }
@@ -196,30 +288,22 @@ class _ChatDialogState extends State<ChatDialog> {
             color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 5,
-          )
+          ),
         ],
       ),
       child: SafeArea(
         child: Row(
           children: [
-            // IconButton(
-            //   icon: const Icon(
-            //     FontAwesomeIcons.paperclip,
-            //     color: Colors.black54,
-            //     size: 20,
-            //   ),
-            //   onPressed: () {
-            //     // Implement file attachment
-            //   },
-            // ),
             Expanded(
               child: TextField(
                 controller: _controller,
                 focusNode: _focusNode,
                 decoration: InputDecoration(
                   hintText: 'Type a message...',
-                  hintStyle:
-                      GoogleFonts.roboto(color: Colors.grey, fontSize: 12),
+                  hintStyle: GoogleFonts.roboto(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
                     borderSide: BorderSide.none,
@@ -238,11 +322,11 @@ class _ChatDialogState extends State<ChatDialog> {
             ),
             const SizedBox(width: 8),
             CircleAvatar(
-              backgroundColor: Colors.white,
+              backgroundColor: Colors.blueAccent,
               child: IconButton(
                 icon: const Icon(
                   FontAwesomeIcons.solidPaperPlane,
-                  color: Colors.black54,
+                  color: Colors.white,
                   size: 20,
                 ),
                 onPressed: _sendMessage,
@@ -258,9 +342,9 @@ class _ChatDialogState extends State<ChatDialog> {
 enum MessageType { text, image, error }
 
 class ChatMessage {
-  String text;
-  bool isUser;
-  MessageType type;
+  final String text;
+  final bool isUser;
+  final MessageType type;
 
   ChatMessage({
     required this.text,
@@ -292,7 +376,7 @@ class ChatBubble extends StatelessWidget {
               color: Colors.black.withOpacity(0.05),
               blurRadius: 3,
               offset: const Offset(0, 2),
-            )
+            ),
           ],
         ),
         child: Text(

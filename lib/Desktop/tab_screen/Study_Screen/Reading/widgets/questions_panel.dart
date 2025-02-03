@@ -12,7 +12,7 @@ class QuestionsPanel extends StatelessWidget {
   final VoidCallback onCheckAnswers;
 
   const QuestionsPanel({
-    Key? key,
+    super.key,
     required this.questions,
     required this.selectedAnswers,
     required this.isCorrect,
@@ -20,7 +20,7 @@ class QuestionsPanel extends StatelessWidget {
     required this.incorrectCount,
     required this.onAnswerSelected,
     required this.onCheckAnswers,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

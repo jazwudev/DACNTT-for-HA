@@ -5,10 +5,10 @@ class ScoreCard extends StatelessWidget {
   final int incorrectCount;
 
   const ScoreCard({
-    Key? key,
+    super.key,
     required this.correctCount,
     required this.incorrectCount,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

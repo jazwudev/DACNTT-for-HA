@@ -10,11 +10,11 @@ class ReadingDetailScreen extends StatefulWidget {
   final Function(int)? onTestCompleted;
 
   const ReadingDetailScreen({
-    Key? key,
+    super.key,
     required this.reading,
     required this.isTest,
     this.onTestCompleted,
-  }) : super(key: key);
+  });
 
   @override
   _ReadingDetailScreenState createState() => _ReadingDetailScreenState();

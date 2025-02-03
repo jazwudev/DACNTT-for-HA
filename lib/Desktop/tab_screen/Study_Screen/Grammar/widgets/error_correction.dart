@@ -6,11 +6,11 @@ class ErrorCorrectionWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const ErrorCorrectionWidget({
-    Key? key,
+    super.key,
     required this.questions,
     this.isSubmitted = false,
     required this.onAnswerChanged,
-  }) : super(key: key);
+  });
 
   @override
   _ErrorCorrectionWidgetState createState() => _ErrorCorrectionWidgetState();
@@ -18,7 +18,7 @@ class ErrorCorrectionWidget extends StatefulWidget {
 
 class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
   Map<int, dynamic> userAnswers = {};
-  Map<int, TextEditingController> _controllers = {};
+  final Map<int, TextEditingController> _controllers = {};
 
   @override
   void initState() {
@@ -59,7 +59,7 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
     final correctAnswer = question['correct_answer'];
     final controller = _controllers[question['id']]!;
 
-    Color _getTextFieldColor() {
+    Color getTextFieldColor() {
       if (!widget.isSubmitted) {
         return Colors.white;
       }
@@ -97,7 +97,7 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
               decoration: InputDecoration(
                 hintText: 'Enter correction',
                 filled: true,
-                fillColor: _getTextFieldColor(),
+                fillColor: getTextFieldColor(),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
@@ -188,7 +188,7 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
           const SizedBox(height: 8),
           RichText(
             text: TextSpan(
-              style: TextStyle(color: Colors.black, fontSize: 14),
+              style: const TextStyle(color: Colors.black, fontSize: 14),
               children: [
                 TextSpan(
                   text: 'Original: ',

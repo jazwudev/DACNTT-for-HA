@@ -5,10 +5,10 @@ class GroupingQuestionsWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const GroupingQuestionsWidget({
-    Key? key,
+    super.key,
     required this.groups,
     required this.onAnswerChanged,
-  }) : super(key: key);
+  });
 
   @override
   _GroupingQuestionsWidgetState createState() => _GroupingQuestionsWidgetState();
@@ -61,7 +61,7 @@ class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
           ),
         );
       },
-      onAccept: (data) {
+      onAcceptWithDetails: (data) {
         setState(() {
           userAnswers[group['id']] ??= [];
           userAnswers[group['id']].add(data);

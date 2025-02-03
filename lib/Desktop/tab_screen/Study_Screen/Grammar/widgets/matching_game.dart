@@ -5,10 +5,10 @@ class MatchingGameWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const MatchingGameWidget({
-    Key? key, 
+    super.key, 
     required this.exercise,
     required this.onAnswerChanged, required bool isSubmitted
-  }) : super(key: key);
+  });
 
   @override
   _MatchingGameWidgetState createState() => _MatchingGameWidgetState();

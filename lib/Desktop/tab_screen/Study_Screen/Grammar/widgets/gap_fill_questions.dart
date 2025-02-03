@@ -6,11 +6,11 @@ class GapFillQuestionsWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const GapFillQuestionsWidget({
-    Key? key,
+    super.key,
     required this.questions,
     this.isSubmitted = false,
     required this.onAnswerChanged,
-  }) : super(key: key);
+  });
 
   @override
   _GapFillQuestionsWidgetState createState() => _GapFillQuestionsWidgetState();
@@ -18,7 +18,7 @@ class GapFillQuestionsWidget extends StatefulWidget {
 
 class _GapFillQuestionsWidgetState extends State<GapFillQuestionsWidget> {
   Map<int, dynamic> userAnswers = {};
-  Map<int, TextEditingController> _controllers = {};
+  final Map<int, TextEditingController> _controllers = {};
 
 @override
 void initState() {
@@ -58,7 +58,7 @@ void initState() {
   final correctAnswer = question['correct_answer'] ?? '';
   final controller = _controllers[question['id']] ?? TextEditingController();
 
-    Color _getTextFieldColor() {
+    Color getTextFieldColor() {
       if (!widget.isSubmitted) {
         return Colors.white;
       }
@@ -88,7 +88,7 @@ void initState() {
               decoration: InputDecoration(
                 hintText: 'Fill in the blank',
                 filled: true,
-                fillColor: _getTextFieldColor(),
+                fillColor: getTextFieldColor(),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
@@ -130,7 +130,7 @@ void initState() {
 
   Widget _buildGapFillSentence(dynamic question) {
     final String sentence = question['sentence'];
-    final String gapPlaceholder = '______';
+    const String gapPlaceholder = '______';
 
     // Tách câu và thêm placeholder
     List<TextSpan> textSpans = [];

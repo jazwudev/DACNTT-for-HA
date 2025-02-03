@@ -114,7 +114,7 @@ static pw.Widget _generateOrderingPDFContent(
                   '${entry.key + 1}. ${entry.value}',
                   style: pw.TextStyle(font: ttf),
                 );
-              }).toList()
+              })
             else
               pw.Text('Sentences data missing or invalid.',
                   style: pw.TextStyle(font: ttf, color: PdfColors.red)),
@@ -145,7 +145,7 @@ static pw.Widget _generateOrderingPDFContent(
                     ),
                   ],
                 );
-              }).toList()
+              })
             else
               pw.Text('Not answered or invalid user order.',
                   style: pw.TextStyle(font: ttf, color: PdfColors.grey)),
@@ -170,7 +170,7 @@ static pw.Widget _generateOrderingPDFContent(
                     color: PdfColors.green,
                   ),
                 );
-              }).toList()
+              })
             else
               pw.Text('Correct order data missing or invalid.',
                   style: pw.TextStyle(font: ttf, color: PdfColors.red)),
@@ -246,7 +246,7 @@ static pw.Widget _generateMatchingPDFContent(
         border: pw.TableBorder.all(),
         children: [
           pw.TableRow(
-            decoration: pw.BoxDecoration(color: PdfColors.grey300),
+            decoration: const pw.BoxDecoration(color: PdfColors.grey300),
             children: [
               pw.Container(
                 padding: const pw.EdgeInsets.all(8),
@@ -358,13 +358,13 @@ static pw.Widget _generateMultipleChoicePDFContent(
                       ),
                     ],
                   );
-                }).toList()
+                })
               else
                 pw.Text('Options data missing or invalid.', style: pw.TextStyle(font: ttf, color: PdfColors.red)),
               pw.SizedBox(height: 10),
             ],
           );
-        }).toList()
+        })
       else
         pw.Text("No questions found", style: pw.TextStyle(font: ttf, color: PdfColors.red)),
     ],
@@ -499,7 +499,7 @@ static pw.Widget _generateMultipleChoicePDFContent(
             ),
             pw.Text(
               'Your Correction: $userCorrection',
-              style: pw.TextStyle(
+              style: const pw.TextStyle(
                 color: PdfColors.blue,
               ),
             ),

@@ -2,9 +2,6 @@ import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:my_project/Api/SimulatedConversationService.dart';
-import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/SimulatedConversationDetail.dart';
-import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,7 +13,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMixin {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final AudioPlayer _audioPlayer = AudioPlayer();
-  List<Map<String, dynamic>>? _dialogues;
   String _word = '';
   Map<String, dynamic>? _definition;
   String _selectedLanguage = 'en';
@@ -25,11 +21,6 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
   @override
   bool get wantKeepAlive => true;
 
-  @override
-  void initState() {
-    super.initState();
-    _fetchDialogues();
-  }
 
   Future<void> _playAudio(String audioUrl) async {
     try {
@@ -43,20 +34,6 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
       }
     } catch (e) {
       _showErrorSnackBar('Error playing audio: $e');
-    }
-  }
-
-  Future<void> _fetchDialogues() async {
-    try {
-      _isLoadingNotifier.value = true;
-      final dialogues = await SimulatedConversationService.getAllDialogues();
-      if (mounted) {
-        setState(() => _dialogues = dialogues);
-      }
-    } catch (e) {
-      _showErrorSnackBar(e);
-    } finally {
-      _isLoadingNotifier.value = false;
     }
   }
 
@@ -90,13 +67,6 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.red.shade700,
       ),
-    );
-  }
-
-  void _navigateToDetail(Map<String, dynamic> dialogue) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => DialoguePage(dialogue: dialogue)),
     );
   }
 
@@ -417,52 +387,7 @@ Widget _buildDefinitionView() {
       ),
     );
   }
-
-  Widget _buildDialoguesList() {
-    if (_dialogues == null || _dialogues!.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              'No dialogues available',
-              style: TextStyle(
-                fontSize: 18,
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _dialogues!.length,
-      itemBuilder: (context, index) {
-        final currentDialogue = _dialogues![index];
-        return Column(
-          children: currentDialogue.entries.map((entry) {
-            final dialogue = entry.value as Map<String, dynamic>;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: InforContainer(
-                title: dialogue['title'] ?? 'No Title',
-                buttonText: 'Xem thêm',
-                imagePath: 'assets/images/cardcourseimage/CC001.png',
-                description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này.',
-                onButtonPressed: () => _navigateToDetail({entry.key: dialogue}),
-              ),
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
-
+  
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -488,7 +413,7 @@ Widget _buildDefinitionView() {
                     child: CircularProgressIndicator(),
                   );
                 }
-                return _definition != null ? _buildDefinitionView() : _buildDialoguesList();
+                return _buildDefinitionView();
               },
             ),
           ),

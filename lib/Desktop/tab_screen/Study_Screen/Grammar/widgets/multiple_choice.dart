@@ -6,11 +6,11 @@ class MultipleChoiceWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const MultipleChoiceWidget({
-    Key? key,
+    super.key,
     required this.questions,
     this.isSubmitted = false,
     required this.onAnswerChanged,
-  }) : super(key: key);
+  });
 
   @override
   _MultipleChoiceWidgetState createState() => _MultipleChoiceWidgetState();
@@ -45,7 +45,7 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
     final correctAnswer = question['correct_answer'];
     final List<dynamic> options = question['options'] ?? [];
 
-    Color _getOptionColor(String option) {
+    Color getOptionColor(String option) {
       if (!widget.isSubmitted) {
         return Colors.white;
       }
@@ -86,7 +86,7 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
               return Container(
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 decoration: BoxDecoration(
-                  color: _getOptionColor(option),
+                  color: getOptionColor(option),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: widget.isSubmitted && option == selectedAnswer
@@ -115,7 +115,7 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
                       },
                 ),
               );
-            }).toList(),
+            }),
             if (widget.isSubmitted && selectedAnswer != null) ...[
               const SizedBox(height: 8),
               _buildFeedback(question),

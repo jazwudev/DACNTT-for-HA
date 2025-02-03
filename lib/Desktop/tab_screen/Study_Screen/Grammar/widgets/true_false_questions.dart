@@ -6,11 +6,11 @@ class TrueFalseQuestionsWidget extends StatefulWidget {
   final Function(Map<int, dynamic>) onAnswerChanged;
 
   const TrueFalseQuestionsWidget({
-    Key? key,
+    super.key,
     required this.questions,
     this.isSubmitted = false,
     required this.onAnswerChanged,
-  }) : super(key: key);
+  });
 
   @override
   _TrueFalseQuestionsWidgetState createState() => _TrueFalseQuestionsWidgetState();
@@ -44,7 +44,7 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
     final selectedAnswer = userAnswers[question['id']];
     final correctAnswer = question['correct_answer'];
 
-    Color _getOptionColor(bool value) {
+    Color getOptionColor(bool value) {
       if (!widget.isSubmitted) {
         return selectedAnswer == value ? Colors.blue.shade100 : Colors.white;
       }
@@ -89,7 +89,7 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
                   true, 
                   'True', 
                   Icons.check_circle,
-                  _getOptionColor(true),
+                  getOptionColor(true),
                 ),
                 const SizedBox(width: 20),
                 _buildOptionButton(
@@ -97,7 +97,7 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
                   false, 
                   'False', 
                   Icons.cancel,
-                  _getOptionColor(false),
+                  getOptionColor(false),
                 ),
               ],
             ),

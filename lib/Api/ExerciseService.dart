@@ -286,40 +286,4 @@ class ExerciseService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getSimulatedConversations() async {
-    final uri = Uri.parse('$baseUrl/simulated-conversations');
-
-    try {
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        return List<Map<String, dynamic>>.from(json.decode(response.body));
-      } else {
-        throw Exception(
-            'Failed to fetch simulated conversations: ${response.body}');
-      }
-    } catch (e) {
-      throw Exception('Error fetching simulated conversations: $e');
-    }
-  }
-
-  Future<void> addSimulatedConversation(
-      Map<String, dynamic> conversation) async {
-    final uri = Uri.parse('$baseUrl/simulated-conversations');
-
-    try {
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode(conversation),
-      );
-
-      if (response.statusCode != 201) {
-        throw Exception(
-            'Failed to add simulated conversation: ${response.body}');
-      }
-    } catch (e) {
-      throw Exception('Error adding simulated conversation: $e');
-    }
-  }
 }
