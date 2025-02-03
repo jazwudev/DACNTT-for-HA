@@ -280,59 +280,52 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _isLoadingNotifier,
-                          builder: (context, isLoading, child) {
-                            if (isLoading) {
-                              return const Center(
-                                  child: CircularProgressIndicator());
-                            }
-                        
-                            if (_dialogues == null || _dialogues!.isEmpty) {
-                              return const Center(
-                                  child: Text('No dialogues available'));
-                            }
-                        
-                            return Expanded(
-                              child: ListView.builder(
-                                itemCount: _dialogues!.length,
-                                itemBuilder: (context, index) {
-                                  Map<String, dynamic> currentDialogue =
-                                      _dialogues![index];
-                        
-                                  List<String> dialogueKeys =
-                                      currentDialogue.keys.toList();
-                        
-                                  List<Widget> dialogueWidgets =
-                                      dialogueKeys.map((dialogueKey) {
-                                    Map<String, dynamic> dialogue =
-                                        currentDialogue[dialogueKey];
-                        
-                                    return InforContainer(
-                                      title: dialogue['title'] ?? 'No Title',
-                                      buttonText: 'Xem thêm',
-                                      imagePath:
-                                          'assets/images/cardcourseimage/CC001.png',
-                                      description:
-                                          'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này.',
-                                      onButtonPressed: () =>
-                                          _navigateToDetail(
-                                              {dialogueKey: dialogue}),
-                                    );
-                                  }).toList();
-                        
-                                  return Column(
-                                    children: dialogueWidgets,
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        )
-                      ],
-                    ),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isLoadingNotifier,
+                      builder: (context, isLoading, child) {
+                        if (isLoading) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        }
+
+                        if (_dialogues == null || _dialogues!.isEmpty) {
+                          return const Center(
+                              child: Text('No dialogues available'));
+                        }
+
+                        if (_dialogues is! List<Map<String, dynamic>>) {
+                          return const Center(child: Text('Data format error'));
+                        }
+
+                        return SizedBox(
+                          height: 300,
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: _dialogues!.length,
+                            itemBuilder: (context, index) {
+                              Map<String, dynamic> currentDialogue =
+                                  _dialogues![index];
+
+                              List<Widget> dialogueWidgets =
+                                  currentDialogue.entries.map((entry) {
+                                String dialogueKey = entry.key;
+                                Map<String, dynamic> dialogue = entry.value;
+
+                                return CustomCard(
+                                  title: dialogue['title'] ?? 'No Title',
+                                  buttonText: 'Xem thêm',
+                                  onButtonPressed: () => _navigateToDetail(
+                                      {dialogueKey: dialogue}),
+                                );
+                              }).toList();
+
+                              return Column(children: dialogueWidgets);
+                            },
+                          ),
+                        );
+                      },
+                    )
                   ],
                 ),
               ),
@@ -423,6 +416,67 @@ class _WebStudyTabState extends State<WebStudyTab> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class CustomCard extends StatelessWidget {
+  final String title;
+  final String buttonText;
+
+  final VoidCallback onButtonPressed;
+
+  const CustomCard({
+    Key? key,
+    required this.title,
+    required this.buttonText,
+    required this.onButtonPressed,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4.0,
+      margin: const EdgeInsets.all(8.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                ElevatedButton(
+                  onPressed: onButtonPressed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                  ),
+                  child: Text(
+                    buttonText,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -22,6 +22,9 @@ class _DialoguePageState extends State<DialoguePage> {
   Map<String, dynamic>? _userData;
   late Map<String, dynamic> _dialogueData;
   late String _dialogueKey;
+  List<Map<String, dynamic>> _displayedDialogues =
+      []; // Danh sách các câu thoại đã hiển thị
+  int _currentDialogueIndex = 0; // Theo dõi câu thoại hiện tại trong scene
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   final UserService _userService = UserService();
@@ -55,16 +58,50 @@ class _DialoguePageState extends State<DialoguePage> {
 
   void _navigateScene(bool isNext) {
     setState(() {
-      if (isNext && _currentSceneIndex < _getTotalScenes() - 1) {
-        _currentSceneIndex++;
-        _totalScore += 10;
-      } else if (!isNext && _currentSceneIndex > 0) {
-        _currentSceneIndex--;
-        _totalScore -= 10;
+      if (isNext) {
+        if (_currentDialogueIndex < 1) {
+          // Hiển thị câu thoại tiếp theo trong scene hiện tại
+          _currentDialogueIndex++;
+          _addDialogueToDisplay();
+        } else if (_currentSceneIndex < _getTotalScenes() - 1) {
+          // Chuyển sang scene tiếp theo
+          _currentSceneIndex++;
+          _currentDialogueIndex = 0;
+          _addDialogueToDisplay();
+          _totalScore += 10;
+        }
+      } else {
+        if (_currentDialogueIndex > 0) {
+          _currentDialogueIndex--;
+          _displayedDialogues.removeLast();
+        } else if (_currentSceneIndex > 0) {
+          _currentSceneIndex--;
+          _currentDialogueIndex = 1;
+          _displayedDialogues.removeLast();
+          _totalScore -= 10;
+        }
       }
     });
 
     _saveDialogueProgress();
+  }
+
+  void _addDialogueToDisplay() {
+    final currentScene =
+        _dialogueData['scenes']['scene${_currentSceneIndex + 1}'];
+
+    if (_displayedDialogues.isEmpty) {
+      _displayedDialogues.add({'text': currentScene['role1'], 'isUser': false});
+    }
+
+    final dialogues = [
+      {'text': currentScene['role1'], 'isUser': false},
+      {'text': currentScene['role2'], 'isUser': true},
+    ];
+
+    if (_currentDialogueIndex < dialogues.length) {
+      _displayedDialogues.add(dialogues[_currentDialogueIndex]);
+    }
   }
 
   Future<void> _saveDialogueProgress() async {
@@ -103,7 +140,8 @@ class _DialoguePageState extends State<DialoguePage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             child: const Text('Đóng'),
           ),
@@ -126,8 +164,6 @@ class _DialoguePageState extends State<DialoguePage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentScene =
-        _dialogueData['scenes']['scene${_currentSceneIndex + 1}'];
     final totalScenes = _getTotalScenes();
 
     return Scaffold(
@@ -160,10 +196,8 @@ class _DialoguePageState extends State<DialoguePage> {
           Expanded(
             child: Center(
               child: Container(
-                width: MediaQuery.of(context).size.width *
-                    0.8, 
-                height: MediaQuery.of(context).size.height *
-                    0.5, 
+                width: MediaQuery.of(context).size.width * 0.8,
+                height: MediaQuery.of(context).size.height * 0.5,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16.0),
@@ -186,22 +220,18 @@ class _DialoguePageState extends State<DialoguePage> {
                     ),
                     const SizedBox(height: 16.0),
                     Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            DialogueBubble(
-                              text: currentScene['role1'],
-                              isUser: false,
-                              avatar: EvaIcons.person,
-                            ),
-                            const SizedBox(height: 8.0),
-                            DialogueBubble(
-                              text: currentScene['role2'],
-                              isUser: true,
-                              avatar: EvaIcons.personOutline,
-                            ),
-                          ],
-                        ),
+                      child: ListView.builder(
+                        itemCount: _displayedDialogues.length,
+                        itemBuilder: (context, index) {
+                          final dialogue = _displayedDialogues[index];
+                          return DialogueBubble(
+                            text: dialogue['text'],
+                            isUser: dialogue['isUser'],
+                            avatar: dialogue['isUser']
+                                ? EvaIcons.personOutline
+                                : EvaIcons.person,
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -222,7 +252,7 @@ class _DialoguePageState extends State<DialoguePage> {
             ),
             child: Row(
               children: [
-                if (_currentSceneIndex > 0)
+                if (_currentDialogueIndex > 0 || _currentSceneIndex > 0)
                   TextButton(
                     onPressed: () => _navigateScene(false),
                     child: const Text(
@@ -236,7 +266,8 @@ class _DialoguePageState extends State<DialoguePage> {
                 Spacer(),
                 ElevatedButton(
                   onPressed: () {
-                    if (_currentSceneIndex == totalScenes - 1) {
+                    if (_currentSceneIndex == totalScenes - 1 &&
+                        _currentDialogueIndex == 1) {
                       _showCompletionDialog();
                     } else {
                       _navigateScene(true);
@@ -249,7 +280,8 @@ class _DialoguePageState extends State<DialoguePage> {
                     ),
                   ),
                   child: Text(
-                    _currentSceneIndex < totalScenes - 1
+                    _currentSceneIndex < totalScenes - 1 ||
+                            _currentDialogueIndex < 1
                         ? 'Tiếp theo'
                         : 'Hoàn thành',
                     style: const TextStyle(
