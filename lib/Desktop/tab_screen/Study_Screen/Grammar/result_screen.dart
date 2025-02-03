@@ -5,10 +5,10 @@ class ResultScreen extends StatelessWidget {
   final Map<int, dynamic> userAnswers;
 
   const ResultScreen({
-    Key? key,
+    super.key,
     required this.exercise,
     required this.userAnswers,
-  }) : super(key: key);
+  });
 
   int _calculateScore() {
     int score = 0;

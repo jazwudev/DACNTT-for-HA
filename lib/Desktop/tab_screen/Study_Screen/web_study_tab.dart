@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/SimulatedConversationService.dart';
-import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/SimulatedConversationDetail.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Study_Screen/Dialogue/DialoguePage.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/TopicScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Writing/WritingExerciseScreen.dart';
@@ -27,8 +26,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
   late Future<List<dynamic>> courses;
   late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
-  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  List<Map<String, dynamic>>? _dialogues;
 
   @override
   void initState() {
@@ -36,7 +33,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
     courses = CourseService().getAllCourses();
     fetchReadingExercises();
     _exercisesFuture = ExerciseService().getGrammarExercises();
-    _fetchDialogues();
   }
 
   Future<void> fetchReadingExercises() async {
@@ -52,33 +48,13 @@ class _WebStudyTabState extends State<WebStudyTab> {
     }
   }
 
-  Future<void> _fetchDialogues() async {
-    try {
-      _isLoadingNotifier.value = true;
-      final dialogues = await SimulatedConversationService.getAllDialogues();
-      if (mounted) {
-        setState(() {
-          _dialogues = dialogues;
-        });
-      }
-    } catch (e) {
-      _showErrorSnackBar(e);
-    } finally {
-      _isLoadingNotifier.value = false;
-    }
-  }
-
-  void _showErrorSnackBar(dynamic error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to load dialogue: $error')),
-    );
-  }
-
-  void _navigateToDetail(Map<String, dynamic> dialogue) {
+  void _navigateToDetail() {
     Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => DialoguePage(dialogue: dialogue)));
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SimulatedConversationPage(),
+      ),
+    );
   }
 
   @override
@@ -170,6 +146,13 @@ class _WebStudyTabState extends State<WebStudyTab> {
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
                       children: [
+                        buildCustomButton(
+                          icon: Iconsax.book,
+                          iconColor: Colors.green,
+                          title: 'Đối thoại mô phỏng',
+                          subtitle: 'Hãy học cách mở mồm cùng tôi',
+                          onPressed: _navigateToDetail,
+                        ),
                         buildCustomButton(
                           icon: Iconsax.book,
                           iconColor: Colors.green,
@@ -279,53 +262,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    ValueListenableBuilder<bool>(
-                      valueListenable: _isLoadingNotifier,
-                      builder: (context, isLoading, child) {
-                        if (isLoading) {
-                          return const Center(
-                              child: CircularProgressIndicator());
-                        }
-
-                        if (_dialogues == null || _dialogues!.isEmpty) {
-                          return const Center(
-                              child: Text('No dialogues available'));
-                        }
-
-                        if (_dialogues is! List<Map<String, dynamic>>) {
-                          return const Center(child: Text('Data format error'));
-                        }
-
-                        return SizedBox(
-                          height: 300,
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: _dialogues!.length,
-                            itemBuilder: (context, index) {
-                              Map<String, dynamic> currentDialogue =
-                                  _dialogues![index];
-
-                              List<Widget> dialogueWidgets =
-                                  currentDialogue.entries.map((entry) {
-                                String dialogueKey = entry.key;
-                                Map<String, dynamic> dialogue = entry.value;
-
-                                return CustomCard(
-                                  title: dialogue['title'] ?? 'No Title',
-                                  buttonText: 'Xem thêm',
-                                  onButtonPressed: () => _navigateToDetail(
-                                      {dialogueKey: dialogue}),
-                                );
-                              }).toList();
-
-                              return Column(children: dialogueWidgets);
-                            },
-                          ),
-                        );
-                      },
-                    )
                   ],
                 ),
               ),
@@ -428,11 +364,11 @@ class CustomCard extends StatelessWidget {
   final VoidCallback onButtonPressed;
 
   const CustomCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.buttonText,
     required this.onButtonPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
