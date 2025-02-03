@@ -1,11 +1,10 @@
-// ignore_for_file: deprecated_member_use
-
+import 'dart:convert';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
-
-// import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class OnboardingDesktop extends StatefulWidget {
   const OnboardingDesktop({super.key});
@@ -15,16 +14,212 @@ class OnboardingDesktop extends StatefulWidget {
 }
 
 class _OnboardingDesktopState extends State<OnboardingDesktop> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  String _word = '';
+  Map<String, dynamic>? _definition;
+  String _selectedLanguage = 'en';
+  String? _currentlyPlayingUrl;
 
-  @override
-  void initState() {
-    super.initState();
-    // Chèn ID video YouTube vào đâ
+  Future<void> _fetchDefinition(String word) async {
+    if (word.trim().isEmpty) return;
+
+    try {
+      final response = await http.get(Uri.parse(
+          'https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word'));
+
+      if (response.statusCode == 200) {
+        final List<dynamic> jsonResponse = jsonDecode(response.body);
+        setState(() =>
+            _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
+      } else {
+        setState(() => _definition = null);
+        _showErrorSnackBar('No definition found for "$word"');
+      }
+    } catch (e) {
+      _showErrorSnackBar('Error fetching definition: $e');
+    }
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  Future<void> _playAudio(String audioUrl) async {
+    try {
+      if (_currentlyPlayingUrl == audioUrl) {
+        await _audioPlayer.stop();
+        setState(() => _currentlyPlayingUrl = null);
+      } else {
+        await _audioPlayer.stop();
+        await _audioPlayer.play(UrlSource(audioUrl));
+        setState(() => _currentlyPlayingUrl = audioUrl);
+      }
+    } catch (e) {
+      _showErrorSnackBar('Error playing audio: $e');
+    }
+  }
+
+  void _showErrorSnackBar(dynamic error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$error'),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.red.shade700,
+      ),
+    );
+  }
+
+  void _showSearchDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Search Vocabulary'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  onChanged: (value) => _word = value,
+                  decoration: InputDecoration(
+                    hintText: 'Enter a word...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (_definition != null) _buildDefinitionView(),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Close'),
+            ),
+            TextButton(
+              onPressed: () {
+                _fetchDefinition(_word);
+              },
+              child: const Text('Search'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildDefinitionView() {
+    final List<dynamic> phonetics = _definition!['phonetics'] ?? [];
+    final List<Widget> audioButtons = phonetics.where((phonetic) {
+      return phonetic['audio'] != null &&
+          phonetic['audio'].toString().isNotEmpty;
+    }).map<Widget>((phonetic) {
+      final bool isPlaying = _currentlyPlayingUrl == phonetic['audio'];
+      final String source = phonetic['sourceUrl'] != null
+          ? Uri.parse(phonetic['sourceUrl']).host
+          : 'pronunciation';
+
+      return IconButton(
+        icon: Icon(
+          isPlaying ? Icons.stop_circle : Icons.play_circle,
+          color: Colors.blue,
+          size: 32,
+        ),
+        onPressed: () => _playAudio(phonetic['audio']),
+        tooltip: 'Play $source',
+      );
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _definition!['word'],
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...phonetics.where((p) => p['text'] != null).map(
+                        (p) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            p['text'],
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey.shade600,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+            if (audioButtons.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Column(children: audioButtons),
+            ],
+          ],
+        ),
+        const Divider(height: 32),
+        ..._definition!['meanings'].map<Widget>((meaning) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  meaning['partOfSpeech'],
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blue,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...meaning['definitions'].map<Widget>((definition) {
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 16, bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '• ${definition['definition']}',
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                        if (definition['example'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, left: 16),
+                            child: Text(
+                              '"${definition['example']}"',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
+          );
+        }).toList(),
+      ],
+    );
   }
 
   @override
@@ -231,9 +426,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   //Container 3
                   Container(
                     width: double.infinity,
-                    height: MediaQuery.of(context)
-                        .size
-                        .height, // Half the height of the screen
+                    height: MediaQuery.of(context).size.height,
                     color: Colors.white,
                     child: Column(
                       children: [
@@ -281,7 +474,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                               layout: SwiperLayout.STACK,
                               itemHeight: 300,
                               itemWidth: MediaQuery.of(context).size.width *
-                                  0.5, // Half the width of the screen
+                                  0.5, 
                               duration: 500,
                               loop: true,
                               scrollDirection: Axis.vertical,
@@ -289,7 +482,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                               itemBuilder: (context, index) {
                                 return Container(
                                   width: MediaQuery.of(context).size.width *
-                                      0.5, // Half the width of the screen
+                                      0.5, 
                                   height: 300,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
@@ -310,14 +503,12 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   //Container 4
                   Container(
                     width: double.infinity,
-                    height: MediaQuery.of(context)
-                        .size
-                        .height, // Half the height of the screen
+                    height: MediaQuery.of(context).size.height,
                     color: const Color(0xfff5f5f5),
                     child: Column(
                       children: [
                         const Expanded(
-                          flex: 4,
+                          flex: 1,
                           child: Padding(
                             padding: EdgeInsets.all(40.0),
                             child: Column(
@@ -346,52 +537,6 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          flex: 6,
-                          child: Container(
-                            padding: const EdgeInsets.only(top: 10),
-                            decoration: const BoxDecoration(
-                              borderRadius: BorderRadius.only(
-                                bottomLeft: Radius.circular(50),
-                                bottomRight: Radius.circular(50),
-                              ),
-                            ),
-                            // child: MouseRegion(
-                            //   onEnter: (_) {
-                            //     setState(() {
-                            //       _controller.play();
-                            //     });
-                            //   },
-                            //   onExit: (_) {
-                            //     setState(() {
-                            //       _controller.pause();
-                            //     });
-                            //   },
-                            //   child: Container(
-                            //     width: 100,
-                            //     height: 100,
-                            //     decoration: BoxDecoration(
-                            //       borderRadius: BorderRadius.circular(20),
-                            //       boxShadow: [
-                            //         BoxShadow(
-                            //           color: Colors.black.withOpacity(0.2),
-                            //           blurRadius: 8,
-                            //           offset: Offset(0, 4),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //     child: Opacity(
-                            //       opacity:
-                            //           1.0, // Vì video YouTube sẽ không bị mờ
-                            //       child: YoutubePlayer(
-                            //         controller: _controller,
-                            //         showVideoProgressIndicator: true,
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
-                          ),
-                        )
                       ],
                     ),
                   ),
@@ -418,7 +563,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'Nov25',
+                                'Zap',
                                 style: TextStyle(
                                   fontSize: 100,
                                   fontWeight: FontWeight.bold,
@@ -478,7 +623,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           color: Colors.white,
                           textColor: Colors.black,
                           icon: Iconsax.arrow_down_14,
-                          onPressed: () {},
+                          onPressed: _showSearchDialog,
                         ),
                         const SizedBox(width: 10),
                         _buildButton(

@@ -13,7 +13,8 @@ class HomeScreen extends StatefulWidget {
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final AudioPlayer _audioPlayer = AudioPlayer();
   List<Map<String, dynamic>>? _dialogues;
@@ -62,16 +63,16 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
 
   Future<void> _fetchDefinition(String word) async {
     if (word.trim().isEmpty) return;
-    
+
     try {
       _isLoadingNotifier.value = true;
-      final response = await http.get(
-        Uri.parse('https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word')
-      );
+      final response = await http.get(Uri.parse(
+          'https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word'));
 
       if (response.statusCode == 200) {
         final List<dynamic> jsonResponse = jsonDecode(response.body);
-        setState(() => _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
+        setState(() =>
+            _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
       } else {
         setState(() => _definition = null);
         _showErrorSnackBar('No definition found for "$word"');
@@ -129,7 +130,8 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
             ),
           ),
@@ -164,21 +166,21 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
     );
   }
 
-Widget _buildDefinitionView() {
+  Widget _buildDefinitionView() {
     if (_definition == null) return const SizedBox.shrink();
 
     final List<dynamic> phonetics = _definition!['phonetics'] ?? [];
     final List<Widget> audioButtons = phonetics.where((phonetic) {
-      return phonetic['audio'] != null && phonetic['audio'].toString().isNotEmpty;
+      return phonetic['audio'] != null &&
+          phonetic['audio'].toString().isNotEmpty;
     }).map<Widget>((phonetic) {
       final bool isPlaying = _currentlyPlayingUrl == phonetic['audio'];
-      final String source = phonetic['sourceUrl'] != null 
-          ? Uri.parse(phonetic['sourceUrl']).host 
+      final String source = phonetic['sourceUrl'] != null
+          ? Uri.parse(phonetic['sourceUrl']).host
           : 'pronunciation';
-      final String? licenseInfo = phonetic['license'] != null 
-          ? '${phonetic['license']['name']}' 
-          : null;
-      
+      final String? licenseInfo =
+          phonetic['license'] != null ? '${phonetic['license']['name']}' : null;
+
       return Padding(
         padding: const EdgeInsets.only(right: 8),
         child: Column(
@@ -230,19 +232,19 @@ Widget _buildDefinitionView() {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      ...phonetics.where((p) => p['text'] != null).map((p) => 
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            p['text'],
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey.shade600,
-                              fontStyle: FontStyle.italic,
+                      ...phonetics.where((p) => p['text'] != null).map(
+                            (p) => Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Text(
+                                p['text'],
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.grey.shade600,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -253,7 +255,6 @@ Widget _buildDefinitionView() {
               ],
             ),
             const Divider(height: 32),
-
             Expanded(
               child: ListView.builder(
                 itemCount: _definition!['meanings'].length,
@@ -265,7 +266,8 @@ Widget _buildDefinitionView() {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
                             color: Colors.blue.shade50,
                             borderRadius: BorderRadius.circular(8),
@@ -280,10 +282,10 @@ Widget _buildDefinitionView() {
                           ),
                         ),
                         const SizedBox(height: 12),
-
                         ...meaning['definitions'].map<Widget>((definition) {
                           return Padding(
-                            padding: const EdgeInsets.only(left: 16, bottom: 16),
+                            padding:
+                                const EdgeInsets.only(left: 16, bottom: 16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -293,7 +295,8 @@ Widget _buildDefinitionView() {
                                 ),
                                 if (definition['example'] != null)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 8, left: 16),
+                                    padding:
+                                        const EdgeInsets.only(top: 8, left: 16),
                                     child: Text(
                                       '"${definition['example']}"',
                                       style: TextStyle(
@@ -307,7 +310,6 @@ Widget _buildDefinitionView() {
                             ),
                           );
                         }).toList(),
-
                         if (meaning['synonyms'].isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(left: 16, bottom: 8),
@@ -325,18 +327,19 @@ Widget _buildDefinitionView() {
                                 const SizedBox(height: 4),
                                 Wrap(
                                   spacing: 8,
-                                  children: meaning['synonyms'].map<Widget>((synonym) {
+                                  children: meaning['synonyms']
+                                      .map<Widget>((synonym) {
                                     return Chip(
                                       label: Text(synonym),
                                       backgroundColor: Colors.green.shade50,
-                                      labelStyle: TextStyle(color: Colors.green.shade700),
+                                      labelStyle: TextStyle(
+                                          color: Colors.green.shade700),
                                     );
                                   }).toList(),
                                 ),
                               ],
                             ),
                           ),
-
                         if (meaning['antonyms'].isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(left: 16, bottom: 8),
@@ -354,11 +357,13 @@ Widget _buildDefinitionView() {
                                 const SizedBox(height: 4),
                                 Wrap(
                                   spacing: 8,
-                                  children: meaning['antonyms'].map<Widget>((antonym) {
+                                  children: meaning['antonyms']
+                                      .map<Widget>((antonym) {
                                     return Chip(
                                       label: Text(antonym),
                                       backgroundColor: Colors.red.shade50,
-                                      labelStyle: TextStyle(color: Colors.red.shade700),
+                                      labelStyle:
+                                          TextStyle(color: Colors.red.shade700),
                                     );
                                   }).toList(),
                                 ),
@@ -371,8 +376,8 @@ Widget _buildDefinitionView() {
                 },
               ),
             ),
-
-            if (_definition!['license'] != null || _definition!['sourceUrls'] != null)
+            if (_definition!['license'] != null ||
+                _definition!['sourceUrls'] != null)
               Container(
                 padding: const EdgeInsets.only(top: 16),
                 decoration: BoxDecoration(
@@ -400,7 +405,7 @@ Widget _buildDefinitionView() {
                           ),
                         ),
                     ],
-                    if (_definition!['sourceUrls'] != null && 
+                    if (_definition!['sourceUrls'] != null &&
                         (_definition!['sourceUrls'] as List).isNotEmpty)
                       Text(
                         'Source: ${_definition!['sourceUrls'][0]}',
@@ -424,7 +429,8 @@ Widget _buildDefinitionView() {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey.shade400),
+            Icon(Icons.chat_bubble_outline,
+                size: 64, color: Colors.grey.shade400),
             const SizedBox(height: 16),
             Text(
               'No dialogues available',
@@ -453,7 +459,8 @@ Widget _buildDefinitionView() {
                 title: dialogue['title'] ?? 'No Title',
                 buttonText: 'Xem thêm',
                 imagePath: 'assets/images/cardcourseimage/CC001.png',
-                description: 'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này.',
+                description:
+                    'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này.',
                 onButtonPressed: () => _navigateToDetail({entry.key: dialogue}),
               ),
             );
@@ -468,14 +475,6 @@ Widget _buildDefinitionView() {
     super.build(context);
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(
-        title: const Text(
-          'Home',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        elevation: 0,
-        backgroundColor: Colors.white,
-      ),
       body: Column(
         children: [
           _buildSearchBar(),
@@ -488,7 +487,9 @@ Widget _buildDefinitionView() {
                     child: CircularProgressIndicator(),
                   );
                 }
-                return _definition != null ? _buildDefinitionView() : _buildDialoguesList();
+                return _definition != null
+                    ? _buildDefinitionView()
+                    : _buildDialoguesList();
               },
             ),
           ),
