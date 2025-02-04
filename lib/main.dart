@@ -17,7 +17,7 @@ import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Api/VocabService.dart';
 import 'package:my_project/Api/YoutubeService.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
-import 'package:my_project/Desktop/onboarding_desktop.dart';
+import 'package:my_project/Desktop/OnboardingDesktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';

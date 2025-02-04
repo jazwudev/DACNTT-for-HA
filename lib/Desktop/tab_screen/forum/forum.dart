@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/ChatBox.dart';
-import 'package:my_project/Desktop/tab_screen/forum/ForumAppBar.dart';
 import 'package:my_project/Desktop/tab_screen/forum/ForumBody.dart';
 
 class Forum extends StatefulWidget {

@@ -25,7 +25,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   String? userRole;
   bool _isChatExpanded = false;
   bool _isSearchVisible = false;
-  TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
@@ -89,7 +89,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
       home: Scaffold(
         backgroundColor: Colors.white,
         appBar: PreferredSize(
-          preferredSize: Size.fromHeight(100),
+          preferredSize: const Size.fromHeight(100),
           child: Padding(
             padding: const EdgeInsets.only(left: 100.0, right: 100),
             child: _buildCustomHeader(),
@@ -155,15 +155,15 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                         decoration: InputDecoration(
                           hintText: 'Tìm từ vựng...',
                           hintStyle:
-                              TextStyle(fontSize: 12, color: Colors.black54),
+                              const TextStyle(fontSize: 12, color: Colors.black54),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(15),
-                            borderSide: BorderSide(
+                            borderSide: const BorderSide(
                               color: Colors.black45,
                             ),
                           ),
                           contentPadding:
-                              EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                              const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                         ),
                       ),
                     ),
@@ -212,7 +212,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isSelected = _selectedIndex == index;
-    final Color selectedColor = const Color(0xFF1c49ff);
+    const Color selectedColor = Color(0xFF1c49ff);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),

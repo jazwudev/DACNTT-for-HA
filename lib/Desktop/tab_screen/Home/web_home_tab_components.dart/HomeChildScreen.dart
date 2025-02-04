@@ -14,7 +14,7 @@ class _HomchildscreenState extends State<Homchildscreen> {
       appBar: AppBar(
         title: const Text('Homchildscreen'),
       ),
-      body: Column(
+      body: const Column(
         children: [
           // First Row with horizontal scrollable cards
           SingleChildScrollView(
