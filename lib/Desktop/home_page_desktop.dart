@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/admin_panel.dart';
+import 'package:my_project/Desktop/OnboardingDesktop/widgets/vocabulary_search.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/ChatDialog.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart';
@@ -147,23 +148,30 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                 if (_isSearchVisible)
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: SizedBox(
-                      height: 40,
-                      width: 300,
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: 'Tìm từ vựng...',
-                          hintStyle:
-                              const TextStyle(fontSize: 12, color: Colors.black54),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(15),
-                            borderSide: const BorderSide(
-                              color: Colors.black45,
+                    child: GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => const VocabularySearch(),
+                        );
+                      },
+                      child: SizedBox(
+                        height: 40,
+                        width: 300,
+                        child: AbsorbPointer(
+                          child: TextField(
+                            controller: _searchController,
+                            decoration: InputDecoration(
+                              hintText: 'Tìm từ vựng...',
+                              hintStyle: const TextStyle(fontSize: 12, color: Colors.black54),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(15),
+                                borderSide: const BorderSide(color: Colors.black45),
+                              ),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                             ),
                           ),
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                         ),
                       ),
                     ),

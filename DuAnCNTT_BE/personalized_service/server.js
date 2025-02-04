@@ -5,7 +5,7 @@ const morgan = require('morgan');
 require('dotenv').config();
 
 const app = express();
-const port = process.env.PERSONALIZED_PORT || 8013;
+const port = process.env.PERSONALIZED_PORT || 3013;
 
 app.use(cors());
 app.use(helmet());

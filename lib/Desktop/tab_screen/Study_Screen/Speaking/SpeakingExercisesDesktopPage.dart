@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExerciseDetailDesktopPage.dart';
-import 'package:my_project/pages/Exercises/Speaking/AddSpeakingExercisePage.dart';
 import 'package:my_project/reusable_card.dart';
 
 class SpeakingExercisesDesktopPage extends StatefulWidget {
@@ -43,26 +42,10 @@ class _SpeakingExercisesDesktopPageState
             color: Colors.black87,
           ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AddSpeakingExercisePage(),
-                ),
-              ).then((_) {
-                _fetchSpeakingExercises();
-                setState(() {});
-              });
-            },
-          ),
-        ],
       ),
       body: Center(
         child: SizedBox(
-          width: 800, 
+          width: 800,
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -96,6 +79,7 @@ class _SpeakingExercisesDesktopPageState
                         itemBuilder: (context, index) {
                           final exercise = exercises[index];
                           return ReusableCard(
+                            key: ValueKey(exercise["id"]),
                             title: exercise["title"] ?? "No Title",
                             subtitle: exercise["subtitle"] ?? "No Subtitle",
                             iconData: Iconsax.microphone,
@@ -107,6 +91,7 @@ class _SpeakingExercisesDesktopPageState
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       SpeakingExerciseDetailDesktopPage(
+                                    exerciseId: exercise["id"].toString(),
                                     exercise: exercise,
                                   ),
                                 ),
@@ -117,29 +102,6 @@ class _SpeakingExercisesDesktopPageState
                       );
                     }
                   },
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AddSpeakingExercisePage(),
-                        ),
-                      ).then((_) {
-                        _fetchSpeakingExercises();
-                        setState(() {});
-                      });
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 15, horizontal: 30),
-                      textStyle: const TextStyle(fontSize: 16),
-                    ),
-                    child: const Text('Add Speaking Exercise'),
-                  ),
                 ),
               ],
             ),

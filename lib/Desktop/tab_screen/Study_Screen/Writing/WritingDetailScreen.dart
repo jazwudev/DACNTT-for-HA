@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class WritingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> writing;
@@ -15,6 +19,8 @@ class WritingDetailScreen extends StatefulWidget {
 
 class _WritingDetailScreenState extends State<WritingDetailScreen> {
   final TextEditingController _writingController = TextEditingController();
+  final PersonalizedService _personalizedService = PersonalizedService();
+
   String evaluationResult = "";
   bool _isLoading = false;
   int totalScore = 0;
@@ -22,6 +28,26 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
   int sentimentScore = 0;
   int contentScore = 0;
   Map<String, dynamic> evaluationDetails = {};
+  String? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserId();
+  }
+  void _loadUserId() async {
+    if(kIsWeb) {
+      FlutterSecureStorage storage = const FlutterSecureStorage();
+      setState(() async {
+        userId = await storage.read(key: 'userId');
+      });      
+    } else {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      setState(() {
+        userId = pref.getString('userId');
+      });
+    }
+  }
 
   Future<void> evaluateWriting(String text) async {
     setState(() {
@@ -66,6 +92,14 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
         };
         evaluationResult = "Đánh giá hoàn tất!";
       });
+
+      await _personalizedService.addLearningHistory(
+        userId: userId!,
+        lessonType: "Writing",
+        lessonId: widget.writing["id"].toString(),
+        score: this.totalScore,
+        duration: 120,
+      );
     } catch (e) {
       setState(() {
         evaluationResult = "Lỗi: ${e.toString()}";
@@ -114,7 +148,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
       ),
       body: Center(
         child: SizedBox(
-          width: 800, 
+          width: 800,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(

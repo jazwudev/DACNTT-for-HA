@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Grammar/pdf_generator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/matching_game.dart';
 import 'widgets/multiple_choice.dart';
 import 'widgets/ordering_questions.dart';
 import 'widgets/gap_fill_questions.dart';
 import 'widgets/error_correction.dart';
 import 'widgets/true_false_questions.dart';
+import 'package:my_project/Api/PersonalizedService.dart';
 
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
@@ -26,10 +30,30 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
   bool isSubmitted = false;
   int correctAnswers = 0;
 
+  // Thêm đối tượng PersonalizedService và Stopwatch để đo thời gian làm bài
+  final PersonalizedService _personalizedService = PersonalizedService();
+  final Stopwatch _stopwatch = Stopwatch();
+  String? userId;
   @override
   void initState() {
     super.initState();
     _initializeExercise();
+    _stopwatch.start();
+    _loadUserId();
+  }
+
+  void _loadUserId() async {
+    if(kIsWeb) {
+      FlutterSecureStorage storage = const FlutterSecureStorage();
+      setState(() async {
+        userId = await storage.read(key: 'userId');
+      });      
+    } else {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      setState(() {
+        userId = pref.getString('userId');
+      });
+    }
   }
 
   void _initializeExercise() {
@@ -38,7 +62,7 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
     }
   }
 
-  void _submitAnswers() {
+  Future<void> _submitAnswers() async {
     int correctCount = 0;
     final questions = widget.exercise['questions'];
 
@@ -60,6 +84,7 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
 
           break;
         case 'error_correction':
+
           break;
       }
 
@@ -70,6 +95,22 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
       isSubmitted = true;
       correctAnswers = correctCount;
     });
+
+    _stopwatch.stop();
+    final int durationInSeconds = _stopwatch.elapsed.inSeconds;
+
+    try {
+      await _personalizedService.addLearningHistory(
+        userId: userId!,
+        lessonType: "Grammar",
+        lessonId: widget.exercise["id"].toString(),
+        score: correctCount,
+        duration: durationInSeconds,
+      );
+      print('Learning history recorded.');
+    } catch (error) {
+      print("Error recording learning history: $error");
+    }
 
     _showResultDialog(correctCount, questions.length);
   }
@@ -109,56 +150,55 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
     );
   }
 
-Future<void> _downloadLesson() async {
-  setState(() {
-    isDownloading = true;
-  });
-
-  try {
-    Map<String, dynamic> pdfData = Map.from(widget.exercise);
-
-    if (pdfData['questions'] is List) {
-      List<dynamic> questionsForPdf = [];
-
-      for (var question in pdfData['questions']) {
-        if (question is Map) {
-          Map<String, dynamic> pdfQuestion = Map.from(question);
-
-          if (widget.exercise['type'] == 'ordering') {
-            if (pdfQuestion['answer'] is String) {
-              pdfQuestion['correct_order'] = pdfQuestion['answer'].split(' ');
-              pdfQuestion['sentences'] = List<String>.from(pdfQuestion['correct_order']);
-
-            } else {
-              continue;
-            }
-          }
-
-          questionsForPdf.add(pdfQuestion);
-        } else {
-          print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
-        }
-      }
-
-      pdfData['questions'] = questionsForPdf;
-
-      print('Dữ liệu PDF cuối cùng: $pdfData');
-
-      await PDFGenerator.generateExercisePDF(context, pdfData, userAnswers);
-    } else {
-      print("Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
-    }
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lỗi tải PDF: $e')),
-    );
-    print('Lỗi tải PDF: $e');
-  } finally {
+  Future<void> _downloadLesson() async {
     setState(() {
-      isDownloading = false;
+      isDownloading = true;
     });
+
+    try {
+      Map<String, dynamic> pdfData = Map.from(widget.exercise);
+
+      if (pdfData['questions'] is List) {
+        List<dynamic> questionsForPdf = [];
+
+        for (var question in pdfData['questions']) {
+          if (question is Map) {
+            Map<String, dynamic> pdfQuestion = Map.from(question);
+
+            if (widget.exercise['type'] == 'ordering') {
+              if (pdfQuestion['answer'] is String) {
+                pdfQuestion['correct_order'] = pdfQuestion['answer'].split(' ');
+                pdfQuestion['sentences'] = List<String>.from(pdfQuestion['correct_order']);
+              } else {
+                continue;
+              }
+            }
+
+            questionsForPdf.add(pdfQuestion);
+          } else {
+            print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
+          }
+        }
+
+        pdfData['questions'] = questionsForPdf;
+
+        print('Dữ liệu PDF cuối cùng: $pdfData');
+
+        await PDFGenerator.generateExercisePDF(context, pdfData, userAnswers);
+      } else {
+        print("Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi tải PDF: $e')),
+      );
+      print('Lỗi tải PDF: $e');
+    } finally {
+      setState(() {
+        isDownloading = false;
+      });
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +237,9 @@ Future<void> _downloadLesson() async {
                         isSubmitted = false;
                         userAnswers.clear();
                         _initializeExercise();
+                        // Khởi động lại stopwatch cho lượt làm bài mới
+                        _stopwatch.reset();
+                        _stopwatch.start();
                       });
                     },
                     child: const Text('Try Again'),
@@ -262,24 +305,23 @@ Future<void> _downloadLesson() async {
           },
         );
       case 'ordering':
-      List<dynamic> correctQuestions = [];
-      for (var question in widget.exercise['questions']) {
-        correctQuestions.add({
-          "id": question['id'],
-          "words": List<String>.from(question['words']),
-          "correct_order": List<String>.from(question['answer'].split(' ')),
-        });
-      }
-
-      return OrderingQuestionsWidget(
-        questions: correctQuestions,
-        isSubmitted: isSubmitted,
-        onAnswerChanged: (answers) {
-          setState(() {
-            userAnswers = answers;
+        List<dynamic> correctQuestions = [];
+        for (var question in widget.exercise['questions']) {
+          correctQuestions.add({
+            "id": question['id'],
+            "words": List<String>.from(question['words']),
+            "correct_order": List<String>.from(question['answer'].split(' ')),
           });
-        },
-      );
+        }
+        return OrderingQuestionsWidget(
+          questions: correctQuestions,
+          isSubmitted: isSubmitted,
+          onAnswerChanged: (answers) {
+            setState(() {
+              userAnswers = answers;
+            });
+          },
+        );
       default:
         return const Center(child: Text('Unsupported exercise type'));
     }

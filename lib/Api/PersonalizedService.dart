@@ -1,25 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+
 
 class PersonalizedService {
-  final _storage = const FlutterSecureStorage();
 
   static late String baseUrl;
-  String? userId;
-
-  Future<void> loadUserId() async {
-    if (kIsWeb) {
-      userId = await _storage.read(key: 'userId');
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      userId = pref.getString('userId');
-    }
-  }
 
   static void initialize() {
     if (kIsWeb) {
@@ -35,16 +22,14 @@ class PersonalizedService {
   }
 
   Future<void> addLearningHistory({
+    required String userId,
     required String lessonType,
     required String lessonId,
     required int score,
     required int duration,
   }) async {
-    if (userId == null) {
-      throw Exception('User ID is not loaded.');
-    }
 
-    final url = Uri.parse('$baseUrl/learning-history');
+    final url = Uri.parse('$baseUrl/');
     final response = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
@@ -65,11 +50,7 @@ class PersonalizedService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getLearningHistory() async {
-    if (userId == null) {
-      throw Exception('User ID is not loaded.');
-    }
-
+  Future<List<Map<String, dynamic>>> getLearningHistory({required String userId}) async {
     final url = Uri.parse('$baseUrl/$userId');
     final response = await http.get(url);
 

@@ -1,12 +1,19 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:my_project/Api/PersonalizedService.dart';
 
 class StartSpeakingPageWeb extends StatefulWidget {
   final List<String> sampleSentences;
-
-  const StartSpeakingPageWeb({super.key, required this.sampleSentences});
+  final String? exerciseId;
+  const StartSpeakingPageWeb({super.key, required this.sampleSentences, this.exerciseId});
 
   @override
+  // ignore: library_private_types_in_public_api
   _StartSpeakingPageWebState createState() => _StartSpeakingPageWebState();
 }
 
@@ -19,10 +26,30 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   double _accuracy = 0.0;
   List<WordAccuracy> _wordAccuracyList = [];
 
+  final PersonalizedService _personalizedService = PersonalizedService();
+  final Stopwatch _exerciseStopwatch = Stopwatch();
+  final List<double> _sentenceAccuracies = [];
+  String? userId;
   @override
   void initState() {
     super.initState();
     _speech = stt.SpeechToText();
+    _exerciseStopwatch.start();
+    _loadUserId();
+  }
+
+  void _loadUserId() async {
+    if(kIsWeb) {
+      FlutterSecureStorage storage = const FlutterSecureStorage();
+      setState(() async {
+        userId = await storage.read(key: 'userId');
+      });      
+    } else {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      setState(() {
+        userId = pref.getString('userId');
+      });
+    }
   }
 
   Future<void> _startListening() async {
@@ -83,12 +110,14 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
     _checkSentence();
   }
 
-  void _checkSentence() {
+  Future<void> _checkSentence() async {
     if (_accuracy >= 75.0) {
+      // Lưu lại độ chính xác của câu hiện tại
+      _sentenceAccuracies.add(_accuracy);
       setState(() {
         _feedback = 'Great job! Moving to the next sentence...';
       });
-      Future.delayed(const Duration(seconds: 2), () {
+      Future.delayed(const Duration(seconds: 2), () async {
         setState(() {
           if (_currentSentenceIndex + 1 < widget.sampleSentences.length) {
             _currentSentenceIndex++;
@@ -101,6 +130,36 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
             _currentSentenceIndex = 0;
           }
         });
+
+        if (_feedback.startsWith('Congratulations')) {
+          _exerciseStopwatch.stop();
+          int durationInSeconds = _exerciseStopwatch.elapsed.inSeconds;
+          double avgAccuracy = _sentenceAccuracies.reduce((a, b) => a + b) /
+              _sentenceAccuracies.length;
+          int score = avgAccuracy.round();
+
+          try {
+            await _personalizedService.addLearningHistory(
+              userId: userId!,
+              lessonType: "Speaking",
+              lessonId: widget.exerciseId!,
+              score: score,
+              duration: durationInSeconds,
+            );
+            debugPrint('Learning history recorded for Speaking.');
+          } catch (error) {
+            debugPrint("Error recording learning history for Speaking: $error");
+          }
+
+          setState(() {
+            _sentenceAccuracies.clear();
+            _spokenText = '';
+            _wordAccuracyList.clear();
+            _accuracy = 0.0;
+            _exerciseStopwatch.reset();
+            _exerciseStopwatch.start();
+          });
+        }
       });
     } else {
       setState(() {
@@ -141,6 +200,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   }
 
   double _calculateOverallAccuracy(List<WordAccuracy> accuracyList) {
+    if (accuracyList.isEmpty) return 0.0;
     int correctCount = 0;
     for (var accuracy in accuracyList) {
       if (accuracy.matchPercentage >= 80) {
