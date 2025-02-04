@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -26,6 +24,8 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   int _selectedIndex = 0;
   String? userRole;
   bool _isChatExpanded = false;
+  bool _isSearchVisible = false;
+  TextEditingController _searchController = TextEditingController();
 
   final List<Widget> _tabContents = [
     const WebHomeTab(),
@@ -84,137 +84,164 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   @override
   Widget build(BuildContext context) {
-    bool isSmallScreen = MediaQuery.of(context).size.width <= 1000;
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: Colors.white,
-        body: Row(
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(100),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 100.0, right: 100),
+            child: _buildCustomHeader(),
+          ),
+        ),
+        body: Stack(
           children: [
-            _buildSidebar(isSmallScreen),
-            Expanded(
-              child: Stack(
-                children: [
-                  _tabContents[_selectedIndex],
-                  _buildAdminButton(),
-                  // Thêm chatbox vào đây
-                  Positioned(bottom: 20, right: 20, child: _buildChatBox()),
-                ],
-              ),
-            ),
+            _tabContents[_selectedIndex],
+            Positioned(bottom: 20, right: 20, child: _buildChatBox()),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSidebar(bool isSmallScreen) {
-    return Container(
-      width: isSmallScreen ? 80 : 180,
-      decoration: const BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color: Color(0xFFe5e5e5),
-            width: 1.0,
-          ),
+  Widget _buildCustomHeader() {
+    return Padding(
+      padding: const EdgeInsets.all(20.0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Image.asset(
+              'assets/images/logo.png',
+              width: 50,
+              height: 50,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    FontAwesomeIcons.magnifyingGlass,
+                    color: Colors.black54,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isSearchVisible = !_isSearchVisible;
+                    });
+                  },
+                ),
+                if (_isSearchVisible)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: SizedBox(
+                      height: 40,
+                      width: 300,
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          hintText: 'Tìm từ vựng...',
+                          hintStyle:
+                              TextStyle(fontSize: 12, color: Colors.black54),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide(
+                              color: Colors.black45,
+                            ),
+                          ),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                        ),
+                      ),
+                    ),
+                  ),
+                ...List.generate(
+                  _menuItems.length,
+                  (index) => _buildNavItem(
+                    _menuItems[index].icon,
+                    _menuItems[index].title,
+                    index,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    FontAwesomeIcons.language,
+                    color: Colors.black54,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    // Implement search functionality here
+                  },
+                ),
+              ],
+            ),
+            if (userRole == 'admin')
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: IconButton(
+                  icon: const Icon(Icons.admin_panel_settings,
+                      color: Colors.black54),
+                  onPressed: () {
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => const AdminPanel(),
+                      ),
+                    );
+                  },
+                  tooltip: 'Trang quản trị',
+                ),
+              ),
+          ],
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          const SizedBox(height: 16),
-          _buildLogo(isSmallScreen),
-          const SizedBox(height: 10),
-          ...List.generate(
-            _menuItems.length,
-            (index) => _buildMenuItem(
-              _menuItems[index].icon,
-              _menuItems[index].title,
-              index,
-              isSmallScreen,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _buildLogo(bool isSmallScreen) {
-    return Image.asset(
-      'assets/images/logo.png',
-      width: isSmallScreen ? 40 : 100,
-      height: isSmallScreen ? 40 : 100,
-    );
-  }
-
-  Widget _buildAdminButton() {
-    return userRole == 'admin'
-        ? Positioned(
-            top: 10,
-            right: 10,
-            child: IconButton(
-              icon: const Icon(Icons.admin_panel_settings),
-              onPressed: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (context) => const AdminPanel(),
-                  ),
-                );
-              },
-              tooltip: 'Trang quản trị',
-            ),
-          )
-        : const SizedBox.shrink();
-  }
-
-  Widget _buildMenuItem(
-    IconData icon,
-    String title,
-    int index,
-    bool isSmallScreen,
-  ) {
+  Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isSelected = _selectedIndex == index;
+    final Color selectedColor = const Color(0xFF1c49ff);
 
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedIndex = index;
-        });
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: isSelected
               ? BoxDecoration(
-                  color: const Color(0xFF1c49ff).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: selectedColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
                 )
               : null,
           child: Row(
-            mainAxisAlignment: isSmallScreen
-                ? MainAxisAlignment.center
-                : MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 18.0,
-                color: isSelected ? const Color(0xFF1c49ff) : Colors.black54,
-              ),
-              if (!isSmallScreen)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color:
-                          isSelected ? const Color(0xFF1c49ff) : Colors.black54,
-                    ),
-                  ),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.bold,
+                  color: isSelected ? selectedColor : Colors.black54,
                 ),
+              ),
             ],
           ),
         ),

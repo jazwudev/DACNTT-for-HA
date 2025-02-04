@@ -64,18 +64,11 @@ class _ForumState extends State<Forum> {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(16), 
+        topLeft: Radius.circular(16),
         topRight: Radius.circular(16),
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xfff2f4fa),
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: RepublicAppBar(
-            userInfo: _userInfo,
-            onDataReceived: _onDataReceived,
-          ),
-        ),
+        backgroundColor:  Colors.grey,
         body: Stack(
           children: [
             RepublicBody(

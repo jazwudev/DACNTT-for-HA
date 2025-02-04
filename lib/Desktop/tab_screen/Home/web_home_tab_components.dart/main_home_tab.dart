@@ -18,10 +18,10 @@ class _HomeScreenState extends State<HomeScreen>
   Map<String, dynamic>? _definition;
   String _selectedLanguage = 'en';
   String? _currentlyPlayingUrl;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   bool get wantKeepAlive => true;
-
 
   Future<void> _playAudio(String audioUrl) async {
     try {
@@ -89,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           Expanded(
             child: TextField(
+              controller: _searchController,
               onChanged: (value) => _word = value,
               onSubmitted: _fetchDefinition,
               decoration: InputDecoration(
@@ -97,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen>
                 filled: true,
                 fillColor: Colors.grey.shade50,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(30),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding:
@@ -280,149 +281,47 @@ class _HomeScreenState extends State<HomeScreen>
                             ),
                           );
                         }).toList(),
-                        if (meaning['synonyms'].isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 16, bottom: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Synonyms:',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Wrap(
-                                  spacing: 8,
-                                  children: meaning['synonyms']
-                                      .map<Widget>((synonym) {
-                                    return Chip(
-                                      label: Text(synonym),
-                                      backgroundColor: Colors.green.shade50,
-                                      labelStyle: TextStyle(
-                                          color: Colors.green.shade700),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (meaning['antonyms'].isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 16, bottom: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Antonyms:',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Wrap(
-                                  spacing: 8,
-                                  children: meaning['antonyms']
-                                      .map<Widget>((antonym) {
-                                    return Chip(
-                                      label: Text(antonym),
-                                      backgroundColor: Colors.red.shade50,
-                                      labelStyle:
-                                          TextStyle(color: Colors.red.shade700),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          ),
                       ],
                     ),
                   );
                 },
               ),
             ),
-            if (_definition!['license'] != null ||
-                _definition!['sourceUrls'] != null)
-              Container(
-                padding: const EdgeInsets.only(top: 16),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: Colors.grey.shade200),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_definition!['license'] != null) ...[
-                      Text(
-                        'License: ${_definition!['license']['name']}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      if (_definition!['license']['url'] != null)
-                        Text(
-                          _definition!['license']['url'],
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.blue.shade600,
-                          ),
-                        ),
-                    ],
-                    if (_definition!['sourceUrls'] != null &&
-                        (_definition!['sourceUrls'] as List).isNotEmpty)
-                      Text(
-                        'Source: ${_definition!['sourceUrls'][0]}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
           ],
         ),
       ),
     );
   }
-  
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: Column(
-        children: [
-          _buildSearchBar(),
-          Expanded(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: _isLoadingNotifier,
-              builder: (context, isLoading, child) {
-                if (isLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
-                return _buildDefinitionView();
-              },
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Center(
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.7,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSearchBar(),
+                const SizedBox(height: 16),
+                ValueListenableBuilder<bool>(
+                  valueListenable: _isLoadingNotifier,
+                  builder: (context, isLoading, child) {
+                    return isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : Expanded(child: _buildDefinitionView());
+                  },
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _isLoadingNotifier.dispose();
-    _audioPlayer.dispose();
-    super.dispose();
   }
 }

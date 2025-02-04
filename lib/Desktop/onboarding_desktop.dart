@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
@@ -19,26 +20,6 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
   Map<String, dynamic>? _definition;
   String _selectedLanguage = 'en';
   String? _currentlyPlayingUrl;
-
-  Future<void> _fetchDefinition(String word) async {
-    if (word.trim().isEmpty) return;
-
-    try {
-      final response = await http.get(Uri.parse(
-          'https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word'));
-
-      if (response.statusCode == 200) {
-        final List<dynamic> jsonResponse = jsonDecode(response.body);
-        setState(() =>
-            _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
-      } else {
-        setState(() => _definition = null);
-        _showErrorSnackBar('No definition found for "$word"');
-      }
-    } catch (e) {
-      _showErrorSnackBar('Error fetching definition: $e');
-    }
-  }
 
   Future<void> _playAudio(String audioUrl) async {
     try {
@@ -65,12 +46,39 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
     );
   }
 
+  Future<void> _fetchDefinition(String word) async {
+    if (word.trim().isEmpty) return;
+
+    try {
+      final response = await http.get(Uri.parse(
+          'https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word'));
+
+      if (response.statusCode == 200) {
+        final List<dynamic> jsonResponse = jsonDecode(response.body);
+        setState(() =>
+            _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
+      } else {
+        setState(() => _definition = null);
+        _showErrorSnackBar('No definition found for "$word"');
+      }
+    } catch (e) {
+      _showErrorSnackBar('Error fetching definition: $e');
+    }
+  }
+
   void _showSearchDialog() {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Search Vocabulary'),
+          title: const Text(
+            'Search Vocabulary',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.blueGrey,
+            ),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -79,31 +87,63 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   onChanged: (value) => _word = value,
                   decoration: InputDecoration(
                     hintText: 'Enter a word...',
-                    prefixIcon: const Icon(Icons.search),
+                    hintStyle: TextStyle(color: Colors.grey[600]),
+                    prefixIcon:
+                        const Icon(Icons.search, color: Colors.blueGrey),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Colors.blueGrey),
                     ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Colors.blueAccent),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 16),
                   ),
+                  style: TextStyle(fontSize: 12),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 if (_definition != null) _buildDefinitionView(),
               ],
             ),
           ),
           actions: [
+            // Close button
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Close'),
+              child: const Text(
+                'Close',
+                style: TextStyle(color: Colors.blueGrey),
+              ),
             ),
-            TextButton(
+            // Search button
+            ElevatedButton(
               onPressed: () {
-                _fetchDefinition(_word);
+                _fetchDefinition(
+                    _word); 
               },
-              child: const Text('Search'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blueAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+              ),
+              child: const Text(
+                'Search',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 8,
+          backgroundColor: Colors.white,
         );
       },
     );
@@ -144,7 +184,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                   Text(
                     _definition!['word'],
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.blue,
                     ),
@@ -156,7 +196,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           child: Text(
                             p['text'],
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: Colors.grey.shade600,
                               fontStyle: FontStyle.italic,
                             ),
@@ -182,7 +222,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                 Text(
                   meaning['partOfSpeech'],
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Colors.blue,
                   ),
@@ -204,7 +244,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                             child: Text(
                               '"${definition['example']}"',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 12,
                                 fontStyle: FontStyle.italic,
                                 color: Colors.grey.shade700,
                               ),
@@ -300,7 +340,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                           flex: 4,
                           child: Padding(
                             padding: const EdgeInsets.only(
-                                top: 60.0, bottom: 20, left: 40),
+                                top: 80.0, bottom: 20, left: 40),
                             child: Image.asset(
                               'assets/images/pic1.png',
                               fit: BoxFit.contain,
@@ -310,133 +350,113 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       ],
                     ),
                   ),
-                  //Container 2
                   Container(
                     width: double.infinity,
-                    height: MediaQuery.of(context).size.height * 0.8,
+                    height: MediaQuery.of(context).size.height,
                     color: const Color(0xfff5f5f5),
-                    child: Column(
-                      children: [
-                        const Expanded(
-                          flex: 5,
-                          child: Padding(
-                            padding: EdgeInsets.all(60.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          // Phần hình ảnh (bên trái)
+                          Expanded(
+                            flex: 4,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text(
-                                  "You need to speak a language out loud to learn it.",
-                                  style: TextStyle(
-                                    fontSize: 36,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xff12205a),
+                                Container(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.only(
+                                      bottomLeft: Radius.circular(50),
+                                      bottomRight: Radius.circular(50),
+                                    ),
                                   ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                SizedBox(height: 20),
-                                Text(
-                                  "Speak’s core philosophy is centered around getting you speaking out loud, as much as possible.",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xff666666),
+                                  child: Row(
+                                    children: [
+                                      // Cột 1: Ảnh lớn
+                                      Expanded(
+                                        flex: 5,
+                                        child: SizedBox(
+                                          height: 500,
+                                          width: 100,
+                                          child: Container(
+                                            margin: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(100),
+                                                topRight: Radius.circular(15),
+                                                bottomLeft: Radius.circular(15),
+                                                bottomRight:
+                                                    Radius.circular(100),
+                                              ),
+                                              image: DecorationImage(
+                                                image: AssetImage(
+                                                    "assets/images/img3.png"),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        Expanded(
-                          flex: 5,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                left: 16.0, right: 16.0, bottom: 16),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Card(
-                                  color: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  elevation: 2,
-                                  child: SizedBox(
-                                    width:
-                                        MediaQuery.of(context).size.width * 0.4,
-                                    height: MediaQuery.of(context).size.height *
-                                        0.6,
-                                    child: Column(
-                                      children: [
-                                        Expanded(
-                                          child: Image.asset(
-                                            'assets/images/onboardpic1.png', // URL của hình ảnh thứ nhất
-                                            fit: BoxFit.cover,
-                                            width: double.infinity,
-                                            errorBuilder:
-                                                (context, error, stackTrace) {
-                                              return const Icon(
-                                                  Icons.broken_image,
-                                                  size: 50);
-                                            },
-                                          ),
-                                        ),
-                                      ],
+
+                          // Phần văn bản (bên phải)
+                          Expanded(
+                            flex: 3,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 40.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Become fluent with the world’s most advanced speaking curriculum",
+                                    style: TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xff12205a),
                                     ),
+                                    textAlign: TextAlign.left,
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Card(
-                                  color: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  elevation: 2,
-                                  child: SizedBox(
-                                    width:
-                                        MediaQuery.of(context).size.width * 0.4,
-                                    height: MediaQuery.of(context).size.height *
-                                        0.6,
-                                    child: Column(
-                                      children: [
-                                        Expanded(
-                                          child: Image.asset(
-                                            'assets/images/onboardpic2.png',
-                                            fit: BoxFit.cover,
-                                            width: double.infinity,
-                                            errorBuilder:
-                                                (context, error, stackTrace) {
-                                              return const Icon(
-                                                  Icons.broken_image,
-                                                  size: 50);
-                                            },
-                                          ),
-                                        ),
-                                      ],
+                                  SizedBox(height: 20),
+                                  Text(
+                                    "Speak’s language education program gets you speaking fluently as quickly as possible. It’s one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Color(0xff666666),
                                     ),
+                                    textAlign: TextAlign.left,
                                   ),
-                                )
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+
                   //Container 3
                   Container(
                     width: double.infinity,
                     height: MediaQuery.of(context).size.height,
                     color: Colors.white,
-                    child: Column(
+                    child: Row(
                       children: [
                         const Expanded(
-                          flex: 4,
+                          flex: 5,
                           child: Padding(
                             padding: EdgeInsets.all(40.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   "Introducing Speak Tutor. The world’s best English teacher.",
@@ -445,7 +465,7 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xff12205a),
                                   ),
-                                  textAlign: TextAlign.center,
+                                  textAlign: TextAlign.start,
                                 ),
                                 SizedBox(height: 20),
                                 Text(
@@ -454,14 +474,14 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                     fontSize: 14,
                                     color: Color(0xff666666),
                                   ),
-                                  textAlign: TextAlign.center,
+                                  textAlign: TextAlign.start,
                                 ),
                               ],
                             ),
                           ),
                         ),
                         Expanded(
-                          flex: 6,
+                          flex: 5,
                           child: Container(
                             padding: const EdgeInsets.only(top: 10),
                             decoration: const BoxDecoration(
@@ -470,68 +490,89 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                 bottomRight: Radius.circular(50),
                               ),
                             ),
-                            child: Swiper(
-                              layout: SwiperLayout.STACK,
-                              itemHeight: 300,
-                              itemWidth: MediaQuery.of(context).size.width *
-                                  0.5, 
-                              duration: 500,
-                              loop: true,
-                              scrollDirection: Axis.vertical,
-                              itemCount: 4,
-                              itemBuilder: (context, index) {
-                                return Container(
-                                  width: MediaQuery.of(context).size.width *
-                                      0.5, 
-                                  height: 300,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    image: DecorationImage(
-                                      image: AssetImage(
-                                          "assets/images/img$index.png"),
-                                      fit: BoxFit.cover,
+                            child: Row(
+                              children: [
+                                // Cột 1: Ảnh lớn
+                                Expanded(
+                                  flex: 3,
+                                  child: SizedBox(
+                                    height: 600,
+                                    width: 200,
+                                    child: Container(
+                                      margin: EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(100),
+                                          topRight: Radius.circular(15),
+                                          bottomLeft: Radius.circular(15),
+                                          bottomRight: Radius.circular(100),
+                                        ),
+                                        image: DecorationImage(
+                                          image: AssetImage(
+                                              "assets/images/img0.png"),
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  //Container 4
-                  Container(
-                    width: double.infinity,
-                    height: MediaQuery.of(context).size.height,
-                    color: const Color(0xfff5f5f5),
-                    child: Column(
-                      children: [
-                        const Expanded(
-                          flex: 1,
-                          child: Padding(
-                            padding: EdgeInsets.all(40.0),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  "Become fluent with the world’s most advanced speaking curriculum",
-                                  style: TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xff12205a),
-                                  ),
-                                  textAlign: TextAlign.center,
                                 ),
-                                SizedBox(height: 20),
-                                Text(
-                                  "Speak’s language education program gets you speaking fluently as quickly as possible. It’s one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xff666666),
+
+                                // Cột 2: Hai ảnh nhỏ hơn
+                                Expanded(
+                                  flex: 3,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16.0),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          height: 300,
+                                          child: Container(
+                                            margin: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(15),
+                                                topRight: Radius.circular(100),
+                                                bottomLeft: Radius.circular(15),
+                                                bottomRight:
+                                                    Radius.circular(15),
+                                              ),
+                                              image: DecorationImage(
+                                                image: AssetImage(
+                                                    "assets/images/img1.png"),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          height: 10,
+                                        ),
+                                        SizedBox(
+                                          height: 300,
+                                          child: Container(
+                                            margin: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(15),
+                                                topRight: Radius.circular(15),
+                                                bottomLeft:
+                                                    Radius.circular(100),
+                                                bottomRight:
+                                                    Radius.circular(15),
+                                              ),
+                                              image: DecorationImage(
+                                                image: AssetImage(
+                                                    "assets/images/img2.png"),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),
@@ -543,41 +584,77 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
 
                   for (int i = 0; i < 1; i++)
                     Container(
-                      height: MediaQuery.of(context).size.height * 0.8,
+                      height: MediaQuery.of(context).size.height * 0.2,
                       color:
                           i % 2 == 0 ? const Color(0xfff5f5f5) : Colors.white,
                     ),
                   Padding(
-                    padding: const EdgeInsets.all(32.0),
+                    padding: const EdgeInsets.all(16.0),
                     child: Container(
-                      height: MediaQuery.of(context).size.height * 0.5,
+                      height: MediaQuery.of(context).size.height * 0.3,
                       decoration: BoxDecoration(
                         color: const Color(0xff1c49ff),
                         borderRadius: BorderRadius.circular(20.0),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          // Column 1: Zap text
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Text(
                                 'Zap',
                                 style: TextStyle(
-                                  fontSize: 100,
+                                  fontSize: 60,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
                               ),
                             ],
                           ),
+                          SizedBox(width: 20),
+
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Text(
-                                'Column 2',
-                                style: TextStyle(color: Colors.white),
+                                '© 2024. All Rights Reserved.',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 12),
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: 20),
+
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.facebook,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Icon(
+                                    FontAwesomeIcons.twitter,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Icon(
+                                    FontAwesomeIcons.instagram,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -619,10 +696,10 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         _buildButton(
-                          label: "Explore",
+                          label: "Search",
                           color: Colors.white,
                           textColor: Colors.black,
-                          icon: Iconsax.arrow_down_14,
+                          icon: FontAwesomeIcons.magnifyingGlass,
                           onPressed: _showSearchDialog,
                         ),
                         const SizedBox(width: 10),
@@ -692,4 +769,37 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
   }
 }
 
-// Hàm tạo Card widget
+Widget _buildSmallContainer(
+    {required IconData icon,
+    required String title,
+    required String description}) {
+  return Container(
+    width: 250,
+    padding: const EdgeInsets.all(16.0),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 60, color: Color(0xff12205a)),
+        SizedBox(height: 10),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xff12205a),
+          ),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: 10),
+        Text(
+          description,
+          style: TextStyle(
+            fontSize: 12,
+            color: Color(0xff666666),
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}

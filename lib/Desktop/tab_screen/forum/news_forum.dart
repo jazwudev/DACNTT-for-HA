@@ -1,13 +1,18 @@
-// ignore_for_file: use_build_context_synchronously
-
+import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/ForumService.dart';
+import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:my_project/Desktop/tab_screen/forum/UserPostsScreen.dart';
 import 'package:my_project/Desktop/tab_screen/forum/new_post.dart';
 import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
+import 'package:badges/badges.dart' as badges;
+import 'package:intl/intl.dart';
+import 'package:my_project/Desktop/tab_screen/forum/CreateGroupModal.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NewsForum extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;
@@ -25,12 +30,16 @@ class _NewsForumState extends State<NewsForum> {
   bool isLoading = false;
   bool hasMore = true;
   final TextEditingController _commentController = TextEditingController();
+  final ChatService chatService = ChatService();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  String? userId;
 
   @override
   void initState() {
     super.initState();
     _loadPosts();
     _scrollController.addListener(_onScroll);
+    _initializeData();
   }
 
   @override
@@ -57,7 +66,8 @@ class _NewsForumState extends State<NewsForum> {
     });
 
     try {
-      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+      final newPosts =
+          await ForumService.getPosts(page: currentPage, limit: limit);
 
       newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
 
@@ -80,7 +90,8 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       _loadPosts();
     }
   }
@@ -95,11 +106,12 @@ class _NewsForumState extends State<NewsForum> {
           comments: comments,
           onAddComment: (postId, content) async {
             try {
-              String? userId = await const FlutterSecureStorage().read(key: 'userId');
+              String? userId = await storage.read(key: 'userId');
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
-              await PostActions.handleAddComment(postId, userId, content, setState, posts);
+              await PostActions.handleAddComment(
+                  postId, userId, content, setState, posts);
             } catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Failed to add comment: $e')),
@@ -111,92 +123,376 @@ class _NewsForumState extends State<NewsForum> {
     );
   }
 
+  Future<void> _initializeData() async {
+    if (kIsWeb) {
+      userId = await storage.read(key: 'userId');
+    } else {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      userId = pref.getString('userId');
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  String formatTimestamp(dynamic timestamp) {
+    try {
+      if (timestamp == null) {
+        return '';
+      }
+
+      DateTime dateTime;
+
+      if (timestamp is String) {
+        if (RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$')
+            .hasMatch(timestamp)) {
+          dateTime = DateTime.parse(timestamp);
+        } else {
+          return '';
+        }
+      } else if (timestamp is int) {
+        if (timestamp > 0) {
+          dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
+        } else {
+          return '';
+        }
+      } else {
+        return '';
+      }
+
+      final format = DateFormat('HH:mm');
+      return format.format(dateTime);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error formatting timestamp: $e');
+      }
+      return '';
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchConversations() async {
+    String? userId = await storage.read(key: 'userId');
+    if (userId == null) {
+      throw Exception('User ID not found');
+    }
+
+    try {
+      final response = await chatService.getUserGroups(userId);
+      final conversations = await Future.wait(response.map((group) async {
+        final unreadCount =
+            await chatService.getUnreadMessageCount(group['_id'], userId);
+        return {
+          '_id': group['_id'] ?? 'Unknown ID',
+          'name': group['name'] ?? 'Unknown',
+          'avatarUrl': group['avatarUrl'],
+          'lastMessage': group['lastMessage'] ??
+              {
+                'content': 'No message',
+                'sender': 'Unknown',
+                'timestamp': 'Unknown time',
+              },
+          'unreadCount': unreadCount,
+        };
+      }).toList());
+
+      return conversations;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching conversations: $e');
+      }
+      throw Exception('Failed to load conversations');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: TextButton(
-                onPressed: () async {
-                  final shouldRefresh = await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const UserPostsScreen()),
-                  );
+    return Column(
+      children: [
+        AppBar(
+          backgroundColor: Colors.white,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextButton(
+                  onPressed: () async {
+                    final shouldRefresh = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const UserPostsScreen()),
+                    );
 
-                  if (shouldRefresh == true) {
-                    _refreshPosts(); 
-                  }
-                },
-                child: const Text(
-                  'View Your Posts',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold
+                    if (shouldRefresh == true) {
+                      _refreshPosts();
+                    }
+                  },
+                  child: const Text(
+                    'View Your Posts',
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 5,),
-            NewPostButton(
-              userInfo: widget.userInfo,
-              onPostUploaded: _refreshPosts,
-            ),
-          ],
-
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                setState(() {
-                  posts.clear();
-                  currentPage = 1;
-                  hasMore = true;
-                });
-                await _loadPosts();
-              },
-              child: ListView.builder(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                itemCount: posts.length + (hasMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == posts.length) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
-                  }
-
-                  final post = posts[index];
-
-                  return PostItem(
-                    post: post,
-                    onComment: (postId) {
-                      _showCommentModal(postId, post['comments'] ?? []);
-                    },
-                    onUpdate: (String postId, String content, String? file) {},
-                    onDelete: (String postId) {},
-                  );
+              const SizedBox(
+                width: 5,
+              ),
+              NewPostButton(
+                userInfo: widget.userInfo,
+                onPostUploaded: _refreshPosts,
+              ),
+              const SizedBox(height: 12),
+              _CreateGroupButton(userId: userId),
+              const SizedBox(height: 12),
+              _ConversationPopupMenu(
+                fetchConversations: _fetchConversations,
+                formatTimestamp: formatTimestamp,
+                onDataReceived: (groupId, groupName) {
+                  // Handle the received data here
                 },
               ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              setState(() {
+                posts.clear();
+                currentPage = 1;
+                hasMore = true;
+              });
+              await _loadPosts();
+            },
+            child: ListView.builder(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(),
+              itemCount: posts.length + (hasMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index == posts.length) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+
+                final post = posts[index];
+
+                return PostItem(
+                  post: post,
+                  onComment: (postId) {
+                    _showCommentModal(postId, post['comments'] ?? []);
+                  },
+                  onUpdate: (String postId, String content, String? file) {},
+                  onDelete: (String postId) {},
+                );
+              },
             ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+// Widget con: Nút tạo nhóm
+class _CreateGroupButton extends StatelessWidget {
+  final String? userId;
+
+  const _CreateGroupButton({required this.userId});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        if (userId == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('User ID not found')),
+          );
+          return;
+        }
+
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          builder: (context) {
+            return FractionallySizedBox(
+              heightFactor: 0.9,
+              child: CreateGroupModal(
+                creatorUserId: userId!,
+                onCreateGroup: (String name, List<String> members) async {
+                  try {
+                    final response = await ChatService().createGroup(
+                      name: name,
+                      createdBy: userId!,
+                      members: members,
+                    );
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                          content: Text(
+                              'Group created successfully: ${response['message']}')),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to create group: $e')),
+                    );
+                  }
+                },
+              ),
+            );
+          },
+        );
+      },
+      icon: const Icon(Icons.add),
+    );
+  }
+}
+
+class _ConversationPopupMenu extends StatelessWidget {
+  final Future<List<Map<String, dynamic>>> Function() fetchConversations;
+  final String Function(dynamic) formatTimestamp;
+  final Function(String groupId, String groupName) onDataReceived;
+
+  const _ConversationPopupMenu({
+    required this.fetchConversations,
+    required this.formatTimestamp,
+    required this.onDataReceived,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<int>(
+      color: Colors.white,
+      offset: const Offset(0, 40),
+      icon: FutureBuilder<List<Map<String, dynamic>>>(
+        future: fetchConversations(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const badges.Badge();
+          } else if (snapshot.hasError) {
+            return const badges.Badge();
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const badges.Badge();
+          } else {
+            final conversations = snapshot.data!;
+            final totalUnreadCount =
+                conversations.fold<int>(0, (sum, conversation) {
+              return sum +
+                  ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
+            });
+
+            return badges.Badge(
+              showBadge: totalUnreadCount > 0,
+              badgeContent: Text(
+                totalUnreadCount.toString(),
+                style: const TextStyle(color: Colors.white, fontSize: 10),
+              ),
+              child: const Icon(
+                EvaIcons.messageCircleOutline,
+                color: Color(0xff8492a3),
+                size: 20,
+              ),
+            );
+          }
+        },
       ),
+      onSelected: (value) {
+        if (kDebugMode) {
+          print('Selected conversation: $value');
+        }
+      },
+      itemBuilder: (context) {
+        return [
+          PopupMenuItem(
+            value: 1,
+            child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: fetchConversations(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const CircularProgressIndicator();
+                } else if (snapshot.hasError) {
+                  return Text('Error: ${snapshot.error}');
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Text('No conversations found');
+                } else {
+                  final conversations = snapshot.data!;
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: conversations.map((conversation) {
+                        final lastMessage = conversation['lastMessage'];
+                        final timestamp = lastMessage != null
+                            ? lastMessage['timestamp']
+                            : null;
+
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage: conversation['avatarUrl'] != null
+                                ? NetworkImage(conversation['avatarUrl'])
+                                : const AssetImage(
+                                        'assets/images/default_avatar.png')
+                                    as ImageProvider,
+                            child: conversation['avatarUrl'] == null
+                                ? Text(
+                                    conversation['name'][0],
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 14),
+                                  )
+                                : null,
+                          ),
+                          title: Text(conversation['name'] ?? 'Unknown'),
+                          subtitle: SizedBox(
+                            width: 300,
+                            child: Text(
+                              lastMessage != null
+                                  ? '${lastMessage['sender']}: ${lastMessage['content']}'
+                                  : 'No messages yet',
+                              maxLines: 2,
+                              overflow: TextOverflow.visible,
+                              style: const TextStyle(
+                                  color: Colors.black87, fontSize: 12),
+                            ),
+                          ),
+                          trailing: Text(
+                            timestamp != null ? formatTimestamp(timestamp) : '',
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12),
+                          ),
+                          onTap: () {
+                            if (conversation['_id'] == null ||
+                                conversation['name'] == null) {
+                              if (kDebugMode) {
+                                print('Invalid conversation data');
+                              }
+                              return;
+                            }
+
+                            Navigator.of(context).pop();
+
+                            Future.microtask(() {
+                              onDataReceived(
+                                  conversation['_id']!, conversation['name']!);
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+        ];
+      },
     );
   }
 }

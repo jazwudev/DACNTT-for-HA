@@ -29,7 +29,8 @@ class _AdvForumState extends State<AdvForum> {
 
           for (final hashtag in hashtags) {
             final hashtagString = hashtag.toString().toLowerCase();
-            hashtagCountMap[hashtagString] = (hashtagCountMap[hashtagString] ?? 0) + 1;
+            hashtagCountMap[hashtagString] =
+                (hashtagCountMap[hashtagString] ?? 0) + 1;
           }
         }
       }
@@ -37,7 +38,8 @@ class _AdvForumState extends State<AdvForum> {
       final sortedHashtags = hashtagCountMap.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
 
-      final top10Hashtags = sortedHashtags.take(10).map((entry) => '#${entry.key}').toList();
+      final top10Hashtags =
+          sortedHashtags.take(10).map((entry) => '#${entry.key}').toList();
 
       setState(() {
         hotHashtags = top10Hashtags;
@@ -50,90 +52,87 @@ class _AdvForumState extends State<AdvForum> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey[200],
       child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(0.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 200,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Hot Hashtags",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Hot Hashtags",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
                       ),
-                      const SizedBox(height: 10),
-                      // Hiển thị danh sách hashtag hot
-                      Wrap(
-                        spacing: 8.0, // Khoảng cách giữa các hashtag
-                        runSpacing: 8.0, // Khoảng cách giữa các dòng
-                        children: hotHashtags
-                            .map((hashtag) => Chip(
-                                  label: Text(
-                                    hashtag,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                    ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Hiển thị danh sách hashtag hot
+                    Wrap(
+                      spacing: 8.0, // Khoảng cách giữa các hashtag
+                      runSpacing: 8.0, // Khoảng cách giữa các dòng
+                      children: hotHashtags
+                          .map((hashtag) => Chip(
+                                label: Text(
+                                  hashtag,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.white,
                                   ),
-                                  backgroundColor: Colors.blue,
-                                ))
-                            .toList(),
-                      ),
-                    ],
-                  ),
+                                ),
+                                backgroundColor: Colors.blue,
+                              ))
+                          .toList(),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(
-                height: 10,
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            // Ô thứ hai
+            Container(
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
               ),
-              // Ô thứ hai
-              Container(
-                height: 200,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Center(
-                  child: Text(
-                    "Part 2",
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              // Ô thứ ba
-              Container(
-                height: 600,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Center(
-                  child: Text(
-                    "Part 3",
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
+              child: const Center(
+                child: Text(
+                  "Part 2",
+                  style: TextStyle(color: Colors.white, fontSize: 16),
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            // // Ô thứ ba
+            // Container(
+            //   height: 600,
+            //   decoration: BoxDecoration(
+            //     color: Colors.white,
+            //     borderRadius: BorderRadius.circular(10),
+            //   ),
+            //   child: const Center(
+            //     child: Text(
+            //       "Part 3",
+            //       style: TextStyle(color: Colors.white, fontSize: 16),
+            //     ),
+            //   ),
+            // ),
+          ],
         ),
       ),
     );

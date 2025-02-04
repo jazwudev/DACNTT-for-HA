@@ -11,7 +11,6 @@ import '../Admin/tab_admin/models/CourseModel.dart';
 class AdminService {
   static late String baseUrl;
 
-
   static void initialize() {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3010/api/admin';
@@ -19,44 +18,45 @@ class AdminService {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
       baseUrl = 'http://192.168.1.9:3010/api/admin';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://192.168.1.7:3010/api/admin';
+      baseUrl = 'http://108.108.100.225:3010/api/admin';
 
-      baseUrl = 'http://192.168.1.246:3010/api/admin';
+      // baseUrl = 'http://192.168.1.246:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
   }
 
-static Future<Map<String, dynamic>> addReadingExercise({
-  required String id,
-  required String title,
-  required String content,
-  required List<Map<String, dynamic>> questions,
-}) async {
-  try {
-    final uri = Uri.parse('$baseUrl/reading-exercises');
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'id': id,
-        'title': title,
-        'content': content,
-        'questions': questions,
-      }),
-    );
+  static Future<Map<String, dynamic>> addReadingExercise({
+    required String id,
+    required String title,
+    required String content,
+    required List<Map<String, dynamic>> questions,
+  }) async {
+    try {
+      final uri = Uri.parse('$baseUrl/reading-exercises');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'id': id,
+          'title': title,
+          'content': content,
+          'questions': questions,
+        }),
+      );
 
-    if (response.statusCode == 201) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Failed to add reading exercise: ${response.statusCode}');
+      if (response.statusCode == 201) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception(
+            'Failed to add reading exercise: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error adding reading exercise: $e');
     }
-  } catch (e) {
-    throw Exception('Error adding reading exercise: $e');
   }
-}
 
-static Future<Map<String, dynamic>> updateReadingExercise({
+  static Future<Map<String, dynamic>> updateReadingExercise({
     required String id,
     required String title,
     required String content,
@@ -77,53 +77,55 @@ static Future<Map<String, dynamic>> updateReadingExercise({
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        throw Exception('Failed to update reading exercise: ${response.statusCode}');
+        throw Exception(
+            'Failed to update reading exercise: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Error updating reading exercise: $e');
     }
   }
 
-static Future<Map<String, dynamic>> addListeningExercise({
-  required String title,
-  required String level,
-  required String transcript,
-  required List<Map<String, dynamic>> exercises,
-  required Map<String, dynamic> answers,
-  Uint8List? audioFile,
-}) async {
-  try {
-    var uri = Uri.parse('$baseUrl/listening-exercises');
-    var request = http.MultipartRequest('POST', uri);
+  static Future<Map<String, dynamic>> addListeningExercise({
+    required String title,
+    required String level,
+    required String transcript,
+    required List<Map<String, dynamic>> exercises,
+    required Map<String, dynamic> answers,
+    Uint8List? audioFile,
+  }) async {
+    try {
+      var uri = Uri.parse('$baseUrl/listening-exercises');
+      var request = http.MultipartRequest('POST', uri);
 
-    request.fields['title'] = title;
-    request.fields['level'] = level;
-    request.fields['transcript'] = transcript;
-    request.fields['exercises'] = jsonEncode(exercises);
-    request.fields['answers'] = jsonEncode(answers);
+      request.fields['title'] = title;
+      request.fields['level'] = level;
+      request.fields['transcript'] = transcript;
+      request.fields['exercises'] = jsonEncode(exercises);
+      request.fields['answers'] = jsonEncode(answers);
 
-    if (audioFile != null) {
-      var multipartFile = http.MultipartFile.fromBytes(
-        'audioFile',
-        audioFile,
-        filename: 'audio.mp3',
-      );
-      request.files.add(multipartFile);
+      if (audioFile != null) {
+        var multipartFile = http.MultipartFile.fromBytes(
+          'audioFile',
+          audioFile,
+          filename: 'audio.mp3',
+        );
+        request.files.add(multipartFile);
+      }
+
+      var response = await request.send();
+      if (response.statusCode == 201) {
+        var responseData = await response.stream.bytesToString();
+        return jsonDecode(responseData);
+      } else {
+        throw Exception(
+            'Failed to add listening exercise: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error adding listening exercise: $e');
     }
-
-    var response = await request.send();
-    if (response.statusCode == 201) {
-      var responseData = await response.stream.bytesToString();
-      return jsonDecode(responseData);
-    } else {
-      throw Exception('Failed to add listening exercise: ${response.statusCode}');
-    }
-  } catch (e) {
-    throw Exception('Error adding listening exercise: $e');
   }
-}
 
-static Future<Map<String, dynamic>> updateListeningExercise({
+  static Future<Map<String, dynamic>> updateListeningExercise({
     required String id,
     required String title,
     required String level,
@@ -150,14 +152,15 @@ static Future<Map<String, dynamic>> updateListeningExercise({
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        throw Exception('Failed to update listening exercise: ${response.statusCode}');
+        throw Exception(
+            'Failed to update listening exercise: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Error updating listening exercise: $e');
     }
   }
 
-Future<void> addWritingTopic(String id, String topic, String category) async {
+  Future<void> addWritingTopic(String id, String topic, String category) async {
     final url = Uri.parse('$baseUrl/writing-topics');
     final response = await http.post(
       url,
@@ -174,7 +177,8 @@ Future<void> addWritingTopic(String id, String topic, String category) async {
     }
   }
 
-  Future<void> updateWritingTopic(String id, String topic, String category) async {
+  Future<void> updateWritingTopic(
+      String id, String topic, String category) async {
     final url = Uri.parse('$baseUrl/writing-topics/$id');
     final response = await http.put(
       url,
@@ -190,7 +194,7 @@ Future<void> addWritingTopic(String id, String topic, String category) async {
     }
   }
 
-Future<void> addSpeakingExercise(Map<String, dynamic> exerciseData) async {
+  Future<void> addSpeakingExercise(Map<String, dynamic> exerciseData) async {
     final url = Uri.parse('$baseUrl/speaking-exercises');
     final response = await http.post(
       url,
@@ -205,7 +209,8 @@ Future<void> addSpeakingExercise(Map<String, dynamic> exerciseData) async {
     }
   }
 
-  Future<void> updateSpeakingExercise(String id, Map<String, dynamic> exerciseData) async {
+  Future<void> updateSpeakingExercise(
+      String id, Map<String, dynamic> exerciseData) async {
     final url = Uri.parse('$baseUrl/speaking-exercises/$id');
     final response = await http.put(
       url,
@@ -220,7 +225,8 @@ Future<void> addSpeakingExercise(Map<String, dynamic> exerciseData) async {
     }
   }
 
-static Future<void> addGrammarExercise(Map<String, dynamic> exerciseData) async {
+  static Future<void> addGrammarExercise(
+      Map<String, dynamic> exerciseData) async {
     final url = Uri.parse('$baseUrl/grammar-exercises');
     try {
       final response = await http.post(
@@ -241,55 +247,57 @@ static Future<void> addGrammarExercise(Map<String, dynamic> exerciseData) async 
     }
   }
 
-static Future<void> updateGrammarExercise(String exerciseId, Map<String, dynamic> exerciseData) async {
-  final url = Uri.parse('$baseUrl/grammar-exercises/$exerciseId');
-  try {
-    final response = await http.put(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(exerciseData),
-    );
+  static Future<void> updateGrammarExercise(
+      String exerciseId, Map<String, dynamic> exerciseData) async {
+    final url = Uri.parse('$baseUrl/grammar-exercises/$exerciseId');
+    try {
+      final response = await http.put(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(exerciseData),
+      );
 
-    if (response.statusCode == 200) {
-      print('Grammar exercise updated successfully');
-    } else {
-      print('Failed to update grammar exercise: ${response.body}');
-      throw Exception('Failed to update grammar exercise');
+      if (response.statusCode == 200) {
+        print('Grammar exercise updated successfully');
+      } else {
+        print('Failed to update grammar exercise: ${response.body}');
+        throw Exception('Failed to update grammar exercise');
+      }
+    } catch (e) {
+      print('Error updating grammar exercise: $e');
+      throw Exception('Error updating grammar exercise');
     }
-  } catch (e) {
-    print('Error updating grammar exercise: $e');
-    throw Exception('Error updating grammar exercise');
   }
-}
 
-static Future<void> deleteExercise(String skill, String id, {String? category}) async {
-  try {
-    final skillLower = skill.toLowerCase();
-    final url = Uri.parse('$baseUrl/exercises/$skillLower/$id');
+  static Future<void> deleteExercise(String skill, String id,
+      {String? category}) async {
+    try {
+      final skillLower = skill.toLowerCase();
+      final url = Uri.parse('$baseUrl/exercises/$skillLower/$id');
 
-    final Map<String, String> body = {};
-    if (skillLower == 'writing' && category != null) {
-      body['category'] = category;
+      final Map<String, String> body = {};
+      if (skillLower == 'writing' && category != null) {
+        body['category'] = category;
+      }
+
+      final response = await http.delete(
+        url,
+        body: body.isNotEmpty ? jsonEncode(body) : null,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        const SnackBar(content: Text('Bài học đã được xóa thành công.'));
+      } else {
+        final errorMessage = jsonDecode(response.body)['message'];
+        throw Exception('Failed to delete exercise: $errorMessage');
+      }
+    } catch (e) {
+      throw Exception('Failed to delete exercise: $e');
     }
-
-    final response = await http.delete(
-      url,
-      body: body.isNotEmpty ? jsonEncode(body) : null,
-      headers: {'Content-Type': 'application/json'},
-    );
-
-    if (response.statusCode == 200) {
-      const SnackBar(content: Text('Bài học đã được xóa thành công.'));
-    } else {
-      final errorMessage = jsonDecode(response.body)['message'];
-      throw Exception('Failed to delete exercise: $errorMessage');
-    }
-  } catch (e) {
-    throw Exception('Failed to delete exercise: $e');
   }
-}
 
-Future<List<Course>> getAllCourses() async {
+  Future<List<Course>> getAllCourses() async {
     final url = Uri.parse('$baseUrl/courses');
     final response = await http.get(url);
 
