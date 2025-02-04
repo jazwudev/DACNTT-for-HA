@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:my_project/Desktop/SignInScreenWeb.dart';
 import 'vocabulary_search.dart';
 
 class NavigationBarWidgets extends StatelessWidget {
@@ -63,7 +64,8 @@ class NavigationBarWidgets extends StatelessWidget {
                 textColor: Colors.white,
                 icon: Iconsax.arrow_right_1,
                 onPressed: () {
-                  // làm gì đó ở đây đi Khánh Như
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) =>const LogInChromeScreen()));
                 },
               ),
             ],
