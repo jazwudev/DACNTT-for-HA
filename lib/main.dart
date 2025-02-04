@@ -11,6 +11,7 @@ import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Api/VideoService.dart';
@@ -70,6 +71,7 @@ void main() async {
   VideoService.initialize();
   ChatService.initialize();
   ChatbotService.initialize();
+  PersonalizedService.initialize();
 
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
