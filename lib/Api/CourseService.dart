@@ -15,7 +15,8 @@ class CourseService {
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
 
-      baseUrl = 'http://108.108.100.225:3000/api/courses';
+      // baseUrl = 'http://108.108.100.225:3000/api/courses';
+      baseUrl = 'http://192.168.1.4:3000/api/courses';
     } else {
       baseUrl = 'http://192.168.1.13:3000/api/courses';
     }

@@ -67,7 +67,7 @@ class _ForumState extends State<Forum> {
         topRight: Radius.circular(16),
       ),
       child: Scaffold(
-        backgroundColor:  Colors.grey,
+        backgroundColor:  Color(0xfff2f4fa),
         body: Stack(
           children: [
             RepublicBody(

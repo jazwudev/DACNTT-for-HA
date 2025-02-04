@@ -15,8 +15,8 @@ class ApiService {
       baseUrl = 'http://192.168.1.9:3004/api/users';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
-      // baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://108.108.100.225:3004/api/users';
+      baseUrl = 'http://192.168.1.4:3004/api/users';
+      // baseUrl = 'http://108.108.100.225:3004/api/users';
     } else {
       baseUrl =
           'http://192.168.1.6:8080/api'; // Thay <YOUR_COMPUTER_IP> bằng địa chỉ IP của máy tính

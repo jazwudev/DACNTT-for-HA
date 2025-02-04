@@ -23,7 +23,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
   final TextEditingController _usernameController = TextEditingController();
   Uint8List? _webImage;
   dynamic _imageFile;
-  late Future<Map<String, dynamic>> _attendanceHistory; 
+  late Future<Map<String, dynamic>> _attendanceHistory;
 
   @override
   void initState() {
@@ -147,8 +147,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
             ),
           ),
           content: SizedBox(
-            width:
-                MediaQuery.of(context).size.width * 0.4,
+            width: MediaQuery.of(context).size.width * 0.4,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -287,21 +286,26 @@ class _WebProfileTabState extends State<WebProfileTab> {
         backgroundColor: Colors.white,
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: FutureBuilder<Map<String, dynamic>>(
-            future: _userInfo,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return _buildErrorButton();
-              } else if (snapshot.hasData) {
-                final userInfo = snapshot.data!;
-                return _buildProfileScreen(userInfo);
-              } else {
-                return const Center(
-                    child: Text('Không tìm thấy thông tin người dùng'));
-              }
-            },
+          child: Center(
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.7,
+              child: FutureBuilder<Map<String, dynamic>>(
+                future: _userInfo,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (snapshot.hasError) {
+                    return _buildErrorButton();
+                  } else if (snapshot.hasData) {
+                    final userInfo = snapshot.data!;
+                    return _buildProfileScreen(userInfo);
+                  } else {
+                    return const Center(
+                        child: Text('Không tìm thấy thông tin người dùng'));
+                  }
+                },
+              ),
+            ),
           ),
         ));
   }
@@ -321,7 +325,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
       backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.all(0.0),
-        child: Row(
+        child: Column(
           children: [
             _buildProfileLeftColumn(userInfo),
             _buildProfileRightColumn(),
@@ -332,147 +336,150 @@ class _WebProfileTabState extends State<WebProfileTab> {
   }
 
   Widget _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
-  return Expanded(
-    flex: 2,
-    child: Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            UserProfileHeader(
-              userInfo: userInfo,
-              onEditProfile: () => _showEditProfileDialog(userInfo),
-              onLogout: () => _profileService.logout(context),
-              onAvatarTap: () => _showAvatarOptions(userInfo),
-              onPickImage: _pickImage,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.3,
-                    child: const Divider(
-                      color: Colors.black12,
-                      thickness: 1,
+    return Expanded(
+      flex: 2,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UserProfileHeader(
+                userInfo: userInfo,
+                onEditProfile: () => _showEditProfileDialog(userInfo),
+                onLogout: () => _profileService.logout(context),
+                onAvatarTap: () => _showAvatarOptions(userInfo),
+                onPickImage: _pickImage,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.3,
+                      child: const Divider(
+                        color: Colors.black12,
+                        thickness: 1,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Text(
-              'Thành tích',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
+              const Text(
+                'Thành tích',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildAchievements(),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.3,
-                    child: const Divider(
-                      color: Colors.black12,
-                      thickness: 1,
+              const SizedBox(height: 16),
+              _buildAchievements(),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.3,
+                      child: const Divider(
+                        color: Colors.black12,
+                        thickness: 1,
+                      ),
                     ),
-                  ),
+                  ],
+                ),
+              ),
+              const Text(
+                'Lịch học tập',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildStudySchedule(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStreakWidget(int streak) {
+    bool isFireActive = streak >= 3;
+
+    return Column(
+      children: [
+        Icon(
+          Icons.whatshot,
+          color: isFireActive ? Colors.orange : Colors.grey,
+          size: 60,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '$streak ngày',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: isFireActive ? Colors.orange : Colors.grey,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          isFireActive ? 'Ngọn lửa đang cháy!' : 'Hãy tiếp tục điểm danh!',
+          style: TextStyle(
+            fontSize: 14,
+            color: isFireActive ? Colors.orange : Colors.grey,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Expanded _buildProfileRightColumn() {
+    return Expanded(
+      flex: 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+        child: FutureBuilder<Map<String, dynamic>>(
+          future: _attendanceHistory,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(
+                child: Text(
+                  'Lỗi: ${snapshot.error}',
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
+            } else if (snapshot.hasData) {
+              final attendanceData = snapshot.data!;
+              final streak = (attendanceData['data']
+                      as Map<String, dynamic>?)?['streak'] ??
+                  0;
+
+              return Column(
+                children: [
+                  _buildStreakWidget(streak),
                 ],
-              ),
-            ),
-            const Text(
-              'Lịch học tập',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildStudySchedule(),
-          ],
+              );
+            } else {
+              return const Center(
+                child: Text('Không có dữ liệu điểm danh'),
+              );
+            }
+          },
         ),
       ),
-    ),
-  );
-}
-
-Widget _buildStreakWidget(int streak) {
-  bool isFireActive = streak >= 3;
-
-  return Column(
-    children: [
-      Icon(
-        Icons.whatshot,
-        color: isFireActive ? Colors.orange : Colors.grey,
-        size: 60,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        '$streak ngày',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: isFireActive ? Colors.orange : Colors.grey,
-        ),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        isFireActive ? 'Ngọn lửa đang cháy!' : 'Hãy tiếp tục điểm danh!',
-        style: TextStyle(
-          fontSize: 14,
-          color: isFireActive ? Colors.orange : Colors.grey,
-        ),
-      ),
-    ],
-  );
-}
-Expanded _buildProfileRightColumn() {
-  return Expanded(
-    flex: 1,
-    child: Padding(
-      padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-      child: FutureBuilder<Map<String, dynamic>>(
-        future: _attendanceHistory,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Lỗi: ${snapshot.error}',
-                style: const TextStyle(color: Colors.red),
-              ),
-            );
-          } else if (snapshot.hasData) {
-            final attendanceData = snapshot.data!;
-            final streak = (attendanceData['data'] as Map<String, dynamic>?)?['streak'] ?? 0;
-
-            return Column(
-              children: [
-                _buildStreakWidget(streak),
-              ],
-            );
-          } else {
-            return const Center(
-              child: Text('Không có dữ liệu điểm danh'),
-            );
-          }
-        },
-      ),
-    ),
-  );
-}
+    );
+  }
 
   Row _buildAchievements() {
     return Row(
@@ -515,5 +522,4 @@ Expanded _buildProfileRightColumn() {
       ),
     );
   }
-
 }
