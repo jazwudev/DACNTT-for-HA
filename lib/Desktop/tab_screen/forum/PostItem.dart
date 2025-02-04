@@ -172,95 +172,102 @@ class _PostItemState extends State<PostItem> {
 
     if (imageUrls.length == 1) {
       return _buildSingleImage(imageUrls[0]);
-    } else if (imageUrls.length == 2) {
-      return _buildTwoImages(imageUrls);
-    } else if (imageUrls.length == 3) {
-      return _buildThreeImages(imageUrls);
     } else {
-      return _buildFourOrMoreImages(imageUrls);
+      return _buildScrollableImages(imageUrls);
     }
   }
 
-  Widget _buildSingleImage(String imageUrl) {
+  Widget _buildScrollableImages(List<String> imageUrls) {
     return Container(
-      width: double.infinity,
       margin: const EdgeInsets.only(top: 8.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.grey.withOpacity(0.1),
+      height: 200, // Fixed height for the scroll container
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: imageUrls.length,
+        itemBuilder: (context, index) {
+          return Container(
+            margin: EdgeInsets.only(
+              right: index != imageUrls.length - 1 ? 8.0 : 0,
+            ),
+            width: 200, // Fixed width for each image container
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.grey.withOpacity(0.1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                imageUrls[index],
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                          : null,
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.grey,
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Image.network(
-            imageUrl,
-            fit: BoxFit.contain,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Center(
-                child: CircularProgressIndicator(
-                  value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded /
-                          loadingProgress.expectedTotalBytes!
-                      : null,
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return const Center(
-                child: Icon(
-                  Icons.broken_image,
-                  color: Colors.grey,
-                ),
-              );
-            },
+    );
+  }
+
+  Widget _buildSingleImage(String imageUrl) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final imageWidth = constraints.maxWidth * 0.7;
+        return Container(
+          width: imageWidth,
+          margin: const EdgeInsets.only(top: 8.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: Colors.grey.withOpacity(0.1),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTwoImages(List<String> imageUrls) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildImageItem(imageUrls[0]),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildImageItem(imageUrls[1]),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildThreeImages(List<String> imageUrls) {
-    return Column(
-      children: [
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: _buildImageItem(imageUrls[0]),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: _buildImageItem(imageUrls[1]),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                          : null,
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
+                    child: Icon(
+                      Icons.broken_image,
+                      color: Colors.grey,
+                    ),
+                  );
+                },
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: _buildImageItem(imageUrls[2]),
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        );
+      },
     );
   }
 
@@ -421,7 +428,7 @@ class _PostItemState extends State<PostItem> {
                                         Text(
                                           widget.post['content'] as String,
                                           style: const TextStyle(
-                                            fontSize: 14,
+                                            fontSize: 12,
                                             color: Colors.black,
                                           ),
                                         ),
