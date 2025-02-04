@@ -395,8 +395,8 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                                     Radius.circular(100),
                                               ),
                                               image: DecorationImage(
-                                                image: AssetImage(
-                                                    "assets/images/img3.png"),
+                                                image: NetworkImage(
+                                                    "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -512,8 +512,8 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                           bottomRight: Radius.circular(100),
                                         ),
                                         image: DecorationImage(
-                                          image: AssetImage(
-                                              "assets/images/img0.png"),
+                                          image: NetworkImage(
+                                              "https://www.english.com/blog/wp-content/uploads/2021/01/Learning-English-online-with-PTE-.jpg"),
                                           fit: BoxFit.cover,
                                         ),
                                       ),
@@ -543,8 +543,8 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                                     Radius.circular(15),
                                               ),
                                               image: DecorationImage(
-                                                image: AssetImage(
-                                                    "assets/images/img1.png"),
+                                                image: NetworkImage(
+                                                    "https://eclass.edu.vn/public/__marketing/news_images/images/News/study-english-with-native-speakers.jpg"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -567,13 +567,13 @@ class _OnboardingDesktopState extends State<OnboardingDesktop> {
                                                     Radius.circular(15),
                                               ),
                                               image: DecorationImage(
-                                                image: AssetImage(
-                                                    "assets/images/img2.png"),
+                                                image: NetworkImage(
+                                                    "https://ila.edu.vn/wp-content/uploads/2023/05/ila-cach-viet-so-thu-tu-trong-tieng-anh-3.jpg"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
                                           ),
-                                        ),
+                                        )
                                       ],
                                     ),
                                   ),
@@ -807,4 +807,3 @@ Widget _buildSmallContainer(
     ),
   );
 }
-

@@ -21,10 +21,10 @@ class UserService {
       baseUrl = 'http://192.168.1.9:3004/api/users';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
-      // baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://108.108.100.225:3004/api/users';
+      // // baseUrl = 'http://192.168.1.6:3004/api/users';
+      // baseUrl = 'http://108.108.100.225:3004/api/users';
 
-      // baseUrl = 'http://192.168.1.13:3004/api/users';
+      baseUrl = 'http://192.168.1.4:3004/api/users';
     } else {
       baseUrl = 'http://192.168.1.13:3004/api/users';
     }
@@ -50,7 +50,6 @@ class UserService {
       throw Exception('Failed to load user role: $e');
     }
   }
-
 
   Future<List<Map<String, dynamic>>> searchUsers(String query) async {
     try {
@@ -422,36 +421,36 @@ class UserService {
     }
   }
 
-static Future<Map<String, dynamic>> checkIn(String uid) async {
-  final url = Uri.parse('$baseUrl/attendance/check-in');
-  final headers = {'Content-Type': 'application/json'};
-  final body = jsonEncode({'uid': uid});
+  static Future<Map<String, dynamic>> checkIn(String uid) async {
+    final url = Uri.parse('$baseUrl/attendance/check-in');
+    final headers = {'Content-Type': 'application/json'};
+    final body = jsonEncode({'uid': uid});
 
-  try {
-    final response = await http.post(url, headers: headers, body: body);
+    try {
+      final response = await http.post(url, headers: headers, body: body);
 
-    if (response.statusCode == 200) {
-      final responseData = jsonDecode(response.body);
-      return {
-        'success': true,
-        'message': responseData['message'] ?? 'Điểm danh thành công',
-        'streak': responseData['streak'] ?? 0,
-      };
-    } else {
-      final errorData = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        return {
+          'success': true,
+          'message': responseData['message'] ?? 'Điểm danh thành công',
+          'streak': responseData['streak'] ?? 0,
+        };
+      } else {
+        final errorData = jsonDecode(response.body);
+        return {
+          'success': false,
+          'message': errorData['message'] ?? 'Điểm danh thất bại',
+        };
+      }
+    } catch (e) {
+      print("Error in checkIn: $e");
       return {
         'success': false,
-        'message': errorData['message'] ?? 'Điểm danh thất bại',
+        'message': 'Lỗi kết nối: $e',
       };
     }
-  } catch (e) {
-    print("Error in checkIn: $e");
-    return {
-      'success': false,
-      'message': 'Lỗi kết nối: $e',
-    };
   }
-}
 
   static Future<Map<String, dynamic>> getAttendanceHistory(String uid) async {
     final url = Uri.parse('$baseUrl/attendance/history/$uid');
