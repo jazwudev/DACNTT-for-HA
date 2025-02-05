@@ -119,7 +119,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Container(
+            child: SizedBox(
               width: MediaQuery.of(context).size.width * 0.7,
               child: Row(
                 // Đưa các phần vào Row để hiển thị ngang

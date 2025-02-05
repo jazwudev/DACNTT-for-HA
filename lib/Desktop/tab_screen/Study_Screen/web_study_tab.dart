@@ -65,7 +65,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Center(
-            child: Container(
+            child: SizedBox(
               width: MediaQuery.of(context).size.width * 0.7,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
