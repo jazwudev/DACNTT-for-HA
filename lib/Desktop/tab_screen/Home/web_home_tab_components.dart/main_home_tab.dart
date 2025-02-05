@@ -1,325 +1,186 @@
-import 'dart:convert';
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _HomeScreenState createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  String _word = '';
-  Map<String, dynamic>? _definition;
-  String _selectedLanguage = 'en';
-  String? _currentlyPlayingUrl;
-  final TextEditingController _searchController = TextEditingController();
+  List<Map<String, dynamic>> _learningHistory = [];
+  String? userId;
 
   @override
   bool get wantKeepAlive => true;
 
-  Future<void> _playAudio(String audioUrl) async {
-    try {
-      if (_currentlyPlayingUrl == audioUrl) {
-        await _audioPlayer.stop();
-        setState(() => _currentlyPlayingUrl = null);
-      } else {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(audioUrl));
-        setState(() => _currentlyPlayingUrl = audioUrl);
-      }
-    } catch (e) {
-      _showErrorSnackBar('Error playing audio: $e');
+  @override
+  void initState() {
+    super.initState();
+    _loadUserId();
+  }
+
+  static String _formatTimestamp(dynamic timestamp) {
+    DateTime parsedDate;
+    if (timestamp is int) {
+      parsedDate = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    } else if (timestamp is String) {
+      parsedDate = DateTime.parse(timestamp);
+    } else {
+      return 'Invalid timestamp';
+    }
+    return '${parsedDate.day}/${parsedDate.month}/${parsedDate.year} ${parsedDate.hour}:${parsedDate.minute.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _loadUserId() async {
+    String? id;
+    if (kIsWeb) {
+      const FlutterSecureStorage storage = FlutterSecureStorage();
+      id = await storage.read(key: 'userId');
+    } else {
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+      id = pref.getString('userId');
+    }
+    if (id != null) {
+      setState(() {
+        userId = id;
+      });
+      await _fetchLearningHistory();
     }
   }
 
-  Future<void> _fetchDefinition(String word) async {
-    if (word.trim().isEmpty) return;
-
+  Future<void> _fetchLearningHistory() async {
+    _isLoadingNotifier.value = true;
     try {
-      _isLoadingNotifier.value = true;
-      final response = await http.get(Uri.parse(
-          'https://api.dictionaryapi.dev/api/v2/entries/$_selectedLanguage/$word'));
-
-      if (response.statusCode == 200) {
-        final List<dynamic> jsonResponse = jsonDecode(response.body);
-        setState(() =>
-            _definition = jsonResponse.isNotEmpty ? jsonResponse[0] : null);
-      } else {
-        setState(() => _definition = null);
-        _showErrorSnackBar('No definition found for "$word"');
-      }
+      final history = await PersonalizedService().getLearningHistory(userId: userId!);
+      setState(() {
+        _learningHistory = history;
+      });
     } catch (e) {
-      _showErrorSnackBar('Error fetching definition: $e');
+      debugPrint("Error fetching history: $e");
+      // Bạn có thể hiển thị thông báo lỗi nếu cần.
     } finally {
       _isLoadingNotifier.value = false;
     }
   }
 
-  void _showErrorSnackBar(dynamic error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$error'),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.red.shade700,
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Lịch sử học tập'),
+        centerTitle: true,
+        elevation: 0,
       ),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 3,
-            offset: const Offset(0, 2),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _isLoadingNotifier,
+            builder: (context, isLoading, _) {
+              return RefreshIndicator(
+                onRefresh: _fetchLearningHistory,
+                child: isLoading && _learningHistory.isEmpty
+                    ? ListView(
+                        // ListView dummy để RefreshIndicator hoạt động khi loading.
+                        children: const [
+                          SizedBox(
+                            height: 300,
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        ],
+                      )
+                    : _learningHistory.isNotEmpty
+                        ? ListView.builder(
+                            itemCount: _learningHistory.length,
+                            itemBuilder: (context, index) {
+                              final item = _learningHistory[index];
+                              return _buildHistoryCard(item);
+                            },
+                          )
+                        : ListView(
+                            children: const [
+                              SizedBox(
+                                height: 300,
+                                child: Center(
+                                  child: Text(
+                                    'Không có dữ liệu',
+                                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+              );
+            },
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => _word = value,
-              onSubmitted: _fetchDefinition,
-              decoration: InputDecoration(
-                hintText: 'Search for a word...',
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                filled: true,
-                fillColor: Colors.grey.shade50,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: DropdownButton<String>(
-              value: _selectedLanguage,
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  setState(() => _selectedLanguage = newValue);
-                  if (_word.isNotEmpty) _fetchDefinition(_word);
-                }
-              },
-              items: const [
-                DropdownMenuItem(value: 'en', child: Text('🇬🇧 EN')),
-                DropdownMenuItem(value: 'es', child: Text('🇪🇸 ES')),
-                DropdownMenuItem(value: 'fr', child: Text('🇫🇷 FR')),
-                DropdownMenuItem(value: 'de', child: Text('🇩🇪 DE')),
-                DropdownMenuItem(value: 'it', child: Text('🇮🇹 IT')),
-              ],
-              underline: const SizedBox.shrink(),
-              icon: const Icon(Icons.language),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDefinitionView() {
-    if (_definition == null) return const SizedBox.shrink();
-
-    final List<dynamic> phonetics = _definition!['phonetics'] ?? [];
-    final List<Widget> audioButtons = phonetics.where((phonetic) {
-      return phonetic['audio'] != null &&
-          phonetic['audio'].toString().isNotEmpty;
-    }).map<Widget>((phonetic) {
-      final bool isPlaying = _currentlyPlayingUrl == phonetic['audio'];
-      final String source = phonetic['sourceUrl'] != null
-          ? Uri.parse(phonetic['sourceUrl']).host
-          : 'pronunciation';
-      final String? licenseInfo =
-          phonetic['license'] != null ? '${phonetic['license']['name']}' : null;
-
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: Column(
-          children: [
-            IconButton(
-              icon: Icon(
-                isPlaying ? Icons.stop_circle : Icons.play_circle,
-                color: Colors.blue,
-                size: 32,
-              ),
-              onPressed: () => _playAudio(phonetic['audio']),
-              tooltip: 'Play $source',
-            ),
-            if (licenseInfo != null)
-              Text(
-                licenseInfo,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-          ],
         ),
-      );
-    }).toList();
+      ),
+    );
+  }
 
+  Widget _buildHistoryCard(Map<String, dynamic> item) {
     return Card(
-      margin: const EdgeInsets.all(16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              "Kĩ năng: ${item['lessonType']}",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              "Bài học: ${item['lessonId']}",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _definition!['word'],
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ...phonetics.where((p) => p['text'] != null).map(
-                            (p) => Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(
-                                p['text'],
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.grey.shade600,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ),
-                          ),
-                    ],
-                  ),
+                const Icon(Icons.score, size: 20, color: Colors.green),
+                const SizedBox(width: 4),
+                Text(
+                  "Điểm số: ${item['score']}",
+                  style: const TextStyle(fontSize: 16, color: Colors.green),
                 ),
-                if (audioButtons.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Column(children: audioButtons),
-                ],
               ],
             ),
-            const Divider(height: 32),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _definition!['meanings'].length,
-                itemBuilder: (context, index) {
-                  final meaning = _definition!['meanings'][index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            meaning['partOfSpeech'],
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.blue,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ...meaning['definitions'].map<Widget>((definition) {
-                          return Padding(
-                            padding:
-                                const EdgeInsets.only(left: 16, bottom: 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '• ${definition['definition']}',
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                                if (definition['example'] != null)
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.only(top: 8, left: 16),
-                                    child: Text(
-                                      '"${definition['example']}"',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontStyle: FontStyle.italic,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ],
-                    ),
-                  );
-                },
-              ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.timer, size: 20, color: Colors.blue),
+                const SizedBox(width: 4),
+                Text(
+                  "Thời gian: ${item['duration']} giây",
+                  style: const TextStyle(fontSize: 16, color: Colors.blue),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                const SizedBox(width: 4),
+                Text(
+                  "Làm bài lúc: ${_formatTimestamp(item['timestamp'])}",
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+              ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Center(
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.7,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildSearchBar(),
-                const SizedBox(height: 16),
-                ValueListenableBuilder<bool>(
-                  valueListenable: _isLoadingNotifier,
-                  builder: (context, isLoading, child) {
-                    return isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : Expanded(child: _buildDefinitionView());
-                  },
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

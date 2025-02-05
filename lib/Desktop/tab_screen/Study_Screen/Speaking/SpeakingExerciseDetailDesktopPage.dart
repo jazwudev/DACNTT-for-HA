@@ -3,8 +3,13 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/StartSpeakin
 
 class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
   final Map<String, dynamic> exercise;
+  final String? exerciseId;
 
-  const SpeakingExerciseDetailDesktopPage({super.key, required this.exercise});
+  const SpeakingExerciseDetailDesktopPage({
+    super.key,
+    required this.exercise,
+    this.exerciseId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,6 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Title and subtitle
                 Text(
                   exercise['title'],
                   style: const TextStyle(
@@ -59,7 +63,6 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // Image if available
                 if (exercise['image_url'] != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
@@ -75,26 +78,22 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                   ),
                 const SizedBox(height: 20),
 
-                // Dialogues Section
                 const Text(
                   'Dialogues:',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
 
-                // List of dialogues
                 ...dialogues.map((dialogue) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12.0),
                     child: Card(
-                      elevation:
-                          6.0, // Tăng giá trị elevation để bóng đổ rõ hơn
+                      elevation: 6.0,
                       color: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      shadowColor: Colors.black
-                          .withOpacity(0.2), // Điều chỉnh màu bóng đổ
+                      shadowColor: Colors.black.withOpacity(0.2),
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16.0),
                         title: Text(
@@ -109,7 +108,6 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // Start Speaking Button
                 Center(
                   child: ElevatedButton(
                     onPressed: () {
@@ -117,7 +115,10 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              StartSpeakingPageWeb(sampleSentences: dialogues),
+                              StartSpeakingPageWeb(
+                                exerciseId: exerciseId,
+                                sampleSentences: dialogues
+                              ),
                         ),
                       );
                     },

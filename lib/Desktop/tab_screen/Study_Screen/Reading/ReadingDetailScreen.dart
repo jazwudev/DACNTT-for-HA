@@ -1,23 +1,30 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/pdf_service.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/questions_panel.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_content.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ReadingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> reading;
   final bool isTest;
   final Function(int)? onTestCompleted;
-
+  final String? exerciseId;
   const ReadingDetailScreen({
     super.key,
     required this.reading,
     required this.isTest,
-    this.onTestCompleted,
+    this.onTestCompleted, 
+    this.exerciseId, 
   });
 
   @override
+  // ignore: library_private_types_in_public_api
   _ReadingDetailScreenState createState() => _ReadingDetailScreenState();
 }
 
@@ -28,10 +35,9 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   int correctCount = 0;
   int incorrectCount = 0;
   bool isDownloading = false;
-  
   final PdfService _pdfService = PdfService();
   final PersonalizedService _personalizedService = PersonalizedService();
-  final Stopwatch _stopwatch = Stopwatch();
+  String? userId;
 
   @override
   void initState() {
@@ -39,12 +45,24 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
     questions = Question.parseQuestions(widget.reading["questions"]);
     selectedAnswers = List.filled(questions.length, null);
     isCorrect = List.filled(questions.length, false);
-
-    _personalizedService.loadUserId();
-    _stopwatch.start();
+    _loadUserId();
   }
 
-  Future<void> checkAnswers() async {
+  void _loadUserId() async {
+    if(kIsWeb) {
+      FlutterSecureStorage storage = const FlutterSecureStorage();
+      setState(() async {
+        userId = await storage.read(key: 'userId');
+      });      
+    } else {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      setState(() {
+        userId = pref.getString('userId');
+      });
+    }
+  }
+
+  void checkAnswers() {
     int correct = 0;
     int incorrect = 0;
 
@@ -63,29 +81,48 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
       incorrectCount = incorrect;
     });
 
-    // Dừng đồng hồ để lấy thời gian làm bài
-    _stopwatch.stop();
-    final int durationInSeconds = _stopwatch.elapsed.inSeconds;
+    _saveLearningHistory(correctCount);
 
-    // Gọi API thêm lịch sử học tập
-    try {
-      await _personalizedService.addLearningHistory(
-        lessonType: "Reading",
-        lessonId: widget.reading["id"].toString(), // đảm bảo reading có key "id"
-        score: correctCount,
-        duration: durationInSeconds,
-      );
-      print('Learning history recorded.');
-    } catch (error) {
-      print("Error recording learning history: $error");
-    }
-
-    // Nếu là bài test, gọi callback trả về số điểm
     if (widget.isTest && widget.onTestCompleted != null) {
       widget.onTestCompleted!(correctCount);
     }
 
     Navigator.pop(context, correctCount);
+  }
+
+  Future<void> _saveLearningHistory(int score) async {
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('User ID is not loaded.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await _personalizedService.addLearningHistory(
+        userId: userId!, 
+        lessonType: 'reading', 
+        lessonId: widget.exerciseId!, 
+        score: score, 
+        duration: 1200,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Learning history saved successfully.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save learning history: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Future<void> handlePdfDownload() async {

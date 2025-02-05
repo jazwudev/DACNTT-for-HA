@@ -287,7 +287,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
         body: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: Container(
+            child: SizedBox(
               width: MediaQuery.of(context).size.width * 0.7,
               child: FutureBuilder<Map<String, dynamic>>(
                 future: _userInfo,

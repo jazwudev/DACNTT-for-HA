@@ -113,6 +113,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) => ReadingDetailScreen(
+                                        exerciseId: key,
                                         reading: exercise,
                                         isTest: false,
                                       ),

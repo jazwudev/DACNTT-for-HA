@@ -1,37 +1,55 @@
 const { admin, database } = require('../../services/firebaseService');
 
 class PersonalizedController {
-    static async addLearningHistory(userId, lessonType, lessonId, score, duration) {
-        const historyRef = database.ref(`learningHistory/${userId}`);
-        const newHistory = {
-            lessonType: lessonType,
-            lessonId: lessonId,
-            timestamp: new Date().toISOString(),
-            score: score,
-            duration: duration
-        };
-        await historyRef.push(newHistory);
-    }
+    static async addLearningHistory(req, res) {
+        try {
+            const { userId, lessonType, lessonId, score, duration } = req.body;
 
-    static async getLearningHistory(userId) {
-        const historyRef = database.ref(`learningHistory/${userId}`);
-        const snapshot = await historyRef.once('value');
-        const history = snapshot.val();
+            if (!userId || !lessonType || !lessonId || score === undefined || duration === undefined) {
+                return res.status(400).json({ message: 'Missing required fields' });
+            }
 
-        if (!history) {
-            console.log('No learning history found for this user.');
-            return [];
+            const historyRef = database.ref(`learningHistory/${userId}`);
+            const newHistory = {
+                lessonType,
+                lessonId,
+                timestamp: new Date().toISOString(),
+                score,
+                duration
+            };
+
+            await historyRef.push(newHistory);
+            return res.status(201).json({ message: 'Learning history added successfully' });
+
+        } catch (error) {
+            console.error('Error adding learning history:', error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
-
-        const historyArray = Object.keys(history).map(key => ({
-            historyId: key,
-            ...history[key]
-        }));
-
-        return historyArray;
     }
 
-    
+    static async getLearningHistory(req, res) {
+        try {
+            const { userId } = req.params;
+            const historyRef = database.ref(`learningHistory/${userId}`);
+            const snapshot = await historyRef.once('value');
+            const history = snapshot.val();
+
+            if (!history) {
+                return res.status(404).json({ message: 'No learning history found' });
+            }
+
+            const historyArray = Object.keys(history).map(key => ({
+                historyId: key,
+                ...history[key]
+            }));
+
+            return res.status(200).json(historyArray);
+
+        } catch (error) {
+            console.error('Error fetching learning history:', error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
+    }
 }
 
 module.exports = PersonalizedController;
