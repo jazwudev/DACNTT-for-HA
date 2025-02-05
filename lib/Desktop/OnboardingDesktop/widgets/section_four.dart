@@ -35,13 +35,16 @@ class SectionFour extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 20),
-                  Text(
-                    "Our comprehensive English courses are tailored for all levels, from beginners to advanced learners. Enjoy interactive lessons, expert guidance, and a supportive community to help you achieve fluency.",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xff666666),
+                  Padding(
+                    padding: EdgeInsets.only(left: 100.0, right: 100),
+                    child: Text(
+                      "Our comprehensive English courses are tailored for all levels, from beginners to advanced learners. Enjoy interactive lessons, expert guidance, and a supportive community to help you achieve fluency.",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xff666666),
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ],
               ),

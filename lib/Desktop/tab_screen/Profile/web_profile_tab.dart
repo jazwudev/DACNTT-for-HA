@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -172,9 +174,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                   ),
                 const SizedBox(height: 20),
                 ElevatedButton(
-                  onPressed: () {
-                    _pickImage();
-                  },
+                  onPressed: _pickImage,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     padding: const EdgeInsets.symmetric(
@@ -248,9 +248,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
+              onPressed: () => Navigator.of(context).pop(),
               child: const Text(
                 'Hủy',
                 style: TextStyle(color: Colors.red),
@@ -264,9 +262,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
                   displayName: _displayNameController.text,
                   username: _usernameController.text,
                 );
-
                 if (mounted) {
-                  _loadUserInfo();
+                  setState(() {
+                    _userInfo = _loadUserInfo();
+                  });
                 }
               },
               child: const Text(
@@ -280,14 +279,16 @@ class _WebProfileTabState extends State<WebProfileTab> {
     );
   }
 
+  // Giao diện tổng của trang Profile
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
-        body: Padding(
+      backgroundColor: const Color(0xfff2f4fa),
+      body: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: SizedBox(
+            child: Container(
               width: MediaQuery.of(context).size.width * 0.7,
               child: FutureBuilder<Map<String, dynamic>>(
                 future: _userInfo,
@@ -301,13 +302,16 @@ class _WebProfileTabState extends State<WebProfileTab> {
                     return _buildProfileScreen(userInfo);
                   } else {
                     return const Center(
-                        child: Text('Không tìm thấy thông tin người dùng'));
+                      child: Text('Không tìm thấy thông tin người dùng'),
+                    );
                   }
                 },
               ),
             ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 
   Widget _buildErrorButton() {
@@ -321,99 +325,184 @@ class _WebProfileTabState extends State<WebProfileTab> {
   }
 
   Widget _buildProfileScreen(Map<String, dynamic> userInfo) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(0.0),
-        child: Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          // Bố cục dạng hàng (Row) cho màn hình rộng
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                  flex: 2,
+                  child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: _buildProfileLeftColumn(userInfo))),
+              const SizedBox(width: 16),
+              Expanded(
+                  flex: 1,
+                  child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: _buildProfileRightColumn())),
+            ],
+          );
+        } else {
+          // Bố cục dạng cột cho màn hình hẹp
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildProfileLeftColumn(userInfo),
+              const SizedBox(height: 16),
+              _buildProfileRightColumn(),
+            ],
+          );
+        }
+      },
+    );
+  }
+
+  Widget _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UserProfileHeader(
+            userInfo: userInfo,
+            onEditProfile: () => _showEditProfileDialog(userInfo),
+            onLogout: () => _profileService.logout(context),
+            onAvatarTap: () => _showAvatarOptions(userInfo),
+            onPickImage: _pickImage,
+          ),
+          const Text(
+            'Thành tích',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: _buildAchievements(),
+          ),
+          const Text(
+            'Chuỗi ngày học tập',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildStudySchedule(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAchievements() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: List.generate(
+        5,
+        (index) => Column(
           children: [
-            _buildProfileLeftColumn(userInfo),
-            _buildProfileRightColumn(),
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey.withOpacity(0.2),
+              ),
+              child: const Icon(FontAwesomeIcons.solidStar,
+                  color: Colors.grey, size: 25),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Cấp ${index + 1}',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildProfileLeftColumn(Map<String, dynamic> userInfo) {
-    return Expanded(
-      flex: 2,
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+  Widget _buildStudySchedule() {
+    return Container(
+      height: 400,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: TableCalendar(
+        firstDay: DateTime.utc(2010, 10, 16),
+        lastDay: DateTime.utc(2030, 3, 14),
+        focusedDay: DateTime.now(),
+        calendarFormat: CalendarFormat.month,
+        headerStyle: HeaderStyle(
+          titleTextStyle: TextStyle(fontSize: 14),
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UserProfileHeader(
-                userInfo: userInfo,
-                onEditProfile: () => _showEditProfileDialog(userInfo),
-                onLogout: () => _profileService.logout(context),
-                onAvatarTap: () => _showAvatarOptions(userInfo),
-                onPickImage: _pickImage,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.3,
-                      child: const Divider(
-                        color: Colors.black12,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'Thành tích',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildAchievements(),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.3,
-                      child: const Divider(
-                        color: Colors.black12,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'Lịch học tập',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildStudySchedule(),
-            ],
-          ),
+        daysOfWeekStyle: DaysOfWeekStyle(
+          weekdayStyle: TextStyle(fontSize: 12),
+          weekendStyle: TextStyle(fontSize: 12),
         ),
+        calendarStyle: CalendarStyle(
+          todayTextStyle: TextStyle(fontSize: 12),
+          defaultTextStyle: TextStyle(fontSize: 12),
+          weekendTextStyle: TextStyle(fontSize: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileRightColumn() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
+      child: FutureBuilder<Map<String, dynamic>>(
+        future: _attendanceHistory,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                'Lỗi: ${snapshot.error}',
+                style: const TextStyle(color: Colors.red),
+              ),
+            );
+          } else if (snapshot.hasData) {
+            final attendanceData = snapshot.data!;
+            final streak =
+                (attendanceData['data'] as Map<String, dynamic>?)?['streak'] ??
+                    0;
+            return Column(
+              children: [
+                _buildStreakWidget(streak),
+              ],
+            );
+          } else {
+            return const Center(
+              child: Text('Không có dữ liệu điểm danh'),
+            );
+          }
+        },
       ),
     );
   }
 
   Widget _buildStreakWidget(int streak) {
     bool isFireActive = streak >= 3;
-
     return Column(
       children: [
         Icon(
@@ -439,87 +528,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
           ),
         ),
       ],
-    );
-  }
-
-  Expanded _buildProfileRightColumn() {
-    return Expanded(
-      flex: 1,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16.0, right: 32, top: 16),
-        child: FutureBuilder<Map<String, dynamic>>(
-          future: _attendanceHistory,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(
-                child: Text(
-                  'Lỗi: ${snapshot.error}',
-                  style: const TextStyle(color: Colors.red),
-                ),
-              );
-            } else if (snapshot.hasData) {
-              final attendanceData = snapshot.data!;
-              final streak = (attendanceData['data']
-                      as Map<String, dynamic>?)?['streak'] ??
-                  0;
-
-              return Column(
-                children: [
-                  _buildStreakWidget(streak),
-                ],
-              );
-            } else {
-              return const Center(
-                child: Text('Không có dữ liệu điểm danh'),
-              );
-            }
-          },
-        ),
-      ),
-    );
-  }
-
-  Row _buildAchievements() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: List.generate(
-        5,
-        (index) => Column(
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                // ignore: deprecated_member_use
-                color: Colors.grey.withOpacity(0.2),
-              ),
-              child: const Icon(Icons.star, color: Colors.grey, size: 30),
-            ),
-            const SizedBox(height: 8),
-            Text('Hạng ${index + 1}'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Container _buildStudySchedule() {
-    return Container(
-      height: 400,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Center(
-        child: Text(
-          'Lịch học sẽ được hiển thị ở đây',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-      ),
     );
   }
 }

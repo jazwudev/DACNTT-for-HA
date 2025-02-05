@@ -12,6 +12,26 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Các biến kiểu chữ dùng chung (đồng bộ với WebEntertainmentTab)
+const TextStyle headerStyle = TextStyle(
+  fontSize: 16,
+  fontWeight: FontWeight.bold,
+  color: Colors.black87,
+);
+const TextStyle subHeaderStyle = TextStyle(
+  fontSize: 14,
+  color: Colors.black54,
+);
+const TextStyle buttonTitleStyle = TextStyle(
+  fontSize: 14,
+  fontWeight: FontWeight.bold,
+  color: Colors.black87,
+);
+const TextStyle buttonSubtitleStyle = TextStyle(
+  fontSize: 12,
+  color: Colors.black54,
+);
+
 class HomePageDesktop extends StatefulWidget {
   final bool isFromAdmin;
 
@@ -22,6 +42,14 @@ class HomePageDesktop extends StatefulWidget {
 }
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
+  // Biến userInfo chứa thông tin của người dùng (vd: photoUrl, displayName, email,...)
+  // Bạn cần cập nhật giá trị này từ API hoặc local storage khi có dữ liệu thực.
+  Map<String, dynamic>? userInfo = {
+    "photoUrl": null, // Thử thay bằng URL hợp lệ nếu có.
+    "displayName": "Tên người dùng",
+    "email": "user@example.com"
+  };
+
   int _selectedIndex = 0;
   String? userRole;
   bool _isChatExpanded = false;
@@ -56,6 +84,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         });
       });
     }
+    // Ở đây bạn có thể gọi API hoặc lấy dữ liệu từ local storage để cập nhật userInfo.
   }
 
   Future<void> _checkUserRole() async {
@@ -63,7 +92,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     setState(() {
       userRole = role;
     });
-
     if (userRole == 'admin') {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -87,19 +115,20 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Bỏ themedata, kiểu chữ được áp dụng qua biến đã khai báo trực tiếp trong Text widget.
       home: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xfff2f4fa),
         appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(100),
+          preferredSize: const Size.fromHeight(90),
           child: Padding(
-            padding: const EdgeInsets.only(left: 100.0, right: 100),
+            padding: const EdgeInsets.only(left: 60.0, right: 60),
             child: _buildCustomHeader(),
           ),
         ),
         body: Stack(
           children: [
             _tabContents[_selectedIndex],
-            Positioned(bottom: 20, right: 20, child: _buildChatBox()),
+            _buildChatBox(),
           ],
         ),
       ),
@@ -108,9 +137,10 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   Widget _buildCustomHeader() {
     return Padding(
-      padding: const EdgeInsets.all(20.0),
+      padding:
+          const EdgeInsets.only(top: 20.0, right: 60, left: 60, bottom: 20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(30),
@@ -127,55 +157,97 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           children: [
             Image.asset(
               'assets/images/logo.png',
-              width: 50,
-              height: 50,
+              width: 40,
+              height: 40,
             ),
             Row(
-              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                IconButton(
-                  icon: const Icon(
-                    FontAwesomeIcons.magnifyingGlass,
-                    color: Colors.black54,
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _isSearchVisible = !_isSearchVisible;
-                    });
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SizeTransition(
+                        sizeFactor: animation,
+                        axis: Axis.horizontal,
+                        child: child,
+                      ),
+                    );
                   },
-                ),
-                if (_isSearchVisible)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => const VocabularySearch(),
-                        );
-                      },
-                      child: SizedBox(
-                        height: 40,
-                        width: 300,
-                        child: AbsorbPointer(
-                          child: TextField(
-                            controller: _searchController,
-                            decoration: InputDecoration(
-                              hintText: 'Tìm từ vựng...',
-                              hintStyle: const TextStyle(fontSize: 12, color: Colors.black54),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: const BorderSide(color: Colors.black45),
+                  child: _isSearchVisible
+                      ? MouseRegion(
+                          key: const ValueKey('textfield'),
+                          onExit: (_) {
+                            setState(() {
+                              _isSearchVisible = false;
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: GestureDetector(
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) =>
+                                      const VocabularySearch(),
+                                );
+                              },
+                              child: SizedBox(
+                                height: 35,
+                                width: 300,
+                                child: TextField(
+                                  controller: _searchController,
+                                  cursorColor: const Color(0xff1c49ff),
+                                  decoration: InputDecoration(
+                                    hintText: 'Tìm kiếm từ vựng...',
+                                    hintStyle: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.grey,
+                                    ),
+                                    prefixIcon: const Icon(
+                                      FontAwesomeIcons.magnifyingGlass,
+                                      size: 16,
+                                      color: Colors.grey,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.grey[100],
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 8,
+                                    ),
+                                  ),
+                                ),
                               ),
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                             ),
                           ),
+                        )
+                      : MouseRegion(
+                          key: const ValueKey('icon'),
+                          onEnter: (_) {
+                            setState(() {
+                              _isSearchVisible = true;
+                            });
+                          },
+                          child: IconButton(
+                            icon: const Icon(
+                              FontAwesomeIcons.magnifyingGlass,
+                              color: Colors.black54,
+                              size: 20,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _isSearchVisible = true;
+                              });
+                            },
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
+                ),
                 ...List.generate(
                   _menuItems.length,
                   (index) => _buildNavItem(
@@ -190,9 +262,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                     color: Colors.black54,
                     size: 20,
                   ),
-                  onPressed: () {
-                    // Implement search functionality here
-                  },
+                  onPressed: () {},
                 ),
               ],
             ),
@@ -200,8 +270,10 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
               Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: IconButton(
-                  icon: const Icon(Icons.admin_panel_settings,
-                      color: Colors.black54),
+                  icon: const Icon(
+                    Icons.admin_panel_settings,
+                    color: Colors.black54,
+                  ),
                   onPressed: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
@@ -222,80 +294,115 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     final bool isSelected = _selectedIndex == index;
     const Color selectedColor = Color(0xFF1c49ff);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: InkWell(
+    if (title == 'Hồ sơ') {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: InkWell(
+          onTap: () {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          borderRadius: BorderRadius.circular(50),
+          child: CircleAvatar(
+            radius: 16,
+            backgroundImage: (userInfo != null && userInfo!["photoUrl"] != null)
+                ? NetworkImage(userInfo!["photoUrl"])
+                : null,
+            backgroundColor: isSelected
+                ? selectedColor.withOpacity(0.1)
+                : Colors.transparent,
+            child: (userInfo == null || userInfo!["photoUrl"] == null)
+                ? const Icon(
+                    FontAwesomeIcons.solidUser,
+                    size: 16,
+                    color: Colors.black54,
+                  )
+                : null,
+          ),
+        ),
+      );
+    } else {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: InkWell(
+          onTap: () {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: isSelected
+                ? BoxDecoration(
+                    color: selectedColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? selectedColor : Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  // Giao diện chatbox dạng floating button với icon robot
+  Widget _buildChatBox() {
+    return Positioned(
+      bottom: 20,
+      right: 20,
+      child: GestureDetector(
         onTap: () {
           setState(() {
-            _selectedIndex = index;
+            _isChatExpanded = !_isChatExpanded;
           });
         },
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: isSelected
-              ? BoxDecoration(
-                  color: selectedColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                )
-              : null,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.bold,
-                  color: isSelected ? selectedColor : Colors.black54,
-                ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 700),
+          width: _isChatExpanded ? 350 : 60,
+          height: _isChatExpanded ? 500 : 60,
+          decoration: BoxDecoration(
+            color: Color(0xfff2f4fa),
+            borderRadius: BorderRadius.circular(_isChatExpanded ? 20 : 30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.3),
+                spreadRadius: 2,
+                blurRadius: 10,
               ),
             ],
           ),
+          child: _isChatExpanded
+              ? const ChatDialog()
+              : _buildMinimizedChatHeader(),
         ),
-      ),
-    );
-  }
-
-  Widget _buildChatBox() {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _isChatExpanded = !_isChatExpanded;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: _isChatExpanded ? 350 : 50,
-        height: _isChatExpanded ? 500 : 50,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 2,
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child:
-            _isChatExpanded ? const ChatDialog() : _buildMinimizedChatHeader(),
       ),
     );
   }
 
   Widget _buildMinimizedChatHeader() {
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.blue,
-        borderRadius: BorderRadius.circular(50),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
       ),
       child: const Center(
         child: Icon(
-          Icons.chat_bubble_outline,
-          color: Colors.white,
-          size: 25,
+          FontAwesomeIcons.robot,
+          color: Color(0xFF1c49ff),
+          size: 28,
         ),
       ),
     );

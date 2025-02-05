@@ -13,7 +13,7 @@ class VideoService {
       baseUrl = 'http://192.168.1.9:3008/api/videos';
     } else if (Platform.isIOS) {
       baseUrl = 'http://108.108.100.225:3008/api/videos';
-      //  baseUrl = 'http://192.168.1.4:3008/api/videos';
+       baseUrl = 'http://192.168.1.5:3008/api/videos';
     } else {
       baseUrl = 'http://192.168.1.13:3008/api/videos';
     }

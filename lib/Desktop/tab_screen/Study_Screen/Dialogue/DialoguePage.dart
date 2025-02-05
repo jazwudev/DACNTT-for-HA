@@ -7,7 +7,8 @@ class SimulatedConversationPage extends StatefulWidget {
   const SimulatedConversationPage({super.key});
 
   @override
-  _SimulatedConversationPageState createState() => _SimulatedConversationPageState();
+  _SimulatedConversationPageState createState() =>
+      _SimulatedConversationPageState();
 }
 
 class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
@@ -31,7 +32,8 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     await _flutterTts.setSpeechRate(0.45);
     await _flutterTts.setPitch(1.2);
     await _flutterTts.setVolume(1.0);
-    await _flutterTts.setVoice({"name": "en-us-x-sfg#male_1-local", "locale": "en-US"});
+    await _flutterTts
+        .setVoice({"name": "en-us-x-sfg#male_1-local", "locale": "en-US"});
   }
 
   bool _hasProcessed = false;
@@ -108,7 +110,9 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
 
   /// Hàm phát hiện ngôn ngữ dựa trên regex
   String _detectLanguage(String message) {
-    final vietnamese = RegExp(r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]', caseSensitive: false);
+    final vietnamese = RegExp(
+        r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]',
+        caseSensitive: false);
     if (vietnamese.hasMatch(message)) return 'vi';
 
     final spanish = RegExp(r'[ñáéíóúü]', caseSensitive: false);
@@ -129,7 +133,8 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     final korean = RegExp(r'[\uAC00-\uD7AF]', caseSensitive: false);
     if (korean.hasMatch(message)) return 'ko';
 
-    final japanese = RegExp(r'[\u3040-\u30ff\u31f0-\u31ff]', caseSensitive: false);
+    final japanese =
+        RegExp(r'[\u3040-\u30ff\u31f0-\u31ff]', caseSensitive: false);
     if (japanese.hasMatch(message)) return 'ja';
 
     final chinese = RegExp(r'[\u4e00-\u9fff]', caseSensitive: false);
@@ -174,7 +179,8 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
                     ? const CircularProgressIndicator()
                     : Text(
                         _isListening ? "Listening..." : "Tap the mic to speak",
-                        style: const TextStyle(fontSize: 18, color: Colors.black54),
+                        style: const TextStyle(
+                            fontSize: 18, color: Colors.black54),
                       ),
                 const SizedBox(height: 48),
                 GestureDetector(

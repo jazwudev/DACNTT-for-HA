@@ -16,7 +16,7 @@ class ExerciseService {
     } else if (Platform.isIOS) {
     
       baseUrl = 'http://108.108.100.225:3004/api/exercises';
-      // baseUrl = 'http://192.168.1.4:3003/api/exercises';
+      baseUrl = 'http://192.168.1.5:3003/api/exercises';
     } else {
       baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }

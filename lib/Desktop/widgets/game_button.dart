@@ -20,7 +20,7 @@ class GameButton extends StatelessWidget {
     double screenHeight = MediaQuery.of(context).size.height;
 
     return SizedBox(
-      width: screenWidth * 0.3,
+      width: screenWidth * 0.2,
       height: 300,
       child: OutlinedButton(
         onPressed: onPressed,
@@ -56,8 +56,8 @@ class GameButton extends StatelessWidget {
                   description,
                   style: const TextStyle(
                     color: Color(0xffafafaf),
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
+                                             
                   ),
                 ),
               ],

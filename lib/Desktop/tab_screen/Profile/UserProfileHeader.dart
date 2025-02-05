@@ -28,13 +28,12 @@ class UserProfileHeader extends StatelessWidget {
               GestureDetector(
                 onTap: onPickImage,
                 child: CircleAvatar(
-                  radius: 30, // Giảm giá trị radius từ 50 xuống 30
+                  radius: 30,
                   backgroundImage: userInfo["photoUrl"] != null
                       ? NetworkImage(userInfo["photoUrl"])
                       : null,
                   child: userInfo["photoUrl"] == null
-                      ? const Icon(FontAwesomeIcons.solidUser,
-                          size: 20) // Giảm kích thước icon
+                      ? const Icon(FontAwesomeIcons.solidUser, size: 20)
                       : null,
                 ),
               ),

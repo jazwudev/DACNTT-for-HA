@@ -9,6 +9,7 @@ import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicP
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:my_project/Desktop/widgets/game_button.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
   const WebEntertainmentTab({super.key});
@@ -111,78 +112,17 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Center(
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width * 0.7,
-              child: Row(
-                // Đưa các phần vào Row để hiển thị ngang
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Phần game, video, audio bên trái
-                  Expanded(
-                    flex: 7, // Điều chỉnh kích thước theo tỷ lệ
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildGameSection(),
-                        const SizedBox(height: 16),
-                        _buildVideoSection(),
-                        const SizedBox(height: 16),
-                        _buildAudioSection(),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16), // Khoảng cách giữa hai cột
-                  // Phần thông tin bên phải
-                  Expanded(
-                    flex: 3, // Điều chỉnh kích thước theo tỷ lệ
-                    child: Column(
-                      children: [
-                        InforContainer(
-                          title: 'Title',
-                          buttonText: 'Xem thêm',
-                          imagePath: 'assets/images/cardcourseimage/CC001.png',
-                          description:
-                              'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                          onButtonPressed: () {},
-                        ),
-                        const SizedBox(height: 20),
-                        InforContainer(
-                          title: 'Title',
-                          buttonText: 'Xem thêm',
-                          imagePath: 'assets/images/cardcourseimage/CC001.png',
-                          description:
-                              'Hoàn thành một bài học để tham gia bảng xếp hạng tuần này và thi đua với những người học khác',
-                          onButtonPressed: () {},
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
+  /// Widget hiển thị phần game
   Widget _buildGameSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Chơi trò chơi',
-          style: TextStyle(
-              fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black54),
-        ),
+        const Text('Games',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            )),
         const SizedBox(height: 16),
         if (isGameLoading)
           const Center(child: CircularProgressIndicator())
@@ -203,7 +143,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                   padding: const EdgeInsets.all(8.0),
                   child: GameButton(
                     title: gameType.replaceAll('_', ' ').toUpperCase(),
-                    description: 'Chơi game ${gameType.replaceAll('_', ' ')}',
+                    description: ' ${gameType.replaceAll('_', ' ')}',
                     imagePath:
                         'assets/images/gamebuttonimages/GB00${index + 1}.png',
                     onPressed: () => _navigateToGame(context, gameType),
@@ -216,16 +156,17 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     );
   }
 
+  /// Widget hiển thị phần video sử dụng Image.network và mở URL khi nhấn vào
   Widget _buildVideoSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Phim và nhạc',
+          'Movies',
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Colors.black54,
+            color: Colors.black87,
           ),
         ),
         if (isVideoLoading)
@@ -243,7 +184,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 16),
+                // Duyệt qua các chủ đề video
                 ...videoTopics.keys.map((topicKey) {
                   final topic = videoTopics[topicKey];
                   return Column(
@@ -254,7 +195,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                         child: Text(
                           topic['title'] ?? 'No Title',
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: Colors.black54,
                           ),
@@ -278,7 +219,18 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                               child: InkWell(
                                 onTap: () {
-                                  _showVideoPlayer(context, video);
+                                  // Lấy URL từ dữ liệu video và mở URL đó
+                                  final url = video['url'];
+                                  if (url != null &&
+                                      url is String &&
+                                      url.isNotEmpty) {
+                                    _launchURL(url);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text('URL không khả dụng')),
+                                    );
+                                  }
                                 },
                                 child: SizedBox(
                                   width: 200,
@@ -288,18 +240,30 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
+                                        // Hiển thị thumbnail tải từ URL
                                         ClipRRect(
-                                          child: Image.asset(
-                                            video['thumbnail'],
+                                          borderRadius:
+                                              BorderRadius.circular(8.0),
+                                          child: Image.network(
+                                            video['thumbnail'] ?? '',
                                             fit: BoxFit.cover,
                                             height: 100,
                                             width: double.infinity,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Container(
+                                              color: Colors.grey[200],
+                                              height: 100,
+                                              width: double.infinity,
+                                              child: const Icon(
+                                                  Icons.broken_image),
+                                            ),
                                           ),
                                         ),
                                         Padding(
                                           padding: const EdgeInsets.all(8.0),
                                           child: Text(
-                                            video['title'],
+                                            video['title'] ?? '',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -313,7 +277,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8.0),
                                           child: Text(
-                                            video['description'],
+                                            video['description'] ?? '',
                                             style: const TextStyle(
                                               fontSize: 10,
                                               color: Colors.grey,
@@ -342,16 +306,27 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     );
   }
 
+  /// Hàm mở URL bằng package url_launcher
+  Future<void> _launchURL(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      throw 'Could not launch $url';
+    }
+  }
+
+  /// Widget hiển thị phần audio (không thay đổi so với phiên bản cũ)
   Widget _buildAudioSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Nhạc',
+          'Học tiếng anh bằng cách nghe nhạc',
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Colors.black54,
+            color: Colors.black87,
           ),
         ),
         if (isAudioLoading)
@@ -386,7 +361,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                         child: Text(
                           topic['title'] ?? 'No Title',
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: Colors.black54,
                           ),
@@ -420,18 +395,30 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
+                                        // Thay Image.asset bằng Image.network cho thumbnail audio
                                         ClipRRect(
-                                          child: Image.asset(
-                                            topic['thumbnail'],
+                                          borderRadius:
+                                              BorderRadius.circular(8.0),
+                                          child: Image.network(
+                                            topic['thumbnail'] ?? '',
                                             fit: BoxFit.cover,
                                             height: 100,
                                             width: double.infinity,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Container(
+                                              color: Colors.grey[200],
+                                              height: 100,
+                                              width: double.infinity,
+                                              child: const Icon(
+                                                  Icons.broken_image),
+                                            ),
                                           ),
                                         ),
                                         Padding(
                                           padding: const EdgeInsets.all(8.0),
                                           child: Text(
-                                            audio['title'],
+                                            audio['title'] ?? '',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -445,7 +432,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8.0),
                                           child: Text(
-                                            audio['artist'],
+                                            audio['artist'] ?? '',
                                             style: const TextStyle(
                                               fontSize: 10,
                                               color: Colors.grey,
@@ -474,91 +461,57 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     );
   }
 
-  void _showVideoPlayer(BuildContext context, Map<String, dynamic> video) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          insetPadding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(16),
-                      ),
-                      color: Colors.white,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Text(
-                                  video['title'],
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Text(
-                                  video['description'],
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(FontAwesomeIcons.solidCircleXmark),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: VideoPlayerScreen(video: video),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _showAudioPlayer(BuildContext context, Map<String, dynamic> audio) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => MusicPlayerScreen(audio: audio),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xfff2f4fa),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Center(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.7,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  // Hiển thị 2 cột: bên trái là phần game, video, audio; bên phải là phần thông tin
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 7,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildGameSection(),
+                            const SizedBox(height: 16),
+                            _buildVideoSection(),
+                            const SizedBox(height: 16),
+                            _buildAudioSection(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

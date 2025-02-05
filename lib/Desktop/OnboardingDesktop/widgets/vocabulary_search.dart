@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:audioplayers/audioplayers.dart';
 
 class VocabularySearch extends StatefulWidget {
   const VocabularySearch({super.key});
@@ -63,7 +64,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
   void _showErrorSnackBar(String error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error, style: const TextStyle(fontSize: 14)),
+        content: Text(error, style: const TextStyle(fontSize: 16)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.red.shade700,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -75,7 +76,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
   Widget _buildPhoneticCard(Map<String, dynamic> phonetic) {
     final text = phonetic['text'];
     final audio = phonetic['audio'];
-    
+
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -135,7 +136,8 @@ class _VocabularySearchState extends State<VocabularySearch> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.format_quote, color: Colors.grey, size: 20),
+                    const Icon(Icons.format_quote,
+                        color: Colors.grey, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -159,9 +161,18 @@ class _VocabularySearchState extends State<VocabularySearch> {
 
   Widget _buildDefinitionView() {
     if (_definition == null) {
-      return const Text(
-        'No definition available.',
-        style: TextStyle(color: Colors.blueGrey, fontSize: 18),
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 16),
+            Text(
+              'No definition available.',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 18),
+            ),
+          ],
+        ),
       );
     }
 
@@ -171,105 +182,230 @@ class _VocabularySearchState extends State<VocabularySearch> {
     final license = _definition!['license'];
     final List<dynamic>? sourceUrls = _definition!['sourceUrls'];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Part of Speech: $partOfSpeech',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.blueGrey,
-                fontSize: 18,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (word != null) ...[
+          Text(
+            word,
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
             ),
-            ...definitions.map((def) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
-                child: Text(
-                  '- ${def['definition']}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              );
-            }),
-            const SizedBox(height: 16),
-          ],
-        );
-      },
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (phonetics != null && phonetics.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            children: phonetics
+                .map((phonetic) => _buildPhoneticCard(phonetic))
+                .toList(),
+          ),
+          const SizedBox(height: 24),
+        ],
+        if (meanings != null && meanings.isNotEmpty) ...[
+          ...meanings.map((meaning) {
+            final partOfSpeech = meaning['partOfSpeech'];
+            final List<dynamic>? definitions = meaning['definitions'];
+            final List<dynamic>? synonyms = meaning['synonyms'];
+            final List<dynamic>? antonyms = meaning['antonyms'];
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade100,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      partOfSpeech,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue.shade900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (definitions != null && definitions.isNotEmpty)
+                    ...definitions
+                        .map((def) => _buildDefinitionCard(def))
+                        .toList(),
+                  if (synonyms != null && synonyms.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _buildChipSection('Synonyms', synonyms),
+                  ],
+                  if (antonyms != null && antonyms.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _buildChipSection('Antonyms', antonyms),
+                  ],
+                ],
+              ),
+            );
+          }),
+        ],
+        if (license != null ||
+            (sourceUrls != null && sourceUrls.isNotEmpty)) ...[
+          const Divider(height: 32),
+          if (license != null)
+            ListTile(
+              leading: const Icon(Icons.copyright, color: Colors.grey),
+              title: const Text('License'),
+              subtitle: Text('${license['name']} - ${license['url']}'),
+              dense: true,
+            ),
+          if (sourceUrls != null && sourceUrls.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.link, color: Colors.grey),
+              title: const Text('Sources'),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: sourceUrls
+                    .map((url) =>
+                        Text(url, style: const TextStyle(color: Colors.blue)))
+                    .toList(),
+              ),
+              dense: true,
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildChipSection(String title, List<dynamic> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: items
+              .map((item) => Chip(
+                    label: Text(item),
+                    backgroundColor: Colors.grey.shade200,
+                    labelStyle: const TextStyle(color: Colors.black87),
+                  ))
+              .toList(),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text(
-        'Search Vocabulary',
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: Colors.blueGrey,
+    return Dialog(
+      backgroundColor: Colors.white,
+      elevation: 8,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Container(
+        width: 700,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.9,
         ),
-      ),
-      content: SizedBox(
-        width: 600,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                onChanged: (value) => _word = value,
-                decoration: InputDecoration(
-                  hintText: 'Enter a word...',
-                  hintStyle: TextStyle(color: Colors.grey[600], fontSize: 16),
-                  prefixIcon: const Icon(Icons.search, color: Colors.blueGrey, size: 28),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 50, minHeight: 50),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.blueGrey),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade200,
+                    offset: const Offset(0, 2),
+                    blurRadius: 4,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.blueAccent),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                ),
-                style: const TextStyle(fontSize: 16),
+                ],
               ),
-              const SizedBox(height: 30),
-              if (_isLoading)
-                const CircularProgressIndicator()
-              else if (_definition != null)
-                _buildDefinitionView(),
-            ],
-          ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Dictionary',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (value) => _word = value,
+                    onSubmitted: (value) => _fetchDefinition(value),
+                    decoration: InputDecoration(
+                      hintText: 'Search for a word...',
+                      hintStyle: TextStyle(color: Colors.grey.shade600),
+                      prefixIcon: const Icon(Icons.search, color: Colors.blue),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _word = '';
+                                  _definition = null;
+                                });
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.grey.shade50,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.grey.shade200),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide:
+                            const BorderSide(color: Colors.blue, width: 2),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                child: _isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : SingleChildScrollView(
+                        child: _buildDefinitionView(),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: const Text(
-            'Close',
-            style: TextStyle(color: Colors.blueGrey, fontSize: 18),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            _fetchDefinition(_word);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blueAccent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
-          ),
-          child: const Text(
-            'Search',
-            style: TextStyle(color: Colors.white, fontSize: 18),
-          ),
-        ),
-      ],
     );
   }
 }
