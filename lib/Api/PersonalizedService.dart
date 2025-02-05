@@ -22,6 +22,51 @@ class PersonalizedService {
     }
   }
 
+  Future<Map<String, dynamic>> getPersonalizedRecommendations(String userId) async {
+    final url = Uri.parse('$baseUrl/personalized-recommendations/$userId');
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } else {
+      throw Exception(
+          'Error fetching recommendations: ${response.statusCode} ${response.body}');
+    }
+  }
+
+  Future<Map<String, dynamic>> updateUserProfile({
+    required String userId,
+    String? displayName,
+    String? level,
+    List<String>? learningGoals,
+    List<String>? preferredTopics,
+    String? preferredLearningStyle,
+  }) async {
+    final url = Uri.parse('$baseUrl/user-profile');
+
+    final Map<String, dynamic> payload = {
+      'userId': userId,
+      'displayName': displayName,
+      'level': level,
+      'learningGoals': learningGoals,
+      'preferredTopics': preferredTopics,
+      'preferredLearningStyle': preferredLearningStyle,
+    }..removeWhere((key, value) => value == null);
+
+    final response = await http.patch(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(payload),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception(
+          'Error updating user profile: ${response.statusCode} ${response.body}');
+    }
+  }
+
   Future<void> addLearningHistory({
     required String userId,
     required String lessonType,
