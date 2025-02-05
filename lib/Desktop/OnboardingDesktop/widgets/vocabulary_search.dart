@@ -238,7 +238,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
                   if (definitions != null && definitions.isNotEmpty)
                     ...definitions
                         .map((def) => _buildDefinitionCard(def))
-                        .toList(),
+                        ,
                   if (synonyms != null && synonyms.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     _buildChipSection('Synonyms', synonyms),
