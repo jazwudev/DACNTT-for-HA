@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+
+class SectionFour extends StatelessWidget {
+  const SectionFour({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Lấy chiều rộng màn hình
+    final double screenWidth = MediaQuery.of(context).size.width;
+    // Điều chỉnh padding dựa trên kích thước màn hình
+    final double horizontalPadding = screenWidth < 600 ? 20.0 : 100.0;
+
+    return Container(
+      width: double.infinity,
+      color: const Color(0xfff5f5f5),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: 40),
+            // Phần nội dung văn bản
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: const [
+                  Text(
+                    "Start your journey towards mastering the English language today!",
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xff12205a),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 20),
+                  Text(
+                    "Our comprehensive English courses are tailored for all levels, from beginners to advanced learners. Enjoy interactive lessons, expert guidance, and a supportive community to help you achieve fluency.",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xff666666),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 40),
+            // Phần hiển thị hình ảnh, responsive theo kích thước màn hình
+            Container(
+              height: 300,
+              width: screenWidth < 800 ? screenWidth * 0.8 : screenWidth * 0.5,
+              margin: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(100),
+                  topRight: Radius.circular(15),
+                  bottomLeft: Radius.circular(15),
+                  bottomRight: Radius.circular(100),
+                ),
+                image: DecorationImage(
+                  image: NetworkImage(
+                    "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                  ),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            Wrap(
+              spacing: 30,
+              runSpacing: 20,
+              alignment: WrapAlignment.center,
+              children: [
+                _buildFeatureContainer(
+                  icon: Icons.language,
+                  title: "Interactive Lessons",
+                  description:
+                      "Engage in interactive lessons designed to improve your speaking, listening, and writing skills.",
+                ),
+                _buildFeatureContainer(
+                  icon: Icons.school,
+                  title: "Expert Guidance",
+                  description:
+                      "Learn from experienced instructors who provide personalized feedback and support.",
+                ),
+                _buildFeatureContainer(
+                  icon: Icons.people,
+                  title: "Supportive Community",
+                  description:
+                      "Join a community of learners to practice and improve your English together.",
+                ),
+              ],
+            ),
+            const SizedBox(height: 40),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Hàm xây dựng container
+  Widget _buildFeatureContainer({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Container(
+      width: 300,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 50, color: const Color(0xff12205a)),
+          const SizedBox(height: 20),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xff12205a),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xff666666),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}

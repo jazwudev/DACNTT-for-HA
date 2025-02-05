@@ -46,7 +46,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
   void _showErrorSnackBar(String error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error, style: const TextStyle(fontSize: 16)),
+        content: Text(error, style: const TextStyle(fontSize: 14)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.red.shade700,
       ),
@@ -57,7 +57,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
     if (_definition == null) {
       return const Text(
         'No definition available.',
-        style: TextStyle(color: Colors.blueGrey, fontSize: 18),
+        style: TextStyle(color: Colors.blueGrey, fontSize: 14),
       );
     }
 
@@ -80,19 +80,19 @@ class _VocabularySearchState extends State<VocabularySearch> {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.blueGrey,
-                fontSize: 18,
+                fontSize: 14,
               ),
             ),
             ...definitions.map((def) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
                 child: Text(
                   '- ${def['definition']}',
-                  style: const TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 12),
                 ),
               );
             }),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
           ],
         );
       },
@@ -102,40 +102,49 @@ class _VocabularySearchState extends State<VocabularySearch> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: Colors.white, // Nền trắng
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(color: Colors.transparent), // Viền tối giản
+      ),
       title: const Text(
         'Search Vocabulary',
         style: TextStyle(
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: FontWeight.bold,
           color: Colors.blueGrey,
         ),
       ),
       content: SizedBox(
-        width: 600,
+        width: 500,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
+                cursorColor: Color(0xFF1c49ff),
                 onChanged: (value) => _word = value,
                 decoration: InputDecoration(
                   hintText: 'Enter a word...',
-                  hintStyle: TextStyle(color: Colors.grey[600], fontSize: 16),
-                  prefixIcon: const Icon(Icons.search, color: Colors.blueGrey, size: 28),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 50, minHeight: 50),
+                  hintStyle: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  prefixIcon: const Icon(Icons.search,
+                      color: Colors.blueGrey, size: 24),
+                  prefixIconConstraints:
+                      const BoxConstraints(minWidth: 40, minHeight: 40),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Colors.blueGrey),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.blueAccent),
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFF1c49ff)),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                  contentPadding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 ),
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 14),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 20),
               if (_isLoading)
                 const CircularProgressIndicator()
               else if (_definition != null)
@@ -151,7 +160,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
           },
           child: const Text(
             'Close',
-            style: TextStyle(color: Colors.blueGrey, fontSize: 18),
+            style: TextStyle(color: Colors.blueGrey, fontSize: 14),
           ),
         ),
         ElevatedButton(
@@ -159,15 +168,15 @@ class _VocabularySearchState extends State<VocabularySearch> {
             _fetchDefinition(_word);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blueAccent,
+            backgroundColor: Color(0xFF1c49ff),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
           ),
           child: const Text(
             'Search',
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: TextStyle(color: Colors.white, fontSize: 14),
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/OnboardingDesktop/widgets/navigation_bar.dart';
+import 'package:my_project/Desktop/OnboardingDesktop/widgets/section_four.dart';
 import 'widgets/section_one.dart';
 import 'widgets/section_two.dart';
 import 'widgets/section_three.dart';
@@ -13,6 +14,7 @@ class OnboardingDesktop extends StatelessWidget {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
+        backgroundColor: Colors.white,
         body: Stack(
           children: [
             SingleChildScrollView(
@@ -21,7 +23,11 @@ class OnboardingDesktop extends StatelessWidget {
                   SectionOne(),
                   SectionTwo(),
                   SectionThree(),
-                  Footer(),
+                  SectionFour(),
+                  Padding(
+                    padding: EdgeInsets.only(top:40.0),
+                    child: Footer(),
+                  ),
                 ],
               ),
             ),

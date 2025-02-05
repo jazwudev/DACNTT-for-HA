@@ -11,23 +11,26 @@ class LogInChromeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (screenWidth > 600)
+      body: Padding(
+        padding: const EdgeInsets.only(left: 100.0, right: 100),
+        child: Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (screenWidth > 600)
+                const Expanded(
+                  child: Center(
+                    child: AdvertisementWidget(),
+                  ),
+                ),
               const Expanded(
+                flex: 1,
                 child: Center(
-                  child: AdvertisementWidget(),
+                  child: SignInForm(),
                 ),
               ),
-            const Expanded(
-              flex: 1,
-              child: Center(
-                child: SignInForm(),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

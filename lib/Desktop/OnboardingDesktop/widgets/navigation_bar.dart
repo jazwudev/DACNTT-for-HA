@@ -11,66 +11,69 @@ class NavigationBarWidgets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Image.asset(
-            'assets/images/logo.png',
-            width: 40,
-            height: 40,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              _buildButton(
-                label: "Search",
-                color: Colors.white,
-                textColor: Colors.black,
-                icon: FontAwesomeIcons.magnifyingGlass,
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => const VocabularySearch(),
-                  );
-                },
-              ),
-              const SizedBox(width: 10),
-              _buildButton(
-                label: "English",
-                color: const Color(0xfff5f5f5),
-                textColor: Colors.black,
-                icon: Iconsax.arrow_down_14,
-                onPressed: () {
-                  // làm gì đó ở đây đi Khánh Như
-                },
-              ),
-              const SizedBox(width: 10),
-              _buildButton(
-                label: "Get Started",
-                color: const Color(0xff1c49ff),
-                textColor: Colors.white,
-                icon: Iconsax.arrow_right_1,
-                onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) =>const LogInChromeScreen()));
-                },
-              ),
-            ],
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 100.0, right: 100),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Image.asset(
+              'assets/images/logo.png',
+              width: 40,
+              height: 40,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _buildButton(
+                  label: "Search",
+                  color: Colors.white,
+                  textColor: Colors.black,
+                  icon: FontAwesomeIcons.magnifyingGlass,
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => const VocabularySearch(),
+                    );
+                  },
+                ),
+                const SizedBox(width: 10),
+                _buildButton(
+                  label: "English",
+                  color: const Color(0xfff5f5f5),
+                  textColor: Colors.black,
+                  icon: Iconsax.arrow_down_14,
+                  onPressed: () {
+                    // làm gì đó ở đây đi Khánh Như
+                  },
+                ),
+                const SizedBox(width: 10),
+                _buildButton(
+                  label: "Get Started",
+                  color: const Color(0xff1c49ff),
+                  textColor: Colors.white,
+                  icon: Iconsax.arrow_right_1,
+                  onPressed: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) => const LogInChromeScreen()));
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -14,8 +14,8 @@ class ChatService {
     } else if (Platform.isAndroid) {
       baseUrl = 'http://192.168.1.9:3009/api/chat';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://108.108.100.225:3009/api/chat';
-      baseUrl = 'http://1192.168.1.4:3009/api/chat';
+      baseUrl = 'http://108.108.100.225:3009/api/chat';
+      // baseUrl = 'http://1192.168.1.4:3009/api/chat';
     } else {
       baseUrl = 'http://192.168.1.13:3009/api/chat';
     }

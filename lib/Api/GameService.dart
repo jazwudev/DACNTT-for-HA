@@ -13,8 +13,8 @@ class GameService {
       // baseUrl = 'http://10.0.2.2:3005/api/games';
       baseUrl = 'http://192.168.1.9:3005/api/games';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://108.108.100.225:3005/api/games';
-      baseUrl = 'http://192.168.1.4:3005/api/games';
+      baseUrl = 'http://108.108.100.225:3005/api/games';
+      // baseUrl = 'http://192.168.1.4:3005/api/games';
     } else {
       baseUrl = 'http://192.168.1.13:3005/api/games';
     }

@@ -18,9 +18,9 @@ class AdminService {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
       baseUrl = 'http://192.168.1.9:3010/api/admin';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://108.108.100.225:3010/api/admin';
+      baseUrl = 'http://108.108.100.225:3010/api/admin';
 
-      baseUrl = 'http://192.168.1.4:3010/api/admin';
+      // baseUrl = 'http://192.168.1.4:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
