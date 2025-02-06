@@ -11,6 +11,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/Achievements.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/CustomStatistics.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/StudySchedule.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
@@ -346,7 +347,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
 
   Widget _buildBodyProfile(Map<String, dynamic> userInfo) {
     return Padding(
-      padding: const EdgeInsets.only(top: 40.0, right: 100, left:100),
+      padding: const EdgeInsets.only(top: 40.0, right: 100, left: 100),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -372,6 +373,18 @@ class _WebProfileTabState extends State<WebProfileTab> {
             child: Achievements(),
           ),
           const Text(
+            'Thống kê',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: _buildStatisticsGrid(),
+          ),
+          const Text(
             'Chuỗi ngày học tập',
             style: TextStyle(
               fontSize: 14,
@@ -380,10 +393,12 @@ class _WebProfileTabState extends State<WebProfileTab> {
             ),
           ),
           const SizedBox(height: 16),
+
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Center(child: _buildStreak()),
           ),
+
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: const StudySchedule(),
@@ -478,6 +493,47 @@ class _WebProfileTabState extends State<WebProfileTab> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStatisticsGrid() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 20),
+        child: GridView.count(
+          crossAxisCount: 2,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            CustomStatistics(
+              description: 'Ngày Streak',
+              title: '0',
+              onPressed: () {},
+              icon: FontAwesomeIcons.fire,
+            ),
+            CustomStatistics(
+              description: 'Tổng điểm kinh nghiệm',
+              title: '357',
+              onPressed: () {},
+              icon: FontAwesomeIcons.bolt,
+            ),
+            CustomStatistics(
+              description: 'Giải đấu hiện tại',
+              title: 'Đồng',
+              onPressed: () {},
+              icon: FontAwesomeIcons.trophy,
+            ),
+            CustomStatistics(
+              description: 'Số lần đặt top 3',
+              title: '0',
+              onPressed: () {},
+              icon: FontAwesomeIcons.medal,
+            )
+          ],
+        ),
+      ),
     );
   }
 }

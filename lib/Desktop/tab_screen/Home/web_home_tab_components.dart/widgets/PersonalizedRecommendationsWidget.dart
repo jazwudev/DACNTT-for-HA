@@ -191,8 +191,8 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 250,
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
           ),
           itemCount: recommendations.length,
           itemBuilder: (context, index) {

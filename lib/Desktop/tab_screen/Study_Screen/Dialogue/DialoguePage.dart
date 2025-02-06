@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:my_project/Desktop/custom_header.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class SimulatedConversationPage extends StatefulWidget {
@@ -13,12 +15,24 @@ class SimulatedConversationPage extends StatefulWidget {
 
 class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
   bool _isLoading = false;
-
   final FlutterTts _flutterTts = FlutterTts();
-
   late stt.SpeechToText _speech;
   bool _isListening = false;
   String _recognizedText = '';
+
+  // Các giá trị demo cho header (bạn có thể thay đổi theo dữ liệu thật)
+  int _selectedIndex = 0;
+  final List<MenuItemData> _menuItems = [
+    MenuItemData(FontAwesomeIcons.house, 'Home'),
+    MenuItemData(FontAwesomeIcons.comment, 'Chat'),
+    MenuItemData(FontAwesomeIcons.infoCircle, 'Info'),
+  ];
+  Map<String, dynamic>? _userInfo = {
+    "photoUrl": null,
+    "displayName": "User Name",
+    "email": "user@example.com",
+  };
+  String? _userRole = ""; // Hoặc 'admin' nếu cần
 
   @override
   void initState() {
@@ -156,47 +170,92 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Sử dụng gradient background cho toàn màn hình
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.blueGrey.shade50, Colors.blueGrey.shade100],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
+      backgroundColor: const Color(0xfff2f4fa),
+      // Sử dụng AppBar với CustomHeader
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(90),
+        child: CustomHeader(
+          menuItems: _menuItems,
+          selectedIndex: _selectedIndex,
+          userInfo: _userInfo,
+          userRole: _userRole,
+          onNavItemTap: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          onAdminPressed: () {
+            // Xử lý chuyển sang trang admin nếu cần
+          },
         ),
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  "Simulated Voice Conversation",
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 32),
-                _isLoading
-                    ? const CircularProgressIndicator()
-                    : Text(
-                        _isListening ? "Listening..." : "Tap the mic to speak",
-                        style: const TextStyle(
-                            fontSize: 18, color: Colors.black54),
-                      ),
-                const SizedBox(height: 48),
-                GestureDetector(
-                  onLongPressStart: (_) => _startListening(),
-                  onLongPressEnd: (_) => _stopListening(),
-                  child: FloatingActionButton(
-                    onPressed: null,
-                    backgroundColor: Colors.blueAccent,
-                    elevation: 6,
-                    child: Icon(
-                      _isListening ? Icons.mic_off : Icons.mic,
-                      size: 40,
+      ),
+      // Đưa container vào giữa màn hình
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.7,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: Colors.white,
+            ),
+            child: SafeArea(
+              child: Center(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Image.network(
+                      'https://img.freepik.com/premium-photo/cartoon-young-woman-teacher-white-isolated-background-back-school-ai-generation_894218-901.jpg',
+                      width: 150,
+                      height: 150,
+                      fit: BoxFit.cover,
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Simulated Voice Conversation",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        _isLoading
+                            ? const CircularProgressIndicator()
+                            : Text(
+                                _isListening
+                                    ? "Listening..."
+                                    : "Tap the mic to speak",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                    GestureDetector(
+                      onLongPressStart: (_) => _startListening(),
+                      onLongPressEnd: (_) => _stopListening(),
+                      child: FloatingActionButton(
+                        onPressed: null,
+                        backgroundColor: Colors.white,
+                        elevation: 6,
+                        child: Icon(
+                          _isListening
+                              ? FontAwesomeIcons.microphoneSlash
+                              : FontAwesomeIcons.microphone,
+                          size: 35,
+                          color: Color(0xFF1c49ff),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

@@ -234,8 +234,8 @@ class _NewsForumState extends State<NewsForum> {
                               Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  border: Border.all(color: Colors.black),
-                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Colors.black54),
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: TextButton(
                                   onPressed: () async {
@@ -252,8 +252,8 @@ class _NewsForumState extends State<NewsForum> {
                                   child: const Text(
                                     'View Your Posts',
                                     style: TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 13,
+                                        color: Colors.black54,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -307,8 +307,8 @@ class _NewsForumState extends State<NewsForum> {
                         child: const Text(
                           'View Your Posts',
                           style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 13,
+                              color: Colors.black54,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -423,7 +423,10 @@ class _CreateGroupButton extends StatelessWidget {
           },
         );
       },
-      icon: const Icon(Icons.add),
+      icon: const Icon(
+        FontAwesomeIcons.plus,
+        color: Colors.black54,
+      ),
     );
   }
 }

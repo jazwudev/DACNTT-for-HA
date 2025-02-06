@@ -45,7 +45,7 @@ class _NewPostButtonState extends State<NewPostButton> {
         setState(() {
           _images.addAll(images.map((image) => File(image.path)).toList());
         });
-            }
+      }
     } catch (e) {
       if (kDebugMode) {
         print('Error picking images: $e');
@@ -134,7 +134,7 @@ class _NewPostButtonState extends State<NewPostButton> {
           borderRadius: BorderRadius.circular(5),
         ),
         side: const BorderSide(
-          color: Colors.black,
+          color: Colors.black54,
           width: 1.0,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -142,7 +142,7 @@ class _NewPostButtonState extends State<NewPostButton> {
       child: const Text(
         'New Post',
         style: TextStyle(
-          color: Colors.black,
+          color: Colors.black54,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -159,7 +159,7 @@ class _NewPostButtonState extends State<NewPostButton> {
           builder: (context, setState) {
             return Dialog(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(15),
               ),
               backgroundColor: Colors.white,
               child: SizedBox(
@@ -184,9 +184,9 @@ class _NewPostButtonState extends State<NewPostButton> {
                                 const Text(
                                   'New Post',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.black,
+                                    color: Colors.black54,
                                   ),
                                 ),
                                 TextButton(
