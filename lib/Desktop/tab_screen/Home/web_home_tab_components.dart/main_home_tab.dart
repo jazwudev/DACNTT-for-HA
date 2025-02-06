@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
-import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/LearningHistoryWidget.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/PersonalizedRecommendationsWidget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,16 +24,7 @@ class _HomeScreenState extends State<HomeScreen>
   List<Map<String, dynamic>> _learningHistory = [];
   List<dynamic> _personalizedRecommendations = [];
   String? userId;
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
 
-=======
-=======
->>>>>>> Stashed changes
-  String errorMessage = '';
-  Map<String, dynamic>? _userData;
-  
->>>>>>> Stashed changes
   @override
   bool get wantKeepAlive => true;
 
@@ -63,10 +53,6 @@ class _HomeScreenState extends State<HomeScreen>
     if (id != null) {
       setState(() => userId = id);
       await _loadData();
-    } else {
-      setState(() {
-        errorMessage = 'User ID not found. Please log in again.';
-      });
     }
   }
 
@@ -74,81 +60,31 @@ class _HomeScreenState extends State<HomeScreen>
     await Future.wait([
       _fetchLearningHistory(),
       _fetchPersonalizedRecommendations(),
-      _loadUserInfo(),
     ]);
   }
 
-  Future<void> _loadUserInfo() async {
-    try {
-      if (userId == null) {
-        throw 'User not found';
-      }
-      _userData = await UserService().getUserProfile(userId!);
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading user info: $e');
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load user info: $e')),
-        );
-      }
-    }
-  }
-
   Future<void> _fetchLearningHistory() async {
-    if (userId == null) return;
     _isLoadingNotifier.value = true;
     try {
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
       final history =
           await PersonalizedService().getLearningHistory(userId: userId!);
       setState(() => _learningHistory = history);
-=======
-=======
->>>>>>> Stashed changes
-      final history = await PersonalizedService().getLearningHistory(userId: userId!);
-      if (mounted) {
-        setState(() => _learningHistory = history);
-      }
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
     } catch (e) {
-      if (mounted) {
-        debugPrint("Error fetching history: $e");
-      }
+      debugPrint("Error fetching history: $e");
     } finally {
-      if (mounted) {
-        _isLoadingNotifier.value = false;
-      }
+      _isLoadingNotifier.value = false;
     }
   }
 
   Future<void> _fetchPersonalizedRecommendations() async {
-    if (userId == null) {
-      if (mounted) {
-        setState(() {
-          errorMessage = 'User ID is null. Cannot fetch recommendations.';
-        });
-      }
-      return;
-    }
-
     try {
       final recommendations =
           await PersonalizedService().getPersonalizedRecommendations(userId!);
       setState(() {
-        _personalizedRecommendations = (recommendations['recommendations'] as List<dynamic>?) ?? [];
+        _personalizedRecommendations = recommendations['recommendations'] ?? [];
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          errorMessage = 'Error fetching recommendations: $e';
-        });
-      }
+      debugPrint("Error fetching personalized recommendations: $e");
     }
   }
 
@@ -171,15 +107,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildRecommendationsSection() {
-    if (userId == null || _userData == null) {
-      return const Center(
-        child: Text(
-          'UserData is null. Please log in again.',
-          style: TextStyle(color: Colors.red, fontSize: 16),
-        ),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -188,14 +115,11 @@ class _HomeScreenState extends State<HomeScreen>
           padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
           child: PersonalizedRecommendationsWidget(
             recommendations: _personalizedRecommendations,
-            userId: userId!,
-            userData: _userData
           ),
         ),
       ],
     );
   }
-
 
   Widget _buildLearningHistorySection() {
     return Column(
@@ -223,15 +147,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildBody() {
-    if (userId == null) {
-      return Center(
-        child: Text(
-          errorMessage.isNotEmpty ? errorMessage : 'Loading user information...',
-          style: const TextStyle(color: Colors.red, fontSize: 16),
-        ),
-      );
-    }
-
     return RefreshIndicator(
       onRefresh: _loadData,
       child: SingleChildScrollView(
@@ -251,7 +166,6 @@ class _HomeScreenState extends State<HomeScreen>
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {

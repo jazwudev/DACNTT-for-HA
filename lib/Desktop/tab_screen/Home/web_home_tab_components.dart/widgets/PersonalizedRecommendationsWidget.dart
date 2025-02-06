@@ -1,54 +1,27 @@
 import 'package:flutter/material.dart';
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-=======
-import 'package:my_project/Api/PersonalizedService.dart';
->>>>>>> Stashed changes
-=======
-import 'package:my_project/Api/PersonalizedService.dart';
->>>>>>> Stashed changes
 
 class PersonalizedRecommendationsWidget extends StatelessWidget {
   final List<dynamic> recommendations;
-  final String userId;
-  final Map<String, dynamic>? userData;
 
   const PersonalizedRecommendationsWidget({
     super.key,
     required this.recommendations,
-    required this.userId,
-    required this.userData
   });
 
   Widget _buildRecommendationCard(Map<String, dynamic> lesson) {
-    final lessonType = lesson['type'] as String?;
-
     return Card(
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
       color: Colors.white,
-=======
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
       elevation: 4,
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
       child: InkWell(
-<<<<<<< Updated upstream
         borderRadius: BorderRadius.circular(20),
         onTap: () {},
         splashColor: Colors.blue.withOpacity(0.1),
         highlightColor: Colors.blue.withOpacity(0.05),
-=======
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          debugPrint('Tapped on: ${lesson['title']}');
-        },
->>>>>>> Stashed changes
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -66,18 +39,9 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
                       _getIconForLessonType(lesson['type']),
                       size: 25,
                       color: Colors.white,
-=======
-=======
->>>>>>> Stashed changes
-                      _getIconForLessonType(lessonType),
-                      size: 32,
-                      color: Colors.blue[700],
->>>>>>> Stashed changes
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -96,7 +60,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          lesson['description'] ?? 'Không có mô tả.',
+                          lesson['description'] ?? '',
                           style: TextStyle(
                             fontSize: 10,
                             color: Colors.grey[600],
@@ -110,17 +74,9 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                   ),
                 ],
               ),
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
               const SizedBox(height: 16),
               // Badge hiển thị loại bài học (nếu có)
               if (lesson['type'] != null) ...[
-=======
-=======
->>>>>>> Stashed changes
-              if (lessonType != null) ...[
-                const SizedBox(height: 12),
->>>>>>> Stashed changes
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -138,13 +94,13 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _getIconForLessonType(lessonType),
+                        _getIconForLessonType(lesson['type']),
                         size: 16,
                         color: Colors.blue[700],
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        lessonType,
+                        lesson['type'],
                         style: TextStyle(
                           color: Colors.blue[700],
                           fontSize: 12,
@@ -163,14 +119,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
   }
 
   IconData _getIconForLessonType(String? type) {
-<<<<<<< Updated upstream
     if (type == null) return FontAwesomeIcons.graduationCap;
-=======
-    if (type == null) return Icons.school;
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
 
     switch (type.toLowerCase()) {
       case 'reading':
@@ -190,36 +139,11 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
     }
   }
 
-  Future<void> _updateUserProfile(BuildContext context) async {
-    try {
-      final updatedProfile = await PersonalizedService().updateUserProfile(
-        userId: userId,
-        displayName: userData?['displayName'],
-        level: 'Intermediate',
-        learningGoals: ['Improve Speaking', 'Learn New Vocabulary'],
-        preferredTopics: ['Technology', 'Science'],
-        preferredLearningStyle: 'Visual',
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Profile updated successfully: $updatedProfile'),
-        ),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to update profile: $e'),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (recommendations.isEmpty) {
       return Container(
-        height: 300,
+        height: 200,
         decoration: BoxDecoration(
           color: Colors.grey[50],
           borderRadius: BorderRadius.circular(16),
@@ -228,42 +152,38 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
             width: 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.auto_awesome,
-              color: Colors.grey[400],
-              size: 48,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Chưa có gợi ý nào',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                color: Colors.grey[400],
+                size: 48,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Hãy hoàn thành thêm bài học để nhận gợi ý',
-              style: TextStyle(
-                color: Colors.grey[500],
-                fontSize: 14,
+              const SizedBox(height: 12),
+              Text(
+                'Chưa có gợi ý nào',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => _updateUserProfile(context),
-              child: const Text('Cập nhật hồ sơ'),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                'Hãy hoàn thành thêm bài học để nhận gợi ý',
+                style: TextStyle(
+                  color: Colors.grey[500],
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-<<<<<<< Updated upstream
     return LayoutBuilder(
       builder: (context, constraints) {
         return GridView.builder(
@@ -281,21 +201,6 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
             );
           },
         );
-=======
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: recommendations.length,
-      itemBuilder: (context, index) {
-        final recommendation = recommendations[index] as Map<String, dynamic>?;
-        if (recommendation == null) {
-          return const SizedBox.shrink();
-        }
-        return _buildRecommendationCard(recommendation);
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
       },
     );
   }
