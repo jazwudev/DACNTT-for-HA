@@ -16,7 +16,7 @@ class AdminService {
       baseUrl = 'http://localhost:3010/api/admin';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
-      baseUrl = 'http://192.168.1.9:3010/api/admin';
+      baseUrl = 'http://192.168.1.2:3010/api/admin';
     } else if (Platform.isIOS) {
       baseUrl = 'http://108.108.100.225:3010/api/admin';
 
@@ -25,6 +25,52 @@ class AdminService {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
   }
+
+  static Future<List<dynamic>> getNotificationsByUserId(String userId) async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/getNotifications/$userId'),
+    );
+
+    if (response.statusCode == 200) {
+      List<dynamic> notifications = json.decode(response.body);
+      return notifications;
+    } else if (response.statusCode == 404) {
+      throw Exception('Không có thông báo cho người dùng này');
+    } else {
+      throw Exception('Đã xảy ra lỗi khi gọi API');
+    }
+  }
+
+Future<bool> sendNotification({
+  required String title,
+  required String body,
+  List<String>? userIds,
+  DateTime? scheduledTime,
+}) async {
+  try {
+    final url = Uri.parse("$baseUrl/sendNotification");
+
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "title": title,
+        "body": body,
+        "userIds": userIds,
+        "scheduledTime": scheduledTime?.toIso8601String(),
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (e) {
+    throw Exception("Không thể gửi thông báo: $e");
+  }
+}
+
 
   static Future<Map<String, dynamic>> addReadingExercise({
     required String id,

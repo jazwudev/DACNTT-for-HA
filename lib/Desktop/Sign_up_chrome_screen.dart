@@ -1,3 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
@@ -14,6 +17,38 @@ class SignUpChromeScreen extends StatefulWidget {
 
 class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
   String _currentScreen = 'signup';
+
+  Future<void> saveFCMToken() async {
+    String? token;
+    try {
+      FirebaseMessaging messaging = FirebaseMessaging.instance;
+      token = await messaging.getToken();
+
+      User? currentUser = FirebaseAuth.instance.currentUser;
+      
+      if (currentUser != null) {
+        DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+
+        await userRef.update({
+          "fcmToken": token,
+        });
+        print("FCM Token saved: $token");
+      }
+    } catch (e) {
+      if (token != null) {
+        User? currentUser = FirebaseAuth.instance.currentUser;
+        
+        if (currentUser != null) {
+          DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+
+          await userRef.update({
+            "fcmToken": token,
+          });
+          print("FCM Token saved: $token");
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

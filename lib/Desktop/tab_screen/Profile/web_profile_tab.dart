@@ -3,7 +3,6 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,10 +14,9 @@ import 'package:my_project/Desktop/tab_screen/Profile/CustomStatistics.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/StudySchedule.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 class WebProfileTab extends StatefulWidget {
-  const WebProfileTab({Key? key}) : super(key: key);
+  const WebProfileTab({super.key});
 
   @override
   State<WebProfileTab> createState() => _WebProfileTabState();
@@ -294,7 +292,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: Container(
+            child: SizedBox(
               width: MediaQuery.of(context).size.width * 0.7,
               child: FutureBuilder<Map<String, dynamic>>(
                 future: _userInfo,

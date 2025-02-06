@@ -13,6 +13,9 @@
     <!-- Quyền quản lý bộ nhớ ngoài (Android 11 trở lên nếu cần quyền truy cập toàn bộ bộ nhớ ngoài) -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" android:required="false"/>
 
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+
     <application
         android:usesCleartextTraffic="true"
         android:label="my_project"

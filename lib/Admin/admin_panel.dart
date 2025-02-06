@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Admin/tab_admin/Course/course_tab.dart';
+import 'package:my_project/Admin/tab_admin/Notifications/notification_tab.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/lesson_tab.dart';
@@ -21,6 +22,7 @@ class _AdminPanelState extends State<AdminPanel> {
     Center(child: UsersTab()),
     Center(child: CoursesTab()),
     Center(child: LessonTab()),
+    Center(child: NotificationTab(),),
     Center(child: Text('Quản lý giao dịch Content')),
     Center(child: Text('Báo cáo & phản hồi Content')),
     Center(child: Text('Cài đặt Content')),
@@ -34,7 +36,6 @@ class _AdminPanelState extends State<AdminPanel> {
       backgroundColor: const Color(0xfff5f5f5),
       body: Row(
         children: [
-          // Sidebar Navigation
           Container(
             width: isSmallScreen ? 72 : 200,
             decoration: BoxDecoration(
@@ -50,7 +51,6 @@ class _AdminPanelState extends State<AdminPanel> {
             ),
             child: Column(
               children: [
-                // Logo or Title
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: isSmallScreen
@@ -65,7 +65,6 @@ class _AdminPanelState extends State<AdminPanel> {
                         ),
                 ),
 
-                // Navigation Items
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
@@ -110,9 +109,10 @@ class _AdminPanelState extends State<AdminPanel> {
       _buildDrawerItem(Iconsax.profile_2user, 'Users', 1, isSmallScreen),
       _buildDrawerItem(Iconsax.book, 'Courses', 2, isSmallScreen),
       _buildDrawerItem(Iconsax.video_play, 'Lessons', 3, isSmallScreen),
-      _buildDrawerItem(Iconsax.wallet, 'Transactions', 4, isSmallScreen),
-      _buildDrawerItem(Iconsax.chart, 'Reports', 5, isSmallScreen),
-      _buildDrawerItem(Iconsax.setting, 'Settings', 6, isSmallScreen),
+      _buildDrawerItem(Iconsax.notification, 'Notifications', 4, isSmallScreen),
+      _buildDrawerItem(Iconsax.wallet, 'Transactions', 5, isSmallScreen),
+      _buildDrawerItem(Iconsax.chart, 'Reports', 6, isSmallScreen),
+      _buildDrawerItem(Iconsax.setting, 'Settings', 7, isSmallScreen),
     ];
   }
 

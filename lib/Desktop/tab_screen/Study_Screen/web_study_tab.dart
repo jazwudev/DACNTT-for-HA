@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
@@ -12,7 +11,6 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/ListeningEx
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExercisesDesktopPage.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
-import 'package:my_project/Desktop/widgets/InforContainer.dart';
 
 /// Các biến kiểu chữ dùng chung (đồng bộ với WebEntertainmentTab)
 const TextStyle headerStyle = TextStyle(
@@ -105,7 +103,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              const Text(
                                 "Danh sách khoá học",
                                 style: headerStyle,
                               ),
@@ -160,7 +158,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 ),
                               ),
                               const SizedBox(height: 24),
-                              Text(
+                              const Text(
                                 "Luyện tập các kỹ năng",
                                 style: headerStyle,
                               ),

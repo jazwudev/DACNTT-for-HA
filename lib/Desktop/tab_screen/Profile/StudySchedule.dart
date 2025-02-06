@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class StudySchedule extends StatelessWidget {
-  const StudySchedule({Key? key}) : super(key: key);
+  const StudySchedule({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 400,
       decoration: BoxDecoration(
-        color: Color(0xFF1c49ff),
+        color: const Color(0xFF1c49ff),
         borderRadius: BorderRadius.circular(8),
       ),
       child: TableCalendar(
@@ -27,7 +27,7 @@ class StudySchedule extends StatelessWidget {
               const Icon(Icons.chevron_right, color: Colors.white),
           formatButtonVisible: false,
           decoration: BoxDecoration(
-            color: Color(0xFF1c49ff).withOpacity(0.6),
+            color: const Color(0xFF1c49ff).withOpacity(0.6),
             borderRadius: BorderRadius.circular(8),
           ),
         ),
@@ -45,7 +45,7 @@ class StudySchedule extends StatelessWidget {
               const TextStyle(fontSize: 12, color: Colors.white38),
           todayTextStyle: const TextStyle(fontSize: 12, color: Colors.white),
           // Định dạng ngày hôm nay và ngày được chọn
-          todayDecoration: BoxDecoration(
+          todayDecoration: const BoxDecoration(
             color: Colors.blueAccent,
             shape: BoxShape.circle,
           ),

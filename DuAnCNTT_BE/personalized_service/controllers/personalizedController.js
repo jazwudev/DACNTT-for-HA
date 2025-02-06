@@ -77,59 +77,115 @@ class PersonalizedController {
 
     static async getPersonalizedRecommendations(req, res) {
         try {
-            const { userId } = req.params;
-            if (!userId) {
-                return res.status(400).json({ message: 'Missing userId' });
-            }
+          const { userId } = req.params;
+          if (!userId) {
+            return res.status(400).json({ message: 'Missing userId' });
+          }
 
-            const profileRef = database.ref(`users/${userId}/`);
-            const profileSnapshot = await profileRef.once('value');
-            const profile = profileSnapshot.val();
+          const profileRef = database.ref(`users/${userId}/`);
+          const profileSnapshot = await profileRef.once('value');
+          const profile = profileSnapshot.val();
+      
+          if (!profile) {
+            return res.status(404).json({ message: 'User profile not found' });
+          }
 
-            if (!profile) {
-                return res.status(404).json({ message: 'User profile not found' });
-            }
-
-            const recommendedLessons = await generateRecommendedLessons(profile);
-
-            return res.status(200).json({ recommendations: recommendedLessons });
+          const recommendedLessons = await generateRecommendedLessons(profile, userId);
+      
+          return res.status(200).json({ recommendations: recommendedLessons });
         } catch (error) {
-            console.error('Error fetching personalized recommendations:', error);
-            return res.status(500).json({ message: 'Internal Server Error' });
+          console.error('Error fetching personalized recommendations:', error);
+          return res.status(500).json({ message: 'Internal Server Error' });
         }
-    }
+      }
 }
 
-async function generateRecommendedLessons(profile) {
-    const { level, learningGoals, preferredTopics, preferredLearningStyle } = profile;
+/**
+ * @param {Object} profile
+ * @param {String} userId
+ * @returns {Array}
+ */
 
-    let lessonsSnapshot = await database.ref('lessons').once('value');
-    let lessonsData = lessonsSnapshot.val() || {};
-    let potentialLessons = Object.values(lessonsData);
+async function generateRecommendedLessons(profile = {}, userId) {
+    const {
+        level = null,
+        learningGoals = [],
+        preferredTopics = [],
+        preferredLearningStyle = null
+    } = profile;
 
-    if (level) {
-        potentialLessons = potentialLessons.filter(lesson => lesson.level === level);
+    const userHistorySnapshot = await database.ref(`learningHistory/${userId}`).once('value');
+    const userHistoryData = userHistorySnapshot.val() || {};
+
+    const userBestScores = {};
+    for (const historyKey in userHistoryData) {
+        const { lessonId, score } = userHistoryData[historyKey] || {};
+        if (lessonId) {
+            userBestScores[lessonId] = Math.max(userBestScores[lessonId] || 0, score);
+        }
     }
 
-    if (learningGoals && learningGoals.length > 0) {
-        potentialLessons = potentialLessons.filter(lesson => {
-            if (!lesson.tags) return false;
-            return learningGoals.some(goal => lesson.tags.includes(goal));
-        });
+    const skillNodes = [
+        'lessons',
+        'reading_exercises',
+        'writing_topics',
+        'speaking_exercises',
+        'listening_exercises',
+        'grammar_exercises'
+    ];
+
+    const queries = skillNodes.map(async (node) => {
+        let query = database.ref(node);
+
+        if (level) {
+            query = query.orderByChild('level').equalTo(level);
+        }
+    
+        const snapshot = await query.once('value');
+        const nodeData = snapshot.val() || {};
+    
+        return Object.values(nodeData)
+            .filter(item => !level || item.level === level)
+            .map(item => ({ ...item, sourceNode: node }));
+    });
+    
+    let allData = (await Promise.all(queries)).flat();
+
+    let potentialLessons = allData.map((item) => ({
+        ...item,
+        level: item.level || 'default',
+        tags: Array.isArray(item.tags) ? item.tags : [],
+    })).filter(item => Array.isArray(item.tags));
+
+    if (learningGoals.length > 0) {
+        potentialLessons = potentialLessons.filter((lesson) =>
+            lesson.tags.some(tag => learningGoals.includes(tag))
+        );
     }
 
-    if (preferredTopics && preferredTopics.length > 0) {
-        potentialLessons = potentialLessons.filter(lesson => {
-            if (!lesson.tags) return false;
-            return preferredTopics.some(topic => lesson.tags.includes(topic));
-        });
+    if (preferredTopics.length > 0) {
+        potentialLessons = potentialLessons.filter((lesson) =>
+            lesson.tags.some(tag => preferredTopics.includes(tag))
+        );
     }
 
     if (preferredLearningStyle) {
-        potentialLessons = potentialLessons.filter(lesson => lesson.learningStyle === preferredLearningStyle);
+        potentialLessons = potentialLessons.filter(
+            (lesson) => lesson.learningStyle === preferredLearningStyle
+        );
     }
 
-    return potentialLessons.slice(0, 5);
+    potentialLessons = potentialLessons.filter((lesson) => {
+        const lessonId = lesson.id || lesson.lessonId;
+        return !lessonId || (userBestScores[lessonId] || 0) < 80;
+    });
+
+    potentialLessons.sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3));
+
+    return potentialLessons.slice(0, 10);
+    // return potentialLessons;
 }
+
+
 
 module.exports = PersonalizedController;

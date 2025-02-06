@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/GameService.dart';
 import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
@@ -7,8 +6,6 @@ import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMa
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
-import 'package:my_project/Desktop/widgets/InforContainer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebEntertainmentTab extends StatefulWidget {

@@ -7,12 +7,12 @@ class GameButton extends StatelessWidget {
   final String imageUrl;
 
   const GameButton({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.onPressed,
     required this.imageUrl,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
