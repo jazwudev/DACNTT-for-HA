@@ -83,7 +83,12 @@ dependencies:
   pdf: ^3.11.2
   printing: ^5.14.0
   open_file: ^3.5.10
+<<<<<<< Updated upstream
   url_launcher: ^6.3.1
+=======
+  firebase_messaging: ^15.2.1
+  firebase_app_check: ^0.3.2+1
+>>>>>>> Stashed changes
 
 dev_dependencies:
   flutter_test:

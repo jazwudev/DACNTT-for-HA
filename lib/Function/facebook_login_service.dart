@@ -22,6 +22,7 @@ class FacebookLoginService {
       FirebaseMessaging messaging = FirebaseMessaging.instance;
       String? token = await messaging.getToken();
 
+<<<<<<< Updated upstream
       User? currentUser = FirebaseAuth.instance.currentUser;
       
       if (currentUser != null) {
@@ -33,6 +34,21 @@ class FacebookLoginService {
         print("FCM Token saved: $token");
       }
         } catch (e) {
+=======
+      if (token != null) {
+        User? currentUser = FirebaseAuth.instance.currentUser;
+        
+        if (currentUser != null) {
+          DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+
+          await userRef.update({
+            "fcmToken": token,
+          });
+          print("FCM Token saved: $token");
+        }
+      }
+    } catch (e) {
+>>>>>>> Stashed changes
       print("Error saving FCM token: $e");
     }
   }
