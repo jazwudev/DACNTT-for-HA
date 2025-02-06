@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
@@ -28,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Khởi tạo Firebase
   if (kIsWeb) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
@@ -43,6 +45,13 @@ void main() async {
   } else {
     await Firebase.initializeApp();
   }
+
+  await FirebaseAppCheck.instance.activate(
+    webProvider: ReCaptchaV3Provider('your-recaptcha-site-key'),
+    androidProvider: AndroidProvider.debug,
+    appleProvider: AppleProvider.appAttest,
+  );
+
 
   bool isLoggedIn = false;
   SharedPreferences prefs = await SharedPreferences.getInstance();

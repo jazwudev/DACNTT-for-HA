@@ -24,18 +24,13 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
-        } 
-        
-        if (snapshot.hasData && snapshot.data == true) {
-          return const HomeScreen();
-        } 
-        
-        return _buildLoginScreen(context);
+        }
+        return snapshot.data == true ? const HomeScreen() : _buildLoginScreen();
       },
     );
   }
 
-  Widget _buildLoginScreen(BuildContext context) {
+  Widget _buildLoginScreen() {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
@@ -43,7 +38,7 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
+            children: [
               _buildTitleText(),
               const SizedBox(height: 20),
               _buildLoginButtons(),
@@ -58,11 +53,7 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
   Widget _buildTitleText() {
     return const Text(
       'Đăng nhập để tiếp tục',
-      style: TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.bold,
-        color: Colors.black,
-      ),
+      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black),
       textAlign: TextAlign.center,
     );
   }
@@ -84,14 +75,14 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
         const SizedBox(height: 10),
         _buildLoginButton(
           text: 'Tiếp tục bằng Google',
-          onPressed: _handleGoogleLogin,
+          onPressed: () => GoogleLoginService(context).handleGoogleLogin(),
           buttonStyle: customGoogleButtonStyle,
           textColor: Colors.black54,
         ),
         const SizedBox(height: 10),
         _buildLoginButton(
           text: 'Tiếp tục bằng Facebook',
-          onPressed: _handleFacebookLogin,
+          onPressed: () => FacebookLoginService(context).handleFacebookLogin(),
           buttonStyle: customFacebookButtonStyle,
         ),
       ],
@@ -111,11 +102,7 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
         style: buttonStyle,
         child: Text(
           text,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: textColor,
-          ),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textColor),
         ),
       ),
     );
@@ -127,21 +114,13 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
       children: [
         const Text(
           'Bạn chưa có tài khoản?',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.black54,
-          ),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black54),
         ),
         TextButton(
           onPressed: () => signUpOptionScreen(context),
           child: const Text(
             'Đăng ký',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1c49ff),
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1c49ff)),
           ),
         ),
       ],
@@ -151,13 +130,5 @@ class _LoginOptionScreenState extends State<LoginOptionScreen> {
   Future<bool> _checkLoginStatus() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('isLoggedIn') ?? false;
-  }
-
-  void _handleFacebookLogin() {
-    FacebookLoginService(context).handleFacebookLogin();
-  }
-
-  void _handleGoogleLogin() {
-    GoogleLoginService(context).handleGoogleLogin();
   }
 }

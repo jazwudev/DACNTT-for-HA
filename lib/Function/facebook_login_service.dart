@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
@@ -13,6 +16,26 @@ class FacebookLoginService {
   final BuildContext context;
 
   FacebookLoginService(this.context);
+
+  Future<void> saveFCMToken() async {
+    try {
+      FirebaseMessaging messaging = FirebaseMessaging.instance;
+      String? token = await messaging.getToken();
+
+      User? currentUser = FirebaseAuth.instance.currentUser;
+      
+      if (currentUser != null) {
+        DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+
+        await userRef.update({
+          "fcmToken": token,
+        });
+        print("FCM Token saved: $token");
+      }
+        } catch (e) {
+      print("Error saving FCM token: $e");
+    }
+  }
 
   Future<void> handleFacebookLogin() async {
     try {
@@ -39,6 +62,7 @@ class FacebookLoginService {
           userType: "FacebookUser",
         );
 
+        await saveFCMToken();
         final String role = await UserService().getUserRole(userData['id'] ?? '');
 
         SharedPreferences prefs = await SharedPreferences.getInstance();

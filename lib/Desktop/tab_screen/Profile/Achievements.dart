@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class Achievements extends StatelessWidget {
-  const Achievements({Key? key}) : super(key: key);
+  const Achievements({super.key});
 
   @override
   Widget build(BuildContext context) {

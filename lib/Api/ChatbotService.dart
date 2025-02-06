@@ -10,7 +10,7 @@ class ChatbotService {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3011/api/chatbot';
     } else if (Platform.isAndroid) {
-      baseUrl = 'http://192.168.1.9:3011/api/chatbot';
+      baseUrl = 'http://192.168.1.8:3011/api/chatbot';
     } else if (Platform.isIOS) {
       baseUrl = 'http://localhost:3011/api/chatbot';
     } else {

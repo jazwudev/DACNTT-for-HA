@@ -20,11 +20,11 @@ class SectionFour extends StatelessWidget {
           children: [
             const SizedBox(height: 40),
             // Phần nội dung văn bản
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: const [
+                children: [
                   Text(
                     "Start your journey towards mastering the English language today!",
                     style: TextStyle(

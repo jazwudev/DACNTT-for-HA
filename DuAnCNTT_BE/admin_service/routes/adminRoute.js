@@ -2,8 +2,12 @@ const express = require('express');
 const AdminUserController = require('../controllers/adminUserController');
 const AdminCourseController = require('../controllers/adminCourseController');
 const ExerciseController = require('../controllers/adminExerciseController');
+const NotificationController = require('../controllers/adminNotification');
 const { upload } = require('../../services/firebaseService');
 const router = express.Router();
+
+// Notification
+router.post('/sendNotification', NotificationController.sendNotification);
 
 // Exercise Controller
 router.post('/simulated-conversations', ExerciseController.addSimulatedConversations);
