@@ -57,7 +57,6 @@ class GameButton extends StatelessWidget {
                   style: const TextStyle(
                     color: Color(0xffafafaf),
                     fontSize: 10,
-                                             
                   ),
                 ),
               ],

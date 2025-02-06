@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/LearningHistoryWidget.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/PersonalizedRecommendationsWidget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -11,7 +13,8 @@ class HomeScreen extends StatefulWidget {
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin {
   static const double _sectionTitlePadding = 16.0;
   static const double _sectionSpacing = 24.0;
 
@@ -21,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
   List<Map<String, dynamic>> _learningHistory = [];
   List<dynamic> _personalizedRecommendations = [];
   String? userId;
-  
+
   @override
   bool get wantKeepAlive => true;
 
@@ -46,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
       final SharedPreferences pref = await SharedPreferences.getInstance();
       id = pref.getString('userId');
     }
-    
+
     if (id != null) {
       setState(() => userId = id);
       await _loadData();
@@ -63,10 +66,9 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
   Future<void> _fetchLearningHistory() async {
     _isLoadingNotifier.value = true;
     try {
-      final history = await PersonalizedService().getLearningHistory(userId: userId!);
-      setState(() {
-        _learningHistory = history;
-      });
+      final history =
+          await PersonalizedService().getLearningHistory(userId: userId!);
+      setState(() => _learningHistory = history);
     } catch (e) {
       debugPrint("Error fetching history: $e");
     } finally {
@@ -74,128 +76,113 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lịch sử học tập'),
-        centerTitle: true,
-        elevation: 0,
+  Future<void> _fetchPersonalizedRecommendations() async {
+    try {
+      final recommendations =
+          await PersonalizedService().getPersonalizedRecommendations(userId!);
+      setState(() {
+        _personalizedRecommendations = recommendations['recommendations'] ?? [];
+      });
+    } catch (e) {
+      debugPrint("Error fetching personalized recommendations: $e");
+    }
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(
+          left: _sectionTitlePadding,
+          right: _sectionTitlePadding,
+          top: _sectionTitlePadding + 8,
+          bottom: _sectionTitlePadding),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: Colors.black87,
+        ),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    );
+  }
+
+  Widget _buildRecommendationsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Gợi ý bài học'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
+          child: PersonalizedRecommendationsWidget(
+            recommendations: _personalizedRecommendations,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLearningHistorySection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Lịch sử học tập'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
           child: ValueListenableBuilder<bool>(
             valueListenable: _isLoadingNotifier,
             builder: (context, isLoading, _) {
-              return RefreshIndicator(
-                onRefresh: _fetchLearningHistory,
-                child: isLoading && _learningHistory.isEmpty
-                    ? ListView(
-                        // ListView dummy để RefreshIndicator hoạt động khi loading.
-                        children: const [
-                          SizedBox(
-                            height: 300,
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        ],
-                      )
-                    : _learningHistory.isNotEmpty
-                        ? ListView.builder(
-                            itemCount: _learningHistory.length,
-                            itemBuilder: (context, index) {
-                              final item = _learningHistory[index];
-                              return _buildHistoryCard(item);
-                            },
-                          )
-                        : ListView(
-                            children: const [
-                              SizedBox(
-                                height: 300,
-                                child: Center(
-                                  child: Text(
-                                    'Không có dữ liệu',
-                                    style: TextStyle(fontSize: 18, color: Colors.grey),
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
+              return SizedBox(
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: LearningHistoryWidget(
+                  learningHistory: _learningHistory,
+                  isLoading: isLoading,
+                  onRefresh: _fetchLearningHistory,
+                ),
               );
             },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBody() {
+    return RefreshIndicator(
+      onRefresh: _loadData,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildRecommendationsSection(),
+              _buildLearningHistorySection(),
+              const SizedBox(height: _sectionSpacing),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHistoryCard(Map<String, dynamic> item) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      elevation: 4,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Kĩ năng: ${item['lessonType']}",
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              "Bài học: ${item['lessonId']}",
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.score, size: 20, color: Colors.green),
-                const SizedBox(width: 4),
-                Text(
-                  "Điểm số: ${item['score']}",
-                  style: const TextStyle(fontSize: 16, color: Colors.green),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.timer, size: 20, color: Colors.blue),
-                const SizedBox(width: 4),
-                Text(
-                  "Thời gian: ${item['duration']} giây",
-                  style: const TextStyle(fontSize: 16, color: Colors.blue),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
-                const SizedBox(width: 4),
-                Text(
-                  "Làm bài lúc: ${_formatTimestamp(item['timestamp'])}",
-                  style: const TextStyle(fontSize: 16, color: Colors.grey),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: _buildAppBar(),
-      body: _buildBody(),
+      backgroundColor: const Color(0xfff2f4fa),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Container(
+              width: MediaQuery.of(context).size.width * 0.7,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: _buildBody()),
+        ),
+      ),
     );
   }
 }

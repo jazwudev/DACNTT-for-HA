@@ -2,6 +2,7 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
@@ -207,59 +208,128 @@ class _NewsForumState extends State<NewsForum> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Column(
       children: [
         AppBar(
           backgroundColor: Colors.white,
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black),
-                  borderRadius: BorderRadius.circular(8),
+          title: screenWidth < 800
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    PopupMenuButton<int>(
+                      icon: const Icon(
+                        FontAwesomeIcons.bars,
+                        color: Colors.black54,
+                        size: 20,
+                      ),
+                      color: Colors.white,
+                      itemBuilder: (context) => [
+                        PopupMenuItem<int>(
+                          value: 0,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.black),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: TextButton(
+                                  onPressed: () async {
+                                    final shouldRefresh = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              const UserPostsScreen()),
+                                    );
+                                    if (shouldRefresh == true) {
+                                      _refreshPosts();
+                                    }
+                                  },
+                                  child: const Text(
+                                    'View Your Posts',
+                                    style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              NewPostButton(
+                                userInfo: widget.userInfo,
+                                onPostUploaded: _refreshPosts,
+                              ),
+                              const SizedBox(height: 8),
+                              _CreateGroupButton(userId: userId),
+                              const SizedBox(height: 8),
+                              _ConversationPopupMenu(
+                                fetchConversations: _fetchConversations,
+                                formatTimestamp: formatTimestamp,
+                                onDataReceived: (groupId, groupName) {
+                                  // Xử lý dữ liệu nhận được nếu cần
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      onSelected: (value) {
+                        // Không cần xử lý gì thêm vì các widget có chức năng riêng
+                      },
+                    ),
+                  ],
+                )
+              // Nếu màn hình lớn (>=800), hiển thị AppBar đầy đủ các item
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.black),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: TextButton(
+                        onPressed: () async {
+                          final shouldRefresh = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const UserPostsScreen()),
+                          );
+                          if (shouldRefresh == true) {
+                            _refreshPosts();
+                          }
+                        },
+                        child: const Text(
+                          'View Your Posts',
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    NewPostButton(
+                      userInfo: widget.userInfo,
+                      onPostUploaded: _refreshPosts,
+                    ),
+                    const SizedBox(width: 12),
+                    _CreateGroupButton(userId: userId),
+                    const SizedBox(width: 12),
+                    _ConversationPopupMenu(
+                      fetchConversations: _fetchConversations,
+                      formatTimestamp: formatTimestamp,
+                      onDataReceived: (groupId, groupName) {
+                        // Xử lý dữ liệu nhận được nếu cần
+                      },
+                    ),
+                  ],
                 ),
-                child: TextButton(
-                  onPressed: () async {
-                    final shouldRefresh = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const UserPostsScreen()),
-                    );
-
-                    if (shouldRefresh == true) {
-                      _refreshPosts();
-                    }
-                  },
-                  child: const Text(
-                    'View Your Posts',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              NewPostButton(
-                userInfo: widget.userInfo,
-                onPostUploaded: _refreshPosts,
-              ),
-              const SizedBox(height: 12),
-              _CreateGroupButton(userId: userId),
-              const SizedBox(height: 12),
-              _ConversationPopupMenu(
-                fetchConversations: _fetchConversations,
-                formatTimestamp: formatTimestamp,
-                onDataReceived: (groupId, groupName) {
-                  // Handle the received data here
-                },
-              ),
-            ],
-          ),
         ),
         Expanded(
           child: RefreshIndicator(

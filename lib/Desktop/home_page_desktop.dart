@@ -136,6 +136,8 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   }
 
   Widget _buildCustomHeader() {
+    // Lấy chiều rộng màn hình hiện tại
+    double screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding:
           const EdgeInsets.only(top: 20.0, right: 60, left: 60, bottom: 20),
@@ -155,13 +157,16 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            // Logo
             Image.asset(
               'assets/images/logo.png',
               width: 40,
               height: 40,
             ),
+            // Phần giữa: Search + Nav Items
             Row(
               children: [
+                // Search field (có toggle hiển thị)
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder:
@@ -248,14 +253,53 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                           ),
                         ),
                 ),
-                ...List.generate(
-                  _menuItems.length,
-                  (index) => _buildNavItem(
-                    _menuItems[index].icon,
-                    _menuItems[index].title,
-                    index,
-                  ),
-                ),
+                const SizedBox(width: 8),
+                // Nếu màn hình nhỏ (<700px) thì hiển thị dropdown thay cho các nav item
+                screenWidth < 800
+                    ? PopupMenuButton<int>(
+                        color: Colors.white,
+                        icon: const Icon(
+                          FontAwesomeIcons.bars,
+                          color: Colors.black54,
+                          size: 20,
+                        ),
+                        itemBuilder: (context) => List.generate(
+                          _menuItems.length,
+                          (index) => PopupMenuItem<int>(
+                            value: index,
+                            child: Row(
+                              children: [
+                                Text(
+                                  _menuItems[index].title,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: _selectedIndex == index
+                                        ? const Color(0xFF1c49ff)
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        onSelected: (int index) {
+                          setState(() {
+                            _selectedIndex = index;
+                          });
+                        },
+                      )
+                    : Row(
+                        children: List.generate(
+                          _menuItems.length,
+                          (index) => _buildNavItem(
+                            _menuItems[index].icon,
+                            _menuItems[index].title,
+                            index,
+                          ),
+                        ),
+                      ),
+                // Icon chọn ngôn ngữ
                 IconButton(
                   icon: const Icon(
                     FontAwesomeIcons.language,
@@ -266,6 +310,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                 ),
               ],
             ),
+            // Nếu user là admin, hiển thị icon admin
             if (userRole == 'admin')
               Padding(
                 padding: const EdgeInsets.only(right: 16),
@@ -375,7 +420,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
           width: _isChatExpanded ? 350 : 60,
           height: _isChatExpanded ? 500 : 60,
           decoration: BoxDecoration(
-            color: Color(0xfff2f4fa),
+            color: const Color(0xfff2f4fa),
             borderRadius: BorderRadius.circular(_isChatExpanded ? 20 : 30),
             boxShadow: [
               BoxShadow(

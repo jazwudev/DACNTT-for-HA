@@ -5,10 +5,10 @@ import 'package:my_project/Api/VideoService.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMatchingGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
 import 'package:my_project/Desktop/widgets/InforContainer.dart';
-import 'package:my_project/Desktop/widgets/game_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
@@ -112,24 +112,33 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     }
   }
 
-  /// Widget hiển thị phần game
   Widget _buildGameSection() {
+    final List<String> imageUrls = [
+      'https://i.ytimg.com/vi/QqNLHp5C5dQ/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAseg15VxojeVCDwB5ykmmi5U-_4w',
+      'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2950890/header.jpg?t=1715719418',
+      'https://thoughtcatalog.com/wp-content/uploads/2020/04/multiple-choice-questions.jpg?w=1100&h=768&crop=1',
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Games',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            )),
+        const Text(
+          'Games',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
         const SizedBox(height: 16),
         if (isGameLoading)
           const Center(child: CircularProgressIndicator())
         else if (gameErrorMessage.isNotEmpty)
           Center(
-            child: Text(gameErrorMessage,
-                style: const TextStyle(color: Colors.red)),
+            child: Text(
+              gameErrorMessage,
+              style: const TextStyle(color: Colors.red),
+            ),
           )
         else
           SizedBox(
@@ -139,13 +148,14 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
               itemCount: gameTypes.length,
               itemBuilder: (context, index) {
                 final gameType = gameTypes[index];
+                // Lấy ảnh theo chỉ số, nếu số lượng button vượt quá 3 thì lặp lại
+                final imageUrl = imageUrls[index % imageUrls.length];
                 return Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: GameButton(
                     title: gameType.replaceAll('_', ' ').toUpperCase(),
-                    description: ' ${gameType.replaceAll('_', ' ')}',
-                    imagePath:
-                        'assets/images/gamebuttonimages/GB00${index + 1}.png',
+                    description: gameType.replaceAll('_', ' '),
+                    imageUrl: imageUrl,
                     onPressed: () => _navigateToGame(context, gameType),
                   ),
                 );

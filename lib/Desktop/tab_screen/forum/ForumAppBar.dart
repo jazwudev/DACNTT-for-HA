@@ -50,39 +50,40 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
     }
   }
 
-String formatTimestamp(dynamic timestamp) {
-  try {
-    if (timestamp == null) {
-      return '';
-    }
+  String formatTimestamp(dynamic timestamp) {
+    try {
+      if (timestamp == null) {
+        return '';
+      }
 
-    DateTime dateTime;
+      DateTime dateTime;
 
-    if (timestamp is String) {
-      if (RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$').hasMatch(timestamp)) {
-        dateTime = DateTime.parse(timestamp);
+      if (timestamp is String) {
+        if (RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$')
+            .hasMatch(timestamp)) {
+          dateTime = DateTime.parse(timestamp);
+        } else {
+          return '';
+        }
+      } else if (timestamp is int) {
+        if (timestamp > 0) {
+          dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
+        } else {
+          return '';
+        }
       } else {
         return '';
       }
-    } else if (timestamp is int) {
-      if (timestamp > 0) {
-        dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
-      } else {
-        return '';
+
+      final format = DateFormat('HH:mm');
+      return format.format(dateTime);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error formatting timestamp: $e');
       }
-    } else {
       return '';
     }
-
-    final format = DateFormat('HH:mm');
-    return format.format(dateTime);
-  } catch (e) {
-    if (kDebugMode) {
-      print('Error formatting timestamp: $e');
-    }
-    return '';
   }
-}
 
   Future<List<Map<String, dynamic>>> _fetchConversations() async {
     String? userId = await storage.read(key: 'userId');
@@ -93,16 +94,18 @@ String formatTimestamp(dynamic timestamp) {
     try {
       final response = await chatService.getUserGroups(userId);
       final conversations = await Future.wait(response.map((group) async {
-        final unreadCount = await chatService.getUnreadMessageCount(group['_id'], userId);
+        final unreadCount =
+            await chatService.getUnreadMessageCount(group['_id'], userId);
         return {
           '_id': group['_id'] ?? 'Unknown ID',
           'name': group['name'] ?? 'Unknown',
           'avatarUrl': group['avatarUrl'],
-          'lastMessage': group['lastMessage'] ?? {
-            'content': 'No message',
-            'sender': 'Unknown',
-            'timestamp': 'Unknown time',
-          },
+          'lastMessage': group['lastMessage'] ??
+              {
+                'content': 'No message',
+                'sender': 'Unknown',
+                'timestamp': 'Unknown time',
+              },
           'unreadCount': unreadCount,
         };
       }).toList());
@@ -209,7 +212,9 @@ class _CreateGroupButton extends StatelessWidget {
                     );
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Group created successfully: ${response['message']}')),
+                      SnackBar(
+                          content: Text(
+                              'Group created successfully: ${response['message']}')),
                     );
                   } catch (e) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -254,8 +259,10 @@ class _ConversationPopupMenu extends StatelessWidget {
             return const badges.Badge();
           } else {
             final conversations = snapshot.data!;
-            final totalUnreadCount = conversations.fold<int>(0, (sum, conversation) {
-              return sum + ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
+            final totalUnreadCount =
+                conversations.fold<int>(0, (sum, conversation) {
+              return sum +
+                  ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
             });
 
             return badges.Badge(
@@ -297,18 +304,22 @@ class _ConversationPopupMenu extends StatelessWidget {
                     child: Column(
                       children: conversations.map((conversation) {
                         final lastMessage = conversation['lastMessage'];
-                        final timestamp = lastMessage != null ? lastMessage['timestamp'] : null;
+                        final timestamp = lastMessage != null
+                            ? lastMessage['timestamp']
+                            : null;
 
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundImage: conversation['avatarUrl'] != null
                                 ? NetworkImage(conversation['avatarUrl'])
-                                : const AssetImage('assets/images/default_avatar.png')
+                                : const AssetImage(
+                                        'assets/images/default_avatar.png')
                                     as ImageProvider,
                             child: conversation['avatarUrl'] == null
                                 ? Text(
                                     conversation['name'][0],
-                                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 14),
                                   )
                                 : null,
                           ),
@@ -321,15 +332,18 @@ class _ConversationPopupMenu extends StatelessWidget {
                                   : 'No messages yet',
                               maxLines: 2,
                               overflow: TextOverflow.visible,
-                              style: const TextStyle(color: Colors.black87, fontSize: 12),
+                              style: const TextStyle(
+                                  color: Colors.black87, fontSize: 12),
                             ),
                           ),
                           trailing: Text(
                             timestamp != null ? formatTimestamp(timestamp) : '',
-                            style: const TextStyle(color: Colors.grey, fontSize: 12),
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12),
                           ),
                           onTap: () {
-                            if (conversation['_id'] == null || conversation['name'] == null) {
+                            if (conversation['_id'] == null ||
+                                conversation['name'] == null) {
                               if (kDebugMode) {
                                 print('Invalid conversation data');
                               }
@@ -339,7 +353,8 @@ class _ConversationPopupMenu extends StatelessWidget {
                             Navigator.of(context).pop();
 
                             Future.microtask(() {
-                              onDataReceived(conversation['_id']!, conversation['name']!);
+                              onDataReceived(
+                                  conversation['_id']!, conversation['name']!);
                             });
                           },
                         );
@@ -355,6 +370,7 @@ class _ConversationPopupMenu extends StatelessWidget {
     );
   }
 }
+
 class _ProfileButton extends StatelessWidget {
   final Future<Map<String, dynamic>> userInfo;
 
@@ -386,7 +402,8 @@ class _ProfileButton extends StatelessWidget {
               radius: 15,
               backgroundImage: userData["photoUrl"] != null
                   ? NetworkImage(userData["photoUrl"])
-                  : const AssetImage('assets/images/profile.png') as ImageProvider,
+                  : const AssetImage('assets/images/profile.png')
+                      as ImageProvider,
               child: userData["photoUrl"] == null
                   ? Image.asset(
                       'assets/images/profile.png',

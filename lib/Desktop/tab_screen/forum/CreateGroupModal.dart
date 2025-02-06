@@ -3,12 +3,12 @@ import 'package:my_project/Api/UserService.dart';
 
 class CreateGroupModal extends StatefulWidget {
   final Function(String name, List<String> members) onCreateGroup;
-  final String creatorUserId; // Thêm trường để nhận userId của người tạo
+  final String creatorUserId;
 
   const CreateGroupModal({
     super.key,
     required this.onCreateGroup,
-    required this.creatorUserId, // Truyền userId của người tạo vào modal
+    required this.creatorUserId,
   });
 
   @override
@@ -53,7 +53,8 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
       final filteredUsers = users.where((user) {
         final displayName = user['displayName']?.toString().toLowerCase() ?? '';
         final email = user['email']?.toString().toLowerCase() ?? '';
-        return displayName.contains(query.toLowerCase()) || email.contains(query.toLowerCase());
+        return displayName.contains(query.toLowerCase()) ||
+            email.contains(query.toLowerCase());
       }).map((user) {
         return {
           'photoUrl': user['photout'] ?? user['photoUrl'] ?? '',
@@ -119,15 +120,15 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
 
     // Gọi hàm onCreateGroup với danh sách thành viên đã cập nhật
     widget.onCreateGroup(groupName, _selectedMembers);
-    Navigator.of(context).pop(); // Đóng modal sau khi tạo group
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16.0),
-      height: MediaQuery.of(context).size.height * 0.9, // 90% chiều cao màn hình
-      width: MediaQuery.of(context).size.width, // Chiều rộng tối đa
+      height: MediaQuery.of(context).size.height * 0.9,
+      width: MediaQuery.of(context).size.width,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -167,7 +168,8 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
                         subtitle: Text(user['email']),
                         trailing: Checkbox(
                           value: _selectedMembers.contains(user['uid']),
-                          onChanged: (value) => _toggleMemberSelection(user['uid']),
+                          onChanged: (value) =>
+                              _toggleMemberSelection(user['uid']),
                         ),
                       );
                     },

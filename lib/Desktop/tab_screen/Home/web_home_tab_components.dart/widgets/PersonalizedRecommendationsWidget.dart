@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class PersonalizedRecommendationsWidget extends StatelessWidget {
   final List<dynamic> recommendations;
@@ -10,38 +11,41 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
 
   Widget _buildRecommendationCard(Map<String, dynamic> lesson) {
     return Card(
-      elevation: 2,
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      color: Colors.white,
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          
-        },
+        borderRadius: BorderRadius.circular(20),
+        onTap: () {},
+        splashColor: Colors.blue.withOpacity(0.1),
+        highlightColor: Colors.blue.withOpacity(0.05),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(8),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
-                      color: Colors.blue[50],
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFF1c49ff),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
                       _getIconForLessonType(lesson['type']),
-                      size: 32,
-                      color: Colors.blue[700],
+                      size: 25,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(width: 16),
+                  // Phần Tiêu đề và Mô tả
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,15 +54,17 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                           lesson['title'] ?? 'Chưa có tiêu đề',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: 12,
+                            color: Colors.black87,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           lesson['description'] ?? '',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 10,
                             color: Colors.grey[600],
+                            height: 1.4,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -68,8 +74,9 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              // Badge hiển thị loại bài học (nếu có)
               if (lesson['type'] != null) ...[
-                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -112,8 +119,8 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
   }
 
   IconData _getIconForLessonType(String? type) {
-    if (type == null) return Icons.school;
-    
+    if (type == null) return FontAwesomeIcons.graduationCap;
+
     switch (type.toLowerCase()) {
       case 'reading':
         return Icons.menu_book;
@@ -177,13 +184,22 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: recommendations.length,
-      itemBuilder: (context, index) {
-        return _buildRecommendationCard(
-          recommendations[index] as Map<String, dynamic>,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 250,
+            crossAxisSpacing: 20,
+            mainAxisSpacing: 20,
+          ),
+          itemCount: recommendations.length,
+          itemBuilder: (context, index) {
+            return _buildRecommendationCard(
+              recommendations[index],
+            );
+          },
         );
       },
     );
