@@ -33,9 +33,7 @@ class LearningHistoryWidget extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {
-
-        },
+        onTap: () {},
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -130,7 +128,8 @@ class LearningHistoryWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(IconData icon, String value, String label, Color color) {
+  Widget _buildStatItem(
+      IconData icon, String value, String label, Color color) {
     return Column(
       children: [
         Row(
@@ -184,24 +183,35 @@ class LearningHistoryWidget extends StatelessWidget {
 
     if (learningHistory.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.history_edu,
-              size: 64,
-              color: Colors.grey[400],
+        child: Container(
+          height: 200,
+          decoration: BoxDecoration(
+            color: Colors.grey[50],
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Chưa có lịch sử học tập',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-                fontWeight: FontWeight.w500,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.history_edu,
+                size: 64,
+                color: Colors.grey[400],
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              Text(
+                'Chưa có lịch sử học tập',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

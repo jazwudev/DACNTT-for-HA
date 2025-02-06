@@ -11,7 +11,7 @@ class Achievements extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: List.generate(
-        7,
+        5,
         (index) => Column(
           children: [
             Container(

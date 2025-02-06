@@ -166,7 +166,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                 'Chưa có gợi ý nào',
                 style: TextStyle(
                   color: Colors.grey[600],
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -191,6 +191,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 250,
+            childAspectRatio: 1.5,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
           ),

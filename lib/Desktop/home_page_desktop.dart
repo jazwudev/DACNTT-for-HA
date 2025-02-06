@@ -1,4 +1,3 @@
-// home_page_desktop.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,7 +5,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Api/AdminService.dart';
 import 'package:my_project/Desktop/OnboardingDesktop/widgets/vocabulary_search.dart';
-import 'package:my_project/Desktop/custom_header.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/ChatDialog.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart';
@@ -45,7 +43,6 @@ class HomePageDesktop extends StatefulWidget {
 }
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
-
   Map<String, dynamic>? userInfo = {
     "photoUrl": null,
     "displayName": "Tên người dùng",
@@ -83,7 +80,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   Future<void> _initializeUserManager() async {
     _userManager = UserManager();
-    
+
     // Khởi tạo dịch vụ
     AdminService.initialize();
 
@@ -105,7 +102,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     }
   }
 
-Future<String?> _loadUserId() async {
+  Future<String?> _loadUserId() async {
     try {
       if (kIsWeb) {
         const storage = FlutterSecureStorage();
@@ -119,7 +116,6 @@ Future<String?> _loadUserId() async {
       return null;
     }
   }
-
 
   Future<void> _checkUserRole() async {
     final role = await _getUserRole();
@@ -150,7 +146,7 @@ Future<String?> _loadUserId() async {
     }
   }
 
-Future<void> _getNotifications() async {
+  Future<void> _getNotifications() async {
     try {
       final userId = _userManager.userId;
       if (userId == null) {
@@ -253,24 +249,7 @@ Future<void> _getNotifications() async {
           preferredSize: const Size.fromHeight(90),
           child: Padding(
             padding: const EdgeInsets.only(left: 60.0, right: 60),
-            child: CustomHeader(
-              menuItems: _menuItems,
-              selectedIndex: _selectedIndex,
-              userInfo: userInfo,
-              userRole: userRole,
-              onNavItemTap: (index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-              onAdminPressed: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (context) => const AdminPanel(),
-                  ),
-                );
-              },
-            ),
+            child: _buildCustomHeader(),
           ),
         ),
         body: Stack(
@@ -470,20 +449,22 @@ Future<void> _getNotifications() async {
                   tooltip: 'Trang quản trị',
                 ),
               ),
-              const SizedBox(width: 12,),
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: IconButton(
-                  icon: const Icon(
-                    FontAwesomeIcons.bell,
-                    color: Colors.black54,
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    _getNotifications();
-                  },
+            const SizedBox(
+              width: 12,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: IconButton(
+                icon: const Icon(
+                  FontAwesomeIcons.bell,
+                  color: Colors.black54,
+                  size: 20,
                 ),
-              )
+                onPressed: () {
+                  _getNotifications();
+                },
+              ),
+            )
           ],
         ),
       ),

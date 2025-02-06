@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class SectionFour extends StatelessWidget {
   const SectionFour({super.key});
@@ -77,19 +78,19 @@ class SectionFour extends StatelessWidget {
               alignment: WrapAlignment.center,
               children: [
                 _buildFeatureContainer(
-                  icon: Icons.language,
+                  icon: FontAwesomeIcons.globe,
                   title: "Interactive Lessons",
                   description:
                       "Engage in interactive lessons designed to improve your speaking, listening, and writing skills.",
                 ),
                 _buildFeatureContainer(
-                  icon: Icons.school,
+                  icon: FontAwesomeIcons.userGraduate,
                   title: "Expert Guidance",
                   description:
                       "Learn from experienced instructors who provide personalized feedback and support.",
                 ),
                 _buildFeatureContainer(
-                  icon: Icons.people,
+                  icon: FontAwesomeIcons.peopleGroup,
                   title: "Supportive Community",
                   description:
                       "Join a community of learners to practice and improve your English together.",
@@ -114,7 +115,7 @@ class SectionFour extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),

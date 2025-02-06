@@ -329,7 +329,38 @@ class _WebProfileTabState extends State<WebProfileTab> {
   }
 
   Widget _buildProfileScreen(Map<String, dynamic> userInfo) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildBodyProfile(userInfo),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 20),
+        // Phần Notifications chiếm 1/3 chiều rộng
+        Expanded(
+          flex: 1,
+          child: _buildNotificationsContainer(),
+        ),
+      ],
+    );
+  }
+
+  /// Container hiển thị thông báo bên phải.
+  Widget _buildNotificationsContainer() {
     return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
@@ -337,7 +368,52 @@ class _WebProfileTabState extends State<WebProfileTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildBodyProfile(userInfo),
+          const Text(
+            'Thông báo',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.notification_important),
+            title: const Text(
+              'Thông báo 1',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            subtitle: const Text(
+              'Nội dung thông báo 1',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54,
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notification_important),
+            title: const Text(
+              'Thông báo 2',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            subtitle: const Text(
+              'Nội dung thông báo 2',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -345,7 +421,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
 
   Widget _buildBodyProfile(Map<String, dynamic> userInfo) {
     return Padding(
-      padding: const EdgeInsets.only(top: 40.0, right: 100, left: 100),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -391,12 +467,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
             ),
           ),
           const SizedBox(height: 16),
-
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Center(child: _buildStreak()),
           ),
-
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: const StudySchedule(),
@@ -497,9 +571,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
   Widget _buildStatisticsGrid() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20),
         child: GridView.count(
           crossAxisCount: 2,
+          childAspectRatio: 2.5,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
           shrinkWrap: true,
@@ -524,11 +599,11 @@ class _WebProfileTabState extends State<WebProfileTab> {
               icon: FontAwesomeIcons.trophy,
             ),
             CustomStatistics(
-              description: 'Số lần đặt top 3',
+              description: 'Số lần đạt top 3',
               title: '0',
               onPressed: () {},
               icon: FontAwesomeIcons.medal,
-            )
+            ),
           ],
         ),
       ),
