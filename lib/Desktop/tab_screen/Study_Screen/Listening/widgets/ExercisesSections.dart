@@ -15,25 +15,28 @@ class ExercisesSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (exercises["gap_fill"] != null)
-          GapFillExercise(
-            gapFill: exercises["gap_fill"],
-            onAnswerChanged: onAnswerChanged,
-          ),
-        if (exercises["matching"] != null)
-          MatchingExercise(
-            matching: exercises["matching"],
-            onAnswerChanged: onAnswerChanged,
-          ),
-        if (exercises["true_or_false"] != null)
-          TrueOrFalseExercise(
-            trueOrFalse: exercises["true_or_false"],
-            onAnswerChanged: onAnswerChanged,
-          ),
-      ],
+    return Container(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (exercises["gap_fill"] != null)
+            GapFillExercise(
+              gapFill: exercises["gap_fill"],
+              onAnswerChanged: onAnswerChanged,
+            ),
+          if (exercises["matching"] != null)
+            MatchingExercise(
+              matching: exercises["matching"],
+              onAnswerChanged: onAnswerChanged,
+            ),
+          if (exercises["true_or_false"] != null)
+            TrueOrFalseExercise(
+              trueOrFalse: exercises["true_or_false"],
+              onAnswerChanged: onAnswerChanged,
+            ),
+        ],
+      ),
     );
   }
 }

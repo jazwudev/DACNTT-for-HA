@@ -15,6 +15,7 @@ class GapFillExercise extends StatelessWidget {
     final List<dynamic> questions = gapFill["questions"] ?? [];
 
     return Card(
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -22,11 +23,11 @@ class GapFillExercise extends StatelessWidget {
           children: [
             const Text(
               "Gap Fill Exercise",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             Text(
               gapFill["instructions"] ?? "",
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 16),
             ...questions.asMap().entries.map((entry) {
@@ -41,6 +42,10 @@ class GapFillExercise extends StatelessWidget {
                       child: TextField(
                         decoration: const InputDecoration(
                           hintText: "Điền vào chỗ trống",
+                          hintStyle: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
                           border: OutlineInputBorder(),
                         ),
                         onChanged: (value) {

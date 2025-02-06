@@ -19,8 +19,8 @@ class ReadingDetailScreen extends StatefulWidget {
     super.key,
     required this.reading,
     required this.isTest,
-    this.onTestCompleted, 
-    this.exerciseId, 
+    this.onTestCompleted,
+    this.exerciseId,
   });
 
   @override
@@ -49,11 +49,11 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   }
 
   void _loadUserId() async {
-    if(kIsWeb) {
+    if (kIsWeb) {
       FlutterSecureStorage storage = const FlutterSecureStorage();
       setState(() async {
         userId = await storage.read(key: 'userId');
-      });      
+      });
     } else {
       SharedPreferences pref = await SharedPreferences.getInstance();
       setState(() {
@@ -103,10 +103,10 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
 
     try {
       await _personalizedService.addLearningHistory(
-        userId: userId!, 
-        lessonType: 'reading', 
-        lessonId: widget.exerciseId!, 
-        score: score, 
+        userId: userId!,
+        lessonType: 'reading',
+        lessonId: widget.exerciseId!,
+        score: score,
         duration: 1200,
       );
       ScaffoldMessenger.of(context).showSnackBar(
@@ -167,7 +167,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xfff2f4fa),
       appBar: AppBar(
         title: Text(
           "Reading: ${widget.reading["title"]}",

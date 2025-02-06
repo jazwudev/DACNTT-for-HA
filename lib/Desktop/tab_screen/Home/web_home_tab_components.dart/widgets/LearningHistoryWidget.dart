@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class LearningHistoryWidget extends StatelessWidget {
   final List<Map<String, dynamic>> learningHistory;
@@ -197,7 +198,7 @@ class LearningHistoryWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.history_edu,
+                FontAwesomeIcons.handSparkles,
                 size: 64,
                 color: Colors.grey[400],
               ),

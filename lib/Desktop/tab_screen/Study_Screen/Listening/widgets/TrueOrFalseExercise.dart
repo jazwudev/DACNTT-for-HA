@@ -15,20 +15,24 @@ class TrueOrFalseExercise extends StatelessWidget {
     final List<dynamic> questions = trueOrFalse["questions"] ?? [];
 
     return Card(
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Tiêu đề
             const Text(
               "True or False Exercise",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
+            // Hướng dẫn
             Text(
               trueOrFalse["instructions"] ?? "",
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 16),
+            // Danh sách câu hỏi
             ...questions.asMap().entries.map((entry) {
               final index = entry.key;
               final question = entry.value;
@@ -36,27 +40,41 @@ class TrueOrFalseExercise extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: Row(
                   children: [
-                    Expanded(child: Text("${index + 1}. $question")),
+                    // Hiển thị số thứ tự và câu hỏi
+                    Expanded(
+                      child: Text(
+                        "${index + 1}. $question",
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    // Radio button cho đáp án "Đúng"
                     Radio<String>(
                       value: "True",
-                      groupValue: null, // Replace with the current selected value
+                      groupValue: null, // Cần thay đổi nếu có giá trị được chọn
                       onChanged: (value) {
                         onAnswerChanged(question, value!);
                       },
                     ),
-                    const Text("Đúng"),
+                    const Text(
+                      "Đúng",
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    // Radio button cho đáp án "Sai"
                     Radio<String>(
                       value: "False",
-                      groupValue: null, // Replace with the current selected value
+                      groupValue: null, // Cần thay đổi nếu có giá trị được chọn
                       onChanged: (value) {
                         onAnswerChanged(question, value!);
                       },
                     ),
-                    const Text("Sai"),
+                    const Text(
+                      "Sai",
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               );
-            }),
+            }).toList(),
           ],
         ),
       ),
