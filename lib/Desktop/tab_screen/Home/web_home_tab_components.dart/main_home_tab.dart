@@ -26,8 +26,11 @@ class _HomeScreenState extends State<HomeScreen>
   List<dynamic> _personalizedRecommendations = [];
   String? userId;
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 
 =======
+=======
+>>>>>>> Stashed changes
   String errorMessage = '';
   Map<String, dynamic>? _userData;
   
@@ -98,14 +101,20 @@ class _HomeScreenState extends State<HomeScreen>
     _isLoadingNotifier.value = true;
     try {
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       final history =
           await PersonalizedService().getLearningHistory(userId: userId!);
       setState(() => _learningHistory = history);
 =======
+=======
+>>>>>>> Stashed changes
       final history = await PersonalizedService().getLearningHistory(userId: userId!);
       if (mounted) {
         setState(() => _learningHistory = history);
       }
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
     } catch (e) {
       if (mounted) {

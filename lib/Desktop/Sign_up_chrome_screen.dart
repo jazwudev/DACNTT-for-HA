@@ -24,6 +24,7 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
       String? token = await messaging.getToken();
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       User? currentUser = FirebaseAuth.instance.currentUser;
       
       if (currentUser != null) {
@@ -36,6 +37,8 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
       }
         } catch (e) {
 =======
+=======
+>>>>>>> Stashed changes
       if (token != null) {
         User? currentUser = FirebaseAuth.instance.currentUser;
         
@@ -49,6 +52,9 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
         }
       }
     } catch (e) {
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
       print("Error saving FCM token: $e");
     }

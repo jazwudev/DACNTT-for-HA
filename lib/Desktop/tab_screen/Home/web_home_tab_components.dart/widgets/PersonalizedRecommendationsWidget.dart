@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+=======
+import 'package:my_project/Api/PersonalizedService.dart';
+>>>>>>> Stashed changes
 =======
 import 'package:my_project/Api/PersonalizedService.dart';
 >>>>>>> Stashed changes
@@ -22,7 +26,10 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
 
     return Card(
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       color: Colors.white,
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
       elevation: 4,
@@ -60,10 +67,13 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                     ),
                     child: Icon(
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
                       _getIconForLessonType(lesson['type']),
                       size: 25,
                       color: Colors.white,
 =======
+=======
+>>>>>>> Stashed changes
                       _getIconForLessonType(lessonType),
                       size: 32,
                       color: Colors.blue[700],
@@ -101,10 +111,13 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                 ],
               ),
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
               const SizedBox(height: 16),
               // Badge hiển thị loại bài học (nếu có)
               if (lesson['type'] != null) ...[
 =======
+=======
+>>>>>>> Stashed changes
               if (lessonType != null) ...[
                 const SizedBox(height: 12),
 >>>>>>> Stashed changes
@@ -154,6 +167,9 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
     if (type == null) return FontAwesomeIcons.graduationCap;
 =======
     if (type == null) return Icons.school;
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 
     switch (type.toLowerCase()) {
@@ -276,6 +292,9 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return _buildRecommendationCard(recommendation);
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
       },
     );

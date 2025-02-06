@@ -18,6 +18,7 @@ class EmailLoginService {
       String? token = await messaging.getToken();
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       User? currentUser = FirebaseAuth.instance.currentUser;
       
       if (currentUser != null) {
@@ -30,6 +31,8 @@ class EmailLoginService {
       }
         } catch (e) {
 =======
+=======
+>>>>>>> Stashed changes
       if (token != null) {
         User? currentUser = FirebaseAuth.instance.currentUser;
         
@@ -43,6 +46,9 @@ class EmailLoginService {
         }
       }
     } catch (e) {
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
       print("Error saving FCM token: $e");
     }
