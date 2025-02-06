@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -11,36 +10,18 @@ import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EmailLoginService {
-
-    Future<void> saveFCMToken() async {
-    String? token;
+  Future<String> getFCMToken() async {
     try {
       FirebaseMessaging messaging = FirebaseMessaging.instance;
-      token = await messaging.getToken();
-
-      User? currentUser = FirebaseAuth.instance.currentUser;
-      
-      if (currentUser != null) {
-        DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
-
-        await userRef.update({
-          "fcmToken": token,
-        });
-        print("FCM Token saved: $token");
-      }
-    } catch (e) {
+      final token = await messaging.getToken();
       if (token != null) {
-        User? currentUser = FirebaseAuth.instance.currentUser;
-        
-        if (currentUser != null) {
-          DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
-
-          await userRef.update({
-            "fcmToken": token,
-          });
-          print("FCM Token saved: $token");
-        }
+        print("Lấy được FCM Token: $token");
+        return token;
       }
+      return '';
+    } catch (e) {
+      print("Lỗi khi lấy FCM Token: $e");
+      return '';
     }
   }
 
@@ -51,7 +32,9 @@ class EmailLoginService {
     }
 
     try {
-      final response = await UserService().login(email, password);
+      final String fcmToken = await getFCMToken();
+
+      final response = await UserService().login(email, password, fcmToken);
 
       if (response['token'] != null) {
         final String token = response['token'];
@@ -64,17 +47,15 @@ class EmailLoginService {
           await secureStorage.write(key: 'userId', value: response['uid']);
           await secureStorage.write(key: 'token', value: token);
           await secureStorage.write(key: 'role', value: role);
-          await saveFCMToken();
-          _navigateBasedOnRole(context, role);
         } else {
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setBool('isLoggedIn', true);
           await prefs.setString('userId', response['uid']);
           await prefs.setString('token', token);
           await prefs.setString('role', role);
-
-          _navigateBasedOnRole(context, role);
         }
+
+        _navigateBasedOnRole(context, role);
       } else {
         _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
       }

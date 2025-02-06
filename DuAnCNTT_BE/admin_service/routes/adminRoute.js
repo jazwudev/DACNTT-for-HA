@@ -8,6 +8,7 @@ const router = express.Router();
 
 // Notification
 router.post('/sendNotification', NotificationController.sendNotification);
+router.get('/getNotifications/:userId', NotificationController.getNotificationsByUserId);
 
 // Exercise Controller
 router.post('/simulated-conversations', ExerciseController.addSimulatedConversations);

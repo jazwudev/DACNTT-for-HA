@@ -189,7 +189,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 250,
             crossAxisSpacing: 20,
             mainAxisSpacing: 20,

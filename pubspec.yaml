@@ -86,6 +86,7 @@ dependencies:
   url_launcher: ^6.3.1
   firebase_messaging: ^15.2.1
   firebase_app_check: ^0.3.2+1
+  flutter_datetime_picker: ^1.5.1
 
 dev_dependencies:
   flutter_test:
