@@ -19,20 +19,6 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
   bool _isListening = false;
   String _recognizedText = '';
 
-  // Các giá trị demo cho header (bạn có thể thay đổi theo dữ liệu thật)
-  int _selectedIndex = 0;
-  final List<MenuItemData> _menuItems = [
-    MenuItemData(FontAwesomeIcons.house, 'Home'),
-    MenuItemData(FontAwesomeIcons.comment, 'Chat'),
-    MenuItemData(FontAwesomeIcons.infoCircle, 'Info'),
-  ];
-  final Map<String, dynamic> _userInfo = {
-    "photoUrl": null,
-    "displayName": "User Name",
-    "email": "user@example.com",
-  };
-  final String _userRole = ""; // Hoặc 'admin' nếu cần
-
   @override
   void initState() {
     super.initState();
@@ -240,20 +226,19 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
                         ),
                       ],
                     ),
-                    GestureDetector(
-                      onLongPressStart: (_) => _startListening(),
-                      onLongPressEnd: (_) => _stopListening(),
-                      child: FloatingActionButton(
-                        onPressed: null,
-                        backgroundColor: Colors.white,
-                        elevation: 6,
-                        child: Icon(
-                          _isListening
-                              ? FontAwesomeIcons.microphoneSlash
-                              : FontAwesomeIcons.microphone,
-                          size: 35,
-                          color: const Color(0xFF1c49ff),
-                        ),
+                  ),
+                  // Nút close ở góc phải
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: IconButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      icon: const FaIcon(
+                        FontAwesomeIcons.times,
+                        color: Color(0xffafafaf),
+                        size: 20,
                       ),
                     ),
                   ),

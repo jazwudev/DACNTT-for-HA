@@ -74,7 +74,7 @@ class TrueOrFalseExercise extends StatelessWidget {
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),

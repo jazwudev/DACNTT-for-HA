@@ -245,7 +245,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      const Text(
                         'Start Speaking Exercise',
                         style: TextStyle(
                           fontSize: 14,

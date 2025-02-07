@@ -47,7 +47,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          icon: Icon(FontAwesomeIcons.close,
+                          icon: const Icon(FontAwesomeIcons.close,
                               color: Colors.black54))
                     ],
                   ),
@@ -111,7 +111,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF1c49ff),
+                        backgroundColor: const Color(0xFF1c49ff),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(5),

@@ -6,7 +6,7 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExer
 import 'package:my_project/reusable_card.dart';
 
 class SpeakingExercisesDesktopPage extends StatefulWidget {
-  const SpeakingExercisesDesktopPage({Key? key}) : super(key: key);
+  const SpeakingExercisesDesktopPage({super.key});
 
   @override
   _SpeakingExercisesDesktopPageState createState() =>

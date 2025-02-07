@@ -9,6 +9,6 @@ router.get('/status/:userId', PremiumController.checkPremiumStatus);
 router.post('/cancel', PremiumController.cancelPremium);
 
 // Momo Payment
-router.post('/payment', momoPayment.momoPayment);
+router.post('/payment/momoPayment', momoPayment.momoPayment);
 
 module.exports = router;

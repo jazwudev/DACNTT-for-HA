@@ -19,6 +19,26 @@ class PremiumService {
     }
   }
 
+  Future<Map<String, dynamic>> processMomoPayment() async {
+    final url = Uri.parse('$baseUrl/payment/momoPayment');
+    
+    try {
+      final response = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to process payment');
+      }
+    } catch (e) {
+      print('Error calling MoMo API: $e');
+      return {'error': e.toString()};
+    }
+  }
+
   static Future<Map<String, dynamic>?> activatePremium({
     required String userId,
     required String transactionId,

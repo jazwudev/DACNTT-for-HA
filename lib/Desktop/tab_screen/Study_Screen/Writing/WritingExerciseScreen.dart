@@ -62,7 +62,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              const Text(
                                 "Writing Exercises",
                                 style: TextStyle(
                                   fontSize: 14,

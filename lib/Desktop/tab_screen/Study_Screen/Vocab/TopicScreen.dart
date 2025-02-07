@@ -97,7 +97,7 @@ class _TopicScreenState extends State<TopicScreen> {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
+          child: SizedBox(
             width: MediaQuery.of(context).size.width * 0.7,
             child: Row(
               children: [
