@@ -32,7 +32,6 @@ class EmailLoginService {
 
     try {
       final String fcmToken = await getFCMToken();
-
       final response = await UserService().login(email, password, fcmToken);
 
       if (response['token'] != null) {

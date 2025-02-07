@@ -67,9 +67,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      String? _userId = await secureStorage.read(key: 'userId');
+      String? userId = await secureStorage.read(key: 'userId');
       setState(() {
-        userId = _userId;
+        userId = userId;
       });
       if (userId == null) {
         throw 'User not found';
