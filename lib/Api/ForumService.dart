@@ -17,7 +17,7 @@ class ForumService {
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:3007/api/forums';
       baseUrl = 'http://192.168.1.5:3007/api/forums';
-      baseUrl = 'http://108.108.100.225:3007/api/forums';
+      baseUrl = 'http://192.168.100.85:3007/api/forums';
     } else {
       baseUrl = 'http://192.168.1.6:3007/api/forums';
     }

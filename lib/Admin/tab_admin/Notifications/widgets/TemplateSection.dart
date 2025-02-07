@@ -5,9 +5,8 @@ import 'package:my_project/Admin/tab_admin/models/NotificationTemplate.dart';
 class Templatesection extends StatefulWidget {
   final void Function(NotificationTemplate template) loadTemplate;
   const Templatesection({
-    super.key, 
-    required this.loadTemplate, 
-
+    super.key,
+    required this.loadTemplate,
   });
 
   @override
@@ -15,7 +14,6 @@ class Templatesection extends StatefulWidget {
 }
 
 class _TemplatesectionState extends State<Templatesection> {
-
   final List<NotificationTemplate> _templates = [
     const NotificationTemplate(
       title: 'Chào mừng',
@@ -33,10 +31,11 @@ class _TemplatesectionState extends State<Templatesection> {
       icon: Icons.engineering,
     ),
   ];
-  
+
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white, 
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -45,7 +44,7 @@ class _TemplatesectionState extends State<Templatesection> {
           children: [
             const Text(
               "Mẫu thông báo",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             SizedBox(

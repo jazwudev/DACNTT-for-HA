@@ -26,6 +26,13 @@ import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:my_project/api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+void checkAPNSToken() async {
+  String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  print("APNs Token: $apnsToken");
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -51,7 +58,6 @@ void main() async {
     androidProvider: AndroidProvider.debug,
     appleProvider: AppleProvider.appAttest,
   );
-
 
   bool isLoggedIn = false;
   SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -9,22 +9,23 @@ import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EmailLoginService {
-  Future<String> getFCMToken() async {
-    try {
-      FirebaseMessaging messaging = FirebaseMessaging.instance;
-      final token = await messaging.getToken();
-      if (token != null) {
-        print("Lấy được FCM Token: $token");
-        return token;
-      }
-      return '';
-    } catch (e) {
-      print("Lỗi khi lấy FCM Token: $e");
-      return '';
-    }
-  }
+  // Future<String> getFCMToken() async {
+  //   try {
+  //     FirebaseMessaging messaging = FirebaseMessaging.instance;
+  //     final token = await messaging.getToken();
+  //     if (token != null) {
+  //       print("Lấy được FCM Token: $token");
+  //       return token;
+  //     }
+  //     return '';
+  //   } catch (e) {
+  //     print("Lỗi khi lấy FCM Token: $e");
+  //     return '';
+  //   }
+  // }
 
-  Future<void> handleSignIn(BuildContext context, String email, String password) async {
+  Future<void> handleSignIn(
+      BuildContext context, String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
       _showDialog(context, 'Vui lòng nhập đầy đủ thông tin');
       return;
@@ -32,13 +33,14 @@ class EmailLoginService {
 
     try {
       final String fcmToken = await getFCMToken();
+
       final response = await UserService().login(email, password, fcmToken);
 
       if (response['token'] != null) {
         final String token = response['token'];
         const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
-        final String role = response['role'] ?? 'user'; 
+        final String role = response['role'] ?? 'user';
 
         if (kIsWeb) {
           await secureStorage.write(key: 'isLoggedIn', value: 'true');
@@ -55,7 +57,8 @@ class EmailLoginService {
 
         _navigateBasedOnRole(context, role);
       } else {
-        _showDialog(context, 'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
+        _showDialog(context,
+            'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
       }
     } catch (error) {
       _showDialog(context, 'Đăng nhập thất bại: $error');

@@ -14,6 +14,7 @@ class TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       elevation: 1,
       child: InkWell(
         onTap: onTap,
@@ -24,11 +25,11 @@ class TemplateCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(template.icon),
+              Icon(template.icon, size: 20),
               const SizedBox(height: 8),
               Text(
                 template.title,
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: 10),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

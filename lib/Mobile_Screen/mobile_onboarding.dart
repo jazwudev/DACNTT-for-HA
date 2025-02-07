@@ -15,7 +15,7 @@ class MobileOnboarding extends StatelessWidget {
         children: <Widget>[
           const Spacer(),
           Image.asset(
-            'assets/images/onboadingMobile.png',
+            'assets/images/Logo.png',
             fit: BoxFit.cover,
           ),
           const Spacer(),

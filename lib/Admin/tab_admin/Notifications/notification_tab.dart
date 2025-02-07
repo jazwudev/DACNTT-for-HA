@@ -19,13 +19,13 @@ class _NotificationTabState extends State<NotificationTab> {
   final TextEditingController _searchController = TextEditingController();
   final UserController _userController = UserController();
   final ScrollController _scrollController = ScrollController();
-  
+
   bool _isSending = false;
   bool _isSendToAll = true;
   bool _isScheduled = false;
   DateTime? _scheduledDateTime;
-  
-  final List<UserModel> _selectedUsers = [];
+
+  List<UserModel> _selectedUsers = [];
   late Future<List<UserModel>> _users;
   List<UserModel> _filteredUsers = [];
 
@@ -80,13 +80,13 @@ class _NotificationTabState extends State<NotificationTab> {
 
   void _filterUsers() {
     if (!mounted) return;
-    
+
     final searchTerm = _searchController.text.toLowerCase();
     _users.then((users) {
       setState(() {
         _filteredUsers = users.where((user) {
           return user.displayName.toLowerCase().contains(searchTerm) ||
-                 user.email.toLowerCase().contains(searchTerm);
+              user.email.toLowerCase().contains(searchTerm);
         }).toList();
       });
     });
@@ -98,7 +98,8 @@ class _NotificationTabState extends State<NotificationTab> {
     setState(() => _isSending = true);
 
     try {
-      final userIds = _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
+      final userIds =
+          _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
       final success = await AdminService().sendNotification(
         title: _titleController.text.trim(),
         body: _bodyController.text.trim(),
@@ -127,7 +128,7 @@ class _NotificationTabState extends State<NotificationTab> {
   bool _validateNotification() {
     final title = _titleController.text.trim();
     final body = _bodyController.text.trim();
-    
+
     if (title.isEmpty || body.isEmpty) {
       _showErrorSnackBar("Vui lòng nhập tiêu đề và nội dung");
       return false;
@@ -154,8 +155,8 @@ class _NotificationTabState extends State<NotificationTab> {
   }
 
   String _getSuccessMessage() {
-    return _isScheduled 
-        ? "Đã lên lịch gửi thông báo thành công!" 
+    return _isScheduled
+        ? "Đã lên lịch gửi thông báo thành công!"
         : "Gửi thông báo thành công!";
   }
 
@@ -213,7 +214,7 @@ class _NotificationTabState extends State<NotificationTab> {
 
   Future<void> _showSchedulePicker() async {
     final currentDate = DateTime.now();
-    
+
     final DateTime? selectedDate = await showDatePicker(
       context: context,
       initialDate: _scheduledDateTime ?? currentDate,
@@ -263,6 +264,7 @@ class _NotificationTabState extends State<NotificationTab> {
 
   Widget _buildReceiverSection() {
     return Card(
+      color: Colors.white,
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -274,7 +276,7 @@ class _NotificationTabState extends State<NotificationTab> {
               children: [
                 const Text(
                   "Người nhận",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 if (!_isSendToAll)
                   Badge(
@@ -319,7 +321,7 @@ class _NotificationTabState extends State<NotificationTab> {
         children: [
           Icon(icon, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 14))),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 12))),
         ],
       ),
       value: value,
@@ -357,6 +359,7 @@ class _NotificationTabState extends State<NotificationTab> {
         Container(
           constraints: const BoxConstraints(maxHeight: 200),
           child: Card(
+            color: Colors.white,
             child: _buildUserList(),
           ),
         ),
@@ -366,7 +369,8 @@ class _NotificationTabState extends State<NotificationTab> {
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _selectedUsers.map((user) => _buildUserChip(user)).toList(),
+              children:
+                  _selectedUsers.map((user) => _buildUserChip(user)).toList(),
             ),
           ),
       ],
@@ -380,7 +384,7 @@ class _NotificationTabState extends State<NotificationTab> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        
+
         if (snapshot.hasError) {
           return Center(
             child: Text("Lỗi: ${snapshot.error}"),
@@ -428,7 +432,7 @@ class _NotificationTabState extends State<NotificationTab> {
         backgroundColor: Theme.of(context).primaryColor,
         child: Text(
           user.displayName[0].toUpperCase(),
-          style: const TextStyle(color: Colors.white, fontSize: 12),
+          style: const TextStyle(color: Colors.white, fontSize: 10),
         ),
       ),
       label: Text(user.displayName),
@@ -443,6 +447,7 @@ class _NotificationTabState extends State<NotificationTab> {
 
   Widget _buildScheduleSection() {
     return Card(
+      color: Colors.white,
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -455,7 +460,7 @@ class _NotificationTabState extends State<NotificationTab> {
                 const SizedBox(width: 8),
                 const Text(
                   "Hẹn giờ gửi",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Switch.adaptive(
@@ -489,7 +494,7 @@ class _NotificationTabState extends State<NotificationTab> {
                   child: Text(
                     'Thông báo sẽ được gửi vào ${_formatDateTime(_scheduledDateTime!)}',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 12,
                       color: Theme.of(context).primaryColor,
                     ),
                   ),
@@ -511,6 +516,7 @@ class _NotificationTabState extends State<NotificationTab> {
     }
 
     return Card(
+      color: Colors.white,
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -523,7 +529,7 @@ class _NotificationTabState extends State<NotificationTab> {
                 SizedBox(width: 8),
                 Text(
                   "Xem trước thông báo",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -582,21 +588,32 @@ class _NotificationTabState extends State<NotificationTab> {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Icon(_isScheduled ? Icons.schedule_send : Icons.send),
+            : Icon(
+                _isScheduled ? Icons.schedule_send : Icons.send,
+                color: Colors.white,
+              ),
         label: Text(
-          _isSending 
-              ? "Đang xử lý..." 
-              : _isScheduled 
+          _isSending
+              ? "Đang xử lý..."
+              : _isScheduled
                   ? "Lên lịch gửi thông báo"
                   : "Gửi thông báo ngay",
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: _isScheduled 
-              ? Colors.orange 
-              : Theme.of(context).primaryColor,
+          backgroundColor: _isScheduled ? Colors.orange : Color(0xFF1c49ff),
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.grey[300],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 5,
+          shadowColor: Colors.black.withOpacity(0.3),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
     );
@@ -605,7 +622,9 @@ class _NotificationTabState extends State<NotificationTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xfff5f5f5),
       appBar: AppBar(
+        backgroundColor: Color(0xfff5f5f5),
         title: const Text("Gửi thông báo"),
         centerTitle: true,
         actions: [
@@ -623,9 +642,7 @@ class _NotificationTabState extends State<NotificationTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Templatesection(
-                loadTemplate: _loadTemplate
-              ),
+              Templatesection(loadTemplate: _loadTemplate),
               const SizedBox(height: 16),
               _buildReceiverSection(),
               const SizedBox(height: 16),

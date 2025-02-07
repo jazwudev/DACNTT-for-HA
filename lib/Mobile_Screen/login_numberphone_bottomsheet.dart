@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -20,7 +21,8 @@ class AuthService {
       }
 
       if (!RegExp(r'^\+84\d{9}$').hasMatch(formattedPhoneNumber)) {
-        onError('Số điện thoại không hợp lệ! Vui lòng nhập số điện thoại Việt Nam theo định dạng +84...');
+        onError(
+            'Số điện thoại không hợp lệ! Vui lòng nhập số điện thoại Việt Nam theo định dạng +84...');
         return;
       }
 
@@ -28,7 +30,8 @@ class AuthService {
         phoneNumber: formattedPhoneNumber,
         verificationCompleted: (PhoneAuthCredential credential) async {
           try {
-            UserCredential userCredential = await _auth.signInWithCredential(credential);
+            UserCredential userCredential =
+                await _auth.signInWithCredential(credential);
             if (userCredential.user != null) {
               onVerificationSent('Xác thực thành công');
             }
@@ -49,42 +52,41 @@ class AuthService {
     }
   }
 
-Future<void> signInWithOtp({
-  required BuildContext context,
-  required String otpCode,
-  required String verificationId,
-  required Function(User?) onSuccess,
-  required Function(String) onError,
-}) async {
-  try {
-    PhoneAuthCredential credential = PhoneAuthProvider.credential(
-      verificationId: verificationId,
-      smsCode: otpCode,
-    );
-
-    UserCredential userCredential = await _auth.signInWithCredential(credential);
-
-    if (userCredential.user != null) {
-      // Lưu trạng thái đăng nhập
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setBool('isLoggedIn', true);
-      prefs.setString('phoneNumber', userCredential.user?.phoneNumber ?? '');
-
-      // Điều hướng đến HomeScreen
-      Navigator.pushReplacement(
-        // ignore: use_build_context_synchronously
-        context,
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
+  Future<void> signInWithOtp({
+    required BuildContext context,
+    required String otpCode,
+    required String verificationId,
+    required Function(User?) onSuccess,
+    required Function(String) onError,
+  }) async {
+    try {
+      PhoneAuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: otpCode,
       );
-    } else {
-      onError('Lỗi đăng nhập');
+
+      UserCredential userCredential =
+          await _auth.signInWithCredential(credential);
+
+      if (userCredential.user != null) {
+        // Lưu trạng thái đăng nhập
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setBool('isLoggedIn', true);
+        prefs.setString('phoneNumber', userCredential.user?.phoneNumber ?? '');
+
+        // Điều hướng đến HomeScreen
+        Navigator.pushReplacement(
+          // ignore: use_build_context_synchronously
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
+      } else {
+        onError('Lỗi đăng nhập');
+      }
+    } catch (e) {
+      onError('Mã OTP không hợp lệ: ${e.toString()}');
     }
-  } catch (e) {
-    onError('Mã OTP không hợp lệ: ${e.toString()}');
   }
-}
-
-
 }
 
 void showOtpInputDialog(BuildContext context, String verificationId) {
@@ -112,9 +114,7 @@ void showOtpInputDialog(BuildContext context, String verificationId) {
                 context: context,
                 otpCode: otpCode,
                 verificationId: verificationId,
-                onSuccess: (user) {
-
-                },
+                onSuccess: (user) {},
                 onError: (message) {
                   showErrorDialog(context, message);
                 },
@@ -127,7 +127,6 @@ void showOtpInputDialog(BuildContext context, String verificationId) {
     },
   );
 }
-
 
 void showErrorDialog(BuildContext context, String message) {
   showDialog(
@@ -177,7 +176,7 @@ void numberPhoneLoginScreen(BuildContext context) {
               const Text(
                 'Đăng nhập bằng số điện thoại',
                 style: TextStyle(
-                  fontSize: 25,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
                 ),
