@@ -27,12 +27,12 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     MenuItemData(FontAwesomeIcons.comment, 'Chat'),
     MenuItemData(FontAwesomeIcons.infoCircle, 'Info'),
   ];
-  Map<String, dynamic>? _userInfo = {
+  final Map<String, dynamic> _userInfo = {
     "photoUrl": null,
     "displayName": "User Name",
     "email": "user@example.com",
   };
-  String? _userRole = ""; // Hoặc 'admin' nếu cần
+  final String _userRole = ""; // Hoặc 'admin' nếu cần
 
   @override
   void initState() {
@@ -249,7 +249,7 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
                               ? FontAwesomeIcons.microphoneSlash
                               : FontAwesomeIcons.microphone,
                           size: 35,
-                          color: Color(0xFF1c49ff),
+                          color: const Color(0xFF1c49ff),
                         ),
                       ),
                     ),

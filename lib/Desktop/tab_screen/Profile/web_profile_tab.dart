@@ -9,11 +9,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/Achievements.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/CustomStatistics.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/ProfileService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/StudySchedule.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/UserProfileHeader.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/Achievements.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/CustomStatistics.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/NotificationWidget.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/StreakWidget.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/UserProfileHeader.dart';
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -24,6 +26,7 @@ class WebProfileTab extends StatefulWidget {
 
 class _WebProfileTabState extends State<WebProfileTab> {
   late Future<Map<String, dynamic>> _userInfo;
+  String? userId;
   final ProfileService _profileService = ProfileService();
   final TextEditingController _displayNameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
@@ -65,10 +68,13 @@ class _WebProfileTabState extends State<WebProfileTab> {
     try {
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
       String? userId = await secureStorage.read(key: 'userId');
+      setState(() {
+        userId = userId;
+      });
       if (userId == null) {
         throw 'User not found';
       }
-      return await UserService().getUserProfile(userId);
+      return await UserService().getUserProfile(userId!);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');
@@ -283,7 +289,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
     );
   }
 
-  // Giao diện tổng của trang Profile
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -348,76 +353,14 @@ class _WebProfileTabState extends State<WebProfileTab> {
           ),
         ),
         const SizedBox(width: 20),
-        // Phần Notifications chiếm 1/3 chiều rộng
         Expanded(
           flex: 1,
-          child: _buildNotificationsContainer(),
+          child: userId != null ? NotificationWidget(userId: userId!) : const SizedBox(),
         ),
       ],
     );
   }
 
-  /// Container hiển thị thông báo bên phải.
-  Widget _buildNotificationsContainer() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Thông báo',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ListTile(
-            leading: const Icon(Icons.notification_important),
-            title: const Text(
-              'Thông báo 1',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            subtitle: const Text(
-              'Nội dung thông báo 1',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.notification_important),
-            title: const Text(
-              'Thông báo 2',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            subtitle: const Text(
-              'Nội dung thông báo 2',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildBodyProfile(Map<String, dynamic> userInfo) {
     return Padding(
@@ -425,7 +368,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Sử dụng widget UserProfileHeader đã tách ra
           UserProfileHeader(
             userInfo: userInfo,
             onEditProfile: () => _showEditProfileDialog(userInfo),
@@ -471,9 +413,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
             padding: const EdgeInsets.all(8.0),
             child: Center(child: _buildStreak()),
           ),
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: const StudySchedule(),
+          const Padding(
+            padding: EdgeInsets.all(20.0),
+            child: StudySchedule(),
           ),
           Center(
             child: Padding(
@@ -525,7 +467,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                     0;
             return Column(
               children: [
-                _buildStreakWidget(streak),
+                StreakWidget(streak: streak)
               ],
             );
           } else {
@@ -535,36 +477,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
           }
         },
       ),
-    );
-  }
-
-  Widget _buildStreakWidget(int streak) {
-    bool isFireActive = streak >= 3;
-    return Column(
-      children: [
-        Icon(
-          FontAwesomeIcons.fire,
-          color: isFireActive ? Colors.orange : Colors.grey,
-          size: 60,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '$streak ngày',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: isFireActive ? Colors.orange : Colors.black54,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          isFireActive ? 'Ngọn lửa đang cháy!' : 'Hãy tiếp tục điểm danh!',
-          style: TextStyle(
-            fontSize: 12,
-            color: isFireActive ? Colors.orange : Colors.black54,
-          ),
-        ),
-      ],
     );
   }
 

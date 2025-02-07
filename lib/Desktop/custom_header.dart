@@ -31,14 +31,14 @@ class CustomHeader extends StatefulWidget {
   final VoidCallback onAdminPressed;
 
   const CustomHeader({
-    Key? key,
+    super.key,
     required this.menuItems,
     required this.selectedIndex,
     required this.onNavItemTap,
     required this.userInfo,
     required this.userRole,
     required this.onAdminPressed,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomHeader> createState() => _CustomHeaderState();

@@ -25,7 +25,7 @@ class _NotificationTabState extends State<NotificationTab> {
   bool _isScheduled = false;
   DateTime? _scheduledDateTime;
   
-  List<UserModel> _selectedUsers = [];
+  final List<UserModel> _selectedUsers = [];
   late Future<List<UserModel>> _users;
   List<UserModel> _filteredUsers = [];
 

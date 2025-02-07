@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/admin_panel.dart';
-import 'package:my_project/Api/AdminService.dart';
 import 'package:my_project/Desktop/OnboardingDesktop/widgets/vocabulary_search.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/ChatDialog.dart';
 import 'package:my_project/Desktop/tab_screen/forum/forum.dart';
@@ -12,8 +11,8 @@ import 'package:my_project/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:intl/intl.dart';
 
+/// Các biến kiểu chữ dùng chung (đồng bộ với WebEntertainmentTab)
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
   fontWeight: FontWeight.bold,
@@ -43,8 +42,10 @@ class HomePageDesktop extends StatefulWidget {
 }
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
+  // Biến userInfo chứa thông tin của người dùng (vd: photoUrl, displayName, email,...)
+  // Bạn cần cập nhật giá trị này từ API hoặc local storage khi có dữ liệu thực.
   Map<String, dynamic>? userInfo = {
-    "photoUrl": null,
+    "photoUrl": null, // Thử thay bằng URL hợp lệ nếu có.
     "displayName": "Tên người dùng",
     "email": "user@example.com"
   };
@@ -54,8 +55,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   bool _isChatExpanded = false;
   bool _isSearchVisible = false;
   final TextEditingController _searchController = TextEditingController();
-  String? userId;
-  late UserManager _userManager;
+
   final List<Widget> _tabContents = [
     const WebHomeTab(),
     const Forum(groupId: '', groupName: ''),
@@ -75,46 +75,16 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   @override
   void initState() {
     super.initState();
-    _initializeUserManager();
-  }
-
-  Future<void> _initializeUserManager() async {
-    _userManager = UserManager();
-
-    // Khởi tạo dịch vụ
-    AdminService.initialize();
-
-    // Tải thông tin người dùng
-    await _userManager.loadUserData();
-
-    // Kiểm tra vai trò
     if (!widget.isFromAdmin) {
-      await _checkUserRole();
+      _checkUserRole();
+    } else {
+      _getUserRole().then((role) {
+        setState(() {
+          userRole = role;
+        });
+      });
     }
-  }
-
-  Future<void> loadUserData() async {
-    try {
-      userId = await _loadUserId();
-      userRole = await _getUserRole();
-    } catch (e) {
-      print('Lỗi tải dữ liệu người dùng: $e');
-    }
-  }
-
-  Future<String?> _loadUserId() async {
-    try {
-      if (kIsWeb) {
-        const storage = FlutterSecureStorage();
-        return await storage.read(key: 'userId');
-      } else {
-        final prefs = await SharedPreferences.getInstance();
-        return prefs.getString('userId');
-      }
-    } catch (e) {
-      print('Lỗi lấy ID người dùng: $e');
-      return null;
-    }
+    // Ở đây bạn có thể gọi API hoặc lấy dữ liệu từ local storage để cập nhật userInfo.
   }
 
   Future<void> _checkUserRole() async {
@@ -132,117 +102,20 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   }
 
   Future<String?> _getUserRole() async {
-    try {
-      if (kIsWeb) {
-        const storage = FlutterSecureStorage();
-        return await storage.read(key: 'role');
-      } else {
-        final prefs = await SharedPreferences.getInstance();
-        return prefs.getString('role');
-      }
-    } catch (e) {
-      print('Lỗi lấy vai trò người dùng: $e');
-      return null;
+    if (kIsWeb) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      return await secureStorage.read(key: 'role');
+    } else {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      return prefs.getString('role');
     }
-  }
-
-  Future<void> _getNotifications() async {
-    try {
-      final userId = _userManager.userId;
-      if (userId == null) {
-        _showErrorMessage('Không thể xác định người dùng');
-        return;
-      }
-
-      final notifications = await AdminService.getNotificationsByUserId(userId);
-      if (notifications.isEmpty) {
-        _showErrorMessage('Không có thông báo mới');
-        return;
-      }
-
-      _showNotificationDialog(notifications);
-    } catch (error) {
-      _showErrorMessage('Lỗi: $error');
-    }
-  }
-
-  void _showErrorMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  void _showNotificationDialog(List notifications) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(
-          'Thông báo',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        content: SizedBox(
-          width: MediaQuery.of(context).size.width * 0.8,
-          height: MediaQuery.of(context).size.height * 0.6,
-          child: ListView.builder(
-            itemCount: notifications.length,
-            itemBuilder: (context, index) {
-              final notification = notifications[index];
-              final formattedTime = DateFormat('dd/MM/yyyy HH:mm').format(
-                DateTime.fromMillisecondsSinceEpoch(notification['timestamp']),
-              );
-
-              return Card(
-                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-                elevation: 3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        notification['title'] ?? 'Không có tiêu đề',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        formattedTime,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        notification['body'] ?? 'Không có nội dung',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Đóng', style: TextStyle(fontSize: 18)),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Bỏ themedata, kiểu chữ được áp dụng qua biến đã khai báo trực tiếp trong Text widget.
       home: Scaffold(
         backgroundColor: const Color(0xfff2f4fa),
         appBar: PreferredSize(
@@ -263,7 +136,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   }
 
   Widget _buildCustomHeader() {
-    double screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding:
           const EdgeInsets.only(top: 20.0, right: 60, left: 60, bottom: 20),
@@ -376,51 +248,14 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                           ),
                         ),
                 ),
-                const SizedBox(width: 8),
-                screenWidth < 800
-                    ? PopupMenuButton<int>(
-                        color: Colors.white,
-                        icon: const Icon(
-                          FontAwesomeIcons.bars,
-                          color: Colors.black54,
-                          size: 20,
-                        ),
-                        itemBuilder: (context) => List.generate(
-                          _menuItems.length,
-                          (index) => PopupMenuItem<int>(
-                            value: index,
-                            child: Row(
-                              children: [
-                                Text(
-                                  _menuItems[index].title,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: _selectedIndex == index
-                                        ? const Color(0xFF1c49ff)
-                                        : Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        onSelected: (int index) {
-                          setState(() {
-                            _selectedIndex = index;
-                          });
-                        },
-                      )
-                    : Row(
-                        children: List.generate(
-                          _menuItems.length,
-                          (index) => _buildNavItem(
-                            _menuItems[index].icon,
-                            _menuItems[index].title,
-                            index,
-                          ),
-                        ),
-                      ),
+                ...List.generate(
+                  _menuItems.length,
+                  (index) => _buildNavItem(
+                    _menuItems[index].icon,
+                    _menuItems[index].title,
+                    index,
+                  ),
+                ),
                 IconButton(
                   icon: const Icon(
                     FontAwesomeIcons.language,
@@ -449,22 +284,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                   tooltip: 'Trang quản trị',
                 ),
               ),
-            const SizedBox(
-              width: 12,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: IconButton(
-                icon: const Icon(
-                  FontAwesomeIcons.bell,
-                  color: Colors.black54,
-                  size: 20,
-                ),
-                onPressed: () {
-                  _getNotifications();
-                },
-              ),
-            )
           ],
         ),
       ),
@@ -587,41 +406,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         ),
       ),
     );
-  }
-}
-
-class UserManager {
-  String? userId;
-  String? userRole;
-  Map<String, dynamic>? userInfo = {
-    "photoUrl": null,
-    "displayName": "Tên người dùng",
-    "email": "user@example.com"
-  };
-
-  Future<void> loadUserData() async {
-    userId = await _loadUserId();
-    userRole = await _getUserRole();
-  }
-
-  Future<String?> _loadUserId() async {
-    if (kIsWeb) {
-      final storage = const FlutterSecureStorage();
-      return await storage.read(key: 'userId');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('userId');
-    }
-  }
-
-  Future<String?> _getUserRole() async {
-    if (kIsWeb) {
-      final storage = const FlutterSecureStorage();
-      return await storage.read(key: 'role');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('role');
-    }
   }
 }
 

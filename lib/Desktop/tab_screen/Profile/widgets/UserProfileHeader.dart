@@ -38,7 +38,6 @@ class UserProfileHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              // Thông tin hiển thị bên cạnh avatar
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
