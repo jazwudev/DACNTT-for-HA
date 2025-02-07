@@ -6,7 +6,7 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/Grammar/GrammarExerci
 import 'package:my_project/reusable_card.dart';
 
 class ListGrammarExerciseScreen extends StatefulWidget {
-  const ListGrammarExerciseScreen({Key? key, required Future<List<Map<String, dynamic>>> exercisesFuture}) : super(key: key);
+  const ListGrammarExerciseScreen({super.key, required Future<List<Map<String, dynamic>>> exercisesFuture});
 
   @override
   State<ListGrammarExerciseScreen> createState() =>

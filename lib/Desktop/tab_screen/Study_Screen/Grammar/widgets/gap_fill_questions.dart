@@ -88,7 +88,7 @@ class _GapFillQuestionsWidgetState extends State<GapFillQuestionsWidget> {
               enabled: !widget.isSubmitted,
               decoration: InputDecoration(
                 hintText: 'Fill in the blank',
-                hintStyle: TextStyle(fontSize: 12),
+                hintStyle: const TextStyle(fontSize: 12),
                 filled: true,
                 fillColor: getTextFieldColor(),
                 border: OutlineInputBorder(

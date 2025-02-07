@@ -222,7 +222,7 @@ class _GrammarExerciseDetailScreenState
                     children: [
                       Text(
                         widget.exercise['instructions'] ?? 'Grammar Exercise',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
@@ -249,7 +249,7 @@ class _GrammarExerciseDetailScreenState
                         child: ElevatedButton(
                           onPressed: _submitAnswers,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF1c49ff),
+                            backgroundColor: const Color(0xFF1c49ff),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(5),

@@ -245,7 +245,7 @@ class _TestScreenState extends State<TestScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      const Text(
                         'Bài Test',
                         style: TextStyle(
                           fontSize: 14,

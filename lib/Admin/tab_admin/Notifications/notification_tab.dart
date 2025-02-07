@@ -586,10 +586,7 @@ class _NotificationTabState extends State<NotificationTab> {
             ? const SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Icon(
                 _isScheduled ? Icons.schedule_send : Icons.send,

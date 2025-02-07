@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/tab_admin/Course/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/Notifications/notification_tab.dart';
+import 'package:my_project/Admin/tab_admin/Transactions/transaction_tab.dart';
 import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/lesson_tab.dart';
@@ -22,8 +23,8 @@ class _AdminPanelState extends State<AdminPanel> {
     Center(child: UsersTab()),
     Center(child: CoursesTab()),
     Center(child: LessonTab()),
-    Center(child: NotificationTab()),
-    Center(child: Text('Quản lý giao dịch Content')),
+    Center(child: NotificationTab(),),
+    Center(child: TransactionTab()),
     Center(child: Text('Báo cáo & phản hồi Content')),
     Center(child: Text('Cài đặt Content')),
   ];

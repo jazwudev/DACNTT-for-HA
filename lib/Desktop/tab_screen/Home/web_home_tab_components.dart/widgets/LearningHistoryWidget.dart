@@ -58,7 +58,7 @@ class _LearningHistoryWidgetState extends State<LearningHistoryWidget> {
                     child: Icon(
                       _getIconForLessonType(item['lessonType']),
                       size: 20,
-                      color: Color(0xFF1c49ff),
+                      color: const Color(0xFF1c49ff),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -106,7 +106,7 @@ class _LearningHistoryWidgetState extends State<LearningHistoryWidget> {
                       FontAwesomeIcons.solidClock,
                       '${item['duration']}s',
                       'Thời gian',
-                      Color(0xFF1c49ff),
+                      const Color(0xFF1c49ff),
                     ),
                   ],
                 ),

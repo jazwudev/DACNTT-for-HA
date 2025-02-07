@@ -127,7 +127,7 @@ class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
         final word = currentOrder[index];
         return ListTile(
           key: ValueKey(word),
-          title: Text(word, style: TextStyle(fontSize: 12),),
+          title: Text(word, style: const TextStyle(fontSize: 12),),
         );
       },
       onReorder: (oldIndex, newIndex) {

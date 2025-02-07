@@ -7,12 +7,12 @@ class CustomStatistics extends StatelessWidget {
   final IconData icon;
 
   const CustomStatistics({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.onPressed,
     required this.icon,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
