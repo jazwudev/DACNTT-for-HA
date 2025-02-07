@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:my_project/Api/PersonalizedService.dart';
@@ -10,7 +11,8 @@ import 'package:my_project/Api/PersonalizedService.dart';
 class StartSpeakingPageWeb extends StatefulWidget {
   final List<String> sampleSentences;
   final String? exerciseId;
-  const StartSpeakingPageWeb({super.key, required this.sampleSentences, this.exerciseId});
+  const StartSpeakingPageWeb(
+      {super.key, required this.sampleSentences, this.exerciseId});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -30,6 +32,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   final Stopwatch _exerciseStopwatch = Stopwatch();
   final List<double> _sentenceAccuracies = [];
   String? userId;
+
   @override
   void initState() {
     super.initState();
@@ -39,11 +42,12 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   }
 
   void _loadUserId() async {
-    if(kIsWeb) {
+    if (kIsWeb) {
       FlutterSecureStorage storage = const FlutterSecureStorage();
-      setState(() async {
-        userId = await storage.read(key: 'userId');
-      });      
+      String? id = await storage.read(key: 'userId');
+      setState(() {
+        userId = id;
+      });
     } else {
       SharedPreferences pref = await SharedPreferences.getInstance();
       setState(() {
@@ -223,152 +227,159 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text(
-          'Start Speaking Exercise',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        backgroundColor: const Color(0xFFfdfdfd),
-        shape: const Border(
-          bottom: BorderSide(
-            color: Color(0xeff4e4e3),
-            width: 1,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
+      backgroundColor: const Color(0xfff2f4fa),
       body: Center(
-        child: Container(
-          width: 800,
+        child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Card(
-                  color: Colors.white,
-                  elevation: 6,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sentence ${_currentSentenceIndex + 1}:',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.7,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Start Speaking Exercise',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          widget.sampleSentences[_currentSentenceIndex],
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Card(
-                  color: Colors.white,
-                  elevation: 6,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Your spoken sentence:',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          children: _wordAccuracyList.map((accuracy) {
-                            return Text(
-                              accuracy.spokenWord,
-                              style: TextStyle(
-                                color: _getWordColor(accuracy.matchPercentage),
-                                fontSize: 14,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 8),
-                        const Divider(),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Accuracy: ${_accuracy.toStringAsFixed(2)}%',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blueAccent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Center(
-                  child: ElevatedButton(
-                    onPressed: _isListening ? _stopListening : _startListening,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xffe5e5e5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
                       ),
+                      IconButton(
+                        icon: const Icon(FontAwesomeIcons.close,
+                            color: Colors.black87),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ],
+                  ),
+                  Card(
+                    color: Colors.white,
+                    elevation: 6,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
-                      _isListening ? 'Stop Listening' : 'Start Listening',
-                      style: const TextStyle(
-                        color: Color(0xffafafaf),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Sentence ${_currentSentenceIndex + 1}:',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            widget.sampleSentences[_currentSentenceIndex],
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                if (_feedback.isNotEmpty)
+                  Card(
+                    color: Colors.white,
+                    elevation: 6,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Your spoken sentence:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            children: _wordAccuracyList.map((accuracy) {
+                              return Text(
+                                accuracy.spokenWord,
+                                style: TextStyle(
+                                  color:
+                                      _getWordColor(accuracy.matchPercentage),
+                                  fontSize: 14,
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 8),
+                          const Divider(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Accuracy: ${_accuracy.toStringAsFixed(2)}%',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blueAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   Center(
-                    child: Text(
-                      _feedback,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: _feedback ==
-                                'Great job! Moving to the next sentence...'
-                            ? Colors.green
-                            : Colors.red,
+                    child: ElevatedButton(
+                      onPressed:
+                          _isListening ? _stopListening : _startListening,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(
+                            0xFF1c49ff), // Màu nền xanh giống giao diện Desktop
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      child: Text(
+                        _isListening ? 'Stop Listening' : 'Start Listening',
                       ),
                     ),
                   ),
-              ],
+                  const SizedBox(height: 20),
+                  if (_feedback.isNotEmpty)
+                    Center(
+                      child: Text(
+                        _feedback,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _feedback ==
+                                  'Great job! Moving to the next sentence...'
+                              ? Colors.green
+                              : Colors.red,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -49,21 +49,22 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
       if (!widget.isSubmitted) {
         return Colors.white;
       }
-      
+
       if (option == selectedAnswer) {
-        return option == correctAnswer 
-          ? Colors.green.shade100 
-          : Colors.red.shade100;
+        return option == correctAnswer
+            ? Colors.green.shade100
+            : Colors.red.shade100;
       }
-      
+
       if (option == correctAnswer) {
         return Colors.green.shade100;
       }
-      
+
       return Colors.white;
     }
 
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -77,7 +78,7 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
             Text(
               question['sentence'] ?? 'No sentence',
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -99,20 +100,22 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
                     option,
                     style: TextStyle(
                       color: widget.isSubmitted && option == selectedAnswer
-                          ? (option == correctAnswer ? Colors.green.shade800 : Colors.red.shade800)
+                          ? (option == correctAnswer
+                              ? Colors.green.shade800
+                              : Colors.red.shade800)
                           : Colors.black,
                     ),
                   ),
                   value: option,
                   groupValue: userAnswers[question['id']],
-                  onChanged: widget.isSubmitted 
-                    ? null 
-                    : (value) {
-                        setState(() {
-                          userAnswers[question['id']] = value;
-                        });
-                        widget.onAnswerChanged(userAnswers);
-                      },
+                  onChanged: widget.isSubmitted
+                      ? null
+                      : (value) {
+                          setState(() {
+                            userAnswers[question['id']] = value;
+                          });
+                          widget.onAnswerChanged(userAnswers);
+                        },
                 ),
               );
             }),
@@ -140,9 +143,9 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            isCorrect 
-              ? 'Correct! Good job.' 
-              : 'Incorrect. The correct answer is: $correctAnswer',
+            isCorrect
+                ? 'Correct! Good job.'
+                : 'Incorrect. The correct answer is: $correctAnswer',
             style: TextStyle(
               color: isCorrect ? Colors.green.shade700 : Colors.red.shade700,
             ),

@@ -40,7 +40,7 @@ class QuestionsPanel extends StatelessWidget {
               const Text(
                 "Questions",
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -56,7 +56,7 @@ class QuestionsPanel extends StatelessWidget {
                               child: Text(
                                 "No questions available",
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 12,
                                   color: Colors.black87,
                                 ),
                               ),
@@ -80,7 +80,7 @@ class QuestionsPanel extends StatelessWidget {
                     style: TextStyle(
                       color: Color(0xffafafaf),
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -115,7 +115,7 @@ class QuestionsPanel extends StatelessWidget {
               Text(
                 question.question,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -130,7 +130,7 @@ class QuestionsPanel extends StatelessWidget {
                   child: Text(
                     isCorrect[index] ? "Correct!" : "Incorrect!",
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: isCorrect[index] ? Colors.green : Colors.red,
                     ),
@@ -158,7 +158,7 @@ class QuestionsPanel extends StatelessWidget {
             child: Text(
               option,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 10,
                 color: Colors.black87,
               ),
             ),

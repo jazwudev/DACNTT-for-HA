@@ -13,7 +13,8 @@ class TrueFalseQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  _TrueFalseQuestionsWidgetState createState() => _TrueFalseQuestionsWidgetState();
+  _TrueFalseQuestionsWidgetState createState() =>
+      _TrueFalseQuestionsWidgetState();
 }
 
 class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
@@ -48,21 +49,22 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
       if (!widget.isSubmitted) {
         return selectedAnswer == value ? Colors.blue.shade100 : Colors.white;
       }
-      
+
       if (value == selectedAnswer) {
-        return value == correctAnswer 
-          ? Colors.green.shade100 
-          : Colors.red.shade100;
+        return value == correctAnswer
+            ? Colors.green.shade100
+            : Colors.red.shade100;
       }
-      
+
       if (value == correctAnswer) {
         return Colors.green.shade100;
       }
-      
+
       return Colors.white;
     }
 
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -76,7 +78,7 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
             Text(
               question['statement'] ?? 'No statement',
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -85,17 +87,17 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildOptionButton(
-                  question, 
-                  true, 
-                  'True', 
+                  question,
+                  true,
+                  'True',
                   Icons.check_circle,
                   getOptionColor(true),
                 ),
                 const SizedBox(width: 20),
                 _buildOptionButton(
-                  question, 
-                  false, 
-                  'False', 
+                  question,
+                  false,
+                  'False',
                   Icons.cancel,
                   getOptionColor(false),
                 ),
@@ -111,50 +113,48 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
     );
   }
 
-  Widget _buildOptionButton(
-    dynamic question, 
-    bool value, 
-    String label, 
-    IconData icon,
-    Color backgroundColor
-  ) {
+  Widget _buildOptionButton(dynamic question, bool value, String label,
+      IconData icon, Color backgroundColor) {
     final bool isSelected = userAnswers[question['id']] == value;
     final correctAnswer = question['correct_answer'];
 
     return ElevatedButton(
-      onPressed: widget.isSubmitted 
-        ? null 
-        : () {
-            setState(() {
-              userAnswers[question['id']] = value;
-              widget.onAnswerChanged(userAnswers);
-            });
-          },
+      onPressed: widget.isSubmitted
+          ? null
+          : () {
+              setState(() {
+                userAnswers[question['id']] = value;
+                widget.onAnswerChanged(userAnswers);
+              });
+            },
       style: ElevatedButton.styleFrom(
         foregroundColor: widget.isSubmitted
-          ? (value == correctAnswer ? Colors.green.shade800 : Colors.red.shade800)
-          : (isSelected ? Colors.white : Colors.black),
+            ? (value == correctAnswer
+                ? Colors.green.shade800
+                : Colors.red.shade800)
+            : (isSelected ? Colors.white : Colors.black),
         backgroundColor: backgroundColor,
         disabledBackgroundColor: backgroundColor,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
           side: widget.isSubmitted && isSelected
-            ? BorderSide(
-                color: value == correctAnswer ? Colors.green : Colors.red, 
-                width: 2
-              )
-            : BorderSide.none,
+              ? BorderSide(
+                  color: value == correctAnswer ? Colors.green : Colors.red,
+                  width: 2)
+              : BorderSide.none,
         ),
       ),
       child: Row(
         children: [
           Icon(
-            icon, 
+            icon,
             size: 20,
             color: widget.isSubmitted
-              ? (value == correctAnswer ? Colors.green.shade800 : Colors.red.shade800)
-              : null,
+                ? (value == correctAnswer
+                    ? Colors.green.shade800
+                    : Colors.red.shade800)
+                : null,
           ),
           const SizedBox(width: 10),
           Text(label),
@@ -177,9 +177,9 @@ class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            isCorrect 
-              ? 'Correct! Good job.' 
-              : 'Incorrect. The correct answer is: ${correctAnswer ? 'True' : 'False'}',
+            isCorrect
+                ? 'Correct! Good job.'
+                : 'Incorrect. The correct answer is: ${correctAnswer ? 'True' : 'False'}',
             style: TextStyle(
               color: isCorrect ? Colors.green.shade700 : Colors.red.shade700,
             ),

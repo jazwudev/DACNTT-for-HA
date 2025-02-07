@@ -69,7 +69,7 @@ class _SpeakingExercisesDesktopPageState
                     ],
                   ),
                 ),
-                // Nội dung chính sử dụng FutureBuilder và GridView.builder
+
                 Expanded(
                   child: FutureBuilder<List<Map<String, dynamic>>>(
                     future: _fetchSpeakingExercises(),

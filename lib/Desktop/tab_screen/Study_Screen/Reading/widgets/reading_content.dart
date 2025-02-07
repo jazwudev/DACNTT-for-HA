@@ -24,7 +24,7 @@ class ReadingContent extends StatelessWidget {
             child: Text(
               content ?? "No content available",
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: 12,
                 height: 1.5,
                 color: Colors.black87,
               ),
