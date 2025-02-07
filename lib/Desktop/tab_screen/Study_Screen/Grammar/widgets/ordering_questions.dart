@@ -14,7 +14,8 @@ class OrderingQuestionsWidget extends StatefulWidget {
 
   @override
   // ignore: library_private_types_in_public_api
-  _OrderingQuestionsWidgetState createState() => _OrderingQuestionsWidgetState();
+  _OrderingQuestionsWidgetState createState() =>
+      _OrderingQuestionsWidgetState();
 }
 
 class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
@@ -66,16 +67,21 @@ class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
     final List<String> words = List<String>.from(question['words']);
     final List<String> currentOrder =
         userAnswers[question['id']] ?? List<String>.from(question['words']);
-    final List<String> correctOrder = List<String>.from(question['correct_order']);
+    final List<String> correctOrder =
+        List<String>.from(question['correct_order']);
 
     bool isOrderCorrect() {
       if (currentOrder.length != correctOrder.length) return false;
-      return List.generate(currentOrder.length, (index) =>
-          currentOrder[index].toLowerCase().trim() ==
-          correctOrder[index].toLowerCase().trim()).every((element) => element);
+      return List.generate(
+              currentOrder.length,
+              (index) =>
+                  currentOrder[index].toLowerCase().trim() ==
+                  correctOrder[index].toLowerCase().trim())
+          .every((element) => element);
     }
 
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -89,7 +95,7 @@ class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
             Text(
               'Arrange the Words',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue.shade700,
               ),
@@ -98,7 +104,7 @@ class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
             Text(
               'Original words: ${words.join(', ')}',
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -121,7 +127,7 @@ class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
         final word = currentOrder[index];
         return ListTile(
           key: ValueKey(word),
-          title: Text(word),
+          title: Text(word, style: TextStyle(fontSize: 12),),
         );
       },
       onReorder: (oldIndex, newIndex) {

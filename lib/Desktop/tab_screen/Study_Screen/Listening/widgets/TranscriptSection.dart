@@ -11,11 +11,12 @@ class TranscriptSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Text(
           transcript,
-          style: const TextStyle(fontSize: 14, height: 1.5),
+          style: const TextStyle(fontSize: 12, height: 1.5),
         ),
       ),
     );

@@ -11,7 +11,8 @@ class GroupingQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  _GroupingQuestionsWidgetState createState() => _GroupingQuestionsWidgetState();
+  _GroupingQuestionsWidgetState createState() =>
+      _GroupingQuestionsWidgetState();
 }
 
 class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
@@ -22,6 +23,7 @@ class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
     return Column(
       children: widget.groups.map((group) {
         return Card(
+          color: Colors.white,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -29,7 +31,7 @@ class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
                 Text(
                   group['name'],
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -54,9 +56,7 @@ class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
           child: Column(
             children: [
               // Hiển thị các item đã được kéo vào
-              ...userAnswers[group['id']]?.map((item) => 
-                Text(item)
-              ) ?? [],
+              ...userAnswers[group['id']]?.map((item) => Text(item)) ?? [],
             ],
           ),
         );

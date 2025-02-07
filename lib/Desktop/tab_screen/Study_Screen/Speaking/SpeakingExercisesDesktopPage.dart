@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExerciseDetailDesktopPage.dart';
 import 'package:my_project/reusable_card.dart';
 
 class SpeakingExercisesDesktopPage extends StatefulWidget {
-  const SpeakingExercisesDesktopPage({super.key});
+  const SpeakingExercisesDesktopPage({Key? key}) : super(key: key);
 
   @override
-  // ignore: library_private_types_in_public_api
   _SpeakingExercisesDesktopPageState createState() =>
       _SpeakingExercisesDesktopPageState();
 }
@@ -25,83 +25,132 @@ class _SpeakingExercisesDesktopPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
-        shape: const Border(
-          bottom: BorderSide(
-            color: Color(0xeff4e4e3),
-            width: 1,
-          ),
-        ),
-        title: const Text(
-          'Speaking Exercises',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      backgroundColor: const Color(0xfff2f4fa),
       body: Center(
-        child: SizedBox(
-          width: 800,
-          child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Container(
+            width: 800,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Column(
               children: [
-                FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _fetchSpeakingExercises(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Error: ${snapshot.error}',
-                          style:
-                              const TextStyle(fontSize: 16, color: Colors.red),
+                // Header đồng bộ với các màn hình khác
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    top: MediaQuery.of(context).padding.top + 8,
+                    bottom: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Speaking Exercises",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
-                      );
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return const Center(
-                        child: Text(
-                          'No speaking exercises available.',
-                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                      ),
+                      IconButton(
+                        icon: const Icon(
+                          FontAwesomeIcons.close,
+                          size: 24,
+                          color: Colors.black54,
                         ),
-                      );
-                    } else {
-                      final exercises = snapshot.data!;
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16.0),
-                        itemCount: exercises.length,
-                        itemBuilder: (context, index) {
-                          final exercise = exercises[index];
-                          return ReusableCard(
-                            key: ValueKey(exercise["id"]),
-                            title: exercise["title"] ?? "No Title",
-                            subtitle: exercise["subtitle"] ?? "No Subtitle",
-                            iconData: Iconsax.microphone,
-                            iconColor: Colors.orange,
-                            iconBgColor: Colors.orange.withOpacity(0.2),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      SpeakingExerciseDetailDesktopPage(
-                                    exerciseId: exercise["id"].toString(),
-                                    exercise: exercise,
-                                  ),
-                                ),
-                              );
-                            },
-                          );
+                        onPressed: () {
+                          Navigator.pop(context);
                         },
-                      );
-                    }
-                  },
+                      ),
+                    ],
+                  ),
+                ),
+
+                Expanded(
+                  child: FutureBuilder<List<Map<String, dynamic>>>(
+                    future: _fetchSpeakingExercises(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (snapshot.hasError) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Error: ${snapshot.error}',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.red,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    setState(() {});
+                                  },
+                                  child: const Text("Retry"),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'No speaking exercises available.',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        );
+                      } else {
+                        final exercises = snapshot.data!;
+                        return GridView.builder(
+                          padding: const EdgeInsets.all(16.0),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 8.0,
+                            mainAxisSpacing: 8.0,
+                            childAspectRatio: 3,
+                          ),
+                          itemCount: exercises.length,
+                          itemBuilder: (context, index) {
+                            final exercise = exercises[index];
+                            return ReusableCard(
+                              key: ValueKey(exercise["id"]),
+                              title: exercise["title"] ?? "No Title",
+                              subtitle: exercise["subtitle"] ?? "No Subtitle",
+                              iconData: Iconsax.microphone,
+                              iconColor: Colors.orange,
+                              iconBgColor: Colors.orange.withOpacity(0.2),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        SpeakingExerciseDetailDesktopPage(
+                                      exerciseId: exercise["id"].toString(),
+                                      exercise: exercise,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      }
+                    },
+                  ),
                 ),
               ],
             ),

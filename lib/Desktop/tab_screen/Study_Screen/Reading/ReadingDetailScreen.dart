@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/pdf_service.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/questions_panel.dart';
@@ -19,8 +20,8 @@ class ReadingDetailScreen extends StatefulWidget {
     super.key,
     required this.reading,
     required this.isTest,
-    this.onTestCompleted, 
-    this.exerciseId, 
+    this.onTestCompleted,
+    this.exerciseId,
   });
 
   @override
@@ -49,11 +50,12 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   }
 
   void _loadUserId() async {
-    if(kIsWeb) {
+    if (kIsWeb) {
       FlutterSecureStorage storage = const FlutterSecureStorage();
-      setState(() async {
-        userId = await storage.read(key: 'userId');
-      });      
+      String? id = await storage.read(key: 'userId');
+      setState(() {
+        userId = id;
+      });
     } else {
       SharedPreferences pref = await SharedPreferences.getInstance();
       setState(() {
@@ -103,10 +105,10 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
 
     try {
       await _personalizedService.addLearningHistory(
-        userId: userId!, 
-        lessonType: 'reading', 
-        lessonId: widget.exerciseId!, 
-        score: score, 
+        userId: userId!,
+        lessonType: 'reading',
+        lessonId: widget.exerciseId!,
+        score: score,
         duration: 1200,
       );
       ScaffoldMessenger.of(context).showSnackBar(
@@ -167,63 +169,82 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(
-          "Reading: ${widget.reading["title"]}",
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        backgroundColor: const Color(0xFFfdfdfd),
-        shape: const Border(
-          bottom: BorderSide(
-            color: Color(0xeff4e4e3),
-            width: 1,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          if (isDownloading)
-            const Padding(
-              padding: EdgeInsets.all(12.0),
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-              ),
-            )
-          else
-            IconButton(
-              icon: const Icon(Icons.download, color: Colors.black87),
-              onPressed: handlePdfDownload,
+      backgroundColor: const Color(0xfff2f4fa),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Center(
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.7,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
             ),
-        ],
-      ),
-      body: Center(
-        child: Container(
-          width: 1200,
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ReadingContent(content: widget.reading["content"]),
-              const SizedBox(width: 16),
-              QuestionsPanel(
-                questions: questions,
-                selectedAnswers: selectedAnswers,
-                isCorrect: isCorrect,
-                correctCount: correctCount,
-                incorrectCount: incorrectCount,
-                onAnswerSelected: (index, value) {
-                  setState(() => selectedAnswers[index] = value);
-                },
-                onCheckAnswers: checkAnswers,
-              ),
-            ],
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          "Reading: ${widget.reading["title"]}",
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        if (isDownloading)
+                          const Padding(
+                            padding: EdgeInsets.all(12.0),
+                            child: CircularProgressIndicator(
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.blue),
+                            ),
+                          )
+                        else
+                          IconButton(
+                            icon: const Icon(
+                              FontAwesomeIcons.download,
+                              color: Colors.black54,
+                              size: 15,
+                            ),
+                            onPressed: handlePdfDownload,
+                          ),
+                      ],
+                    ),
+                    IconButton(
+                      icon: const Icon(FontAwesomeIcons.close,
+                          color: Colors.black54),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ReadingContent(content: widget.reading["content"]),
+                      const SizedBox(width: 16),
+                      QuestionsPanel(
+                        questions: questions,
+                        selectedAnswers: selectedAnswers,
+                        isCorrect: isCorrect,
+                        correctCount: correctCount,
+                        incorrectCount: incorrectCount,
+                        onAnswerSelected: (index, value) {
+                          setState(() => selectedAnswers[index] = value);
+                        },
+                        onCheckAnswers: checkAnswers,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

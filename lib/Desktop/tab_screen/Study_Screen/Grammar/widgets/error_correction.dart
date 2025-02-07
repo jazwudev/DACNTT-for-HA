@@ -63,13 +63,15 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
       if (!widget.isSubmitted) {
         return Colors.white;
       }
-      
-      return userAnswer['correction'].toLowerCase().trim() == correctAnswer.toLowerCase().trim()
-        ? Colors.green.shade50
-        : Colors.red.shade50;
+
+      return userAnswer['correction'].toLowerCase().trim() ==
+              correctAnswer.toLowerCase().trim()
+          ? Colors.green.shade50
+          : Colors.red.shade50;
     }
 
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -80,11 +82,12 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Tiêu đề với font size 14
             Text(
               'Find and Correct the Error',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: 14, // giảm từ 16 xuống 14
                 color: Colors.blue.shade700,
               ),
             ),
@@ -102,20 +105,22 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
                     color: widget.isSubmitted
-                      ? (userAnswer['correction'].toLowerCase().trim() == correctAnswer.toLowerCase().trim()
-                          ? Colors.green
-                          : Colors.red)
-                      : Colors.grey,
+                        ? (userAnswer['correction'].toLowerCase().trim() ==
+                                correctAnswer.toLowerCase().trim()
+                            ? Colors.green
+                            : Colors.red)
+                        : Colors.grey,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
                     color: widget.isSubmitted
-                      ? (userAnswer['correction'].toLowerCase().trim() == correctAnswer.toLowerCase().trim()
-                          ? Colors.green
-                          : Colors.red)
-                      : Colors.blue,
+                        ? (userAnswer['correction'].toLowerCase().trim() ==
+                                correctAnswer.toLowerCase().trim()
+                            ? Colors.green
+                            : Colors.red)
+                        : Colors.blue,
                     width: 2,
                   ),
                 ),
@@ -151,7 +156,7 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
         style: TextStyle(
           color: Colors.red.shade700,
           fontStyle: FontStyle.italic,
-          fontSize: 16,
+          fontSize: 14, // giảm từ 16 xuống 14
         ),
       ),
     );
@@ -160,7 +165,8 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
   Widget _buildFeedback(dynamic question) {
     final userAnswer = userAnswers[question['id']];
     final correctAnswer = question['correct_answer'];
-    final isCorrect = userAnswer['correction'].toLowerCase().trim() == correctAnswer.toLowerCase().trim();
+    final isCorrect = userAnswer['correction'].toLowerCase().trim() ==
+        correctAnswer.toLowerCase().trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,11 +180,13 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isCorrect 
-                  ? 'Correct! Good job.' 
-                  : 'Incorrect. The correct correction is: $correctAnswer',
+                isCorrect
+                    ? 'Correct! Good job.'
+                    : 'Incorrect. The correct correction is: $correctAnswer',
                 style: TextStyle(
-                  color: isCorrect ? Colors.green.shade700 : Colors.red.shade700,
+                  color:
+                      isCorrect ? Colors.green.shade700 : Colors.red.shade700,
+                  fontSize: 14, // sử dụng font size 14
                 ),
               ),
             ),
@@ -188,16 +196,25 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
           const SizedBox(height: 8),
           RichText(
             text: TextSpan(
-              style: const TextStyle(color: Colors.black, fontSize: 14),
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 12, // sử dụng font size 12 cho phần chi tiết
+              ),
               children: [
                 TextSpan(
                   text: 'Original: ',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey.shade700),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade700,
+                  ),
                 ),
                 TextSpan(text: question['sentence']),
                 TextSpan(
                   text: '\nYour correction: ',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red.shade700),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red.shade700,
+                  ),
                 ),
                 TextSpan(
                   text: userAnswer['correction'],
@@ -205,7 +222,10 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
                 ),
                 TextSpan(
                   text: '\nCorrect correction: ',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green.shade700),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green.shade700,
+                  ),
                 ),
                 TextSpan(
                   text: correctAnswer,

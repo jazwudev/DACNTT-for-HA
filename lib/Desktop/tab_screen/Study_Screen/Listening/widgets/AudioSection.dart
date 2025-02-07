@@ -16,6 +16,7 @@ class AudioSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(
@@ -23,7 +24,7 @@ class AudioSection extends StatelessWidget {
           children: [
             const Text(
               "Audio",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             IconButton(
               icon: FaIcon(

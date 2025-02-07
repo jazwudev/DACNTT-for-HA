@@ -42,8 +42,8 @@ class ReusableCard extends StatelessWidget {
         title: Text(
           title,
           style: const TextStyle(
-            color: Colors.black,
-            fontSize: 14,
+            color: Colors.black87,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -51,7 +51,7 @@ class ReusableCard extends StatelessWidget {
           subtitle,
           style: const TextStyle(
             color: Colors.black54,
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: FontWeight.bold,
           ),
         ),

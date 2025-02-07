@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Writing/WritingDetailScreen.dart';
@@ -39,47 +40,57 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
-        shape: const Border(
-          bottom: BorderSide(
-            color: Color(0xeff4e4e3),
-            width: 1,
-          ),
-        ),
-        title: const Text(
-          "Writing Exercises",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
+      backgroundColor: const Color(0xfff2f4fa),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : Center(
               child: SizedBox(
-                width: 800, // Giới hạn chiều rộng của nội dung
+                width: 800,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildCategorySection("Academic Writing",
-                          writingTopics["academic_writing"]),
-                      _buildCategorySection("Creative Writing",
-                          writingTopics["creative_writing"]),
-                      _buildCategorySection("Personal Writing",
-                          writingTopics["personal_writing"]),
-                    ],
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * 0.7,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Writing Exercises",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  FontAwesomeIcons.close,
+                                  size: 24,
+                                  color: Colors.black54,
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            ],
+                          ),
+                          _buildCategorySection("Academic Writing",
+                              writingTopics["academic_writing"]),
+                          _buildCategorySection("Creative Writing",
+                              writingTopics["creative_writing"]),
+                          _buildCategorySection("Personal Writing",
+                              writingTopics["personal_writing"]),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -109,15 +120,22 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
           ),
           const SizedBox(height: 8),
-          ListView.builder(
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(8.0),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8.0,
+              mainAxisSpacing: 8.0,
+              childAspectRatio: 2,
+            ),
             itemCount: topics.length,
             itemBuilder: (context, index) {
               final topic = topics[index];

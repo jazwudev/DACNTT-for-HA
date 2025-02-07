@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class LearningHistoryWidget extends StatelessWidget {
+class LearningHistoryWidget extends StatefulWidget {
   final List<Map<String, dynamic>> learningHistory;
   final bool isLoading;
   final Future<void> Function() onRefresh;
@@ -12,20 +13,27 @@ class LearningHistoryWidget extends StatelessWidget {
     required this.onRefresh,
   });
 
-  static String _formatTimestamp(dynamic timestamp) {
-    DateTime parsedDate;
+  @override
+  _LearningHistoryWidgetState createState() => _LearningHistoryWidgetState();
+}
+
+class _LearningHistoryWidgetState extends State<LearningHistoryWidget> {
+  bool _isNewestFirst = true;
+
+  DateTime _parseTimestamp(dynamic timestamp) {
     if (timestamp is int) {
-      parsedDate = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateTime.fromMillisecondsSinceEpoch(timestamp);
     } else if (timestamp is String) {
-      parsedDate = DateTime.parse(timestamp);
+      return DateTime.parse(timestamp);
     } else {
-      return 'Invalid timestamp';
+      return DateTime.now();
     }
-    return '${parsedDate.day}/${parsedDate.month}/${parsedDate.year} ${parsedDate.hour}:${parsedDate.minute.toString().padLeft(2, '0')}';
   }
 
   Widget _buildHistoryCard(Map<String, dynamic> item) {
+    final dt = _parseTimestamp(item['timestamp']);
     return Card(
+      color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -49,8 +57,8 @@ class LearningHistoryWidget extends StatelessWidget {
                     ),
                     child: Icon(
                       _getIconForLessonType(item['lessonType']),
-                      size: 24,
-                      color: Colors.blue[700],
+                      size: 20,
+                      color: Color(0xFF1c49ff),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -61,15 +69,15 @@ class LearningHistoryWidget extends StatelessWidget {
                         Text(
                           "Kĩ năng: ${item['lessonType']}",
                           style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black54),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           "Bài học: ${item['lessonId']}",
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 12,
                             color: Colors.grey[600],
                           ),
                         ),
@@ -89,16 +97,16 @@ class LearningHistoryWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildStatItem(
-                      Icons.score,
+                      FontAwesomeIcons.solidStar,
                       '${item['score']}',
                       'Điểm số',
-                      Colors.green,
+                      Colors.yellow,
                     ),
                     _buildStatItem(
-                      Icons.timer,
+                      FontAwesomeIcons.solidClock,
                       '${item['duration']}s',
                       'Thời gian',
-                      Colors.blue,
+                      Color(0xFF1c49ff),
                     ),
                   ],
                 ),
@@ -107,15 +115,33 @@ class LearningHistoryWidget extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.calendar_today,
-                    size: 16,
+                    FontAwesomeIcons.solidCalendar,
+                    size: 14,
                     color: Colors.grey,
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _formatTimestamp(item['timestamp']),
+                    'Ngày: ${dt.day}/${dt.month}/${dt.year}',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(
+                    FontAwesomeIcons.solidClock,
+                    size: 14,
+                    color: Colors.grey,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Thời gian học: ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}',
+                    style: TextStyle(
+                      fontSize: 12,
                       color: Colors.grey[600],
                     ),
                   ),
@@ -134,12 +160,12 @@ class LearningHistoryWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 20, color: color),
+            Icon(icon, size: 18, color: color),
             const SizedBox(width: 4),
             Text(
               value,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
@@ -150,7 +176,7 @@ class LearningHistoryWidget extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: 10,
             color: Colors.grey,
           ),
         ),
@@ -161,27 +187,27 @@ class LearningHistoryWidget extends StatelessWidget {
   IconData _getIconForLessonType(String type) {
     switch (type.toLowerCase()) {
       case 'reading':
-        return Icons.menu_book;
+        return FontAwesomeIcons.book;
       case 'listening':
-        return Icons.headphones;
+        return FontAwesomeIcons.headphones;
       case 'writing':
-        return Icons.edit;
+        return FontAwesomeIcons.pen;
       case 'speaking':
-        return Icons.mic;
+        return FontAwesomeIcons.microphone;
       default:
-        return Icons.school;
+        return FontAwesomeIcons.graduationCap;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading && learningHistory.isEmpty) {
+    if (widget.isLoading && widget.learningHistory.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(),
       );
     }
 
-    if (learningHistory.isEmpty) {
+    if (widget.learningHistory.isEmpty) {
       return Center(
         child: Container(
           height: 200,
@@ -197,7 +223,7 @@ class LearningHistoryWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.history_edu,
+                FontAwesomeIcons.handSparkles,
                 size: 64,
                 color: Colors.grey[400],
               ),
@@ -205,7 +231,7 @@ class LearningHistoryWidget extends StatelessWidget {
               Text(
                 'Chưa có lịch sử học tập',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 12,
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w500,
                 ),
@@ -216,12 +242,73 @@ class LearningHistoryWidget extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      itemCount: learningHistory.length,
-      itemBuilder: (context, index) {
-        final item = learningHistory[index];
-        return _buildHistoryCard(item);
-      },
+    List<Map<String, dynamic>> sortedHistory =
+        List.from(widget.learningHistory);
+    sortedHistory.sort((a, b) {
+      DateTime dateA = _parseTimestamp(a['timestamp']);
+      DateTime dateB = _parseTimestamp(b['timestamp']);
+      return _isNewestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
+    });
+
+    return RefreshIndicator(
+      onRefresh: widget.onRefresh,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const Text(
+                  "Sắp xếp: ",
+                  style: TextStyle(fontSize: 12),
+                ),
+                DropdownButton<bool>(
+                  dropdownColor: Colors.white,
+                  value: _isNewestFirst,
+                  items: const [
+                    DropdownMenuItem(
+                      value: true,
+                      child: Text(
+                        "Mới nhất → Cũ nhất",
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: false,
+                      child: Text(
+                        "Cũ nhất → Mới nhất",
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      _isNewestFirst = value!;
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(8),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 1.75,
+              ),
+              itemCount: sortedHistory.length,
+              itemBuilder: (context, index) {
+                final item = sortedHistory[index];
+                return _buildHistoryCard(item);
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

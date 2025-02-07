@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Grammar/pdf_generator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/matching_game.dart';
@@ -14,17 +15,16 @@ import 'package:my_project/Api/PersonalizedService.dart';
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
 
-  const GrammarExerciseDetailScreen({
-    super.key, 
-    required this.exercise
-  });
+  const GrammarExerciseDetailScreen({super.key, required this.exercise});
 
   @override
   // ignore: library_private_types_in_public_api
-  _GrammarExerciseDetailScreenState createState() => _GrammarExerciseDetailScreenState();
+  _GrammarExerciseDetailScreenState createState() =>
+      _GrammarExerciseDetailScreenState();
 }
 
-class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScreen> {
+class _GrammarExerciseDetailScreenState
+    extends State<GrammarExerciseDetailScreen> {
   Map<int, dynamic> userAnswers = {};
   bool isDownloading = false;
   bool isSubmitted = false;
@@ -43,11 +43,11 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
   }
 
   void _loadUserId() async {
-    if(kIsWeb) {
+    if (kIsWeb) {
       FlutterSecureStorage storage = const FlutterSecureStorage();
       setState(() async {
         userId = await storage.read(key: 'userId');
-      });      
+      });
     } else {
       SharedPreferences pref = await SharedPreferences.getInstance();
       setState(() {
@@ -81,10 +81,8 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
           isCorrect = userAnswer == question['correct_answer'];
           break;
         case 'matching':
-
           break;
         case 'error_correction':
-
           break;
       }
 
@@ -168,7 +166,8 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
             if (widget.exercise['type'] == 'ordering') {
               if (pdfQuestion['answer'] is String) {
                 pdfQuestion['correct_order'] = pdfQuestion['answer'].split(' ');
-                pdfQuestion['sentences'] = List<String>.from(pdfQuestion['correct_order']);
+                pdfQuestion['sentences'] =
+                    List<String>.from(pdfQuestion['correct_order']);
               } else {
                 continue;
               }
@@ -186,7 +185,8 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
 
         await PDFGenerator.generateExercisePDF(context, pdfData, userAnswers);
       } else {
-        print("Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+        print(
+            "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -203,51 +203,98 @@ class _GrammarExerciseDetailScreenState extends State<GrammarExerciseDetailScree
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.exercise['instructions'] ?? 'Grammar Exercise'),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _buildExerciseContent(),
-          ),
-          if (!isSubmitted)
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: ElevatedButton(
-                onPressed: _submitAnswers,
-                child: const Text('Submit Answers'),
-              ),
+      backgroundColor: const Color(0xfff2f4fa),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Center(
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.7,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
             ),
-          if (isSubmitted)
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
                 children: [
-                  ElevatedButton(
-                    onPressed: _downloadLesson,
-                    child: isDownloading 
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Download PDF'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        widget.exercise['instructions'] ?? 'Grammar Exercise',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(
+                          FontAwesomeIcons.close,
+                          size: 20,
+                          color: Colors.black87,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ],
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        isSubmitted = false;
-                        userAnswers.clear();
-                        _initializeExercise();
-                        // Khởi động lại stopwatch cho lượt làm bài mới
-                        _stopwatch.reset();
-                        _stopwatch.start();
-                      });
-                    },
-                    child: const Text('Try Again'),
+                  Expanded(
+                    child: _buildExerciseContent(),
                   ),
+                  if (!isSubmitted)
+                    Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: ElevatedButton(
+                          onPressed: _submitAnswers,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFF1c49ff),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                          ),
+                          child: const Text(
+                            'Submit Answers',
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        )),
+                  if (isSubmitted)
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            onPressed: _downloadLesson,
+                            child: isDownloading
+                                ? const CircularProgressIndicator(
+                                    color: Colors.white)
+                                : const Text('Download PDF'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                isSubmitted = false;
+                                userAnswers.clear();
+                                _initializeExercise();
+                                // Khởi động lại stopwatch cho lượt làm bài mới
+                                _stopwatch.reset();
+                                _stopwatch.start();
+                              });
+                            },
+                            child: const Text('Try Again'),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
