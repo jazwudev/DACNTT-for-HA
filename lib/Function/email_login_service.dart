@@ -9,20 +9,20 @@ import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EmailLoginService {
-  // Future<String> getFCMToken() async {
-  //   try {
-  //     FirebaseMessaging messaging = FirebaseMessaging.instance;
-  //     final token = await messaging.getToken();
-  //     if (token != null) {
-  //       print("Lấy được FCM Token: $token");
-  //       return token;
-  //     }
-  //     return '';
-  //   } catch (e) {
-  //     print("Lỗi khi lấy FCM Token: $e");
-  //     return '';
-  //   }
-  // }
+  Future<String> getFCMToken() async {
+    try {
+      FirebaseMessaging messaging = FirebaseMessaging.instance;
+      final token = await messaging.getToken();
+      if (token != null) {
+        print("Lấy được FCM Token: $token");
+        return token;
+      }
+      return '';
+    } catch (e) {
+      print("Lỗi khi lấy FCM Token: $e");
+      return '';
+    }
+  }
 
   Future<void> handleSignIn(
       BuildContext context, String email, String password) async {
