@@ -50,6 +50,16 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final ButtonStyle commonButtonStyle = ElevatedButton.styleFrom(
+      foregroundColor: Colors.white,
+      backgroundColor: Colors.blue,
+      textStyle: const TextStyle(fontSize: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      minimumSize: const Size(0, 40),
+    );
+
     return AlertDialog(
       backgroundColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20),
@@ -80,19 +90,23 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                 'Trạng thái',
                 ['Chưa kiểm tra', 'Đã kiểm tra', 'Lỗi chính tả'],
                 status,
-                (value) => status = value!,
+                (value) => setState(() {
+                  status = value!;
+                }),
               ),
               const SizedBox(height: 12),
               if (selectedSkill == 'Grammar') ...[
                 ElevatedButton(
+                  style: commonButtonStyle,
                   onPressed: () {
                     _showAddGrammarExerciseDialog(context, widget.onFetchData);
                   },
-                  child: const Text('Thêm bài tập ngữ pháp'),
+                  child: const Text('Thêm bài tập Grammar'),
                 ),
               ],
               if (selectedSkill == 'Speaking') ...[
                 ElevatedButton(
+                  style: commonButtonStyle,
                   onPressed: () {
                     _showAddSpeakingExerciseDialog(context, widget.onFetchData);
                   },
@@ -101,6 +115,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
               ],
               if (selectedSkill == 'Writing') ...[
                 ElevatedButton(
+                  style: commonButtonStyle,
                   onPressed: () {
                     _showAddWritingTopicDialog(context, widget.onFetchData);
                   },
@@ -109,6 +124,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
               ],
               if (selectedSkill == 'Listening') ...[
                 ElevatedButton(
+                  style: commonButtonStyle,
                   onPressed: () {
                     _showAddListeningTopicDialog(context, widget.onFetchData);
                   },
@@ -117,6 +133,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
               ],
               if (selectedSkill == 'Reading') ...[
                 ElevatedButton(
+                  style: commonButtonStyle,
                   onPressed: () {
                     _showAddReadingExerciseDialog(context, widget.onFetchData);
                   },
@@ -151,7 +168,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
                 exercises: {},
                 images: [],
                 errors: [],
-              ), 
+              ),
             );
 
             widget.onAddLesson(newLesson);
@@ -162,6 +179,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
+            minimumSize: const Size(0, 40),
           ),
           child: const Text(
             'Thêm',
@@ -172,7 +190,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  _showAddReadingExerciseDialog (BuildContext context, VoidCallback onFetchData) {
+  _showAddReadingExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -185,7 +204,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  void _showAddGrammarExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showAddGrammarExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -197,8 +217,9 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
       },
     );
   }
-  
-  void _showAddSpeakingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+
+  void _showAddSpeakingExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -211,7 +232,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  void _showAddWritingTopicDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showAddWritingTopicDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -224,7 +246,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  void _showAddListeningTopicDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showAddListeningTopicDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -237,7 +260,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {
+  Widget _buildTextField(String label, Function(String) onChanged,
+      {String? initialValue}) {
     return SizedBox(
       height: 40,
       child: TextField(
@@ -258,7 +282,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           isDense: true,
           hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
         ),
@@ -268,10 +293,12 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     );
   }
 
-  Widget _buildDropdown(String label, List<String> items, String value, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(String label, List<String> items, String value,
+      ValueChanged<String?> onChanged) {
     return SizedBox(
       height: 40,
       child: DropdownButtonFormField<String>(
+        dropdownColor: Colors.white,
         value: value,
         decoration: InputDecoration(
           labelText: label,
@@ -288,10 +315,11 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           isDense: true,
           filled: true,
-          fillColor: Colors.grey[200],
+          fillColor: Colors.white,
         ),
         items: items
             .map((item) => DropdownMenuItem(

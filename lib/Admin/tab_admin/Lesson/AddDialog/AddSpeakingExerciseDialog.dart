@@ -10,7 +10,8 @@ class AddSpeakingExerciseDialog extends StatefulWidget {
   });
 
   @override
-  _AddSpeakingExerciseDialogState createState() => _AddSpeakingExerciseDialogState();
+  _AddSpeakingExerciseDialogState createState() =>
+      _AddSpeakingExerciseDialogState();
 }
 
 class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
@@ -54,9 +55,15 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
               ...sampleSentences.entries.map((entry) {
                 return _buildSentenceField(entry.key, entry.value);
               }),
-              ElevatedButton(
+              OutlinedButton(
                 onPressed: _addSentence,
-                child: const Text('Thêm câu mẫu'),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.blue),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text('Thêm câu mẫu', style: TextStyle(fontSize: 12, color: Colors.blue),),
               ),
             ],
           ),
@@ -91,7 +98,8 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
 
   void _addSentence() {
     setState(() {
-      final nextKey = sampleSentences.isEmpty ? 0 : sampleSentences.keys.last + 1;
+      final nextKey =
+          sampleSentences.isEmpty ? 0 : sampleSentences.keys.last + 1;
       sampleSentences[nextKey] = '';
     });
   }
@@ -104,7 +112,8 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
       return;
     }
 
-    final Map<String, String> encodedSampleSentences = sampleSentences.map((key, value) {
+    final Map<String, String> encodedSampleSentences =
+        sampleSentences.map((key, value) {
       return MapEntry(key.toString(), value);
     });
 
@@ -145,7 +154,8 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           isDense: true,
           hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
         ),
@@ -168,17 +178,21 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
                 labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade300, width: 1.5),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade300, width: 1.5),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade500, width: 1.5),
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
                 isDense: true,
                 hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
               ),

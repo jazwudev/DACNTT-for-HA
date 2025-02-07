@@ -2,6 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:my_project/Api/AdminService.dart';
 
+/// Hàm tiện ích chung để tạo InputDecoration đồng nhất cho các TextFormField
+InputDecoration commonInputDecoration(String label, {String? hintText}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
+    hintText: hintText,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
+    ),
+    contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+  );
+}
+
 class AddGrammarExerciseDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddExercise;
 
@@ -11,12 +33,13 @@ class AddGrammarExerciseDialog extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
-  _AddGrammarExerciseDialogState createState() => _AddGrammarExerciseDialogState();
+  _AddGrammarExerciseDialogState createState() =>
+      _AddGrammarExerciseDialogState();
 }
 
 class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
-  late String id;
+  final _formKey = GlobalKey<FormState>();
+
   late String instructions;
   late String questionType;
   late String part1;
@@ -43,42 +66,64 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Sử dụng hình dạng chữ nhật với bo góc nhẹ
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      // Tăng insetPadding để dialog chiếm chiều ngang nhiều hơn
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       contentPadding: const EdgeInsets.all(20),
       title: const Text(
         'Thêm bài tập ngữ pháp',
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
-        child: IntrinsicHeight(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTextField('Hướng dẫn', (value) => instructions = value),
-              const SizedBox(height: 12),
-              _buildDropdown(
-                'Loại câu hỏi',
-                ['gap_fill', 'matching', 'multiple_choice'],
-                questionType,
-                (value) => questionType = value!,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField('Phần 1 của câu hỏi', (value) => part1 = value),
-              const SizedBox(height: 12),
-              _buildTextField('Phần 2 của câu hỏi', (value) => part2 = value),
-              const SizedBox(height: 12),
-              _buildTextField('Đáp án', (value) => answer = value),
-              const SizedBox(height: 12),
-              _buildDropdown(
-                'Độ khó',
-                ['Easy', 'Medium', 'Hard'],
-                difficulty,
-                (value) => difficulty = value!,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField('Chủ đề', (value) => topic = value),
-            ],
+        child: SizedBox(
+          width: 600, // Chiều rộng lớn – “hình chữ Nhật”
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTextField('Hướng dẫn', (value) => instructions = value,
+                    validator: _validateRequired),
+                const SizedBox(height: 12),
+                _buildDropdown(
+                  'Loại câu hỏi',
+                  ['gap_fill', 'matching', 'multiple_choice'],
+                  questionType,
+                  (value) {
+                    setState(() {
+                      questionType = value!;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildTextField('Phần 1 của câu hỏi', (value) => part1 = value,
+                    validator: _validateRequired),
+                const SizedBox(height: 12),
+                _buildTextField('Phần 2 của câu hỏi', (value) => part2 = value,
+                    validator: _validateRequired),
+                const SizedBox(height: 12),
+                _buildTextField('Đáp án', (value) => answer = value,
+                    validator: _validateRequired),
+                const SizedBox(height: 12),
+                _buildDropdown(
+                  'Độ khó',
+                  ['Easy', 'Medium', 'Hard'],
+                  difficulty,
+                  (value) {
+                    setState(() {
+                      difficulty = value!;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildTextField('Chủ đề', (value) => topic = value,
+                    validator: _validateRequired),
+              ],
+            ),
           ),
         ),
       ),
@@ -93,40 +138,13 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
           ),
         ),
         OutlinedButton(
-          onPressed: () async {
-            final exerciseData = {
-              "id": _uuid.v4(),
-              "instructions": instructions,
-              "questions": [
-                {
-                  "id": _uuid.v4(),
-                  "answer": answer,
-                  "part1": part1,
-                  "part2": part2,
-                }
-              ],
-              "type": questionType,
-              "difficulty": difficulty,
-              "topic": topic,
-            };
-
-            try {
-              await AdminService.addGrammarExercise(exerciseData);
-              print('Grammar exercise added successfully');
-              widget.onAddExercise(exerciseData);
-              Navigator.of(context).pop();
-            } catch (e) {
-              print('Failed to add grammar exercise: $e');
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to add grammar exercise: $e')),
-              );
-            }
-          },
+          onPressed: _submitExercise,
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: Colors.blue),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
+            minimumSize: const Size(0, 40),
           ),
           child: const Text(
             'Thêm',
@@ -137,41 +155,27 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
     );
   }
 
-  Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {
-    return SizedBox(
-      height: 40,
-      child: TextField(
-        controller: TextEditingController(text: initialValue),
-        cursorColor: const Color(0xFF1c49ff),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-          isDense: true,
-          hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
-        ),
-        style: const TextStyle(fontSize: 10),
-        onChanged: onChanged,
-      ),
+  Widget _buildTextField(
+    String label,
+    Function(String) onChanged, {
+    String? Function(String?)? validator,
+    int maxLines = 1,
+  }) {
+    return TextFormField(
+      decoration: commonInputDecoration(label),
+      maxLines: maxLines,
+      onChanged: onChanged,
+      validator: validator,
+      style: const TextStyle(fontSize: 10),
     );
   }
 
-  Widget _buildDropdown(String label, List<String> items, String value, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(String label, List<String> items, String value,
+      ValueChanged<String?> onChanged) {
     return SizedBox(
       height: 40,
       child: DropdownButtonFormField<String>(
+        dropdownColor: Colors.white,
         value: value,
         decoration: InputDecoration(
           labelText: label,
@@ -188,10 +192,11 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           isDense: true,
           filled: true,
-          fillColor: Colors.grey[200],
+          fillColor: Colors.white,
         ),
         items: items
             .map((item) => DropdownMenuItem(
@@ -202,5 +207,44 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
         onChanged: onChanged,
       ),
     );
+  }
+
+  String? _validateRequired(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Vui lòng nhập trường này';
+    }
+    return null;
+  }
+
+  void _submitExercise() async {
+    if (_formKey.currentState!.validate()) {
+      final exerciseData = {
+        "id": _uuid.v4(),
+        "instructions": instructions,
+        "questions": [
+          {
+            "id": _uuid.v4(),
+            "answer": answer,
+            "part1": part1,
+            "part2": part2,
+          }
+        ],
+        "type": questionType,
+        "difficulty": difficulty,
+        "topic": topic,
+      };
+
+      try {
+        await AdminService.addGrammarExercise(exerciseData);
+        print('Grammar exercise added successfully');
+        widget.onAddExercise(exerciseData);
+        Navigator.of(context).pop();
+      } catch (e) {
+        print('Failed to add grammar exercise: $e');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to add grammar exercise: $e')),
+        );
+      }
+    }
   }
 }

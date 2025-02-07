@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/reuseable_items.dart';
 
 void emailLoginScreen(BuildContext context) {
@@ -31,12 +32,11 @@ void emailLoginScreen(BuildContext context) {
                   const SizedBox(height: 20),
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         'Đăng nhập bằng email',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
@@ -75,16 +75,15 @@ void emailLoginScreen(BuildContext context) {
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFFFFFFF)),
+                          color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: 15),
                   TextButton(
                     onPressed: () {
                       setState(() {
-                        // Hiển thị giao diện đặt lại mật khẩu
-                        Navigator.of(context)
-                            .pop(); // Đóng BottomSheet hiện tại
+                        // Đóng BottomSheet hiện tại và hiển thị giao diện Reset Password
+                        Navigator.of(context).pop();
                         showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
@@ -108,69 +107,35 @@ void emailLoginScreen(BuildContext context) {
                         color: Colors.black54,
                       ),
                     ),
-                  )
+                  ),
+                  const SizedBox(height: 15),
+                  // Button mới: Chuyển thẳng vào HomeScreen
+                  ElevatedButton(
+                    onPressed: () {
+                      // Đóng BottomSheet hiện tại
+                      Navigator.of(context).pop();
+                      // Chuyển hướng đến HomeScreen
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const HomeScreen(),
+                        ),
+                      );
+                    },
+                    style: customElevatedButtonStyle,
+                    child: const Text(
+                      'Trang chủ',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           );
         },
-      );
-    },
-  );
-}
-
-void _showDialog(BuildContext context, String message) {
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        elevation: 16,
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(
-                Icons.error_outline,
-                color: Colors.red,
-                size: 40,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    backgroundColor: const Color(0xFF1c49ff),
-                  ),
-                  child: const Text(
-                    'OK',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       );
     },
   );

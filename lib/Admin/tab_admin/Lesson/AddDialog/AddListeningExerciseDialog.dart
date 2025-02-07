@@ -1,19 +1,44 @@
 import 'package:flutter/material.dart';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
-import 'package:my_project/Api/AdminService.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
+import 'package:my_project/Api/AdminService.dart';
+
+/// Hàm tiện ích chung để tạo InputDecoration đồng nhất cho các TextFormField
+InputDecoration commonInputDecoration(String label, {String? hintText}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
+    hintText: hintText,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
+    ),
+    contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+  );
+}
 
 class AddListeningExerciseDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddExercise;
 
-  const AddListeningExerciseDialog({super.key, required this.onAddExercise});
+  const AddListeningExerciseDialog({Key? key, required this.onAddExercise})
+      : super(key: key);
 
   @override
-  _AddListeningExerciseDialogState createState() => _AddListeningExerciseDialogState();
+  _AddListeningExerciseDialogState createState() =>
+      _AddListeningExerciseDialogState();
 }
 
-class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog> {
+class _AddListeningExerciseDialogState
+    extends State<AddListeningExerciseDialog> {
   late String id;
   late String level;
   late String transcript;
@@ -42,12 +67,22 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
     "vocabulary_box": {
       "instructions": '',
     },
+    "true_or_false": {
+      "instructions": '',
+      "questions": [],
+    },
+    "multiple_choice": {
+      "instructions": '',
+      "questions": [],
+    },
   };
 
   final List<String> exerciseTypes = [
     'Discussion',
     'Gap Fill',
     'Matching',
+    'True or False',
+    'Multiple Choice',
     'Vocabulary Box',
   ];
 
@@ -64,96 +99,117 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       contentPadding: const EdgeInsets.all(20),
       title: const Text(
         'Thêm bài tập Listening',
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField('ID', (value) => id = value),
-            const SizedBox(height: 12),
-            _buildTextField('Cấp độ', (value) => level = value),
-            const SizedBox(height: 12),
-            _buildTextField('Chuyển ngữ', (value) => transcript = value),
-            const SizedBox(height: 12),
-            _buildMultiSelectDropdown('Chọn loại bài tập', exerciseTypes, (List<String?>? values) {
-              setState(() {
-                selectedExerciseTypes = values?.whereType<String>().toList() ?? [];
-              });
-            }),
-            const SizedBox(height: 12),
-            if (selectedExerciseTypes.contains('Discussion'))
-              _buildTextField('Câu hỏi thảo luận (phân cách bằng dấu phẩy)', (value) {
-                exercises['discussion']['questions'] = value.split(',');
-              }),
-            if (selectedExerciseTypes.contains('Gap Fill')) ...[
-              _buildTextField('Hướng dẫn Điền từ', (value) {
-                exercises['gap_fill']['instructions'] = value;
+        child: SizedBox(
+          width: 600,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTextField('ID', (value) => id = value),
+              const SizedBox(height: 12),
+              _buildTextField('Cấp độ', (value) => level = value),
+              const SizedBox(height: 12),
+              _buildTextField('Chuyển ngữ', (value) => transcript = value),
+              const SizedBox(height: 12),
+              _buildMultiSelectDropdown('Chọn loại bài tập', exerciseTypes,
+                  (List<String?>? values) {
+                setState(() {
+                  selectedExerciseTypes =
+                      values?.whereType<String>().toList() ?? [];
+                });
               }),
               const SizedBox(height: 12),
-              _buildTextField('Câu hỏi Điền từ (phân cách bằng dấu phẩy)', (value) {
-                exercises['gap_fill']['questions'] = value.split(',');
-              }),
+              if (selectedExerciseTypes.contains('Discussion'))
+                _buildTextField('Câu hỏi thảo luận (phân cách bằng dấu phẩy)',
+                    (value) {
+                  exercises['discussion']['questions'] = value.split(',');
+                }),
+              if (selectedExerciseTypes.contains('Gap Fill')) ...[
+                _buildTextField('Hướng dẫn Điền từ', (value) {
+                  exercises['gap_fill']['instructions'] = value;
+                }),
+                const SizedBox(height: 12),
+                _buildTextField('Câu hỏi Điền từ (phân cách bằng dấu phẩy)',
+                    (value) {
+                  exercises['gap_fill']['questions'] = value.split(',');
+                }),
+                const SizedBox(height: 12),
+                _buildTextField('Hộp từ Điền từ (phân cách bằng dấu phẩy)',
+                    (value) {
+                  exercises['gap_fill']['word_box'] = value.split(',');
+                }),
+                const SizedBox(height: 12),
+                _buildTextField('Đáp án Điền từ (phân cách bằng dấu phẩy)',
+                    (value) {
+                  answers['gap_fill'] = value.split(',');
+                }),
+              ],
+              if (selectedExerciseTypes.contains('Matching')) ...[
+                _buildTextField('Hướng dẫn Ghép nghĩa', (value) {
+                  exercises['matching']['instructions'] = value;
+                }),
+                const SizedBox(height: 12),
+                _buildTextField(
+                    'Danh sách từ Ghép nghĩa (phân cách bằng dấu phẩy)',
+                    (value) {
+                  exercises['matching']['words'] = value.split(',');
+                }),
+                const SizedBox(height: 12),
+                _buildTextField('Đáp án Ghép nghĩa (phân cách bằng dấu phẩy)',
+                    (value) {
+                  answers['matching'] = value.split(',');
+                }),
+              ],
+              if (selectedExerciseTypes.contains('True or False')) ...[
+                _buildTextField('Hướng dẫn True or False', (value) {
+                  exercises['true_or_false']['instructions'] = value;
+                }),
+                const SizedBox(height: 12),
+                _buildTextField(
+                    'Câu hỏi True or False (phân cách bằng dấu phẩy)', (value) {
+                  exercises['true_or_false']['questions'] = value.split(',');
+                }),
+                const SizedBox(height: 12),
+                _buildTextField(
+                    'Đáp án True or False (phân cách bằng dấu phẩy)', (value) {
+                  answers['true_or_false'] = value.split(',');
+                }),
+              ],
+              if (selectedExerciseTypes.contains('Multiple Choice')) ...[
+                _buildTextField('Hướng dẫn Multiple Choice', (value) {
+                  exercises['multiple_choice']['instructions'] = value;
+                }),
+                const SizedBox(height: 12),
+                _buildTextField(
+                    'Câu hỏi Multiple Choice (phân cách bằng dấu phẩy)',
+                    (value) {
+                  exercises['multiple_choice']['questions'] = value.split(',');
+                }),
+                const SizedBox(height: 12),
+                _buildTextField(
+                    'Đáp án Multiple Choice (phân cách bằng dấu phẩy)',
+                    (value) {
+                  answers['multiple_choice'] = value.split(',');
+                }),
+              ],
+              if (selectedExerciseTypes.contains('Vocabulary Box'))
+                _buildTextField('Hướng dẫn Vocabulary Box', (value) {
+                  exercises['vocabulary_box']['instructions'] = value;
+                }),
               const SizedBox(height: 12),
-              _buildTextField('Hộp từ Điền từ (phân cách bằng dấu phẩy)', (value) {
-                exercises['gap_fill']['word_box'] = value.split(',');
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Đáp án Điền từ (phân cách bằng dấu phẩy)', (value) {
-                answers['gap_fill'] = value.split(',');
-              }),
+              _buildAudioPicker(),
             ],
-            if (selectedExerciseTypes.contains('Matching')) ...[
-              _buildTextField('Hướng dẫn Ghép nghĩa', (value) {
-                exercises['matching']['instructions'] = value;
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Danh sách từ Ghép nghĩa (phân cách bằng dấu phẩy)', (value) {
-                exercises['matching']['words'] = value.split(',');
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Đáp án Ghép nghĩa (phân cách bằng dấu phẩy)', (value) {
-                answers['matching'] = value.split(',');
-              }),
-            ],
-            if (selectedExerciseTypes.contains('True or False')) ...[
-              _buildTextField('Hướng dẫn True or False', (value) {
-                exercises['true_or_false']['instructions'] = value;
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Câu hỏi True or False (phân cách bằng dấu phẩy)', (value) {
-                exercises['true_or_false']['questions'] = value.split(',');
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Đáp án True or False (phân cách bằng dấu phẩy)', (value) {
-                answers['true_or_false'] = value.split(',');
-              }),
-            ],
-            if (selectedExerciseTypes.contains('Multiple Choice')) ...[
-              _buildTextField('Hướng dẫn Multiple Choice', (value) {
-                exercises['multiple_choice']['instructions'] = value;
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Câu hỏi Multiple Choice (phân cách bằng dấu phẩy)', (value) {
-                exercises['multiple_choice']['questions'] = value.split(',');
-              }),
-              const SizedBox(height: 12),
-              _buildTextField('Đáp án Multiple Choice (phân cách bằng dấu phẩy)', (value) {
-                answers['multiple_choice'] = value.split(',');
-              }),
-            ],
-            if (selectedExerciseTypes.contains('Vocabulary Box'))
-              _buildTextField('Hướng dẫn Vocabulary Box', (value) {
-                exercises['vocabulary_box']['instructions'] = value;
-              }),
-            const SizedBox(height: 12),
-            _buildAudioPicker(),
-          ],
+          ),
         ),
       ),
       actions: [
@@ -238,7 +294,9 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
               );
 
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Thêm bài tập thành công: ${response['id']}')),
+                SnackBar(
+                    content:
+                        Text('Thêm bài tập thành công: ${response['id']}')),
               );
 
               widget.onAddExercise(exerciseData);
@@ -255,6 +313,7 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
+            minimumSize: const Size(0, 40),
           ),
           child: const Text(
             'Thêm',
@@ -265,40 +324,24 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
     );
   }
 
-  Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {
+  Widget _buildTextField(String label, Function(String) onChanged,
+      {String? initialValue}) {
     return SizedBox(
       height: 40,
-      child: TextField(
+      child: TextFormField(
         controller: TextEditingController(text: initialValue),
         cursorColor: const Color(0xFF1c49ff),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-          isDense: true,
-          hintStyle: const TextStyle(fontSize: 10, color: Colors.grey),
-        ),
+        decoration: commonInputDecoration(label),
         style: const TextStyle(fontSize: 10),
         onChanged: onChanged,
       ),
     );
   }
 
-  Widget _buildMultiSelectDropdown(String label, List<String> items, Function(List<String?>?) onChanged) {
+  Widget _buildMultiSelectDropdown(
+      String label, List<String> items, Function(List<String?>?) onChanged) {
     return MultiSelectChipField<String?>(
-      title: Text(label),
+      title: Text(label, style: const TextStyle(fontSize: 10)),
       items: items.map((e) => MultiSelectItem<String?>(e, e)).toList(),
       onTap: (values) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -314,7 +357,8 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
   Widget _buildAudioPicker() {
     return ElevatedButton(
       onPressed: () async {
-        final result = await FilePicker.platform.pickFiles(type: FileType.audio);
+        final result =
+            await FilePicker.platform.pickFiles(type: FileType.audio);
         if (result != null) {
           final file = result.files.single;
           setState(() {
@@ -322,7 +366,17 @@ class _AddListeningExerciseDialogState extends State<AddListeningExerciseDialog>
           });
         }
       },
-      child: Text(audioFile == null ? 'Chọn tệp âm thanh' : 'Tệp âm thanh đã chọn'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.blue,
+        textStyle: const TextStyle(fontSize: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      ),
+      child: Text(
+          audioFile == null ? 'Chọn tệp âm thanh' : 'Tệp âm thanh đã chọn',
+          style: const TextStyle(fontSize: 10, color: Colors.white)),
     );
   }
 }
