@@ -38,6 +38,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
+    print("User ID: ${userId}");
     _attendanceHistory = _loadAttendanceHistory();
   }
 
@@ -67,14 +68,14 @@ class _WebProfileTabState extends State<WebProfileTab> {
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      String? userId = await secureStorage.read(key: 'userId');
+      String? retrievedUserId = await secureStorage.read(key: 'userId');
       setState(() {
-        userId = userId;
+        userId = retrievedUserId;
       });
-      if (userId == null) {
+      if (retrievedUserId == null) {
         throw 'User not found';
       }
-      return await UserService().getUserProfile(userId!);
+      return await UserService().getUserProfile(retrievedUserId);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');
@@ -467,7 +468,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
                     0;
             return Column(
               children: [
-                StreakWidget(streak: streak)
+                userId != null ?StreakWidget(
+                  streak: streak,
+                  userId: userId,
+                ) : const SizedBox()
               ],
             );
           } else {

@@ -12,6 +12,7 @@ import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/ForumService.dart';
 import 'package:my_project/Api/LessonService.dart';
+import 'package:my_project/Api/PaymentService.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Api/TestService.dart';
 import 'package:my_project/Api/UserService.dart';
@@ -36,7 +37,6 @@ void checkAPNSToken() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Khởi tạo Firebase
   if (kIsWeb) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
@@ -87,6 +87,7 @@ void main() async {
   ChatService.initialize();
   ChatbotService.initialize();
   PersonalizedService.initialize();
+  PaymentService.initialize();
 
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(

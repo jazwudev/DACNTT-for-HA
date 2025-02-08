@@ -1,7 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:my_project/Admin/tab_admin/models/TransactionModel.dart';
-import 'package:my_project/Desktop/tab_screen/Payment/PaymentScreen.dart';
 
 class TransactionTab extends StatefulWidget {
   const TransactionTab({super.key});
@@ -17,8 +18,7 @@ class _TransactionTabState extends State<TransactionTab> {
   DateTime? _startDate;
   DateTime? _endDate;
   final TextEditingController _searchController = TextEditingController();
-  
-  // Mẫu dữ liệu giao dịch
+
   final List<Transaction> _transactions = [
     Transaction(
       id: 'TRX001',
@@ -143,21 +143,6 @@ class _TransactionTabState extends State<TransactionTab> {
                         _endDate = date;
                       });
                     }
-                  },
-                ),
-              ),
-
-              // Test Payment
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.calendar_today),
-                  label: const Text('Test Payment'),
-                  onPressed: () {
-                    Navigator.push(
-                      context, 
-                      MaterialPageRoute(builder: (context) => const PaymentScreen())
-                    );
                   },
                 ),
               ),
