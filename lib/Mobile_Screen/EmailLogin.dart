@@ -82,7 +82,6 @@ void emailLoginScreen(BuildContext context) {
                   TextButton(
                     onPressed: () {
                       setState(() {
-                        // Đóng BottomSheet hiện tại và hiển thị giao diện Reset Password
                         Navigator.of(context).pop();
                         showModalBottomSheet(
                           context: context,
@@ -109,12 +108,9 @@ void emailLoginScreen(BuildContext context) {
                     ),
                   ),
                   const SizedBox(height: 15),
-                  // Button mới: Chuyển thẳng vào HomeScreen
                   ElevatedButton(
                     onPressed: () {
-                      // Đóng BottomSheet hiện tại
                       Navigator.of(context).pop();
-                      // Chuyển hướng đến HomeScreen
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => const HomeScreen(),

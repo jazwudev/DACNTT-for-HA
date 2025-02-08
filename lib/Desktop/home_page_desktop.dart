@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -12,7 +14,6 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Các biến kiểu chữ dùng chung (đồng bộ với WebEntertainmentTab)
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
   fontWeight: FontWeight.bold,
@@ -42,10 +43,9 @@ class HomePageDesktop extends StatefulWidget {
 }
 
 class _HomePageDesktopState extends State<HomePageDesktop> {
-  // Biến userInfo chứa thông tin của người dùng (vd: photoUrl, displayName, email,...)
-  // Bạn cần cập nhật giá trị này từ API hoặc local storage khi có dữ liệu thực.
+
   Map<String, dynamic>? userInfo = {
-    "photoUrl": null, // Thử thay bằng URL hợp lệ nếu có.
+    "photoUrl": null,
     "displayName": "Tên người dùng",
     "email": "user@example.com"
   };
@@ -84,7 +84,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         });
       });
     }
-    // Ở đây bạn có thể gọi API hoặc lấy dữ liệu từ local storage để cập nhật userInfo.
   }
 
   Future<void> _checkUserRole() async {
@@ -115,7 +114,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      // Bỏ themedata, kiểu chữ được áp dụng qua biến đã khai báo trực tiếp trong Text widget.
       home: Scaffold(
         backgroundColor: const Color(0xfff2f4fa),
         appBar: PreferredSize(
@@ -154,13 +152,11 @@ Widget _buildCustomHeader() {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Logo bên trái
           Image.asset(
             'assets/images/logo.png',
             width: 40,
             height: 40,
           ),
-          // Phần giữa: Search và menu navigation
           Row(
             children: [
               AnimatedSwitcher(
@@ -262,12 +258,11 @@ Widget _buildCustomHeader() {
                   size: 20,
                 ),
                 onPressed: () {
-                  // Xử lý chuyển đổi ngôn ngữ tại đây nếu cần
+
                 },
               ),
             ],
           ),
-          // Phần bên phải: nếu userRole là 'admin' thì hiển thị nút Admin, ngược lại giữ nguyên khoảng cách để căn chỉnh lại header
           userRole == 'admin'
               ? Padding(
                   padding: const EdgeInsets.only(right: 16),
@@ -363,7 +358,6 @@ Widget _buildCustomHeader() {
     }
   }
 
-  // Giao diện chatbox dạng floating button với icon robot
   Widget _buildChatBox() {
     return Positioned(
       bottom: 20,

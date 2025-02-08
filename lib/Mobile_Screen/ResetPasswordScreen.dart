@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
-import 'package:my_project/reuseable_items.dart'; // Import file chứa customTextFieldDecoration và customElevatedButtonStyle
+import 'package:my_project/reuseable_items.dart';
 
 class ResetPasswordBottomSheet extends StatefulWidget {
   const ResetPasswordBottomSheet({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _ResetPasswordBottomSheetState createState() =>
       _ResetPasswordBottomSheetState();
 }
@@ -139,16 +140,18 @@ class _ResetPasswordBottomSheetState extends State<ResetPasswordBottomSheet> {
         topLeft: Radius.circular(20.0),
         topRight: Radius.circular(20.0),
       ),
-      child: Container(
-        color: Colors.white,
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                child: _buildCurrentStageWidget(),
+      child: Material(
+        child: Container(
+          color: Colors.white,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.9,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  child: _buildCurrentStageWidget(),
+                ),
               ),
             ),
           ),

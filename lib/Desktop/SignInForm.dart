@@ -1,15 +1,14 @@
-// lib/screens/sign_in_form.dart
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/sign_up_chrome_screen.dart';
-import 'package:my_project/Desktop/widgets/dialog_helper.dart';
 import 'package:my_project/Desktop/widgets/email_sign_in_screen.dart';
 import 'package:my_project/Desktop/widgets/login_screen.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Function/facebook_login_service.dart';
 import 'package:my_project/Function/google_login_service.dart';
+import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
 
 class SignInForm extends StatefulWidget {
-  const SignInForm({Key? key}) : super(key: key);
+  const SignInForm({super.key});
 
   @override
   State<SignInForm> createState() => _SignInFormState();
@@ -38,7 +37,6 @@ class _SignInFormState extends State<SignInForm> {
     String email = emailController.text.trim();
     String password = passwordController.text.trim();
 
-    // Gọi API đăng nhập qua EmailLoginService
     await EmailLoginService().handleSignIn(context, email, password);
 
     setState(() {
@@ -55,8 +53,11 @@ class _SignInFormState extends State<SignInForm> {
   }
 
   void _handleForgotPassword() {
-    // Thực hiện xử lý Forgot Password
-    DialogHelper.showDialogMessage(context, 'Forgot password not implemented');
+    // DialogHelper.showDialogMessage(context, 'Forgot password not implemented');
+    Navigator.push(
+      context, 
+      MaterialPageRoute(builder: (context) => const ResetPasswordBottomSheet())
+    );
   }
 
   void _switchToEmailLogin() {
