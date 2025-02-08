@@ -30,8 +30,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
   Map<String, dynamic>? tests;
   bool isLoading = false;
   String errorMessage = '';
-  Map<String, dynamic>? _userData;
-
+  bool isPremium = false;
   @override
   void initState() {
     super.initState();
@@ -49,7 +48,14 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
     try {
       String? userId = await _getUserId();
       if (userId != null && userId.isNotEmpty) {
-        _userData = await UserService().getUserProfile(userId);
+        final userData = await UserService().getUserProfile(userId);
+        if (mounted) {
+        setState(() {
+          isPremium = (userData['premium'] is Map)
+              ? (userData['premium']['isPremium'] as bool? ?? false)
+              : false;
+        });
+      }
       } else {
         if (kDebugMode) {
           print('User ID is null or empty');
@@ -187,34 +193,24 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      _userData?['premium']['isPremium'] == true
-                          ? ReusableCard(
+                      ReusableCard(
                               title: 'Simulated Conversation',
                               subtitle: 'Đối thoại mô phỏng',
                               iconData: Iconsax.bitcoin_convert3,
                               iconColor: Colors.blue,
                               iconBgColor: Colors.blue,
                               onTap: () {
+                                isPremium ?
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
                                         const SimulatedConversationPage(),
                                   ),
-                                );
-                              },
-                            )
-                          : ReusableCard(
-                              title: 'Simulated Conversation',
-                              subtitle: 'Đối thoại mô phỏng',
-                              iconData: Iconsax.bitcoin_convert3,
-                              iconColor: Colors.blue,
-                              iconBgColor: Colors.blue,
-                              onTap: () {
+                                ) :
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text('Mua premium để mở khoá')),
-                                );
+                                                    const SnackBar(content: Text('Mua premium để mở khoá')),
+                                                  );
                               },
                             ),
                       ReusableCard(

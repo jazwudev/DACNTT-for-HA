@@ -37,9 +37,9 @@ class EmailLoginService {
       final response = await UserService().login(email, password, fcmToken);
 
       if (response['token'] != null) {
+
         final String token = response['token'];
         const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
         final String role = response['role'] ?? 'user';
 
         if (kIsWeb) {
@@ -57,8 +57,8 @@ class EmailLoginService {
 
         _navigateBasedOnRole(context, role);
       } else {
-        _showDialog(context,
-            'Đăng nhập thất bại: ${response['message'] ?? 'Unknown error'}');
+        final String errorMessage = response['message'] ?? 'Đăng nhập thất bại do lỗi không xác định';
+        _showDialog(context, errorMessage);
       }
     } catch (error) {
       _showDialog(context, 'Đăng nhập thất bại: $error');

@@ -6,6 +6,7 @@ import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMa
 import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
+import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
@@ -226,18 +227,9 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                               child: InkWell(
                                 onTap: () {
-                                  // Lấy URL từ dữ liệu video và mở URL đó
-                                  final url = video['url'];
-                                  if (url != null &&
-                                      url is String &&
-                                      url.isNotEmpty) {
-                                    _launchURL(url);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                          content: Text('URL không khả dụng')),
-                                    );
-                                  }
+                                  Navigator.push(context, 
+                                    MaterialPageRoute(builder: (context) => VideoPlayerScreen(video: video))
+                                  );
                                 },
                                 child: SizedBox(
                                   width: 200,
@@ -247,7 +239,6 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        // Hiển thị thumbnail tải từ URL
                                         ClipRRect(
                                           borderRadius:
                                               BorderRadius.circular(8.0),
@@ -313,17 +304,6 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     );
   }
 
-  /// Hàm mở URL bằng package url_launcher
-  Future<void> _launchURL(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      throw 'Could not launch $url';
-    }
-  }
-
-  /// Widget hiển thị phần audio (không thay đổi so với phiên bản cũ)
   Widget _buildAudioSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +382,6 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        // Thay Image.asset bằng Image.network cho thumbnail audio
                                         ClipRRect(
                                           borderRadius:
                                               BorderRadius.circular(8.0),
@@ -493,7 +472,6 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
-                  // Hiển thị 2 cột: bên trái là phần game, video, audio; bên phải là phần thông tin
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(

@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -93,13 +95,11 @@ class GoogleLoginService {
 
       await _saveLoginPreferences(user.uid, user.email ?? '', user.displayName, role);
 
-      // Chỉ lưu FCM token trên Android/iOS
       if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
         await _saveFCMToken(user.uid);
       }
 
-      print("Navigating to the next screen...");
-      _navigateBasedOnRole(role);
+      _navigateBasedOnRole(context, role);
     } catch (e) {
       _handleLoginError(e);
     }
@@ -108,7 +108,6 @@ class GoogleLoginService {
 
   Future<void> _saveLoginPreferences(String userId, String email, String? userName, String role) async {
     try {
-      print("Saving login preferences...");
       if (kIsWeb) {
         const secureStorage = FlutterSecureStorage();
         await secureStorage.write(key: 'isLoggedIn', value: 'true');
@@ -124,9 +123,10 @@ class GoogleLoginService {
         prefs.setString('userName', userName ?? '');
         prefs.setString('role', role);
       }
-      print("Login preferences saved successfully.");
     } catch (e) {
-      print('Lỗi lưu thông tin đăng nhập: $e');
+      if (kDebugMode) {
+        print('Lỗi lưu thông tin đăng nhập: $e');
+      }
     }
   }
 
@@ -135,45 +135,53 @@ class GoogleLoginService {
     try {
       final messaging = FirebaseMessaging.instance;
 
-      // Yêu cầu quyền thông báo (chỉ cần trên iOS)
       await messaging.requestPermission();
 
-      // Lấy token FCM
       final token = await messaging.getToken();
 
       if (token == null) {
-        print("FCM Token is null");
+        if (kDebugMode) {
+          print("FCM Token is null");
+        }
         return;
       }
 
-      print("FCM Token: $token");
-
-      // Ghi token vào Firebase Realtime Database
       final userRef = FirebaseDatabase.instance.ref("users/$userId");
       await userRef.update({"fcmToken": token});
-      print("FCM Token saved successfully");
     } catch (e) {
-      print("Error in _saveFCMToken: $e");
+      if (kDebugMode) {
+        print("Error in _saveFCMToken: $e");
+      }
     }
   }
 
 
-  void _navigateBasedOnRole(String role) {
-    print("Navigating based on role: $role");
+  void _navigateBasedOnRole(BuildContext context, String role) {
+    try {
+      Widget targetPage = _selectHomePageByPlatform();
 
-    final targetPage = kIsWeb && role == 'admin'
-        ? const AdminPanel()
-        : (kIsWeb ? const HomePageDesktop() : const HomeScreen());
+      if (role == 'admin') {
+        targetPage = const AdminPanel();
+      }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.of(context).pushReplacement(
+      Navigator.pushReplacement(
+        context,
         MaterialPageRoute(builder: (context) => targetPage),
       );
-      print("Navigation to $targetPage completed.");
-    });
+    } catch (e) {
+      if (kDebugMode) {
+        print('Lỗi chuyển trang: $e');
+      }
+    }
   }
 
-
+  Widget _selectHomePageByPlatform() {
+    if (kIsWeb) {
+      return const HomePageDesktop();
+    } else {
+      return const HomeScreen();
+    }
+  }
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

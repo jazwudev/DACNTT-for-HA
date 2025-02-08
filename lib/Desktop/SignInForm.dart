@@ -1,16 +1,15 @@
-// ignore_for_file: file_names
+// lib/screens/sign_in_form.dart
 import 'package:flutter/material.dart';
-import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/widgets/custom_text_field.dart';
-import 'package:my_project/Desktop/widgets/social_login_button.dart';
+import 'package:my_project/Desktop/sign_up_chrome_screen.dart';
+import 'package:my_project/Desktop/widgets/dialog_helper.dart';
+import 'package:my_project/Desktop/widgets/email_sign_in_screen.dart';
+import 'package:my_project/Desktop/widgets/login_screen.dart';
 import 'package:my_project/Function/email_login_service.dart';
 import 'package:my_project/Function/facebook_login_service.dart';
-import '../Function/google_login_service.dart';
-import 'sign_up_chrome_screen.dart';
+import 'package:my_project/Function/google_login_service.dart';
 
 class SignInForm extends StatefulWidget {
-  const SignInForm({super.key});
+  const SignInForm({Key? key}) : super(key: key);
 
   @override
   State<SignInForm> createState() => _SignInFormState();
@@ -31,12 +30,58 @@ class _SignInFormState extends State<SignInForm> {
     super.dispose();
   }
 
+  void _handleSignIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    String email = emailController.text.trim();
+    String password = passwordController.text.trim();
+
+    // Gọi API đăng nhập qua EmailLoginService
+    await EmailLoginService().handleSignIn(context, email, password);
+
+    setState(() {
+      _isLoading = false;
+    });
+  }
+
+  void _handleFacebookLogin() async {
+    FacebookLoginService(context).handleFacebookLogin();
+  }
+
+  void _handleGoogleLogin() {
+    GoogleLoginService(context).handleGoogleLogin();
+  }
+
+  void _handleForgotPassword() {
+    // Thực hiện xử lý Forgot Password
+    DialogHelper.showDialogMessage(context, 'Forgot password not implemented');
+  }
+
+  void _switchToEmailLogin() {
+    setState(() {
+      _currentScreen = 'email';
+    });
+  }
+
+  void _switchToLogin() {
+    setState(() {
+      _currentScreen = 'login';
+    });
+  }
+
+  void _onSignUpTap() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const SignUpChromeScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double commonWidth = screenWidth < 800
-        ? MediaQuery.of(context).size.width * 0.7
-        : MediaQuery.of(context).size.width * 0.4;
+    final double commonWidth =
+        screenWidth < 800 ? screenWidth * 0.7 : screenWidth * 0.4;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -59,8 +104,29 @@ class _SignInFormState extends State<SignInForm> {
               Expanded(
                 flex: 1,
                 child: _currentScreen == 'login'
-                    ? _buildLoginScreen(commonWidth)
-                    : _buildEmailScreen(commonWidth),
+                    ? LoginScreen(
+                        commonWidth: commonWidth,
+                        onContinueWithEmail: _switchToEmailLogin,
+                        onFacebookLogin: _handleFacebookLogin,
+                        onGoogleLogin: _handleGoogleLogin,
+                        onSignUpTap: _onSignUpTap,
+                      )
+                    : EmailSignInScreen(
+                        commonWidth: commonWidth,
+                        emailController: emailController,
+                        passwordController: passwordController,
+                        obscurePassword: _obscurePassword,
+                        onTogglePasswordVisibility: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                        onForgotPassword: _handleForgotPassword,
+                        onSignIn: _handleSignIn,
+                        isLoading: _isLoading,
+                        onSignUpTap: _onSignUpTap,
+                        onBack: _switchToLogin,
+                      ),
               ),
             ],
           ),
@@ -76,242 +142,29 @@ class _SignInFormState extends State<SignInForm> {
       children: [
         Expanded(
           child: _currentScreen == 'login'
-              ? _buildLoginScreen(commonWidth)
-              : _buildEmailScreen(commonWidth),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLoginScreen(double commonWidth) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'Sign in to continue',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 20),
-        _buildContinueButton(
-          commonWidth,
-          icon: EvaIcons.emailOutline,
-          label: 'Continue with email',
-          onPressed: () => setState(() => _currentScreen = 'email'),
-        ),
-        const SizedBox(height: 20),
-        // _buildContinueButton(
-        //   commonWidth,
-        //   icon: EvaIcons.emailOutline,
-        //   label: 'Home Page',
-        //   onPressed: () => Navigator.push(
-        //     context,
-        //     MaterialPageRoute(builder: (context) => const HomePageDesktop()),
-        //   ),
-        // ),
-
-        const _OrDivider(),
-        const SizedBox(height: 20),
-        SocialLoginButton(
-          icon: EvaIcons.facebook,
-          label: 'Continue with Facebook',
-          buttonWidth: commonWidth,
-          iconColor: const Color(0xFF1c49ff),
-          onPressed: _handleFacebookLogin,
-        ),
-        const SizedBox(height: 5),
-        SocialLoginButton(
-          icon: EvaIcons.google,
-          label: 'Continue with Google',
-          buttonWidth: commonWidth,
-          iconColor: Colors.red,
-          onPressed: _handleGoogleLogin,
-        ),
-        const SizedBox(height: 20),
-        _buildSignUpLink(),
-      ],
-    );
-  }
-
-  Widget _buildEmailScreen(double commonWidth) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'Sign in to continue',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 30),
-        CustomTextField(
-          controller: emailController,
-          label: 'Email',
-          width: commonWidth,
-          keyboardType: TextInputType.emailAddress,
-        ),
-        const SizedBox(height: 20),
-        CustomTextField(
-          controller: passwordController,
-          label: 'Password',
-          width: commonWidth,
-          obscureText: _obscurePassword,
-          suffixIcon: IconButton(
-            icon: Icon(
-              _obscurePassword ? Iconsax.eye_slash5 : Iconsax.eye4,
-              color: Colors.grey,
-              size: 20,
-            ),
-            onPressed: () =>
-                setState(() => _obscurePassword = !_obscurePassword),
-          ),
-        ),
-        const SizedBox(height: 10),
-        const Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: _handleForgotPassword,
-            child: Text(
-              'Forgot Password?',
-              style: TextStyle(
-                color: Color(0xFF1c49ff),
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: commonWidth,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _isLoading ? null : _handleSignIn,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1c49ff),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(50),
-              ),
-            ),
-            child: _isLoading
-                ? const CircularProgressIndicator(color: Colors.white)
-                : const Text(
-                    'Sign in',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.white,
-                    ),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _buildSignUpLink(),
-      ],
-    );
-  }
-
-  Widget _buildContinueButton(
-    double buttonWidth, {
-    required IconData icon,
-    required String label,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: buttonWidth,
-      height: 45,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1c49ff),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              label,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSignUpLink() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          "Don't have an account?",
-          style: TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-        GestureDetector(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => const SignUpChromeScreen()),
-          ),
-          child: const Text(
-            ' Sign up',
-            style: TextStyle(
-              fontSize: 11,
-              color: Color(0xFF1c49ff),
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _handleSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    String email = emailController.text.trim();
-    String password = passwordController.text.trim();
-
-    await EmailLoginService().handleSignIn(context, email, password);
-  }
-
-  void _handleFacebookLogin() async {
-    FacebookLoginService(context).handleFacebookLogin();
-  }
-
-  void _handleGoogleLogin() {
-    GoogleLoginService(context).handleGoogleLogin();
-  }
-}
-
-void _handleForgotPassword() {
-  // Implement forgot password logic
-  // _showDialog(context, 'Forgot password not implemented');
-}
-
-class _OrDivider extends StatelessWidget {
-  const _OrDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(
-          child: Divider(
-            color: Color(0xffcfcfcf),
-            thickness: 2,
-            indent: 100,
-          ),
-        ),
-        Text(
-          ' Or ',
-          style: TextStyle(color: Color(0xff595959)),
-        ),
-        Expanded(
-          child: Divider(
-            color: Color(0xffcfcfcf),
-            thickness: 2,
-            endIndent: 100,
-          ),
+              ? LoginScreen(
+                  commonWidth: commonWidth,
+                  onContinueWithEmail: _switchToEmailLogin,
+                  onFacebookLogin: _handleFacebookLogin,
+                  onGoogleLogin: _handleGoogleLogin,
+                  onSignUpTap: _onSignUpTap,
+                )
+              : EmailSignInScreen(
+                  commonWidth: commonWidth,
+                  emailController: emailController,
+                  passwordController: passwordController,
+                  obscurePassword: _obscurePassword,
+                  onTogglePasswordVisibility: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                  onForgotPassword: _handleForgotPassword,
+                  onSignIn: _handleSignIn,
+                  isLoading: _isLoading,
+                  onSignUpTap: _onSignUpTap,
+                  onBack: _switchToLogin,
+                ),
         ),
       ],
     );

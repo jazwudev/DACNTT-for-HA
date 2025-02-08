@@ -1,4 +1,4 @@
-import 'dart:io';
+// ignore_for_file: use_build_context_synchronously
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -31,7 +31,6 @@ class FacebookLoginService {
         await userRef.update({
           "fcmToken": token,
         });
-        print("FCM Token saved: $token");
       }
     } catch (e) {
       if (token != null) {
@@ -43,7 +42,6 @@ class FacebookLoginService {
           await userRef.update({
             "fcmToken": token,
           });
-          print("FCM Token saved: $token");
         }
       }
     }
@@ -83,7 +81,7 @@ class FacebookLoginService {
         await prefs.setString('role', role);
 
 
-        _navigateBasedOnRole(role);
+        _navigateBasedOnRole(context, role);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Đăng nhập thất bại: ${result.message}')),
@@ -99,7 +97,7 @@ class FacebookLoginService {
     }
   }
 
-  void _navigateBasedOnRole(String role) {
+  void _navigateBasedOnRole(BuildContext context, String role) {
     try {
       Widget targetPage = _selectHomePageByPlatform();
 
@@ -107,21 +105,22 @@ class FacebookLoginService {
         targetPage = const AdminPanel();
       }
 
-      Navigator.of(context).pushReplacement(
+      Navigator.pushReplacement(
+        context,
         MaterialPageRoute(builder: (context) => targetPage),
       );
     } catch (e) {
-      print('Lỗi chuyển trang: $e');
+      if (kDebugMode) {
+        print('Lỗi chuyển trang: $e');
+      }
     }
   }
 
   Widget _selectHomePageByPlatform() {
     if (kIsWeb) {
       return const HomePageDesktop();
-    } else if (Platform.isAndroid || Platform.isIOS) {
-      return const HomeScreen();
     } else {
-      return const HomePageDesktop();
+      return const HomeScreen();
     }
   }
 }

@@ -11,7 +11,7 @@ class EntertainmentPageMobile extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
-      length: 2, // Thay đổi từ 2 thành 3
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,
