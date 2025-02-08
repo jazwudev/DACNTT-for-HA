@@ -1,16 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
 import 'package:my_project/Api/TestService.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/widgets/test_button.dart';
-import 'package:my_project/pages/Courses/CourseTabPage.dart';
+import 'package:my_project/pages/Study/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
 import 'package:my_project/pages/Exercises/Reading/ReadingExerciseScreen.dart';
 import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
 import 'package:my_project/pages/Exercises/Writing/WritingExerciseScreen.dart';
+import 'package:my_project/pages/Study/Dialogue/SimulatedConversationPage.dart';
 import 'package:my_project/pages/test_page_mobile.dart';
 import 'package:my_project/reusable_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StudyPageMobile extends StatefulWidget {
   const StudyPageMobile({super.key});
@@ -25,25 +30,66 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
   Map<String, dynamic>? tests;
   bool isLoading = false;
   String errorMessage = '';
+  Map<String, dynamic>? _userData;
 
   @override
   void initState() {
-    _exercisesFuture = ExerciseService().getGrammarExercises();
     super.initState();
+    _initialize();
+    _exercisesFuture = ExerciseService().getGrammarExercises();
     fetchReadingExercises();
     fetchTests();
+  }
+
+  Future<void> _initialize() async {
+    await _loadUserInfo();
+  }
+
+  Future<void> _loadUserInfo() async {
+    try {
+      String? userId = await _getUserId();
+      if (userId != null && userId.isNotEmpty) {
+        _userData = await UserService().getUserProfile(userId);
+      } else {
+        if (kDebugMode) {
+          print('User ID is null or empty');
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading user info: $e');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load user info: $e')),
+        );
+      }
+    }
+  }
+
+  Future<String?> _getUserId() async {
+    if (kIsWeb) {
+      return const FlutterSecureStorage().read(key: 'userId');
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('userId');
+    }
   }
 
   Future<void> fetchReadingExercises() async {
     try {
       final data = await ExerciseService.getReadingExercises();
-      setState(() {
-        readingExercises = data;
-      });
+      if (mounted) {
+        setState(() {
+          readingExercises = data;
+        });
+      }
     } catch (e) {
-      setState(() {
-        errorMessage = e.toString();
-      });
+      if (mounted) {
+        setState(() {
+          errorMessage = e.toString();
+        });
+      }
     }
   }
 
@@ -52,7 +98,6 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
       isLoading = true;
       errorMessage = '';
     });
-
     try {
       final data = await TestService.getTests();
       if (mounted) {
@@ -78,7 +123,6 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
   @override
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
-    double width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
       length: 3,
@@ -118,9 +162,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
         ),
         body: TabBarView(
           children: [
-            // tab khoá học
             const CourseTabPage(),
-            // tab kỹ năng
             Container(
               color: const Color(0xFFf3f3f3),
               child: SingleChildScrollView(
@@ -145,6 +187,36 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         ),
                       ),
                       const SizedBox(height: 10),
+                      _userData?['premium']['isPremium'] == true
+                          ? ReusableCard(
+                              title: 'Simulated Conversation',
+                              subtitle: 'Đối thoại mô phỏng',
+                              iconData: Iconsax.bitcoin_convert3,
+                              iconColor: Colors.blue,
+                              iconBgColor: Colors.blue,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const SimulatedConversationPage(),
+                                  ),
+                                );
+                              },
+                            )
+                          : ReusableCard(
+                              title: 'Simulated Conversation',
+                              subtitle: 'Đối thoại mô phỏng',
+                              iconData: Iconsax.bitcoin_convert3,
+                              iconColor: Colors.blue,
+                              iconBgColor: Colors.blue,
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Mua premium để mở khoá')),
+                                );
+                              },
+                            ),
                       ReusableCard(
                         title: 'Grammar',
                         subtitle: 'Cải thiện ngữ pháp của bạn',
@@ -153,11 +225,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconBgColor: Colors.blue,
                         onTap: () {
                           Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      ListGrammarExerciseScreen(
-                                          exercisesFuture: _exercisesFuture)));
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ListGrammarExerciseScreen(
+                                  exercisesFuture: _exercisesFuture),
+                            ),
+                          );
                         },
                       ),
                       ReusableCard(
@@ -184,10 +257,11 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconBgColor: Colors.orange,
                         onTap: () {
                           Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      const SpeakingExercisesPage()));
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SpeakingExercisesPage(),
+                            ),
+                          );
                         },
                       ),
                       ReusableCard(
@@ -198,11 +272,13 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconBgColor: Colors.purple,
                         onTap: () {
                           Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => ReadingExerciseScreen(
-                                        readingList: readingExercises,
-                                      )));
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ReadingExerciseScreen(
+                                readingList: readingExercises,
+                              ),
+                            ),
+                          );
                         },
                       ),
                       ReusableCard(
@@ -213,10 +289,11 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                         iconBgColor: Colors.red,
                         onTap: () {
                           Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      const WritingExerciseScreen()));
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const WritingExerciseScreen(),
+                            ),
+                          );
                         },
                       ),
                     ],
@@ -224,35 +301,36 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                 ),
               ),
             ),
-            // tab kiểm tra
             isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : errorMessage.isNotEmpty
                     ? Center(
                         child: Text(
                           errorMessage,
-                          style:
-                              const TextStyle(color: Colors.red, fontSize: 16),
+                          style: const TextStyle(
+                              color: Colors.red, fontSize: 16),
                         ),
                       )
                     : tests == null || tests!.isEmpty
                         ? const Center(
                             child: Text(
                               "Không có bài kiểm tra nào",
-                              style:
-                                  TextStyle(fontSize: 16, color: Colors.grey),
+                              style: TextStyle(
+                                  fontSize: 16, color: Colors.grey),
                             ),
                           )
                         : Container(
-                            color: Colors.white, // Thêm màu nền trắng
+                            color: Colors.white,
                             child: ListView.builder(
                               padding: const EdgeInsets.all(16.0),
                               itemCount: tests!.length,
                               itemBuilder: (context, index) {
-                                final entry = tests!.entries.elementAt(index);
+                                final entry =
+                                    tests!.entries.elementAt(index);
                                 final test = entry.value;
                                 return Padding(
-                                  padding: const EdgeInsets.only(bottom: 16.0),
+                                  padding:
+                                      const EdgeInsets.only(bottom: 16.0),
                                   child: TestButton(
                                     title: test["title"],
                                     description: test["description"],

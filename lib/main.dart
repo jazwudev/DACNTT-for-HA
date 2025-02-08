@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-import 'package:my_project/Api/ApiService.dart';
 import 'package:my_project/Api/ChatService.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 import 'package:my_project/Api/CourseService.dart';
@@ -74,7 +72,6 @@ void main() async {
   }
 
   AdminService.initialize();
-  ApiService.initialize();
   UserService.initialize();
   LessonService.initialize();
   ExerciseService.initialize();

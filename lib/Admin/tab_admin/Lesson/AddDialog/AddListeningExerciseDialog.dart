@@ -29,8 +29,7 @@ InputDecoration commonInputDecoration(String label, {String? hintText}) {
 class AddListeningExerciseDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddExercise;
 
-  const AddListeningExerciseDialog({Key? key, required this.onAddExercise})
-      : super(key: key);
+  const AddListeningExerciseDialog({super.key, required this.onAddExercise});
 
   @override
   _AddListeningExerciseDialogState createState() =>

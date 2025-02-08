@@ -25,7 +25,7 @@ class _NotificationTabState extends State<NotificationTab> {
   bool _isScheduled = false;
   DateTime? _scheduledDateTime;
 
-  List<UserModel> _selectedUsers = [];
+  final List<UserModel> _selectedUsers = [];
   late Future<List<UserModel>> _users;
   List<UserModel> _filteredUsers = [];
 
@@ -605,7 +605,7 @@ class _NotificationTabState extends State<NotificationTab> {
           ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: _isScheduled ? Colors.orange : Color(0xFF1c49ff),
+          backgroundColor: _isScheduled ? Colors.orange : const Color(0xFF1c49ff),
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.grey[300],
           shape: RoundedRectangleBorder(
@@ -624,7 +624,7 @@ class _NotificationTabState extends State<NotificationTab> {
     return Scaffold(
       backgroundColor: const Color(0xfff5f5f5),
       appBar: AppBar(
-        backgroundColor: Color(0xfff5f5f5),
+        backgroundColor: const Color(0xfff5f5f5),
         title: const Text("Gửi thông báo"),
         centerTitle: true,
         actions: [

@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/ExerciseService.dart';
+import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Dialogue/DialoguePage.dart';
 import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
@@ -12,7 +15,6 @@ import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExer
 import 'package:my_project/Desktop/tab_screen/Study_Screen/TestScreen.dart';
 import 'package:my_project/Desktop/widgets/CustomCard.dart';
 
-/// Các biến kiểu chữ dùng chung (đồng bộ với WebEntertainmentTab)
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
   fontWeight: FontWeight.bold,
@@ -44,13 +46,37 @@ class _WebStudyTabState extends State<WebStudyTab> {
   late Future<List<dynamic>> courses;
   late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
+  Map<String, dynamic>? _userData;
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   @override
   void initState() {
     super.initState();
+    _initialize();
     courses = CourseService().getAllCourses();
     fetchReadingExercises();
     _exercisesFuture = ExerciseService().getGrammarExercises();
+  }
+
+    Future<void> _initialize() async {
+      await _loadUserInfo();
+    }
+
+  Future<void> _loadUserInfo() async {
+    try {
+      String? userId = await _storage.read(key: 'userId');
+      
+      _userData = await UserService().getUserProfile(userId!);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading user info: $e');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load user info: $e')),
+        );
+      }
+    }
   }
 
   Future<void> fetchReadingExercises() async {
@@ -79,7 +105,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      // Bỏ themedata, các kiểu chữ được áp dụng trực tiếp qua biến đã khai báo
       home: Scaffold(
         backgroundColor: const Color(0xfff2f4fa),
         body: SingleChildScrollView(
@@ -174,6 +199,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                     crossAxisSpacing: 16,
                                     mainAxisSpacing: 16,
                                     children: [
+                                      _userData?['premium']['isPremium'] == true ?
                                       buildCustomButton(
                                         imageUrl:
                                             'https://png.pngtree.com/png-vector/20230729/ourlarge/pngtree-conversation-clipart-two-cartoon-characters-talking-to-each-other-vector-png-image_6810868.png',
@@ -181,6 +207,18 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                         subtitle:
                                             'Hãy học cách mở mồm cùng tôi',
                                         onPressed: _navigateToDetail,
+                                      ) :                                       
+                                      buildCustomButton(
+                                        imageUrl:
+                                            'https://png.pngtree.com/png-vector/20230729/ourlarge/pngtree-conversation-clipart-two-cartoon-characters-talking-to-each-other-vector-png-image_6810868.png',
+                                        title: 'Đối thoại mô phỏng',
+                                        subtitle:
+                                            'Hãy học cách mở mồm cùng tôi',
+                                        onPressed: () {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Mua premium để mở khoá')),
+                                          );
+                                        },
                                       ),
                                       buildCustomButton(
                                         imageUrl:
@@ -315,7 +353,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                             ],
                           ),
                         ),
-                        // Nếu có phần thông tin bên phải, bạn có thể thêm ở đây.
                       ],
                     ),
                   ),
@@ -328,7 +365,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
     );
   }
 
-  /// Hàm buildCustomButton sử dụng hình ảnh từ URL và đồng bộ kiểu chữ
   Widget buildCustomButton({
     required String imageUrl,
     required String title,

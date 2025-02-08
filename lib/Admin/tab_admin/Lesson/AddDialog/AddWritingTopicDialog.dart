@@ -27,8 +27,7 @@ InputDecoration commonInputDecoration(String label, {String? hintText}) {
 class AddWritingTopicDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddTopic;
 
-  const AddWritingTopicDialog({Key? key, required this.onAddTopic})
-      : super(key: key);
+  const AddWritingTopicDialog({super.key, required this.onAddTopic});
 
   @override
   _AddWritingTopicDialogState createState() => _AddWritingTopicDialogState();

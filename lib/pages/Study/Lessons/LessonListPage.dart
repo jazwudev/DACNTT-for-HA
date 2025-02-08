@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/LessonService.dart';
-import 'package:my_project/pages/Lessons/LessonDetailPage.dart';
-import 'package:my_project/pages/Lessons/CreateLessonPage.dart';
+import 'package:my_project/pages/Study/Lessons/LessonDetailPage.dart';
+import 'package:my_project/pages/Study/Lessons/CreateLessonPage.dart';
 import 'package:my_project/reusable_card.dart';
 
 class LessonListPage extends StatefulWidget {

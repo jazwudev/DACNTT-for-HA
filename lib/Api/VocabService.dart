@@ -11,7 +11,7 @@ class VocabService {
       baseUrl = 'http://localhost:3001/api/vocabulary';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3001/api/vocabulary';
-      baseUrl = 'http://192.168.1.9:3001/api/vocabulary';
+      baseUrl = 'http://192.168.1.13:3001/api/vocabulary';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3001/api/vocabulary';
       baseUrl = 'http://192.168.1.5:3001/api/vocabulary';

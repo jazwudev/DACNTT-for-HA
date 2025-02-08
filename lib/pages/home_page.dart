@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/pages/Courses/CourseTabPage.dart';
+import 'package:my_project/pages/Study/Courses/CourseTabPage.dart';
 import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
-import 'package:my_project/pages/Lessons/LessonListPage.dart';
-import 'package:my_project/pages/MyPersonalizedProgram/PersonalizedProgramPage.dart';
+import 'package:my_project/pages/Study/Lessons/LessonListPage.dart';
 import 'package:my_project/reusable_card.dart';
 
 class HomePage extends StatelessWidget {
@@ -130,22 +129,6 @@ class HomePage extends StatelessWidget {
                         iconColor: Colors.orange,
                         iconBgColor: Colors.orange,
                         onTap: () {},
-                      ),
-                      ReusableCard(
-                        title: 'My Personalized Program',
-                        subtitle: 'Cải thiện kỹ năng Speaking của bạn',
-                        iconData: Iconsax.lamp_charge,
-                        iconColor: const Color(0xFF1c49ff),
-                        iconBgColor: const Color(0xFF1c49ff),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const PersonalizedProgramPage(),
-                            ),
-                          );
-                        },
                       ),
                       ReusableCard(
                         title: 'Lessons',

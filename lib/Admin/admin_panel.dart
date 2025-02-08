@@ -3,7 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/tab_admin/Course/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/Notifications/notification_tab.dart';
 import 'package:my_project/Admin/tab_admin/Transactions/transaction_tab.dart';
-import 'package:my_project/Admin/tab_admin/dashboard_tab.dart';
+import 'package:my_project/Admin/tab_admin/Dashboard/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
 import 'package:my_project/Admin/tab_admin/Lesson/lesson_tab.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';

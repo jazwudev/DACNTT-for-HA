@@ -4,15 +4,19 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/NotificationWidget.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/pages/Notifications/NotificationsPage.dart';
 import 'package:my_project/reuseable_items.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Mobile_Screen/LoginOptionScreen.dart';
 
 class SettingPage extends StatefulWidget {
-  const SettingPage({super.key});
+  final String? userId;
+  const SettingPage({
+    super.key, 
+    this.userId, 
+  });
 
   @override
   State<SettingPage> createState() => _MyWidgetState();
@@ -106,7 +110,7 @@ class _MyWidgetState extends State<SettingPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => const NotificationsPage()),
+                            builder: (context) => NotificationWidget(userId: widget.userId!,)),
                       );
                     },
                   ),

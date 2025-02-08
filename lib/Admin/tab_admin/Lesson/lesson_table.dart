@@ -50,7 +50,7 @@ class _LessonTableState extends State<LessonTable> {
         width: MediaQuery.of(context).size.width,
         child: DataTable(
           columnSpacing: 20,
-          dataRowColor: MaterialStateProperty.all(Colors.white),
+          dataRowColor: WidgetStateProperty.all(Colors.white),
           columns: _buildColumns(),
           rows: _buildRows(context),
         ),

@@ -8,6 +8,7 @@ class SimulatedConversationPage extends StatefulWidget {
   const SimulatedConversationPage({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _SimulatedConversationPageState createState() =>
       _SimulatedConversationPageState();
 }
@@ -156,11 +157,9 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xfff2f4fa),
-      // Loại bỏ AppBar (header)
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-          // Container chính với chiều rộng 70% màn hình
           child: Container(
             width: MediaQuery.of(context).size.width * 0.7,
             decoration: BoxDecoration(
@@ -170,7 +169,6 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
             child: SafeArea(
               child: Stack(
                 children: [
-                  // Nội dung chính
                   Center(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -227,7 +225,6 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
                       ],
                     ),
                   ),
-                  // Nút close ở góc phải
                   Positioned(
                     top: 8,
                     right: 8,
@@ -236,6 +233,7 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
                         Navigator.pop(context);
                       },
                       icon: const FaIcon(
+                        // ignore: deprecated_member_use
                         FontAwesomeIcons.times,
                         color: Color(0xffafafaf),
                         size: 20,

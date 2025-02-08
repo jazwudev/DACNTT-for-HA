@@ -1,15 +1,19 @@
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:my_project/Api/PaymentService.dart'; // Đảm bảo file PaymentService.dart đã được thiết lập đúng
+import 'package:my_project/Api/PaymentService.dart';
 
 class StreakWidget extends StatefulWidget {
   final int streak;
-   final String? userId;
+  final String? userId;
+  final Future<Map<String, dynamic>> userData;
   const StreakWidget({
     super.key,
-    required this.streak, 
+    required this.streak,
     this.userId,
+    required this.userData,
   });
 
   @override
@@ -20,6 +24,16 @@ class _StreakWidgetState extends State<StreakWidget> {
   final PaymentService _paymentService = PaymentService();
 
   void _upgradePremium() async {
+    if (widget.userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Lỗi: Không tìm thấy userId"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     try {
       showDialog(
         context: context,
@@ -33,7 +47,6 @@ class _StreakWidgetState extends State<StreakWidget> {
       const String type = "premium";
       const String itemId = "";
 
-      // Gọi API tạo thanh toán
       final paymentResult = await _paymentService.createPayment(
         amount: int.parse(amountStr),
         orderInfo: orderInfo,
@@ -42,7 +55,6 @@ class _StreakWidgetState extends State<StreakWidget> {
         itemId: itemId,
       );
 
-      // Đóng dialog loading
       Navigator.of(context, rootNavigator: true).pop();
 
       if (paymentResult['payUrl'] != null) {
@@ -89,6 +101,7 @@ class _StreakWidgetState extends State<StreakWidget> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
+        // Phần hiển thị streak
         Column(
           children: [
             Icon(
@@ -115,11 +128,124 @@ class _StreakWidgetState extends State<StreakWidget> {
             ),
           ],
         ),
-        TextButton(
-          onPressed: _upgradePremium,
-          child: const Text('Nâng cấp premium'),
+
+        FutureBuilder<Map<String, dynamic>>(
+          future: widget.userData,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const CircularProgressIndicator();
+            }
+            if (snapshot.hasError) {
+              return Text('Lỗi: ${snapshot.error}');
+            }
+            if (!snapshot.hasData || snapshot.data == null) {
+              return const Text('Không có dữ liệu người dùng.');
+            }
+
+            final userData = snapshot.data!;
+            final premium = userData['premium'];
+            final isPremium = premium?['isPremium'] ?? false;
+            final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
+            final premiumExpiry = premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+
+            String formattedPremiumStart = (premiumStart != null && premiumStart is int)
+              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumStart))
+              : 'Chưa có thông tin';
+
+            String formattedPremiumExpiry = (premiumExpiry != null && premiumExpiry is int)
+              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
+              : 'Chưa có thông tin';
+
+            return isPremium
+                ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.green.shade400, Colors.green.shade700],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.green.withOpacity(0.5),
+                          blurRadius: 6,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle, color: Colors.white),
+                            SizedBox(width: 8),
+                            Text(
+                              'Bạn đã là Premium!',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ngày kích hoạt: $formattedPremiumStart',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Hạn sử dụng: $formattedPremiumExpiry',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ElevatedButton(
+                    onPressed: _upgradePremium,
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.deepPurple,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      elevation: 8,
+                      shadowColor: Colors.black45,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.upgrade, color: Colors.amber),
+                        SizedBox(width: 8),
+                        Text(
+                          'Nâng cấp Premium',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+          },
         ),
       ],
     );
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 }

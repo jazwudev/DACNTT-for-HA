@@ -44,7 +44,11 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
     });
 
     try {
-      final newPosts = await ForumService.getPosts(page: _currentPage, limit: _limit);
+      final newPosts =
+          await ForumService.getPosts(page: _currentPage, limit: _limit);
+
+      newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
+
       setState(() {
         _posts.addAll(newPosts);
         _isLoading = false;
@@ -56,7 +60,6 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        errorMessage = 'Failed to load posts: $e';
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load posts: $e')),
@@ -105,7 +108,6 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
             try {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String? userId = prefs.getString('userId');
-              print("USERID: $userId");
               if (userId == null || userId.isEmpty) {
                 throw Exception('User ID is null or empty');
               }

@@ -38,7 +38,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
-    print("User ID: ${userId}");
     _attendanceHistory = _loadAttendanceHistory();
   }
 
@@ -471,6 +470,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                 userId != null ?StreakWidget(
                   streak: streak,
                   userId: userId,
+                  userData: _userInfo
                 ) : const SizedBox()
               ],
             );

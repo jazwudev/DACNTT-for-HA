@@ -15,7 +15,7 @@ class LessonService {
       baseUrl = 'http://localhost:3002/api/lessons';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3002/api/lessons';
-      baseUrl = 'http://192.168.1.9:3002/api/lessons';
+      baseUrl = 'http://192.168.1.13:3002/api/lessons';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3002/api/lessons';
       baseUrl = 'http://192.168.1.5:3002/api/lessons';

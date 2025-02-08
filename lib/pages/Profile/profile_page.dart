@@ -1,12 +1,15 @@
-// ignore_for_file: use_build_context_synchronously
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:my_project/Api/PaymentService.dart';
 import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/pages/Profile/setting_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -16,11 +19,12 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final PaymentService _paymentService = PaymentService();
   late Future<Map<String, dynamic>> _userInfo;
   dynamic _imageFile;
   late Future<Map<String, dynamic>> _attendanceHistory;
   int streak = 0;
-
+  String? _userId;
   @override
   void initState() {
     super.initState();
@@ -28,10 +32,79 @@ class _ProfilePageState extends State<ProfilePage> {
     _attendanceHistory = _loadAttendanceHistory();
   }
 
+  void _upgradePremium() async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      const String amountStr = "150000";
+      const String orderInfo = "Mua Premium";
+      String userId = _userId!;
+      const String type = "premium";
+      const String itemId = "";
+
+      final paymentResult = await _paymentService.createPayment(
+        amount: int.parse(amountStr),
+        orderInfo: orderInfo,
+        userId: userId,
+        type: type,
+        itemId: itemId,
+      );
+
+      Navigator.of(context, rootNavigator: true).pop();
+
+      if (paymentResult['payUrl'] != null) {
+        final payUrl = paymentResult['payUrl'];
+        if (await canLaunch(payUrl)) {
+          await launch(payUrl);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Không thể mở liên kết thanh toán"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Không thể tạo liên kết thanh toán"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Thanh toán thất bại: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<String?> _getUserId() async {
+    if (kIsWeb) {
+      return const FlutterSecureStorage().read(key: 'userId');
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('userId');
+    }
+  }
+
   Future<Map<String, dynamic>> _loadAttendanceHistory() async {
     try {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      String? userId = pref.getString('userId');
+      String? userId = await _getUserId();
       if (userId == null) {
         throw 'User not found';
       }
@@ -63,14 +136,15 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userId = prefs.getString('userId');
+      String? userId = await _getUserId();
       if (userId == null) {
         throw 'User not found';
       }
+      setState(() {
+        _userId = userId;
+      });
       return await UserService().getUserProfile(userId);
     } catch (e) {
       if (kDebugMode) {
@@ -139,108 +213,209 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: Colors.white,
-    appBar: AppBar(
-      title: const Text(
-        'Hồ Sơ',
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: Colors.black54,
-        ),
-      ),
+  Widget build(BuildContext context) {
+    return Scaffold(
       backgroundColor: Colors.white,
-      elevation: 0,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.settings, color: Colors.black54),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingPage()),
-            );
-          },
-        ),
-      ],
-    ),
-    body: FutureBuilder<Map<String, dynamic>>(
-      future: _userInfo,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Text('Lỗi: ${snapshot.error}'));
-        }
-        if (!snapshot.hasData || snapshot.data == null) {
-          return const Center(child: Text('Lỗi: Không có dữ liệu người dùng.'));
-        }
-
-        final userData = snapshot.data;
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                GestureDetector(
-                  onTap: _pickImage,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundImage: userData?["photoUrl"] != null
-                        ? NetworkImage(userData?["photoUrl"])
-                        : null,
-                    child: userData?["photoUrl"] == null
-                        ? const Icon(Icons.person,
-                            size: 50, color: Colors.black54)
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  userData?["displayName"] ?? "Người dùng",
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black54,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  userData?["email"] ?? "email@example.com",
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Streak: $streak ngày',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.whatshot,
-                      color: streak >= 3 ? Colors.orange : Colors.grey,
-                      size: 30,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      appBar: AppBar(
+        title: const Text(
+          'Hồ Sơ',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
           ),
-        );
-      },
-    ),
-  );
-}
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings, color: Colors.black54),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SettingPage(userId: _userId!)),
+              );
+            },
+          ),
+        ],
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _userInfo,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Lỗi: ${snapshot.error}'));
+          }
+          if (!snapshot.hasData || snapshot.data == null) {
+            return const Center(child: Text('Lỗi: Không có dữ liệu người dùng.'));
+          }
+
+          final userData = snapshot.data!;
+          final premium = userData['premium'];
+          final isPremium = premium?['isPremium'] ?? false;
+          final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
+          final premiumExpiry = premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+
+            String formattedPremiumStart = (premiumStart != null && premiumStart is int)
+              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumStart))
+              : 'Chưa có thông tin';
+
+            String formattedPremiumExpiry = (premiumExpiry != null && premiumExpiry is int)
+              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
+              : 'Chưa có thông tin';
+
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundImage: userData["photoUrl"] != null
+                          ? NetworkImage(userData["photoUrl"])
+                          : null,
+                      child: userData["photoUrl"] == null
+                          ? const Icon(Icons.person,
+                              size: 50, color: Colors.black54)
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    userData["displayName"] ?? "Người dùng",
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    userData["email"] ?? "email@example.com",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Streak: $streak ngày',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.whatshot,
+                        color: streak >= 3 ? Colors.orange : Colors.grey,
+                        size: 30,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+             isPremium
+                ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.green.shade400, Colors.green.shade700],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.green.withOpacity(0.5),
+                          blurRadius: 6,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle, color: Colors.white),
+                            SizedBox(width: 8),
+                            Text(
+                              'Bạn đã là Premium!',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ngày kích hoạt: $formattedPremiumStart',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Hạn sử dụng: $formattedPremiumExpiry',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ElevatedButton(
+                    onPressed: _upgradePremium,
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.deepPurple,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      elevation: 8,
+                      shadowColor: Colors.black45,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.upgrade, color: Colors.amber),
+                        SizedBox(width: 8),
+                        Text(
+                          'Nâng cấp Premium',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+  }
 }
