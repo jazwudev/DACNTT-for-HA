@@ -20,7 +20,8 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
   late stt.SpeechToText _speech;
   bool _isListening = false;
   String _recognizedText = '';
-
+  final ChatbotService _chatBotService = ChatbotService();
+  String? _sessionId;
   @override
   void initState() {
     super.initState();
@@ -78,40 +79,32 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     }
   }
 
-  Future<void> _processVoiceInput(String message) async {
-    if (message.isEmpty) return;
+Future<void> _processVoiceInput(String message) async {
+  if (message.isEmpty) return;
 
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final response = await _chatBotService.sendMessage(message, sessionId: _sessionId);
+
+    String botResponse = response.text;
+    
     setState(() {
-      _isLoading = true;
+      _isLoading = false;
+      _sessionId = response.sessionId;
     });
 
-    final detectedLanguage = _detectLanguage(message);
-
-    try {
-      final response = await ChatbotService.sendMessage(
-        message: message,
-        preferredLanguage: detectedLanguage,
-        context: {},
-      );
-
-      String botResponse = response['response'] ?? '';
-      setState(() {
-        _isLoading = false;
-      });
-      await _flutterTts.speak(botResponse);
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      await _flutterTts.speak('An error occurred. Please try again.');
-    }
+    await _flutterTts.speak(botResponse);
+  } catch (e) {
+    setState(() {
+      _isLoading = false;
+    });
+    await _flutterTts.speak('An error occurred. Please try again.');
   }
+}
 
-  String _detectLanguage(String message) {
-    final vietnamese = RegExp(r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]', caseSensitive: false);
-    if (vietnamese.hasMatch(message)) return 'vi';
-    return 'en';
-  }
 
   @override
   void dispose() {

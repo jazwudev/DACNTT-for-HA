@@ -14,12 +14,13 @@ class SimulatedConversationPage extends StatefulWidget {
 }
 
 class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
+  final ChatbotService _chatBotService = ChatbotService();
   bool _isLoading = false;
   final FlutterTts _flutterTts = FlutterTts();
   late stt.SpeechToText _speech;
   bool _isListening = false;
   String _recognizedText = '';
-
+  String? _sessionId;
   @override
   void initState() {
     super.initState();
@@ -78,73 +79,32 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     }
   }
 
-  Future<void> _processVoiceInput(String message) async {
-    if (message.isEmpty) return;
+Future<void> _processVoiceInput(String message) async {
+  if (message.isEmpty) return;
 
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final response = await _chatBotService.sendMessage(message, sessionId: _sessionId);
+
+    String botResponse = response.text;
+    
     setState(() {
-      _isLoading = true;
+      _isLoading = false;
+      _sessionId = response.sessionId;
     });
 
-    final detectedLanguage = _detectLanguage(message);
-
-    try {
-      final response = await ChatbotService.sendMessage(
-        message: message,
-        preferredLanguage: detectedLanguage,
-        context: {},
-      );
-
-      String botResponse = response['response'] ?? '';
-      setState(() {
-        _isLoading = false;
-      });
-      // Phát âm phản hồi của bot
-      await _flutterTts.speak(botResponse);
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      await _flutterTts.speak('An error occurred. Please try again.');
-    }
+    await _flutterTts.speak(botResponse);
+  } catch (e) {
+    setState(() {
+      _isLoading = false;
+    });
+    await _flutterTts.speak('An error occurred. Please try again.');
   }
+}
 
-  /// Hàm phát hiện ngôn ngữ dựa trên regex
-  String _detectLanguage(String message) {
-    final vietnamese = RegExp(
-        r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]',
-        caseSensitive: false);
-    if (vietnamese.hasMatch(message)) return 'vi';
-
-    final spanish = RegExp(r'[ñáéíóúü]', caseSensitive: false);
-    if (spanish.hasMatch(message)) return 'es';
-
-    final french = RegExp(r'[àâçéèêëîïôùûüÿ]', caseSensitive: false);
-    if (french.hasMatch(message)) return 'fr';
-
-    final german = RegExp(r'[äöüß]', caseSensitive: false);
-    if (german.hasMatch(message)) return 'de';
-
-    final russian = RegExp(r'[а-яё]', caseSensitive: false);
-    if (russian.hasMatch(message)) return 'ru';
-
-    final arabic = RegExp(r'[\u0600-\u06FF]', caseSensitive: false);
-    if (arabic.hasMatch(message)) return 'ar';
-
-    final korean = RegExp(r'[\uAC00-\uD7AF]', caseSensitive: false);
-    if (korean.hasMatch(message)) return 'ko';
-
-    final japanese =
-        RegExp(r'[\u3040-\u30ff\u31f0-\u31ff]', caseSensitive: false);
-    if (japanese.hasMatch(message)) return 'ja';
-
-    final chinese = RegExp(r'[\u4e00-\u9fff]', caseSensitive: false);
-    if (chinese.hasMatch(message)) return 'zh';
-
-    final turkish = RegExp(r'[ğüşıöç]', caseSensitive: false);
-    if (turkish.hasMatch(message)) return 'tr';
-
-    return 'en';
-  }
 
   @override
   void dispose() {

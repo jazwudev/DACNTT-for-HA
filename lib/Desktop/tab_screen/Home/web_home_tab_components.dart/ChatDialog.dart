@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +18,7 @@ class _ChatDialogState extends State<ChatDialog> {
   bool _isLoading = false;
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
-
+  String? _sessionId;
   @override
   void initState() {
     super.initState();
@@ -61,24 +63,20 @@ Future<void> _sendMessage() async {
 
   _scrollToBottom();
 
-  final detectedLanguage = _detectLanguage(message);
 
   try {
-    final response = await ChatbotService.sendMessage(
-      message: message,
-      preferredLanguage: detectedLanguage,
-      context: {},
-    );
+    final response = await ChatbotService().sendMessage(message, sessionId: _sessionId);
 
     setState(() {
       _isLoading = false;
       _messages.add(
         ChatMessage(
-          text: response['response'],
+          text: response.text,
           isUser: false,
           type: MessageType.text,
         ),
       );
+      _sessionId = response.sessionId;
     });
   } catch (e) {
     setState(() {
@@ -95,91 +93,6 @@ Future<void> _sendMessage() async {
 
   _scrollToBottom();
 }
-
-  String _detectLanguage(String message) {
-    final vietnameseRegex = RegExp(
-      r'[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹđ]',
-      caseSensitive: false,
-    );
-    if (vietnameseRegex.hasMatch(message)) {
-      return 'vi';
-    }
-
-    final spanishRegex = RegExp(
-      r'[ñáéíóúü]',
-      caseSensitive: false,
-    );
-    if (spanishRegex.hasMatch(message)) {
-      return 'es';
-    }
-
-    final frenchRegex = RegExp(
-      r'[àâçéèêëîïôùûüÿ]',
-      caseSensitive: false,
-    );
-    if (frenchRegex.hasMatch(message)) {
-      return 'fr';
-    }
-
-    final germanRegex = RegExp(
-      r'[äöüß]',
-      caseSensitive: false,
-    );
-    if (germanRegex.hasMatch(message)) {
-      return 'de';
-    }
-
-    final russianRegex = RegExp(
-      r'[а-яё]',
-      caseSensitive: false,
-    );
-    if (russianRegex.hasMatch(message)) {
-      return 'ru';
-    }
-
-    final arabicRegex = RegExp(
-      r'[\u0600-\u06FF]',
-      caseSensitive: false,
-    );
-    if (arabicRegex.hasMatch(message)) {
-      return 'ar';
-    }
-
-    final koreanRegex = RegExp(
-      r'[\uAC00-\uD7AF]',
-      caseSensitive: false,
-    );
-    if (koreanRegex.hasMatch(message)) {
-      return 'ko';
-    }
-
-    final japaneseRegex = RegExp(
-      r'[\u3040-\u30ff\u31f0-\u31ff]',
-      caseSensitive: false,
-    );
-    if (japaneseRegex.hasMatch(message)) {
-      return 'ja';
-    }
-
-    final chineseRegex = RegExp(
-      r'[\u4e00-\u9fff]',
-      caseSensitive: false,
-    );
-    if (chineseRegex.hasMatch(message)) {
-      return 'zh';
-    }
-
-    final turkishRegex = RegExp(
-      r'[ğüşıöç]',
-      caseSensitive: false,
-    );
-    if (turkishRegex.hasMatch(message)) {
-      return 'tr';
-    }
-
-    return 'en';
-  }
-
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
