@@ -5,7 +5,7 @@ import 'package:my_project/Api/CourseService.dart';
 import 'package:my_project/Api/LessonService.dart';
 import 'package:my_project/pages/Study/Courses/AddCourseDialog.dart';
 import 'package:my_project/pages/Study/Courses/CourseDetailPage.dart';
-import 'package:my_project/pages/home_page.dart';
+import 'package:my_project/pages/Home/home_page.dart';
 import 'package:my_project/reusable_card.dart';
 import 'package:iconsax/iconsax.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/pages/forum_page_mobile.dart';
-import 'package:my_project/pages/home_page.dart';
+import 'package:my_project/pages/Home/home_page.dart';
 import 'package:my_project/pages/entertainment_page_mobile.dart';
 import 'package:my_project/pages/Profile/profile_page.dart';
 import 'package:my_project/pages/study_page_mobile.dart';

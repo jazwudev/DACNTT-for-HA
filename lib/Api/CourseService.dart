@@ -11,7 +11,7 @@ class CourseService {
       baseUrl = 'http://localhost:3000/api/courses';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3000/api/courses';
-      baseUrl = 'http://192.168.1.13:3000/api/courses';
+      baseUrl = 'http://192.168.1.9:3000/api/courses';
     } else if (Platform.isIOS) {
       // baseUrl = 'http://localhost:8080/api/users';
 
