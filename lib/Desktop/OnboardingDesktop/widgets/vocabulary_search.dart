@@ -348,6 +348,7 @@ class _VocabularySearchState extends State<VocabularySearch> {
                   ),
                   const SizedBox(height: 24),
                   TextField(
+  autofillHints: null,
                     controller: _searchController,
                     onChanged: (value) => _word = value,
                     onSubmitted: (value) => _fetchDefinition(value),

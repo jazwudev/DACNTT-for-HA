@@ -187,6 +187,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
     return SizedBox(
       height: 50,
       child: TextField(
+  autofillHints: null,
         controller: TextEditingController(text: initialValue),
         cursorColor: const Color(0xFF1c49ff),
         decoration: InputDecoration(
@@ -221,6 +222,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
         children: [
           Expanded(
             child: TextField(
+  autofillHints: null,
               controller: _sentenceControllers[index],
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.left,

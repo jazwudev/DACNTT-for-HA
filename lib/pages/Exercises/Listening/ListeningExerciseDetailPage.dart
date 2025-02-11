@@ -192,6 +192,7 @@ class _ListeningExerciseDetailPageState
                   children: [
                     Text("${index + 1}. $question"),
                     TextField(
+  autofillHints: null,
                       decoration: const InputDecoration(
                         hintText: "Điền vào chỗ trống",
                         border: OutlineInputBorder(),
@@ -244,6 +245,7 @@ class _ListeningExerciseDetailPageState
                       style: const TextStyle(fontSize: 14),
                     ),
                     TextField(
+  autofillHints: null,
                       decoration: const InputDecoration(
                         hintText: "Ghép",
                         border: OutlineInputBorder(),
@@ -342,6 +344,7 @@ class _ListeningExerciseDetailPageState
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: TextField(
+  autofillHints: null,
                   decoration: InputDecoration(
                     hintText: question,
                     border: const OutlineInputBorder(),

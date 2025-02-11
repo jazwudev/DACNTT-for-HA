@@ -138,6 +138,7 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
     return SizedBox(
       height: 40,
       child: TextField(
+  autofillHints: null,
         cursorColor: const Color(0xFF1c49ff),
         decoration: InputDecoration(
           labelText: label,
@@ -172,6 +173,7 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
         children: [
           Expanded(
             child: TextField(
+  autofillHints: null,
               controller: TextEditingController(text: value),
               decoration: InputDecoration(
                 labelText: '$key',

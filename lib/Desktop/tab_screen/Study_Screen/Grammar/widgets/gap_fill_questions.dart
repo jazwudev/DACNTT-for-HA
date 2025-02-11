@@ -84,6 +84,7 @@ class _GapFillQuestionsWidgetState extends State<GapFillQuestionsWidget> {
             _buildGapFillSentence(question),
             const SizedBox(height: 12),
             TextField(
+  autofillHints: null,
               controller: controller,
               enabled: !widget.isSubmitted,
               decoration: InputDecoration(

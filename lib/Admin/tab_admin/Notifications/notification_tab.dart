@@ -341,6 +341,7 @@ class _NotificationTabState extends State<NotificationTab> {
       children: [
         const SizedBox(height: 8),
         TextField(
+  autofillHints: null,
           controller: _searchController,
           decoration: InputDecoration(
             labelText: "Tìm kiếm người dùng",

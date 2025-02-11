@@ -127,6 +127,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
             ),
             const SizedBox(height: 16),
             TextField(
+  autofillHints: null,
               cursorColor: const Color(0xFF1c49ff),
               controller: _writingController,
               maxLines: 8,

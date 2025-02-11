@@ -95,6 +95,7 @@ class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
             _buildErrorSentence(question),
             const SizedBox(height: 12),
             TextField(
+  autofillHints: null,
               controller: controller,
               enabled: !widget.isSubmitted,
               decoration: InputDecoration(

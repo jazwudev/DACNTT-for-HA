@@ -39,6 +39,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+  autofillHints: null,
               decoration: const InputDecoration(labelText: 'Video URL'),
               controller: TextEditingController(text: video),
               onChanged: (value) => video = value,

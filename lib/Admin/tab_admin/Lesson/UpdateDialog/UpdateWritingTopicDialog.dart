@@ -42,6 +42,7 @@ class _UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
+  autofillHints: null,
             controller: _topicController,
             decoration: const InputDecoration(labelText: 'Chủ đề'),
           ),

@@ -98,6 +98,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
               child: SizedBox(
                 height: 40,
                 child: TextField(
+  autofillHints: null,
                   controller: _searchController,
                   cursorColor: const Color(0xFF1c49ff),
                   decoration: InputDecoration(
@@ -165,56 +166,60 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                         final conversations = snapshot.data!;
                         return ListView(
                           children: conversations.map((conversation) {
-                            return ListTile(
-                              leading: CircleAvatar(
-                                backgroundImage: conversation['avatarUrl'] !=
-                                        null
-                                    ? NetworkImage(conversation['avatarUrl'])
-                                    : const AssetImage(
-                                            'assets/images/default_avatar.png')
-                                        as ImageProvider,
-                                child: conversation['avatarUrl'] == null
-                                    ? Text(
-                                        conversation['name'][0],
-                                        style: const TextStyle(
-                                            color: Colors.white, fontSize: 18),
-                                      )
-                                    : null,
-                              ),
-                              title: Text(conversation['name'] ?? 'Unknown'),
-                              subtitle: SizedBox(
-                                width: 300,
-                                child: Text(
-                                  conversation['lastMessage'] != null
-                                      ? '${conversation['lastMessage']['sender']}: ${conversation['lastMessage']['content']}'
-                                      : 'No messages yet',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                            return ListView(
+                              children: [
+                              ListTile(
+                                leading: CircleAvatar(
+                                  backgroundImage: conversation['avatarUrl'] !=
+                                          null
+                                      ? NetworkImage(conversation['avatarUrl'])
+                                      : const AssetImage(
+                                              'assets/images/default_avatar.png')
+                                          as ImageProvider,
+                                  child: conversation['avatarUrl'] == null
+                                      ? Text(
+                                          conversation['name'][0],
+                                          style: const TextStyle(
+                                              color: Colors.white, fontSize: 18),
+                                        )
+                                      : null,
                                 ),
+                                title: Text(conversation['name'] ?? 'Unknown'),
+                                subtitle: SizedBox(
+                                  width: 300,
+                                  child: Text(
+                                    conversation['lastMessage'] != null
+                                        ? '${conversation['lastMessage']['sender']}: ${conversation['lastMessage']['content']}'
+                                        : 'No messages yet',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                trailing: Text(
+                                  conversation['lastMessage'] != null
+                                      ? formatTimestamp(
+                                          conversation['lastMessage']
+                                              ['timestamp'])
+                                      : '',
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 12),
+                                ),
+                                onTap: () {
+                                  if (conversation['_id'] == null ||
+                                      conversation['name'] == null) {
+                                    print('Invalid conversation data');
+                                    return;
+                                  }
+                              
+                                  Navigator.of(context).pop();
+                              
+                                  Future.microtask(() {
+                                    widget.onDataReceived(conversation['_id']!,
+                                        conversation['name']!);
+                                  });
+                                },
                               ),
-                              trailing: Text(
-                                conversation['lastMessage'] != null
-                                    ? formatTimestamp(
-                                        conversation['lastMessage']
-                                            ['timestamp'])
-                                    : '',
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 12),
-                              ),
-                              onTap: () {
-                                if (conversation['_id'] == null ||
-                                    conversation['name'] == null) {
-                                  print('Invalid conversation data');
-                                  return;
-                                }
-
-                                Navigator.of(context).pop();
-
-                                Future.microtask(() {
-                                  widget.onDataReceived(conversation['_id']!,
-                                      conversation['name']!);
-                                });
-                              },
+                              ]
                             );
                           }).toList(),
                         );

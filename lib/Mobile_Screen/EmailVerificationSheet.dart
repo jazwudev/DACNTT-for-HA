@@ -184,6 +184,7 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
           ),
           const SizedBox(height: 20),
           TextField(
+            autofillHints: null,
             controller: _codeController,
             decoration: InputDecoration(
               hintText: 'Nhập mã xác thực 6 chữ số',

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/LearningHistoryWidget.dart';
-import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/PersonalizedRecommendationsWidget.dart';
+import 'package:my_project/Mobile_Screen/LoginOptionScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -111,12 +111,15 @@ class _HomeScreenState extends State<HomeScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('Gợi ý bài học'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
-          child: PersonalizedRecommendationsWidget(
-            recommendations: _personalizedRecommendations,
-          ),
-        ),
+        // Padding(
+        //   padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
+        //   child: PersonalizedRecommendationsWidget(
+        //     recommendations: _personalizedRecommendations,
+        //   ),
+        // ),
+        TextButton(onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginOptionScreen()));
+        }, child: Text("GET OUT"))
       ],
     );
   }

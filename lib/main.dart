@@ -22,34 +22,84 @@ import 'package:my_project/Desktop/OnboardingDesktop/onboarding_desktop.dart';
 import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
+import 'package:my_project/NotificationService.dart';
 import 'package:my_project/api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
+class AppConfig {
+  static const firebaseWebOptions = FirebaseOptions(
+    apiKey: "AIzaSyAfVbWWeKM7gO4Wb3hsHP12RXnsGjNJJq8",
+    authDomain: "finalsoa-fae05.firebaseapp.com",
+    projectId: "finalsoa-fae05",
+    storageBucket: "finalsoa-fae05.appspot.com",
+    messagingSenderId: "79853946102",
+    appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
+    measurementId: "G-5QF5YT3B3R",
+    databaseURL: "https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  );
 
-void checkAPNSToken() async {
-  String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-  print("APNs Token: $apnsToken");
+
+  static const facebookWebConfig = {
+    'appId': "1252053459184425",
+    'version': "v18.0",
+  };
 }
 
+class ServiceInitializer {
+  static Future<void> initializeServices() async {
+    final services = [
+      AdminService.initialize,
+      UserService.initialize,
+      LessonService.initialize,
+      ExerciseService.initialize,
+      CourseService.initialize,
+      VocabService.initialize,
+      TestService.initialize,
+      YoutubeService.initialize,
+      ForumService.initialize,
+      VideoService.initialize,
+      ChatService.initialize,
+      ChatbotService.initialize,
+      PersonalizedService.initialize,
+      PaymentService.initialize,
+    ];
+
+    for (var service in services) {
+      service();
+    }
+  }
+}
+
+
+class LoginStatusChecker {
+  static Future<bool> checkLoginStatus() async {
+    try {
+      if (kIsWeb) {
+        const secureStorage = FlutterSecureStorage();
+        final storedLoginStatus = await secureStorage.read(key: 'isLoggedIn');
+        return storedLoginStatus == 'true';
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final storedLoginStatus = prefs.get('isLoggedIn');
+
+        if (storedLoginStatus is bool) {
+          return storedLoginStatus;
+        } else if (storedLoginStatus is String) {
+          return storedLoginStatus.toLowerCase() == 'true';
+        }
+      }
+    } catch (e) {
+      debugPrint("Error checking login status: $e");
+    }
+    return false;
+  }
+}
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyAfVbWWeKM7gO4Wb3hsHP12RXnsGjNJJq8",
-        authDomain: "finalsoa-fae05.firebaseapp.com",
-        projectId: "finalsoa-fae05",
-        storageBucket: "finalsoa-fae05.appspot.com",
-        messagingSenderId: "79853946102",
-        appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
-        measurementId: "G-5QF5YT3B3R",
-      ),
-    );
-  } else {
-    await Firebase.initializeApp();
-  }
+  await Firebase.initializeApp(
+    options: kIsWeb ? AppConfig.firebaseWebOptions : null,
+  );
 
   await FirebaseAppCheck.instance.activate(
     webProvider: ReCaptchaV3Provider('your-recaptcha-site-key'),
@@ -57,71 +107,42 @@ void main() async {
     appleProvider: AppleProvider.appAttest,
   );
 
-  bool isLoggedIn = false;
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+  final isLoggedIn = await LoginStatusChecker.checkLoginStatus();
 
-  if (kIsWeb) {
-    try {
-      isLoggedIn = await secureStorage.read(key: 'isLoggedIn') == 'true';
-    } catch (e) {
-      debugPrint("Error accessing secureStorage: $e");
-    }
-  } else {
-    isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-  }
+  await ServiceInitializer.initializeServices();
 
-  AdminService.initialize();
-  UserService.initialize();
-  LessonService.initialize();
-  ExerciseService.initialize();
-  CourseService.initialize();
-  VocabService.initialize();
-  TestService.initialize();
-  YoutubeService.initialize();
-  ForumService.initialize();
-  VideoService.initialize();
-  ChatService.initialize();
-  ChatbotService.initialize();
-  PersonalizedService.initialize();
-  PaymentService.initialize();
+  NotificationService().requestNotificationPermission();
 
   if (kIsWeb) {
     await FacebookAuth.instance.webAndDesktopInitialize(
-      appId: "1252053459184425",
+      appId: AppConfig.facebookWebConfig['appId']!,
       cookie: true,
       xfbml: true,
-      version: "v18.0",
+      version: AppConfig.facebookWebConfig['version']!,
     );
   }
 
   runApp(MyApp(isLoggedIn: isLoggedIn));
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   final bool isLoggedIn;
 
   const MyApp({super.key, required this.isLoggedIn});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _MyAppState createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late bool isLoggedIn;
-
-  @override
-  void initState() {
-    super.initState();
-    isLoggedIn = widget.isLoggedIn;
-  }
-
-  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      theme: _buildAppTheme(),
+      home: isLoggedIn
+          ? (kIsWeb ? const HomePageDesktop() : const HomeScreen())
+          : const MyHomePage(),
+    );
+  }
+
+  ThemeData _buildAppTheme() {
+    return ThemeData(
         fontFamily: 'Poppins',
         textTheme: const TextTheme(
           displayLarge: TextStyle(
@@ -141,11 +162,7 @@ class _MyAppState extends State<MyApp> {
           bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
           labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
         ),
-      ),
-      home: isLoggedIn
-          ? (kIsWeb ? const HomePageDesktop() : const HomeScreen())
-          : const MyHomePage(),
-    );
+      );
   }
 }
 
@@ -154,7 +171,7 @@ class MyHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     if (screenWidth > 760) {
       return const OnboardingDesktop();

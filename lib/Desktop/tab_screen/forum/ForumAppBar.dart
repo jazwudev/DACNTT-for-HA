@@ -152,6 +152,7 @@ class _SearchBar extends StatelessWidget {
     return SizedBox(
       height: 40,
       child: TextField(
+  autofillHints: null,
         cursorColor: const Color(0xFF1c49ff),
         decoration: InputDecoration(
           contentPadding: const EdgeInsets.symmetric(vertical: 8),

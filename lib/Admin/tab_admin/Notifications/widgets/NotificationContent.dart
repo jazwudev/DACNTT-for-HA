@@ -26,6 +26,7 @@ class Notificationcontent extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             TextField(
+  autofillHints: null,
               controller: titleController,
               decoration: const InputDecoration(
                 labelText: "Tiêu đề",
@@ -38,6 +39,7 @@ class Notificationcontent extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             TextField(
+  autofillHints: null,
               controller: bodyController,
               decoration: const InputDecoration(
                 labelText: "Nội dung",

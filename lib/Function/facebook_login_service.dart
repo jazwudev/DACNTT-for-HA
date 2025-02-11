@@ -1,126 +1,184 @@
-// ignore_for_file: use_build_context_synchronously
+import 'dart:async';
+import 'dart:io';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/UserService.dart';
 import 'package:my_project/Admin/admin_panel.dart';
 import 'package:my_project/Desktop/home_page_desktop.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
+import 'package:my_project/NotificationService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FacebookLoginService {
   final BuildContext context;
-
-  FacebookLoginService(this.context);
-
-    Future<void> saveFCMToken() async {
-    String? token;
+  final UserService _userService = UserService();
+  final NotificationService _notificationService = NotificationService();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  
+  Future<String> _getDeviceToken() async {
     try {
-      FirebaseMessaging messaging = FirebaseMessaging.instance;
-      token = await messaging.getToken();
-
-      User? currentUser = FirebaseAuth.instance.currentUser;
-      
-      if (currentUser != null) {
-        DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
-
-        await userRef.update({
-          "fcmToken": token,
-        });
-      }
-    } catch (e) {
-      if (token != null) {
-        User? currentUser = FirebaseAuth.instance.currentUser;
-        
-        if (currentUser != null) {
-          DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
-
-          await userRef.update({
-            "fcmToken": token,
-          });
-        }
-      }
+      await _notificationService.requestNotificationPermission();
+      final fcmToken = await _notificationService.getDeviceToken();
+      _notificationService.isTokenRefresh();
+      return fcmToken ?? '';
+    } catch (error) {
+      debugPrint("Lỗi khi lấy device token: $error");
+      return '';
     }
   }
+  FacebookLoginService(this.context);
 
   Future<void> handleFacebookLogin() async {
     try {
-      final LoginResult result = await FacebookAuth.instance.login(
-        permissions: ['email', 'public_profile'],
-      );
-      if (kDebugMode) {
-        print('Facebook login result: $result');
-      }
+      _showLoadingDialog();
+      
+      final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+      final LoginResult result = await _performFacebookLogin();
 
       if (result.status == LoginStatus.success) {
-        final userData = await FacebookAuth.instance.getUserData(
-          fields: "id,name,email,picture.width(720)",
-        );
-        if (kDebugMode) {
-          print('Facebook user data: $userData');
-        }
-
-        await UserService().saveUserInfo(
-          uid: userData['id'] ?? '',
-          displayName: userData['name'] ?? '',
-          email: userData['email'] ?? '',
-          photoUrl: userData['picture']?['data']?['url'],
-          userType: "FacebookUser",
-        );
-
-        await saveFCMToken();
-        final String role = await UserService().getUserRole(userData['id'] ?? '');
-
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('isLoggedIn', true);
-        await prefs.setString('userId', userData['id'] ?? '');
-        await prefs.setString('role', role);
-
-
-        _navigateBasedOnRole(context, role);
+        await _processSuccessfulLogin(result, fcmToken);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Đăng nhập thất bại: ${result.message}')),
-        );
+        _handleLoginFailure(result.message);
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Facebook login error: $e');
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Có lỗi xảy ra: $e')),
-      );
+      _handleLoginError(e);
     }
   }
 
-  void _navigateBasedOnRole(BuildContext context, String role) {
+  
+
+  Future<LoginResult> _performFacebookLogin() async {
+    return await FacebookAuth.instance.login(
+      permissions: ['email', 'public_profile'],
+    );
+  }
+
+  Future<void> _processSuccessfulLogin(LoginResult result, String fcmToken) async {
     try {
-      Widget targetPage = _selectHomePageByPlatform();
+      final userData = await _getUserDataFromFacebook();
+      print("USERDATA: $userData");
+      await _saveLoginCredentials(userData);
+      await _saveUserInformation(userData, fcmToken);
 
-      if (role == 'admin') {
-        targetPage = const AdminPanel();
-      }
+      final role = await _userService.getUserRole(userData['id'] ?? '');
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => targetPage),
-      );
+      _navigateBasedOnRole(context, role ?? 'user');
     } catch (e) {
-      if (kDebugMode) {
-        print('Lỗi chuyển trang: $e');
-      }
+      _handleLoginError(e);
     }
   }
 
-  Widget _selectHomePageByPlatform() {
-    if (kIsWeb) {
-      return const HomePageDesktop();
+  Future<Map<String, dynamic>> _getUserDataFromFacebook() async {
+    return await FacebookAuth.instance.getUserData(
+      fields: "id,name,email,picture.width(720)",
+    );
+  }
+
+  Future<void> _saveUserInformation(Map<String, dynamic> userData, String fcmToken) async {
+    await _userService.saveUserInfo(
+      uid: userData['id'] ?? '',
+      displayName: userData['name'] ?? '',
+      email: userData['email'] ?? '',
+      photoUrl: userData['picture']?['data']?['url'],
+      userType: "FacebookUser",
+      fcmToken: fcmToken
+    );
+  }
+
+void _navigateBasedOnRole(BuildContext context, String role) {
+  try {
+    Widget targetPage;
+
+    if (role == 'admin' && kIsWeb) {
+      targetPage = const AdminPanel();
     } else {
-      return const HomeScreen();
+      targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
     }
+
+    Navigator.of(context, rootNavigator: true).pushReplacement(
+      MaterialPageRoute(builder: (context) => targetPage),
+    );
+  } catch (e) {
+    debugPrint('Lỗi chuyển trang: $e');
+  }
+}
+
+  Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
+    final data = {
+      'isLoggedIn': 'true',
+      'userId': response['id'] ?? '',
+      'token': response['token'],
+      'role': response['role'] ?? 'user'
+    };
+
+    try {
+      kIsWeb 
+        ? await _saveCredentialsForWeb(data.map((key, value) => MapEntry(key, value.toString())))
+        : await _saveCredentialsForMobile(data.map((key, value) => MapEntry(key, value.toString())));
+    } catch (e) {
+      debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
+    }
+  }
+
+  Future<void> _saveCredentialsForWeb(Map<String, String> data) async {
+    await Future.wait(data.entries.map((e) => 
+      _secureStorage.write(key: e.key, value: e.value)
+    ));
+  }
+
+  Future<void> _saveCredentialsForMobile(Map<String, String> data) async {
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait(data.entries.map((e) => 
+      prefs.setString(e.key, e.value)
+    ));
+  }
+
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+
+  void _hideLoadingDialog() {
+    if (Navigator.of(context, rootNavigator: true).canPop()) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+  }
+
+  void _handleLoginFailure(String? message) {
+    _hideLoadingDialog();
+    _showErrorSnackBar('Đăng nhập thất bại: ${message ?? ''}');
+  }
+
+  void _handleLoginError(dynamic error) {
+    _hideLoadingDialog();
+    debugPrint('Facebook login error: $error');
+    _showErrorSnackBar(_getErrorMessage(error));
+  }
+
+  void _showErrorSnackBar(String message) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
+
+  String _getErrorMessage(dynamic error) {
+    return switch (error) {
+      TimeoutException => 'Hết thời gian kết nối. Vui lòng thử lại.',
+      SocketException => 'Lỗi kết nối mạng. Vui lòng kiểm tra đường truyền.',
+      FirebaseException => 'Lỗi xác thực Firebase: ${error.message}',
+      String => error,
+      _ => 'Đăng nhập thất bại. Vui lòng thử lại.',
+    };
   }
 }

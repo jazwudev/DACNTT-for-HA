@@ -88,6 +88,7 @@ class MatchingExercise extends StatelessWidget {
                         child: SizedBox(
                           width: 100,
                           child: TextField(
+  autofillHints: null,
                             decoration: const InputDecoration(
                               hintText: "Ghép",
                               hintStyle:

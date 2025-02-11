@@ -100,6 +100,7 @@ void showOtpInputDialog(BuildContext context, String verificationId) {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             TextField(
+  autofillHints: null,
               controller: otpController,
               decoration: const InputDecoration(hintText: 'Nhập mã OTP'),
             ),
@@ -183,6 +184,7 @@ void numberPhoneLoginScreen(BuildContext context) {
               ),
               const SizedBox(height: 30),
               TextField(
+  autofillHints: null,
                 controller: phoneController,
                 decoration: customTextFieldDecoration.copyWith(
                   hintText: 'Nhập số điện thoại',
@@ -190,6 +192,7 @@ void numberPhoneLoginScreen(BuildContext context) {
               ),
               const SizedBox(height: 20),
               TextField(
+  autofillHints: null,
                 controller: passwordController,
                 decoration: customTextFieldDecoration.copyWith(
                   hintText: 'Nhập mật khẩu',

@@ -51,10 +51,12 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
         child: Column(
           children: [
             TextField(
+  autofillHints: null,
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title'),
             ),
             TextField(
+  autofillHints: null,
               controller: _subtitleController,
               decoration: const InputDecoration(labelText: 'Subtitle'),
             ),
@@ -71,6 +73,7 @@ class _AddSpeakingExercisePageState extends State<AddSpeakingExercisePage> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: TextField(
+  autofillHints: null,
                       controller: _sampleSentenceControllers[index],
                       decoration: InputDecoration(
                         labelText: 'Sentence ${index + 1}',

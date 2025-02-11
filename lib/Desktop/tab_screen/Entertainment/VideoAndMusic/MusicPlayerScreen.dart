@@ -233,6 +233,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                           itemCount: music.missingWords.length,
                           itemBuilder: (context, index) {
                             return TextField(
+  autofillHints: null,
                               controller: _controllers[index],
                               decoration: InputDecoration(
                                 labelText: '${index + 1}',

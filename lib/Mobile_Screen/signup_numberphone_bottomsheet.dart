@@ -36,6 +36,7 @@ void numberphoneSignUpScreen(BuildContext context) {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.75,
                   child: TextField(
+  autofillHints: null,
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Nhập số điện thoại',
                     ),
@@ -45,6 +46,7 @@ void numberphoneSignUpScreen(BuildContext context) {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.75,
                   child: TextField(
+  autofillHints: null,
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Nhập mật khẩu',
                     ),
@@ -54,6 +56,7 @@ void numberphoneSignUpScreen(BuildContext context) {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.75,
                   child: TextField(
+  autofillHints: null,
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Nhập mã OTP',
                     ),
@@ -63,6 +66,7 @@ void numberphoneSignUpScreen(BuildContext context) {
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.75,
                   child: TextField(
+  autofillHints: null,
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Nhập tên người dùng',
                     ),

@@ -230,6 +230,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
+  autofillHints: null,
                     controller: _displayNameController,
                     decoration: const InputDecoration(
                       labelText: 'Tên hiển thị',
@@ -242,6 +243,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                   ),
                   const SizedBox(height: 16),
                   TextField(
+  autofillHints: null,
                     controller: _usernameController,
                     decoration: const InputDecoration(
                       labelText: 'Tên người dùng',

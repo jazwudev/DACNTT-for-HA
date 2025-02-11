@@ -16,7 +16,7 @@ class AdminService {
       baseUrl = 'http://localhost:3010/api/admin';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3010/api/admin';
-      baseUrl = 'http://192.168.1.9:3010/api/admin';
+      baseUrl = 'http://192.168.1.11:3010/api/admin';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3010/api/admin';
 

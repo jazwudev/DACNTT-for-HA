@@ -45,6 +45,7 @@ void emailLoginScreen(BuildContext context) {
                   ),
                   const SizedBox(height: 30),
                   TextField(
+  autofillHints: null,
                     controller: emailController,
                     cursorColor: const Color(0xFF1c49ff),
                     decoration: customTextFieldDecoration.copyWith(
@@ -53,6 +54,7 @@ void emailLoginScreen(BuildContext context) {
                   ),
                   const SizedBox(height: 10),
                   TextField(
+  autofillHints: null,
                     controller: passwordController,
                     cursorColor: const Color(0xFF1c49ff),
                     decoration: customTextFieldDecoration.copyWith(

@@ -13,7 +13,7 @@ class PersonalizedService {
       baseUrl = 'http://localhost:3013/api/personalized';
     } else if (Platform.isAndroid) {
       // baseUrl = 'http://10.0.2.2:3013/api/personalized';
-      baseUrl = 'http://192.168.1.9:3013/api/personalized';
+      baseUrl = 'http://192.168.1.11:3013/api/personalized';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3013/api/personalized';
       baseUrl = 'http://192.168.1.5:3013/api/personalized';

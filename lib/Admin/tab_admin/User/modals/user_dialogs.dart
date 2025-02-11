@@ -21,14 +21,17 @@ class UserDialogs {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
+  autofillHints: null,
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Tên'),
               ),
               TextField(
+  autofillHints: null,
                 controller: emailController,
                 decoration: const InputDecoration(labelText: 'Email'),
               ),
               TextField(
+  autofillHints: null,
                 controller: roleController,
                 decoration: const InputDecoration(labelText: 'Vai trò'),
               ),
@@ -78,14 +81,17 @@ class UserDialogs {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
+  autofillHints: null,
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Tên'),
               ),
               TextField(
+  autofillHints: null,
                 controller: emailController,
                 decoration: const InputDecoration(labelText: 'Email'),
               ),
               TextField(
+  autofillHints: null,
                 controller: roleController,
                 decoration: const InputDecoration(labelText: 'Vai trò'),
               ),

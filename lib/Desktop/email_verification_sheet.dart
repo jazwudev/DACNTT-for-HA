@@ -88,6 +88,7 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
                 height: 50,
                 margin: const EdgeInsets.symmetric(horizontal: 5),
                 child: TextField(
+  autofillHints: null,
                   controller: _controllers[index],
                   focusNode: _focusNodes[index],
                   textAlign: TextAlign.center,

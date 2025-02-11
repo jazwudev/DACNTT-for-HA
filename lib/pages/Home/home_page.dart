@@ -7,6 +7,10 @@ import 'package:my_project/pages/Home/widgets/PersonalizedRecommendationsWidget.
 import 'package:my_project/pages/Study/Courses/CourseTabPage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class NetworkException implements Exception {
+  final String? message;
+  NetworkException([this.message]);
+}
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
 
@@ -70,9 +74,10 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
     _isLoadingNotifier.value = true;
     try {
       final history = await PersonalizedService().getLearningHistory(userId: _userId!);
-      setState(() => _learningHistory = history);
+
+      setState(() => _learningHistory = history.isNotEmpty ? history : []);
     } catch (e) {
-      _showErrorSnackBar('Không thể tải lịch sử học tập');
+      // _showErrorSnackBar('Không thể tải lịch sử học tập');
     } finally {
       _isLoadingNotifier.value = false;
     }

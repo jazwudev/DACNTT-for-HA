@@ -104,6 +104,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+  autofillHints: null,
               controller: _titleController,
               decoration: const InputDecoration(
                 labelText: 'Lesson Title',
@@ -113,6 +114,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             ),
             const SizedBox(height: 16.0),
             TextField(
+  autofillHints: null,
               controller: _contentController,
               decoration: const InputDecoration(
                 labelText: 'Lesson Content',
@@ -123,6 +125,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             ),
             const SizedBox(height: 16.0),
             TextField(
+  autofillHints: null,
               controller: _additionalInfoController,
               decoration: const InputDecoration(
                 labelText: 'Additional Info',
@@ -144,6 +147,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                   child: Column(
                     children: [
                       TextField(
+  autofillHints: null,
                         decoration: const InputDecoration(
                             labelText: 'Exercise Question'),
                         onChanged: (value) {
@@ -155,6 +159,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                       ...exercise['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
+  autofillHints: null,
                           decoration: InputDecoration(
                               labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
@@ -180,6 +185,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                         child: const Text('Add Answer'),
                       ),
                       TextField(
+  autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {
@@ -221,6 +227,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                   child: Column(
                     children: [
                       TextField(
+  autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Quiz Question'),
                         onChanged: (value) {
@@ -232,6 +239,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                       ...quiz['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
+  autofillHints: null,
                           decoration: InputDecoration(
                               labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
@@ -264,6 +272,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                         ),
                       ),
                       TextField(
+  autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {

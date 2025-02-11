@@ -53,26 +53,32 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
           child: Column(
             children: [
               TextField(
+  autofillHints: null,
                 controller: questionController,
                 decoration: const InputDecoration(labelText: 'Question'),
               ),
               TextField(
+  autofillHints: null,
                 controller: optionAController,
                 decoration: const InputDecoration(labelText: 'Option A'),
               ),
               TextField(
+  autofillHints: null,
                 controller: optionBController,
                 decoration: const InputDecoration(labelText: 'Option B'),
               ),
               TextField(
+  autofillHints: null,
                 controller: optionCController,
                 decoration: const InputDecoration(labelText: 'Option C'),
               ),
               TextField(
+  autofillHints: null,
                 controller: optionDController,
                 decoration: const InputDecoration(labelText: 'Option D'),
               ),
               TextField(
+  autofillHints: null,
                 controller: answerController,
                 decoration: const InputDecoration(labelText: 'Answer'),
               ),
@@ -164,16 +170,19 @@ class _AddListeningExercisePageState extends State<AddListeningExercisePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
+  autofillHints: null,
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title'),
             ),
             const SizedBox(height: 8),
             TextField(
+  autofillHints: null,
               controller: _levelController,
               decoration: const InputDecoration(labelText: 'Level'),
             ),
             const SizedBox(height: 8),
             TextField(
+  autofillHints: null,
               controller: _transcriptController,
               maxLines: 3,
               decoration: const InputDecoration(labelText: 'Transcript'),

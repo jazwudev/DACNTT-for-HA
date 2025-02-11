@@ -236,6 +236,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
         SizedBox(
           width: MediaQuery.of(context).size.width * 0.6,
           child: TextField(
+  autofillHints: null,
             controller: _answerController,
             onChanged: handleAnswer,
             decoration: InputDecoration(

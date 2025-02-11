@@ -133,6 +133,7 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
+  autofillHints: null,
             controller: _groupNameController,
             decoration: const InputDecoration(
               labelText: 'Group Name',
@@ -141,6 +142,7 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
           ),
           const SizedBox(height: 16),
           TextField(
+  autofillHints: null,
             controller: _searchController,
             decoration: InputDecoration(
               labelText: 'Search Members',

@@ -265,6 +265,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
     return SizedBox(
       height: 40,
       child: TextField(
+  autofillHints: null,
         controller: TextEditingController(text: initialValue),
         cursorColor: const Color(0xFF1c49ff),
         decoration: InputDecoration(

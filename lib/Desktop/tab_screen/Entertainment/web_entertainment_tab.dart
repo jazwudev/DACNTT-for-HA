@@ -7,7 +7,6 @@ import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice
 import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
 import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
   const WebEntertainmentTab({super.key});

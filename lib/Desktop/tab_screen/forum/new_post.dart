@@ -273,6 +273,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     const SizedBox(height: 12),
                                     // Post Content
                                     TextField(
+  autofillHints: null,
                                       cursorColor: const Color(0xFF1c49ff),
                                       controller: _postController,
                                       maxLines: null,
@@ -293,6 +294,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     const SizedBox(height: 12),
                                     // Hashtags
                                     TextField(
+  autofillHints: null,
                                       cursorColor: const Color(0xFF1c49ff),
                                       controller: _hashtagController,
                                       style: const TextStyle(

@@ -1,23 +1,24 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:my_project/Api/UserService.dart';
+import 'package:my_project/Admin/admin_panel.dart';
+import 'package:my_project/Desktop/home_page_desktop.dart';
+import 'package:my_project/Mobile_Screen/home_screen.dart';
+import 'package:my_project/NotificationService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../Api/UserService.dart';
-import '../Admin/admin_panel.dart';
-import '../Desktop/home_page_desktop.dart';
-import '../Mobile_Screen/home_screen.dart';
 
 class GoogleLoginService {
   final BuildContext context;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final NotificationService _notificationService = NotificationService();
 
   GoogleLoginService(this.context);
 
@@ -42,6 +43,8 @@ class GoogleLoginService {
 
   Future<void> _handleWebLogin() async {
     try {
+      _showLoadingDialog();
+
       final googleProvider = GoogleAuthProvider()
         ..addScope('email')
         ..addScope('profile');
@@ -55,8 +58,9 @@ class GoogleLoginService {
 
   Future<void> _handleMobileLogin() async {
     try {
-      final googleUser = await _googleSignIn.signIn();
+      _showLoadingDialog();
 
+      final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
         _showError('Đăng nhập bị hủy');
         return;
@@ -76,6 +80,8 @@ class GoogleLoginService {
   }
 
   Future<void> _processFirebaseUser(User? user) async {
+    final String fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+
     if (user == null) {
       _showError('Đăng nhập không thành công');
       return;
@@ -89,15 +95,16 @@ class GoogleLoginService {
         email: user.email ?? '',
         photoUrl: user.photoURL,
         userType: "GoogleUser",
+        fcmToken: fcmToken,
       );
 
-      final role = await userService.getUserRole(user.uid);
+      final String role = await userService.getUserRole(user.uid);
 
-      await _saveLoginPreferences(user.uid, user.email ?? '', user.displayName, role);
-
-      if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
-        await _saveFCMToken(user.uid);
-      }
+      final Map<String, dynamic> userData = {
+        'id': user.uid,
+        'role': role,
+      };
+      await _saveLoginCredentials(userData);
 
       _navigateBasedOnRole(context, role);
     } catch (e) {
@@ -105,83 +112,55 @@ class GoogleLoginService {
     }
   }
 
+  Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
+    final Map<String, String> data = {
+      'isLoggedIn': 'true',
+      'userId': response['id'] ?? '',
+      'token': response['token'] ?? '',
+      'role': response['role'] ?? 'user',
+    };
 
-  Future<void> _saveLoginPreferences(String userId, String email, String? userName, String role) async {
     try {
       if (kIsWeb) {
-        const secureStorage = FlutterSecureStorage();
-        await secureStorage.write(key: 'isLoggedIn', value: 'true');
-        await secureStorage.write(key: 'userId', value: userId);
-        await secureStorage.write(key: 'userEmail', value: email);
-        await secureStorage.write(key: 'userName', value: userName ?? '');
-        await secureStorage.write(key: 'role', value: role);
+        await Future.wait(
+          data.entries.map((entry) =>
+              _secureStorage.write(key: entry.key, value: entry.value)),
+        );
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        prefs.setBool('isLoggedIn', true);
-        prefs.setString('userId', userId);
-        prefs.setString('userEmail', email);
-        prefs.setString('userName', userName ?? '');
-        prefs.setString('role', role);
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        await Future.wait(
+          data.entries.map((entry) => prefs.setString(entry.key, entry.value)),
+        );
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Lỗi lưu thông tin đăng nhập: $e');
-      }
+      debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
     }
   }
 
-
-  Future<void> _saveFCMToken(String userId) async {
-    try {
-      final messaging = FirebaseMessaging.instance;
-
-      await messaging.requestPermission();
-
-      final token = await messaging.getToken();
-
-      if (token == null) {
-        if (kDebugMode) {
-          print("FCM Token is null");
-        }
-        return;
-      }
-
-      final userRef = FirebaseDatabase.instance.ref("users/$userId");
-      await userRef.update({"fcmToken": token});
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error in _saveFCMToken: $e");
-      }
-    }
+  Future<String> _getDeviceToken() async {
+    await _notificationService.requestNotificationPermission();
+    final String? fcmToken = await _notificationService.getDeviceToken();
+    _notificationService.isTokenRefresh();
+    return fcmToken ?? '';
   }
 
+void _navigateBasedOnRole(BuildContext context, String role) {
+  try {
+    Widget targetPage;
 
-  void _navigateBasedOnRole(BuildContext context, String role) {
-    try {
-      Widget targetPage = _selectHomePageByPlatform();
-
-      if (role == 'admin') {
-        targetPage = const AdminPanel();
-      }
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => targetPage),
-      );
-    } catch (e) {
-      if (kDebugMode) {
-        print('Lỗi chuyển trang: $e');
-      }
-    }
-  }
-
-  Widget _selectHomePageByPlatform() {
-    if (kIsWeb) {
-      return const HomePageDesktop();
+    if (role == 'admin' && kIsWeb) {
+      targetPage = const AdminPanel();
     } else {
-      return const HomeScreen();
+      targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
     }
+
+    Navigator.of(context, rootNavigator: true).pushReplacement(
+      MaterialPageRoute(builder: (context) => targetPage),
+    );
+  } catch (e) {
+    debugPrint('Lỗi chuyển trang: $e');
   }
+}
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -190,10 +169,18 @@ class GoogleLoginService {
   }
 
   void _handleLoginError(dynamic error) {
-    final errorMessage = error is FirebaseAuthException
+    final String errorMessage = error is FirebaseAuthException
         ? _mapFirebaseAuthError(error.code)
         : 'Lỗi đăng nhập không xác định';
     _showError(errorMessage);
+  }
+
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
   }
 
   String _mapFirebaseAuthError(String code) {

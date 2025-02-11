@@ -209,6 +209,7 @@ Future<void> _sendMessage() async {
           children: [
             Expanded(
               child: TextField(
+  autofillHints: null,
                 controller: _controller,
                 focusNode: _focusNode,
                 decoration: InputDecoration(

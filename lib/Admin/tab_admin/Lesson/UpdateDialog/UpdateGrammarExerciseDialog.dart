@@ -177,6 +177,7 @@ Widget build(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+  autofillHints: null,
               controller: _instructionsController,
               decoration: const InputDecoration(
                 labelText: 'Hướng Dẫn',
@@ -245,6 +246,7 @@ Widget build(BuildContext context) {
                     child: Column(
                       children: [
                         TextField(
+  autofillHints: null,
                           decoration: const InputDecoration(
                             labelText: 'Phần 1',
                             border: OutlineInputBorder(),
@@ -260,6 +262,7 @@ Widget build(BuildContext context) {
                         ),
                         const SizedBox(height: 10),
                         TextField(
+  autofillHints: null,
                           decoration: const InputDecoration(
                             labelText: 'Phần 2',
                             border: OutlineInputBorder(),
@@ -275,6 +278,7 @@ Widget build(BuildContext context) {
                         ),
                         const SizedBox(height: 10),
                         TextField(
+  autofillHints: null,
                           decoration: const InputDecoration(
                             labelText: 'Đáp Án',
                             border: OutlineInputBorder(),

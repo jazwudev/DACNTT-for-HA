@@ -98,6 +98,8 @@ class _ProfilePageState extends State<ProfilePage> {
       return const FlutterSecureStorage().read(key: 'userId');
     } else {
       final prefs = await SharedPreferences.getInstance();
+      print("USERID: ");
+      print(prefs.getString('userId'));
       return prefs.getString('userId');
     }
   }

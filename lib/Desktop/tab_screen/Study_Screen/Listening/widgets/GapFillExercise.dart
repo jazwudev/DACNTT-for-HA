@@ -40,6 +40,7 @@ class GapFillExercise extends StatelessWidget {
                     Text("${index + 1}. "),
                     Expanded(
                       child: TextField(
+  autofillHints: null,
                         decoration: const InputDecoration(
                           hintText: "Điền vào chỗ trống",
                           hintStyle: TextStyle(

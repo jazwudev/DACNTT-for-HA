@@ -98,23 +98,16 @@ class ReusableCard extends StatelessWidget {
           alignment: Alignment.center,
           height: MediaQuery.of(context).size.height * 0.08,
           child: ListTile(
-            // contentPadding: const EdgeInsets.all(16),
-
+            leading: SizedBox(
+              width: 40,
+            ),
             title: Text(
               title,
               style: const TextStyle(
-                  // color: Color(0xff020202),
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.bold),
             ),
-            // subtitle: Text(
-            //   subtitle,
-            //   style: const TextStyle(
-            //     color: Colors.white70,
-            //     fontSize: 12,
-            //   ),
-            // ),
           ),
         ),
       ),
