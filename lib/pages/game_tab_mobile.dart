@@ -95,20 +95,22 @@ class _GameTabMobileState extends State<GameTabMobile> {
               )
             else
               Expanded(
-                child: ListView.builder(
+                child: GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 1,
+                    crossAxisSpacing: 16.0, 
+                    mainAxisSpacing: 16.0, 
+                    childAspectRatio: 4,
+                  ),
                   itemCount: gameTypes.length,
                   itemBuilder: (context, index) {
                     final gameType = gameTypes[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: GameButton(
-                        title: gameType.replaceAll('_', ' ').toUpperCase(),
-                        description:
-                            'Chơi game ${gameType.replaceAll('_', ' ')}',
-                        imagePath:
-                            'assets/images/gamebuttonimages/GB00${index + 1}.png',
-                        onPressed: () => _navigateToGame(context, gameType),
-                      ),
+                    return GameButton(
+                      title: gameType.replaceAll('_', ' ').toUpperCase(),
+                      description: 'Chơi game ${gameType.replaceAll('_', ' ')}',
+                      imagePath:
+                          'assets/images/gamebuttonimages/GB00${index + 1}.png',
+                      onPressed: () => _navigateToGame(context, gameType),
                     );
                   },
                 ),

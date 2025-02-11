@@ -16,7 +16,7 @@ class PersonalizedService {
       baseUrl = 'http://192.168.1.11:3013/api/personalized';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3013/api/personalized';
-      baseUrl = 'http://192.168.1.5:3013/api/personalized';
+      baseUrl = 'http://192.168.1.6:3013/api/personalized';
     } else {
       baseUrl = 'http://192.168.1.13:3013/api/personalized';
     }

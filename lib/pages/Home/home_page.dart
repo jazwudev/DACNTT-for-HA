@@ -11,6 +11,7 @@ class NetworkException implements Exception {
   final String? message;
   NetworkException([this.message]);
 }
+
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
 
@@ -18,13 +19,14 @@ class HomePage extends StatefulWidget {
   _HomePageState createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
+class _HomePageState extends State<HomePage>
+    with AutomaticKeepAliveClientMixin {
   static const _sectionPadding = 16.0;
   static const _sectionSpacing = 24.0;
 
   final _isLoadingNotifier = ValueNotifier<bool>(false);
   final _scrollController = ScrollController();
-  
+
   List<Map<String, dynamic>> _learningHistory = [];
   List<dynamic> _personalizedRecommendations = [];
   String? _userId;
@@ -55,8 +57,8 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
   Future<String?> _getUserId() async {
     try {
       return kIsWeb
-        ? await const FlutterSecureStorage().read(key: 'userId')
-        : (await SharedPreferences.getInstance()).getString('userId');
+          ? await const FlutterSecureStorage().read(key: 'userId')
+          : (await SharedPreferences.getInstance()).getString('userId');
     } catch (e) {
       debugPrint('Error getting user ID: $e');
       return null;
@@ -73,7 +75,8 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
   Future<void> _fetchLearningHistory() async {
     _isLoadingNotifier.value = true;
     try {
-      final history = await PersonalizedService().getLearningHistory(userId: _userId!);
+      final history =
+          await PersonalizedService().getLearningHistory(userId: _userId!);
 
       setState(() => _learningHistory = history.isNotEmpty ? history : []);
     } catch (e) {
@@ -85,7 +88,8 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
 
   Future<void> _fetchPersonalizedRecommendations() async {
     try {
-      final recommendations = await PersonalizedService().getPersonalizedRecommendations(_userId!);
+      final recommendations =
+          await PersonalizedService().getPersonalizedRecommendations(_userId!);
       setState(() {
         _personalizedRecommendations = recommendations['recommendations'] ?? [];
       });
@@ -109,44 +113,54 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Colors.black87,
-        ),
+              fontSize: 18,
+              color: Color(0xff090909),
+              fontWeight: FontWeight.bold,
+            ),
       ),
     );
   }
 
   Widget _buildRecommendationsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('Gợi ý bài học'),
-        PersonalizedRecommendationsWidget(
-          recommendations: _personalizedRecommendations,
-        ),
-      ],
+    return Container(
+      color: const Color(0xFFf3f3f3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top:16.0),
+            child: _buildSectionTitle('Gợi ý bài học'),
+          ),
+          PersonalizedRecommendationsWidget(
+            recommendations: _personalizedRecommendations,
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildLearningHistorySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('Lịch sử học tập'),
-        ValueListenableBuilder<bool>(
-          valueListenable: _isLoadingNotifier,
-          builder: (context, isLoading, _) {
-            return SizedBox(
-              height: MediaQuery.of(context).size.height * 0.5,
-              child: LearningHistoryWidget(
-                learningHistory: _learningHistory,
-                isLoading: isLoading,
-                onRefresh: _fetchLearningHistory,
-              ),
-            );
-          },
-        ),
-      ],
+    return Container(
+      color: const Color(0xFFf3f3f3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle('Lịch sử học tập'),
+          ValueListenableBuilder<bool>(
+            valueListenable: _isLoadingNotifier,
+            builder: (context, isLoading, _) {
+              return SizedBox(
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: LearningHistoryWidget(
+                  learningHistory: _learningHistory,
+                  isLoading: isLoading,
+                  onRefresh: _fetchLearningHistory,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -157,27 +171,13 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-            ),
-            child: Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_sectionPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildRecommendationsSection(),
-                    const SizedBox(height: _sectionSpacing),
-                    _buildLearningHistorySection(),
-                  ],
-                ),
-              ),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildRecommendationsSection(),
+              const SizedBox(height: _sectionSpacing),
+              _buildLearningHistorySection(),
+            ],
           ),
         ),
       ),
@@ -192,6 +192,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
       child: Scaffold(
         backgroundColor: const Color(0xFFf3f3f3),
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           toolbarHeight: kToolbarHeight * 0.5,
           backgroundColor: Colors.white,
           bottom: const TabBar(

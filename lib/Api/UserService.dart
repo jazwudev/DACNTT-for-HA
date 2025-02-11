@@ -24,7 +24,7 @@ class UserService {
       baseUrl = 'http://192.168.1.6:3004/api/users';
       baseUrl = 'http://192.168.100.85:3004/api/users';
 
-      baseUrl = 'http://192.168.1.5:3004/api/users';
+      baseUrl = 'http://192.168.1.6:3004/api/users';
     } else {
       baseUrl = 'http://192.168.1.13:3004/api/users';
     }

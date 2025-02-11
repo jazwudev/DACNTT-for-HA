@@ -25,7 +25,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
         splashColor: Colors.blue.withOpacity(0.1),
         highlightColor: Colors.blue.withOpacity(0.05),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +147,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
         child: Container(
           height: 160,
           decoration: BoxDecoration(
-            color: Colors.grey[50],
+            color: Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: Colors.grey[200]!,

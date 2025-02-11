@@ -24,7 +24,7 @@ class ForumAppbarMobile extends StatefulWidget implements PreferredSizeWidget {
 
 class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
   final ChatService chatService = ChatService();
-  
+
   bool _isSearchVisible = false;
   final TextEditingController _searchController = TextEditingController();
 
@@ -83,6 +83,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: Colors.white,
+      automaticallyImplyLeading: false,
       elevation: 0,
       shape: const Border(
         bottom: BorderSide(
@@ -98,7 +99,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
               child: SizedBox(
                 height: 40,
                 child: TextField(
-  autofillHints: null,
+                  autofillHints: null,
                   controller: _searchController,
                   cursorColor: const Color(0xFF1c49ff),
                   decoration: InputDecoration(
@@ -166,8 +167,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                         final conversations = snapshot.data!;
                         return ListView(
                           children: conversations.map((conversation) {
-                            return ListView(
-                              children: [
+                            return ListView(children: [
                               ListTile(
                                 leading: CircleAvatar(
                                   backgroundImage: conversation['avatarUrl'] !=
@@ -180,7 +180,8 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                                       ? Text(
                                           conversation['name'][0],
                                           style: const TextStyle(
-                                              color: Colors.white, fontSize: 18),
+                                              color: Colors.white,
+                                              fontSize: 18),
                                         )
                                       : null,
                                 ),
@@ -210,17 +211,16 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                                     print('Invalid conversation data');
                                     return;
                                   }
-                              
+
                                   Navigator.of(context).pop();
-                              
+
                                   Future.microtask(() {
                                     widget.onDataReceived(conversation['_id']!,
                                         conversation['name']!);
                                   });
                                 },
                               ),
-                              ]
-                            );
+                            ]);
                           }).toList(),
                         );
                       }

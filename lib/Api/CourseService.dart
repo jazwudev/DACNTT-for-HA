@@ -16,7 +16,7 @@ class CourseService {
       // baseUrl = 'http://localhost:8080/api/users';
 
       baseUrl = 'http://192.168.100.85:3000/api/courses';
-      baseUrl = 'http://192.168.1.5:3000/api/courses';
+      baseUrl = 'http://192.168.1.6:3000/api/courses';
     } else {
       baseUrl = 'http://192.168.1.13:3000/api/courses';
     }

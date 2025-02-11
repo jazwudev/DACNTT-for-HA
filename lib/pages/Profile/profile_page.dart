@@ -3,11 +3,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/PaymentService.dart';
 import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/pages/Profile/setting_page.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/CustomStatistics.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
+import 'package:my_project/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -19,6 +22,8 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final ProfileService _profileService = ProfileService();
+
   final PaymentService _paymentService = PaymentService();
   late Future<Map<String, dynamic>> _userInfo;
   dynamic _imageFile;
@@ -62,7 +67,8 @@ class _ProfilePageState extends State<ProfilePage> {
           await launch(payUrl);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
+              content: Text(
+                  "Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
               backgroundColor: Colors.green,
             ),
           );
@@ -110,7 +116,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (userId == null) {
         throw 'User not found';
       }
-      
+
       final history = await UserService.getAttendanceHistory(userId);
 
       if (history['data'] == null) {
@@ -133,7 +139,7 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         streak = 0;
       });
-      
+
       rethrow;
     }
   }
@@ -219,6 +225,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text(
           'Hồ Sơ',
           style: TextStyle(
@@ -229,17 +236,6 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.black54),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => SettingPage(userId: _userId!)),
-              );
-            },
-          ),
-        ],
       ),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _userInfo,
@@ -251,22 +247,28 @@ class _ProfilePageState extends State<ProfilePage> {
             return Center(child: Text('Lỗi: ${snapshot.error}'));
           }
           if (!snapshot.hasData || snapshot.data == null) {
-            return const Center(child: Text('Lỗi: Không có dữ liệu người dùng.'));
+            return const Center(
+                child: Text('Lỗi: Không có dữ liệu người dùng.'));
           }
 
           final userData = snapshot.data!;
           final premium = userData['premium'];
           final isPremium = premium?['isPremium'] ?? false;
           final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
-          final premiumExpiry = premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+          final premiumExpiry =
+              premium?['premiumExpiry'] ?? 'Chưa có thông tin';
 
-            String formattedPremiumStart = (premiumStart != null && premiumStart is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumStart))
-              : 'Chưa có thông tin';
+          String formattedPremiumStart =
+              (premiumStart != null && premiumStart is int)
+                  ? _formatDateTime(
+                      DateTime.fromMillisecondsSinceEpoch(premiumStart))
+                  : 'Chưa có thông tin';
 
-            String formattedPremiumExpiry = (premiumExpiry != null && premiumExpiry is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
-              : 'Chưa có thông tin';
+          String formattedPremiumExpiry =
+              (premiumExpiry != null && premiumExpiry is int)
+                  ? _formatDateTime(
+                      DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
+                  : 'Chưa có thông tin';
 
           return SingleChildScrollView(
             child: Padding(
@@ -305,6 +307,109 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  isPremium
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.green.shade400,
+                                Colors.green.shade700
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.green.withOpacity(0.5),
+                                blurRadius: 6,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.check_circle, color: Colors.white),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Bạn đã là Premium!',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Ngày kích hoạt: $formattedPremiumStart',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Hạn sử dụng: $formattedPremiumExpiry',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ElevatedButton(
+                          onPressed: _upgradePremium,
+                          style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            backgroundColor: Colors.deepPurple,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            elevation: 8,
+                            shadowColor: Colors.black45,
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.upgrade, color: Colors.amber),
+                              SizedBox(width: 8),
+                              Text(
+                                'Nâng cấp Premium',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Chuỗi ngày học tập',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -324,90 +429,33 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-             isPremium
-                ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.green.shade400, Colors.green.shade700],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.green.withOpacity(0.5),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle, color: Colors.white),
-                            SizedBox(width: 8),
-                            Text(
-                              'Bạn đã là Premium!',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Ngày kích hoạt: $formattedPremiumStart',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: StudySchedule(),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: ElevatedButton(
+                        onPressed: () => _profileService.logout(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
                           ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 80, vertical: 20),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Hạn sử dụng: $formattedPremiumExpiry',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ElevatedButton(
-                    onPressed: _upgradePremium,
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.deepPurple,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      elevation: 8,
-                      shadowColor: Colors.black45,
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.upgrade, color: Colors.amber),
-                        SizedBox(width: 8),
-                        Text(
-                          'Nâng cấp Premium',
+                        child: const Text(
+                          'Đăng xuất',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700),
                         ),
-                      ],
+                      ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),

@@ -13,7 +13,7 @@ class PaymentService {
       // baseUrl = 'http://10.0.2.2:3006/api/tests';
       baseUrl = 'http://192.168.1.11:3014/api/premium';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.5:3014/api/premium';
+      baseUrl = 'http://192.168.1.6:3014/api/premium';
     } else {
       baseUrl = 'http://192.168.1.13:3014/api/premium';
     }

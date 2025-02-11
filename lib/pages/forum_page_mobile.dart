@@ -68,7 +68,8 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       _loadPosts();
     }
   }
@@ -115,7 +116,8 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
                 throw Exception('Post ID is empty');
               }
 
-              await PostActions.handleAddComment(postId, userId, content, setState, _posts);
+              await PostActions.handleAddComment(
+                  postId, userId, content, setState, _posts);
               await _loadUserPosts();
             } catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -143,7 +145,8 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
-      appBar: ForumAppbarMobile(
+      appBar: 
+      ForumAppbarMobile(
         userInfo: _loadUserInfo(),
         onDataReceived: (groupId, groupName) {},
       ),

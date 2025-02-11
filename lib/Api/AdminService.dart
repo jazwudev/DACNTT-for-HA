@@ -20,7 +20,7 @@ class AdminService {
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3010/api/admin';
 
-      baseUrl = 'http://192.168.1.5:3010/api/admin';
+      baseUrl = 'http://192.168.1.6:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
