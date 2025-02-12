@@ -9,11 +9,12 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 
 class PDFGenerator {
-  static Future<void> generateExercisePDF(
-    BuildContext context, 
-    Map<String, dynamic> exercise, 
-    Map<int, dynamic> userAnswers
-  ) async {
+  static Future<void> generateExercisePDF({
+    required BuildContext context,
+    required Map<String, dynamic> exercise,
+    required Map<int, dynamic> userAnswers,
+    required Function(String) onError, // Callback for error handling
+  }) async {
     final pdf = pw.Document();
 
     pw.Font? ttf;
@@ -38,14 +39,9 @@ class PDFGenerator {
         ),
       );
 
-      await _savePDF(context, pdf);
+      await _savePDF(pdf, onError: onError); // Pass the error callback
     } catch (e) {
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to generate PDF: $e')),
-        );
-      });
+      onError('Failed to generate PDF: $e'); // Use the callback to handle errors
     }
   }
 
@@ -657,31 +653,32 @@ static bool _checkAnswerCorrectness(
   }
 }
 
-  static Future<void> _savePDF(BuildContext context, pw.Document pdf) async {
-  try {
-    final bytes = await pdf.save();
+  static Future<void> _savePDF(
+    pw.Document pdf, {
+    required Function(String) onError,
+  }) async {
+    try {
+      final bytes = await pdf.save();
 
-    if (kIsWeb) {
-      await Printing.sharePdf(
-        bytes: bytes,
-        filename: 'exercise_result.pdf',
-      );
-    } else {
-      final output = Platform.isIOS
-          ? await getApplicationDocumentsDirectory()
-          : await getDownloadsDirectory();
+      if (kIsWeb) {
+        await Printing.sharePdf(
+          bytes: bytes,
+          filename: 'exercise_result.pdf',
+        );
+      } else {
+        final output = Platform.isIOS
+            ? await getApplicationDocumentsDirectory()
+            : await getDownloadsDirectory();
 
-      final file = File("${output?.path}/exercise_result.pdf");
-      await file.writeAsBytes(bytes);
-      await OpenFile.open(file.path);
+        final file = File("${output?.path}/exercise_result.pdf");
+        await file.writeAsBytes(bytes);
+        await OpenFile.open(file.path);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error saving PDF: $e');
+      }
+      onError('Failed to save PDF: $e');
     }
-  } catch (e) {
-    if (kDebugMode) {
-      print('Error saving PDF: $e');
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to save PDF: $e')),
-    );
   }
-}
 }

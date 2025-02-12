@@ -78,6 +78,7 @@ class _NotificationTabState extends State<NotificationTab> {
     }
   }
 
+
   void _filterUsers() {
     if (!mounted) return;
 
@@ -98,8 +99,7 @@ class _NotificationTabState extends State<NotificationTab> {
     setState(() => _isSending = true);
 
     try {
-      final userIds =
-          _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
+      final userIds = _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
       final success = await AdminService().sendNotification(
         title: _titleController.text.trim(),
         body: _bodyController.text.trim(),
@@ -120,9 +120,12 @@ class _NotificationTabState extends State<NotificationTab> {
       _showErrorSnackBar("Lỗi khi gửi thông báo: $e");
     } finally {
       if (!mounted) return;
-      setState(() => _isSending = false);
+      setState(() {
+        _isSending = false;
+      });
     }
   }
+
 
   bool _validateNotification() {
     final title = _titleController.text.trim();

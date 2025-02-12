@@ -61,30 +61,30 @@ class _NewsForumState extends State<NewsForum> {
 
   Future<void> _loadPosts() async {
     try {
-        final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
-        newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
-        if (mounted) {
-          setState(() {
-            posts.addAll(newPosts);
-            isLoading = false;
-            if (newPosts.length < limit) {
-              hasMore = false;
-            }
-            currentPage++;
-          });
-        }
-      } catch (e) {
-        if (mounted) {
-          setState(() {
-            isLoading = false;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to load posts: $e')),
-          );
-        }
-      }
-  }
+      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+      newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
 
+      if (mounted) {
+        setState(() {
+          posts.addAll(newPosts);
+          isLoading = false;
+          if (newPosts.length < limit) {
+            hasMore = false;
+          }
+          currentPage++;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load posts: $e')),
+        );
+      }
+    }
+  }
   void _onScroll() {
     if (_scrollController.position.pixels ==
         _scrollController.position.maxScrollExtent) {
@@ -93,6 +93,8 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   void _showCommentModal(String postId, List<dynamic> comments) {
+    if (!mounted) return;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -110,7 +112,7 @@ class _NewsForumState extends State<NewsForum> {
                 await PostActions.handleAddComment(postId, userId, content, setState, posts);
               }
             } catch (e) {
-              if (mounted) {
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Failed to add comment: $e')),
                 );
@@ -134,6 +136,7 @@ class _NewsForumState extends State<NewsForum> {
       setState(() {});
     }
   }
+
 
   String formatTimestamp(dynamic timestamp) {
     try {
@@ -376,7 +379,6 @@ class _NewsForumState extends State<NewsForum> {
   }
 }
 
-// Widget con: Nút tạo nhóm
 class _CreateGroupButton extends StatelessWidget {
   final String? userId;
 
@@ -409,15 +411,20 @@ class _CreateGroupButton extends StatelessWidget {
                       members: members,
                     );
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
                           content: Text(
-                              'Group created successfully: ${response['message']}')),
-                    );
+                              'Group created successfully: ${response['message']}'),
+                        ),
+                      );
+                    }
                   } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to create group: $e')),
-                    );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to create group: $e')),
+                      );
+                    }
                   }
                 },
               ),
@@ -432,6 +439,7 @@ class _CreateGroupButton extends StatelessWidget {
     );
   }
 }
+
 
 class _ConversationPopupMenu extends StatelessWidget {
   final Future<List<Map<String, dynamic>>> Function() fetchConversations;

@@ -66,10 +66,14 @@ class _CommentModalState extends State<CommentModal> {
       });
       widget.onAddComment(widget.postId, content);
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to add comment: $e')),
-        );
+      if (mounted) {
+        Future.delayed(Duration.zero, () {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to add comment: $e')),
+            );
+          }
+        });
       }
     }
   }

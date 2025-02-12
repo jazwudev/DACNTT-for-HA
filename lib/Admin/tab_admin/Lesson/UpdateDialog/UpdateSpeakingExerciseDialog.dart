@@ -33,7 +33,7 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
 
     sampleSentences = SplayTreeMap<int, String>();
     for (int i = 0; i < widget.lesson.content.exercises.length; i++) {
-      sampleSentences[i] = widget.lesson.content.exercises[i];
+      sampleSentences[i] = widget.lesson.content.exercises[i].toString();
     }
 
     _sentenceControllers = sampleSentences.entries

@@ -129,7 +129,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
                   postId, userId, content, setState, _posts);
               await _loadUserPosts();
             } catch (e) {
-              if (mounted) {
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Failed to add comment: $e')),
                 );

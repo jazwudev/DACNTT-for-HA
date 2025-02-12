@@ -68,7 +68,7 @@ class PostItemState extends State<PostItem> {
     return userId ?? '';
   }
 
-  void _toggleLike() async {
+void _toggleLike() async {
     setState(() {
       if (isLiked) {
         likesCount--;
@@ -101,9 +101,11 @@ class PostItemState extends State<PostItem> {
           isLiked = !isLiked;
         });
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to toggle like: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to toggle like: $e')),
+        );
+      }
     }
   }
 
@@ -126,9 +128,11 @@ class PostItemState extends State<PostItem> {
           });
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update post: $e')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update post: $e')),
+          );
+        }
       }
     }
   }
@@ -152,7 +156,7 @@ class PostItemState extends State<PostItem> {
   Widget _buildScrollableImages(List<String> imageUrls) {
     return Container(
       margin: const EdgeInsets.only(top: 8.0),
-      height: 200, // Fixed height for the scroll container
+      height: 200,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: imageUrls.length,
@@ -161,7 +165,7 @@ class PostItemState extends State<PostItem> {
             margin: EdgeInsets.only(
               right: index != imageUrls.length - 1 ? 8.0 : 0,
             ),
-            width: 200, // Fixed width for each image container
+            width: 200,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
@@ -243,7 +247,6 @@ class PostItemState extends State<PostItem> {
     );
   }
 
-
   String _parseImageUrl(String jsonString) {
     try {
       final Map<String, dynamic> jsonData = jsonDecode(jsonString);
@@ -256,7 +259,7 @@ class PostItemState extends State<PostItem> {
     }
   }
 
-  void _confirmDelete() async {
+   void _confirmDelete() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -303,9 +306,11 @@ class PostItemState extends State<PostItem> {
       try {
         await widget.onDelete(widget.post['id']);
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete post: $e')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to delete post: $e')),
+          );
+        }
       }
     }
   }
@@ -466,7 +471,6 @@ class PostItemState extends State<PostItem> {
                       ),
                       const SizedBox(width: 16),
 
-                      // Comment Button với text
                       TextButton.icon(
                         icon: const FaIcon(
                           FontAwesomeIcons.commentDots,

@@ -76,7 +76,6 @@ class ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                   child: ListView.builder(
                     itemCount: widget.readingList!.length,
                     itemBuilder: (context, index) {
-                      // ignore: collection_methods_unrelated_type
                       final key = widget.readingList!.keys.elementAt(index);
                       final exercise = widget.readingList![key];
 
@@ -101,7 +100,7 @@ class ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                             ),
                           );
 
-                          if (mounted && result != null && result is int) {
+                          if (context.mounted && result != null && result is int) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(

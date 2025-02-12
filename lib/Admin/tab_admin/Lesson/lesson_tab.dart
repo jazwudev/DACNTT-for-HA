@@ -152,8 +152,7 @@ class _LessonTabState extends State<LessonTab> {
                   _applyFilters();
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Bài học đã được thêm thành công.')),
+                  const SnackBar(content: Text('Bài học đã được thêm thành công.')),
                 );
               }
             } catch (e) {

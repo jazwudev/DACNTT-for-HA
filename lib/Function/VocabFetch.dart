@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print
+// ignore_for_file: avoid_print, use_build_context_synchronously
 
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/VocabService.dart';
@@ -57,9 +57,11 @@ class CategoryHelper {
       }
     } catch (error) {
       if (isMounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading vocab: $error')),
-        );
+        if (ScaffoldMessenger.of(context).mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error loading vocab: $error')),
+          );
+        }
       }
     } finally {
       if (isMounted) {
@@ -88,9 +90,11 @@ class CategoryHelper {
       }
     } catch (error) {
       if (isMounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading more vocab: $error')),
-        );
+        if (ScaffoldMessenger.of(context).mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error loading more vocab: $error')),
+          );
+        }
       }
     } finally {
       if (isMounted) {

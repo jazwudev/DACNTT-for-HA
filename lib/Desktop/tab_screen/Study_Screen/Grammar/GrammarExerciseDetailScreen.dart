@@ -160,52 +160,71 @@ class GrammarExerciseDetailScreenState
     });
 
     try {
-      Map<String, dynamic> pdfData = Map.from(widget.exercise);
+      final pdfData = _preparePdfData();
+      await PDFGenerator.generateExercisePDF(
+        context: context,
+        exercise: pdfData,
+        userAnswers: userAnswers,
+        onError: (errorMessage) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(errorMessage)),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to generate PDF: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isDownloading = false;
+        });
+      }
+    }
+  }
 
-      if (pdfData['questions'] is List) {
-        List<dynamic> questionsForPdf = [];
+  Map<String, dynamic> _preparePdfData() {
+    Map<String, dynamic> pdfData = Map.from(widget.exercise);
 
-        for (var question in pdfData['questions']) {
-          if (question is Map) {
-            Map<String, dynamic> pdfQuestion = Map.from(question);
+    if (pdfData['questions'] is List) {
+      List<dynamic> questionsForPdf = [];
 
-            if (widget.exercise['type'] == 'ordering') {
-              if (pdfQuestion['answer'] is String) {
-                pdfQuestion['correct_order'] = pdfQuestion['answer'].split(' ');
-                pdfQuestion['sentences'] =
-                    List<String>.from(pdfQuestion['correct_order']);
-              } else {
-                continue;
-              }
-            }
+      for (var question in pdfData['questions']) {
+        if (question is Map) {
+          Map<String, dynamic> pdfQuestion = Map.from(question);
 
-            questionsForPdf.add(pdfQuestion);
-          } else {
-            if (kDebugMode) {
-              print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
+          if (widget.exercise['type'] == 'ordering') {
+            if (pdfQuestion['answer'] is String) {
+              pdfQuestion['correct_order'] = pdfQuestion['answer'].split(' ');
+              pdfQuestion['sentences'] =
+                  List<String>.from(pdfQuestion['correct_order']);
+            } else {
+              continue;
             }
           }
-        }
 
-        pdfData['questions'] = questionsForPdf;
-
-
-        await PDFGenerator.generateExercisePDF(context, pdfData, userAnswers);
-      } else {
-        if (kDebugMode) {
-          print(
-            "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+          questionsForPdf.add(pdfQuestion);
+        } else {
+          if (kDebugMode) {
+            print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
+          }
         }
       }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi tải PDF: $e')),
-      );
-    } finally {
-      setState(() {
-        isDownloading = false;
-      });
+
+      pdfData['questions'] = questionsForPdf;
+    } else {
+      if (kDebugMode) {
+        print(
+          "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+      }
     }
+
+    return pdfData;
   }
 
   @override

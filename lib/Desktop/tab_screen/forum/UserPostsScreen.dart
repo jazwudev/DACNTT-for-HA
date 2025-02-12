@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,8 +23,12 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   bool isLoading = true;
   String errorMessage = '';
 
-  void _showCommentModal(String postId, List<dynamic> comments) {
+void _showCommentModal(String postId, List<dynamic> comments) {
+  if (!mounted) return;
+
+  Future.delayed(Duration.zero, () {
     if (!mounted) return;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -42,23 +48,29 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
+
               if (!mounted) return;
               await PostActions.handleAddComment(postId, userId, content, setState, userPosts);
+
               if (mounted) {
                 await _loadUserPosts();
               }
             } catch (e) {
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to add comment: $e')),
-                );
-              }
+              Future.delayed(Duration.zero, () {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to add comment: $e')),
+                  );
+                }
+              });
             }
           },
         );
       },
     );
-  }
+  });
+}
+
 
 
   Future<void> _handleUpdatePost(String postId, String content, String? file) async {
@@ -68,7 +80,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
         content: content,
         file: file,
       );
-      if (context.mounted) {
+      if (mounted) {
         setState(() {
           final index = userPosts.indexWhere((post) => post['id'] == postId);
           if (index != -1) {
@@ -77,7 +89,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
         });
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to update post: $e')),
         );
@@ -88,13 +100,17 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   Future<void> _handleDeletePost(String postId) async {
     try {
       await ForumService.deletePost(postId);
-      setState(() {
-        userPosts.removeWhere((post) => post['id'] == postId);
-      });
+      if (mounted) {
+        setState(() {
+          userPosts.removeWhere((post) => post['id'] == postId);
+        });
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete post: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete post: $e')),
+        );
+      }
     }
   }
 
@@ -132,6 +148,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
       }
     }
   }
+
 
 
   @override

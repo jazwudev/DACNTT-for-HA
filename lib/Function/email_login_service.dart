@@ -17,12 +17,11 @@ class EmailLoginService {
   final UserService _userService = UserService();
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   
-  Future<void> handleSignIn(BuildContext context, String email, String password) async {
-    // Lưu trữ context trước khi sử dụng async
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context, rootNavigator: true);
+Future<void> handleSignIn(BuildContext context, String email, String password) async {
+  final scaffoldMessenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
 
-    _showLoadingDialog(context);
+  _showLoadingDialog(context);
 
     try {
       debugPrint("Bắt đầu lấy device token...");
@@ -33,17 +32,22 @@ class EmailLoginService {
       final response = await _loginWithRetry(email, password, fcmToken);
       debugPrint("Phản hồi đăng nhập: $response");
 
-      // Đóng dialog loading
-      navigator.pop();
+      if (navigator.canPop()) navigator.pop();
 
-      await _handleLoginResponse(context, response);
+      if (context.mounted) {
+        await _handleLoginResponse(context, response);
+      }
+
     } catch (error) {
-      // Đóng dialog loading
-      navigator.pop();
+      if (navigator.canPop()) navigator.pop();
       debugPrint("Lỗi khi đăng nhập: $error");
-      _showErrorDialog(context, error);
+
+      if (context.mounted) {
+        _showErrorDialog(context, error);
+      }
     }
   }
+
 
   void _showLoadingDialog(BuildContext context) {
     showDialog(
@@ -73,9 +77,13 @@ class EmailLoginService {
     if (response['token'] != null) {
       await _saveLoginCredentials(response);
 
-      _navigateBasedOnRole(context, response['role'] ?? 'user');
+      if (context.mounted) {
+        _navigateBasedOnRole(context, response['role'] ?? 'user');
+      }
     } else {
-      _showErrorDialog(context, response['message'] ?? 'Đăng nhập thất bại');
+      if (context.mounted) {
+        _showErrorDialog(context, response['message'] ?? 'Đăng nhập thất bại');
+      }
     }
   }
 

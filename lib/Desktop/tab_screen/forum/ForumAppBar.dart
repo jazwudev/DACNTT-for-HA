@@ -50,7 +50,6 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
     }
   }
 
-
   String formatTimestamp(dynamic timestamp) {
     try {
       if (timestamp == null) {
