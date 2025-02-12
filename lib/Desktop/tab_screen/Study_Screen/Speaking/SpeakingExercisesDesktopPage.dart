@@ -9,11 +9,11 @@ class SpeakingExercisesDesktopPage extends StatefulWidget {
   const SpeakingExercisesDesktopPage({super.key});
 
   @override
-  _SpeakingExercisesDesktopPageState createState() =>
-      _SpeakingExercisesDesktopPageState();
+  SpeakingExercisesDesktopPageState createState() =>
+      SpeakingExercisesDesktopPageState();
 }
 
-class _SpeakingExercisesDesktopPageState
+class SpeakingExercisesDesktopPageState
     extends State<SpeakingExercisesDesktopPage> {
   String selectedButton = 'Hot';
   Map<int, int> likes = {};
@@ -58,7 +58,7 @@ class _SpeakingExercisesDesktopPageState
                       ),
                       IconButton(
                         icon: const Icon(
-                          FontAwesomeIcons.close,
+                          FontAwesomeIcons.xmark,
                           size: 24,
                           color: Colors.black54,
                         ),

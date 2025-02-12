@@ -21,10 +21,10 @@ class EditLessonDialog extends StatefulWidget {
   });
 
   @override
-  _EditLessonDialogState createState() => _EditLessonDialogState();
+  EditLessonDialogState createState() => EditLessonDialogState();
 }
 
-class _EditLessonDialogState extends State<EditLessonDialog> {
+class EditLessonDialogState extends State<EditLessonDialog> {
   late String title;
   late String? selectedSkill;
   late String status;
@@ -220,6 +220,7 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
 
   void _saveLesson() async {
     if (title.isEmpty || selectedSkill!.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Vui lòng nhập đủ thông tin bài học!')),
       );
@@ -235,16 +236,14 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
     try {
       await widget.onEditLesson(updatedLesson);
 
-      if (!context.mounted) return;
-      
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Cập nhật bài học thành công!')),
       );
 
       Navigator.of(context).pop();
     } catch (e) {
-      if (!context.mounted) return;
-      
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Lỗi khi cập nhật bài học: $e')),
       );

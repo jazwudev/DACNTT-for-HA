@@ -10,10 +10,10 @@ class SignUpEmailScreen extends StatefulWidget {
   const SignUpEmailScreen({super.key, required this.onBack});
 
   @override
-  _SignUpEmailScreenState createState() => _SignUpEmailScreenState();
+  SignUpEmailScreenState createState() => SignUpEmailScreenState();
 }
 
-class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
+class SignUpEmailScreenState extends State<SignUpEmailScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();

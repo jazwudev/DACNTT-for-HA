@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 
 class ChatService {
   static late String baseUrl;
-  static IO.Socket? _socket;
+  static socket_io.Socket? _socket;
   static Function(Map<String, dynamic>)? _onNewMessage;
 
   static void initialize() {
@@ -35,7 +35,7 @@ class ChatService {
   static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
     _onNewMessage = onNewMessage;
 
-    _socket = IO.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+    _socket = socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': true,
     });

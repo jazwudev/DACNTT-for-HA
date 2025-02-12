@@ -47,7 +47,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          icon: const Icon(FontAwesomeIcons.close,
+                          icon: const Icon(FontAwesomeIcons.xmark,
                               color: Colors.black54))
                     ],
                   ),

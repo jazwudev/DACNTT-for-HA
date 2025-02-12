@@ -9,10 +9,10 @@ class SpeakingExercisesPage extends StatefulWidget {
   const SpeakingExercisesPage({super.key});
 
   @override
-  _SpeakingExercisesPageState createState() => _SpeakingExercisesPageState();
+  SpeakingExercisesPageState createState() => SpeakingExercisesPageState();
 }
 
-class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
+class SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
   String selectedButton = 'Hot';
   Map<int, int> likes = {};
 

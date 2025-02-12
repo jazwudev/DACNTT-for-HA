@@ -13,11 +13,10 @@ class ReadingDetailScreen extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
-  _ReadingDetailScreenState createState() => _ReadingDetailScreenState();
+  ReadingDetailScreenState createState() => ReadingDetailScreenState();
 }
 
-class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
+class ReadingDetailScreenState extends State<ReadingDetailScreen> {
   late List<Map<String, dynamic>> questions;
   late List<String?> selectedAnswers;
   late List<bool> isCorrect;

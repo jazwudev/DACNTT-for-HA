@@ -18,19 +18,18 @@ class GrammarExerciseDetailScreen extends StatefulWidget {
   const GrammarExerciseDetailScreen({super.key, required this.exercise});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _GrammarExerciseDetailScreenState createState() =>
-      _GrammarExerciseDetailScreenState();
+
+  GrammarExerciseDetailScreenState createState() =>
+      GrammarExerciseDetailScreenState();
 }
 
-class _GrammarExerciseDetailScreenState
+class GrammarExerciseDetailScreenState
     extends State<GrammarExerciseDetailScreen> {
   Map<int, dynamic> userAnswers = {};
   bool isDownloading = false;
   bool isSubmitted = false;
   int correctAnswers = 0;
 
-  // Thêm đối tượng PersonalizedService và Stopwatch để đo thời gian làm bài
   final PersonalizedService _personalizedService = PersonalizedService();
   final Stopwatch _stopwatch = Stopwatch();
   String? userId;
@@ -45,14 +44,20 @@ class _GrammarExerciseDetailScreenState
   void _loadUserId() async {
     if (kIsWeb) {
       FlutterSecureStorage storage = const FlutterSecureStorage();
-      setState(() async {
-        userId = await storage.read(key: 'userId');
-      });
+      final userIdFromStorage = await storage.read(key: 'userId');
+      if (mounted) {
+        setState(() {
+          userId = userIdFromStorage;
+        });
+      }
     } else {
       SharedPreferences pref = await SharedPreferences.getInstance();
-      setState(() {
-        userId = pref.getString('userId');
-      });
+      final userIdFromPrefs = pref.getString('userId');
+      if (mounted) {
+        setState(() {
+          userId = userIdFromPrefs;
+        });
+      }
     }
   }
 
@@ -233,7 +238,7 @@ class _GrammarExerciseDetailScreenState
                       ),
                       IconButton(
                         icon: const Icon(
-                          FontAwesomeIcons.close,
+                          FontAwesomeIcons.xmark,
                           size: 20,
                           color: Colors.black87,
                         ),

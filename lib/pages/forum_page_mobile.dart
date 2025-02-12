@@ -10,10 +10,10 @@ class ForumPageMobile extends StatefulWidget {
   const ForumPageMobile({super.key});
 
   @override
-  _ForumPageMobileState createState() => _ForumPageMobileState();
+  ForumPageMobileState createState() => ForumPageMobileState();
 }
 
-class _ForumPageMobileState extends State<ForumPageMobile> {
+class ForumPageMobileState extends State<ForumPageMobile> {
   final ScrollController _scrollController = ScrollController();
 
   List<dynamic> _posts = [];
@@ -49,21 +49,25 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
 
       newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
 
-      setState(() {
-        _posts.addAll(newPosts);
-        _isLoading = false;
-        if (newPosts.length < _limit) {
-          _hasMore = false;
-        }
-        _currentPage++;
-      });
+      if (mounted) {
+        setState(() {
+          _posts.addAll(newPosts);
+          _isLoading = false;
+          if (newPosts.length < _limit) {
+            _hasMore = false;
+          }
+          _currentPage++;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load posts: $e')),
-      );
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load posts: $e')),
+        );
+      }
     }
   }
 
@@ -84,16 +88,21 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
       }
 
       final posts = await ForumService.getPostsByUserId(userId);
-      setState(() {
-        _posts = posts;
-      });
+      
+      if (mounted) {
+        setState(() {
+          _posts = posts;
+        });
+      }
     } catch (e) {
-      setState(() {
-        errorMessage = 'Failed to load user posts: $e';
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load user posts: $e')),
-      );
+      if (mounted) {
+        setState(() {
+          errorMessage = 'Failed to load user posts: $e';
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load user posts: $e')),
+        );
+      }
     }
   }
 
@@ -120,15 +129,18 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
                   postId, userId, content, setState, _posts);
               await _loadUserPosts();
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to add comment: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to add comment: $e')),
+                );
+              }
             }
           },
         );
       },
     );
   }
+
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

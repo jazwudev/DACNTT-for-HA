@@ -42,13 +42,17 @@ class _LessonTabState extends State<LessonTab> {
       lessons = await lessonService.fetchAllLessons();
       _applyFilters();
     } catch (e) {
-      setState(() {
-        _errorMessage = 'Failed to load data: $e';
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Failed to load data: $e';
+        });
+      }
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -142,18 +146,22 @@ class _LessonTabState extends State<LessonTab> {
           ],
           onAddLesson: (newLesson) async {
             try {
-              setState(() {
-                lessons.add(newLesson);
-                _applyFilters();
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('Bài học đã được thêm thành công.')),
-              );
+              if (mounted) {
+                setState(() {
+                  lessons.add(newLesson);
+                  _applyFilters();
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text('Bài học đã được thêm thành công.')),
+                );
+              }
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Lỗi khi thêm bài học: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Lỗi khi thêm bài học: $e')),
+                );
+              }
             }
           },
         );
@@ -178,19 +186,23 @@ class _LessonTabState extends State<LessonTab> {
           ],
           onEditLesson: (updatedLesson) async {
             try {
-              setState(() {
-                final lessonIndex = lessons.indexOf(filteredLessons[index]);
-                lessons[lessonIndex] = updatedLesson;
-                _applyFilters();
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('Bài học đã được cập nhật thành công.')),
-              );
+              if (mounted) {
+                setState(() {
+                  final lessonIndex = lessons.indexOf(filteredLessons[index]);
+                  lessons[lessonIndex] = updatedLesson;
+                  _applyFilters();
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text('Bài học đã được cập nhật thành công.')),
+                );
+              }
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Lỗi khi cập nhật bài học: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Lỗi khi cập nhật bài học: $e')),
+                );
+              }
             }
           },
         );
@@ -206,16 +218,20 @@ class _LessonTabState extends State<LessonTab> {
           lesson: filteredLessons[index],
           onSave: (updatedContent) async {
             try {
-              _fetchData();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content:
-                        Text('Nội dung bài học đã được cập nhật thành công.')),
-              );
+              if (mounted) {
+                _fetchData();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content:
+                          Text('Nội dung bài học đã được cập nhật thành công.')),
+                );
+              }
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Lỗi khi cập nhật nội dung: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Lỗi khi cập nhật nội dung: $e')),
+                );
+              }
             }
           },
         );

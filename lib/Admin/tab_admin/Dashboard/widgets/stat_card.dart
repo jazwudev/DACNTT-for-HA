@@ -23,9 +23,9 @@ class StatCard extends StatelessWidget {
         side: BorderSide(
           color: Color.fromARGB(
             51, 
-            (color.red * 255).toInt(),
-            (color.green * 255).toInt(),
-            (color.blue * 255).toInt()
+            (color.r * 255).toInt(),
+            (color.g * 255).toInt(),
+            (color.b * 255).toInt(),
           ),
         ),
       ),

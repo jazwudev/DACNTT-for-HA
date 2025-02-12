@@ -247,7 +247,7 @@ class _TestScreenState extends State<TestScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(FontAwesomeIcons.close,
+                        icon: const Icon(FontAwesomeIcons.xmark,
                             color: Colors.black54),
                         onPressed: () {
                           Navigator.pop(context);
@@ -305,7 +305,7 @@ class _TestScreenState extends State<TestScreen> {
                                   ),
                                   child: ListTile(
                                     leading: const Icon(
-                                      FontAwesomeIcons.checkCircle,
+                                      FontAwesomeIcons.circleCheck,
                                       color: Colors.green,
                                     ),
                                     title: Text(

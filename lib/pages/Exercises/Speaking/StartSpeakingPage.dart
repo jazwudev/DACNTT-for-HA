@@ -7,10 +7,10 @@ class StartSpeakingPage extends StatefulWidget {
   const StartSpeakingPage({super.key, required this.sampleSentences});
 
   @override
-  _StartSpeakingPageState createState() => _StartSpeakingPageState();
+  StartSpeakingPageState createState() => StartSpeakingPageState();
 }
 
-class _StartSpeakingPageState extends State<StartSpeakingPage> {
+class StartSpeakingPageState extends State<StartSpeakingPage> {
   late stt.SpeechToText _speech;
   bool _isListening = false;
   String _spokenText = '';
@@ -59,8 +59,10 @@ class _StartSpeakingPageState extends State<StartSpeakingPage> {
           listenFor: const Duration(seconds: 10),
           pauseFor: const Duration(seconds: 5),
           localeId: 'en_US',
-          cancelOnError: true,
-          partialResults: true,
+          listenOptions: stt.SpeechListenOptions(
+            cancelOnError: true,
+            partialResults: true,
+          ),
         );
       } else {
         setState(() {

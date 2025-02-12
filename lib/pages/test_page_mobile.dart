@@ -296,7 +296,7 @@ class _TestPageMobileState extends State<TestPageMobile> {
                                 ),
                                 child: ListTile(
                                   leading: const Icon(
-                                    FontAwesomeIcons.checkCircle,
+                                    FontAwesomeIcons.circleCheck,
                                     color: Colors.green,
                                   ),
                                   title: Text(

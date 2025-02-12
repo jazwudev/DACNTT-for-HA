@@ -8,6 +8,7 @@ class CategoryHelper {
   final Function setState;
   final String category;
   final int limit;
+  final bool isMounted;
   List<Map<String, dynamic>> vocabList = [];
   String? lastKey;
   bool isEnd = false;
@@ -18,6 +19,7 @@ class CategoryHelper {
     required this.setState,
     required this.category,
     required this.limit,
+    required this.isMounted,
   });
 
   static Future<Map<String, dynamic>> fetchCategories(
@@ -32,9 +34,11 @@ class CategoryHelper {
   }
 
   static void showErrorSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    if (ScaffoldMessenger.of(context).mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   Future<void> fetchInitialData() async {
@@ -44,17 +48,23 @@ class CategoryHelper {
         category,
         limit: limit,
       );
-      setState(() {
-        vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-        lastKey = result['lastKey'];
-        isEnd = vocabList.isEmpty;
-      });
+      if (isMounted) {
+        setState(() {
+          vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+          lastKey = result['lastKey'];
+          isEnd = vocabList.isEmpty;
+        });
+      }
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading vocab: $error')),
-      );
+      if (isMounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading vocab: $error')),
+        );
+      }
     } finally {
-      setState(() => isLoading = false);
+      if (isMounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 
@@ -69,17 +79,23 @@ class CategoryHelper {
         startAfter: lastKey,
       );
       final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-      setState(() {
-        vocabList.addAll(newData);
-        lastKey = result['lastKey'];
-        isEnd = newData.isEmpty;
-      });
+      if (isMounted) {
+        setState(() {
+          vocabList.addAll(newData);
+          lastKey = result['lastKey'];
+          isEnd = newData.isEmpty;
+        });
+      }
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading more vocab: $error')),
-      );
+      if (isMounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading more vocab: $error')),
+        );
+      }
     } finally {
-      setState(() => isLoading = false);
+      if (isMounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 }

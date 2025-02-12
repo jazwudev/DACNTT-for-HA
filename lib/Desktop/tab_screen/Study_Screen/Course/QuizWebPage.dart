@@ -6,10 +6,10 @@ class QuizWebPage extends StatefulWidget {
   const QuizWebPage({super.key, required this.quiz});
 
   @override
-  _QuizWebPageState createState() => _QuizWebPageState();
+  QuizWebPageState createState() => QuizWebPageState();
 }
 
-class _QuizWebPageState extends State<QuizWebPage> {
+class QuizWebPageState extends State<QuizWebPage> {
   String? selectedAnswer;
   bool? isAnswerCorrect;
 

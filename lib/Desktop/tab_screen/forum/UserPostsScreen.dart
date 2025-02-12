@@ -22,6 +22,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   String errorMessage = '';
 
   void _showCommentModal(String postId, List<dynamic> comments) {
+    if (!mounted) return;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -41,13 +42,17 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
-              await PostActions.handleAddComment(
-                  postId, userId, content, setState, userPosts);
-              await _loadUserPosts();
+              if (!mounted) return;
+              await PostActions.handleAddComment(postId, userId, content, setState, userPosts);
+              if (mounted) {
+                await _loadUserPosts();
+              }
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to add comment: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to add comment: $e')),
+                );
+              }
             }
           },
         );
@@ -55,24 +60,28 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
     );
   }
 
-  Future<void> _handleUpdatePost(
-      String postId, String content, String? file) async {
+
+  Future<void> _handleUpdatePost(String postId, String content, String? file) async {
     try {
       final updatedPost = await ForumService.updatePost(
         postId: postId,
         content: content,
         file: file,
       );
-      setState(() {
-        final index = userPosts.indexWhere((post) => post['id'] == postId);
-        if (index != -1) {
-          userPosts[index] = updatedPost;
-        }
-      });
+      if (context.mounted) {
+        setState(() {
+          final index = userPosts.indexWhere((post) => post['id'] == postId);
+          if (index != -1) {
+            userPosts[index] = updatedPost;
+          }
+        });
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update post: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update post: $e')),
+        );
+      }
     }
   }
 
@@ -108,17 +117,22 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
         throw Exception('User ID is null');
       }
       final posts = await ForumService.getPostsByUserId(userId);
-      setState(() {
-        userPosts = posts;
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          userPosts = posts;
+          isLoading = false;
+        });
+      }
     } catch (e) {
-      setState(() {
-        errorMessage = 'Failed to load posts: $e';
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          errorMessage = 'Failed to load posts: $e';
+          isLoading = false;
+        });
+      }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

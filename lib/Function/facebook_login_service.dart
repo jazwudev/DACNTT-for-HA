@@ -34,8 +34,10 @@ class FacebookLoginService {
 
   Future<void> handleFacebookLogin() async {
     try {
-      _showLoadingDialog();
-      
+      if (context.mounted) {
+        _showLoadingDialog();
+      }
+
       final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
       final LoginResult result = await _performFacebookLogin();
 
@@ -46,11 +48,13 @@ class FacebookLoginService {
       }
     } catch (e) {
       _handleLoginError(e);
+    } finally {
+      if (context.mounted) {
+        _hideLoadingDialog();
+      }
     }
   }
-
   
-
   Future<LoginResult> _performFacebookLogin() async {
     return await FacebookAuth.instance.login(
       permissions: ['email', 'public_profile'],
@@ -65,12 +69,14 @@ class FacebookLoginService {
 
       final role = await _userService.getUserRole(userData['id'] ?? '');
 
-      _navigateBasedOnRole(context, role);
+      if (context.mounted) {
+        _navigateBasedOnRole(context, role);
+      }
     } catch (e) {
       _handleLoginError(e);
     }
   }
-
+  
   Future<Map<String, dynamic>> _getUserDataFromFacebook() async {
     return await FacebookAuth.instance.getUserData(
       fields: "id,name,email,picture.width(720)",
@@ -88,23 +94,25 @@ class FacebookLoginService {
     );
   }
 
-void _navigateBasedOnRole(BuildContext context, String role) {
-  try {
-    Widget targetPage;
+  void _navigateBasedOnRole(BuildContext context, String role) {
+    if (!context.mounted) return;
 
-    if (role == 'admin' && kIsWeb) {
-      targetPage = const AdminPanel();
-    } else {
-      targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+    try {
+      Widget targetPage;
+
+      if (role == 'admin' && kIsWeb) {
+        targetPage = const AdminPanel();
+      } else {
+        targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+      }
+
+      Navigator.of(context, rootNavigator: true).pushReplacement(
+        MaterialPageRoute(builder: (context) => targetPage),
+      );
+    } catch (e) {
+      debugPrint('Lỗi chuyển trang: $e');
     }
-
-    Navigator.of(context, rootNavigator: true).pushReplacement(
-      MaterialPageRoute(builder: (context) => targetPage),
-    );
-  } catch (e) {
-    debugPrint('Lỗi chuyển trang: $e');
   }
-}
 
   Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
     final data = {
@@ -137,17 +145,19 @@ void _navigateBasedOnRole(BuildContext context, String role) {
   }
 
   void _showLoadingDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
   }
 
   void _hideLoadingDialog() {
-    if (Navigator.of(context, rootNavigator: true).canPop()) {
+    if (context.mounted && Navigator.of(context, rootNavigator: true).canPop()) {
       Navigator.of(context, rootNavigator: true).pop();
     }
   }

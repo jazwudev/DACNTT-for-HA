@@ -74,7 +74,7 @@ class _ListGrammarExerciseScreenState extends State<ListGrammarExerciseScreen> {
                       ),
                       IconButton(
                         icon: const Icon(
-                         FontAwesomeIcons.close,
+                         FontAwesomeIcons.xmark,
                           size: 24,
                           color: Colors.black54,
                         ),

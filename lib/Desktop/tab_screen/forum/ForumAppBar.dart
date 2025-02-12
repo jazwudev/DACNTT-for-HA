@@ -50,6 +50,7 @@ class _RepublicAppBarState extends State<RepublicAppBar> {
     }
   }
 
+
   String formatTimestamp(dynamic timestamp) {
     try {
       if (timestamp == null) {
@@ -355,9 +356,11 @@ class _ConversationPopupMenu extends StatelessWidget {
                             }
 
                             Future.microtask(() {
-                              onDataReceived(conversation['_id']!, conversation['name']!);
+                              if (context.mounted) {
+                                onDataReceived(conversation['_id']!, conversation['name']!);
+                              }
                             });
-                          },
+                          }
                         );
                       }).toList(),
                     ),

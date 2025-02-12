@@ -132,75 +132,9 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                     ),
                   ),
                 ),
-                // Expanded(
-                //   flex: 4,
-                //   child: Padding(
-                //     padding: const EdgeInsets.only(
-                //         left: 16.0, right: 16.0, bottom: 60),
-                //     child: Column(
-                //       mainAxisAlignment: MainAxisAlignment.center,
-                //       children: [
-                //         Card(
-                //           color: Colors.white,
-                //           shape: RoundedRectangleBorder(
-                //             borderRadius: BorderRadius.circular(15),
-                //           ),
-                //           elevation: 2,
-                //           child: SizedBox(
-                //             width: MediaQuery.of(context).size.width * 0.4,
-                //             height: MediaQuery.of(context).size.height * 0.6,
-                //             child: Column(
-                //               children: [
-                //                 Expanded(
-                //                   child: Image.asset(
-                //                     'assets/images/onboardpic1.png', // URL của hình ảnh thứ nhất
-                //                     fit: BoxFit.cover,
-                //                     width: double.infinity,
-                //                     errorBuilder: (context, error, stackTrace) {
-                //                       return const Icon(Icons.broken_image,
-                //                           size: 50);
-                //                     },
-                //                   ),
-                //                 ),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //         const SizedBox(width: 8),
-                //         Card(
-                //           color: Colors.white,
-                //           shape: RoundedRectangleBorder(
-                //             borderRadius: BorderRadius.circular(15),
-                //           ),
-                //           elevation: 2,
-                //           child: SizedBox(
-                //             width: MediaQuery.of(context).size.width * 0.4,
-                //             height: MediaQuery.of(context).size.height * 0.6,
-                //             child: Column(
-                //               children: [
-                //                 Expanded(
-                //                   child: Image.asset(
-                //                     'assets/images/onboardpic2.png',
-                //                     fit: BoxFit.cover,
-                //                     width: double.infinity,
-                //                     errorBuilder: (context, error, stackTrace) {
-                //                       return const Icon(Icons.broken_image,
-                //                           size: 50);
-                //                     },
-                //                   ),
-                //                 ),
-                //               ],
-                //             ),
-                //           ),
-                //         )
-                //       ],
-                //     ),
-                //   ),
-                // ),
               ],
             ),
           ),
-          //Container 3
           Container(
             width: double.infinity,
             height: MediaQuery.of(context).size.height * 0.8,
@@ -348,50 +282,48 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
             width: 40,
             height: 40,
           ),
-          Container(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                _buildButton(
-                  label: "Explore",
-                  color: Colors.white,
-                  textColor: Colors.black,
-                  icon: Iconsax.arrow_down_14,
-                  onPressed: () {},
-                ),
-                const SizedBox(width: 10),
-                _buildButton(
-                  label: "English",
-                  color: Color(0xfff5f5f5),
-                  textColor: Colors.black,
-                  icon: Iconsax.arrow_down_14,
-                  onPressed: () {},
-                ),
-                const SizedBox(width: 10),
-                _buildButton(
-                  label: "Get Started",
-                  color: const Color(0xff1c49ff),
-                  textColor: Colors.white,
-                  icon: Iconsax.arrow_right_1,
-                  onPressed: () {
-                    if (context.mounted) {
-                      Navigator.of(context).push(
-                        PageRouteBuilder(
-                          pageBuilder: (context, animation, secondaryAnimation) =>
-                              const LogInChromeScreen(),
-                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: child,
-                            );
-                          },
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ],
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              _buildButton(
+                label: "Explore",
+                color: Colors.white,
+                textColor: Colors.black,
+                icon: Iconsax.arrow_down_14,
+                onPressed: () {},
+              ),
+              const SizedBox(width: 10),
+              _buildButton(
+                label: "English",
+                color: Color(0xfff5f5f5),
+                textColor: Colors.black,
+                icon: Iconsax.arrow_down_14,
+                onPressed: () {},
+              ),
+              const SizedBox(width: 10),
+              _buildButton(
+                label: "Get Started",
+                color: const Color(0xff1c49ff),
+                textColor: Colors.white,
+                icon: Iconsax.arrow_right_1,
+                onPressed: () {
+                  if (context.mounted) {
+                    Navigator.of(context).push(
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) =>
+                            const LogInChromeScreen(),
+                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          );
+                        },
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
           ),
         ],
       ),

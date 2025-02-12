@@ -12,11 +12,10 @@ class ReadingExerciseScreen extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
-  _ReadingExerciseScreenState createState() => _ReadingExerciseScreenState();
+  ReadingExerciseScreenState createState() => ReadingExerciseScreenState();
 }
 
-class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
+class ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   String errorMessage = "";
 
   @override
@@ -92,7 +91,6 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                         iconColor: Colors.purple,
                         iconBgColor: Colors.purple,
                         onTap: () async {
-                          // Chuyển đến màn hình chi tiết và chờ kết quả trả về
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -103,9 +101,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                             ),
                           );
 
-                          // Kiểm tra nếu có kết quả trả về (điểm số)
-                          if (result != null && result is int) {
-                            // Hiển thị điểm ở màn hình này
+                          if (mounted && result != null && result is int) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(

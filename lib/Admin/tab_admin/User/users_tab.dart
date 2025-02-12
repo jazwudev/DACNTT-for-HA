@@ -31,7 +31,7 @@ class _UsersTabState extends State<UsersTab> {
   }
 
   Future<void> _handleDeleteUser(String id) async {
-    await _userController.deleteUser(context, id);
+    await _userController.deleteUser(id);
     _refreshUsers();
   }
 

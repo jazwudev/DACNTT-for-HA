@@ -68,21 +68,26 @@ class _EmailSignUpBottomSheetState extends State<EmailSignUpBottomSheet> {
 
       try {
         await UserService().register(
-            _emailController.text.trim(),
-            _passwordController.text.trim(),
-            _usernameController.text.trim(),
-            _fullNameController.text.trim());
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+          _usernameController.text.trim(),
+          _fullNameController.text.trim(),
+        );
 
-        // Đóng bottom sheet đăng ký và mở sheet xác thực
-        Navigator.pop(context);
-        _showVerificationBottomSheet(_emailController.text.trim());
+        if (mounted) {
+          Navigator.pop(context);
+          _showVerificationBottomSheet(_emailController.text.trim());
+        }
       } catch (error) {
         _showErrorDialog(error.toString());
       } finally {
-        setState(() => _isLoading = false);
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
       }
     }
   }
+
 
   void _showErrorDialog(String message) {
     showDialog(

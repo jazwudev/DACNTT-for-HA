@@ -8,10 +8,10 @@ class AddCourseDialog extends StatefulWidget {
   const AddCourseDialog({super.key, required this.onCourseAdded});
 
   @override
-  _AddCourseDialogState createState() => _AddCourseDialogState();
+  AddCourseDialogState createState() => AddCourseDialogState();
 }
 
-class _AddCourseDialogState extends State<AddCourseDialog> {
+class AddCourseDialogState extends State<AddCourseDialog> {
   final _formKey = GlobalKey<FormState>();
   final AdminService _adminService = AdminService();
 

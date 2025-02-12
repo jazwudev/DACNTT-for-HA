@@ -60,34 +60,29 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   Future<void> _loadPosts() async {
-    if (isLoading || !hasMore) return;
-
-    setState(() {
-      isLoading = true;
-    });
-
     try {
-      final newPosts =
-          await ForumService.getPosts(page: currentPage, limit: limit);
-
-      newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
-
-      setState(() {
-        posts.addAll(newPosts);
-        isLoading = false;
-        if (newPosts.length < limit) {
-          hasMore = false;
+        final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+        newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
+        if (mounted) {
+          setState(() {
+            posts.addAll(newPosts);
+            isLoading = false;
+            if (newPosts.length < limit) {
+              hasMore = false;
+            }
+            currentPage++;
+          });
         }
-        currentPage++;
-      });
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load posts: $e')),
-      );
-    }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to load posts: $e')),
+          );
+        }
+      }
   }
 
   void _onScroll() {
@@ -111,12 +106,15 @@ class _NewsForumState extends State<NewsForum> {
               if (userId == null) {
                 throw Exception('User ID is null: $userId');
               }
-              await PostActions.handleAddComment(
-                  postId, userId, content, setState, posts);
+              if (mounted) {
+                await PostActions.handleAddComment(postId, userId, content, setState, posts);
+              }
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to add comment: $e')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Failed to add comment: $e')),
+                );
+              }
             }
           },
         );

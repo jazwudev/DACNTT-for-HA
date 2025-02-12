@@ -64,7 +64,7 @@ class _LessonTableState extends State<LessonTable> {
         label: Text(
           'Tiêu đề bài học',
           style: TextStyle(
-            fontSize: 12, // giảm từ 14 xuống 12
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -73,7 +73,7 @@ class _LessonTableState extends State<LessonTable> {
         label: Text(
           'Kỹ năng',
           style: TextStyle(
-            fontSize: 12, // giảm từ 14 xuống 12
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -82,7 +82,7 @@ class _LessonTableState extends State<LessonTable> {
         label: Text(
           'Trạng thái',
           style: TextStyle(
-            fontSize: 12, // giảm từ 14 xuống 12
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -91,7 +91,7 @@ class _LessonTableState extends State<LessonTable> {
         label: Text(
           'Hành động',
           style: TextStyle(
-            fontSize: 12, // giảm từ 14 xuống 12
+            fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -107,20 +107,20 @@ class _LessonTableState extends State<LessonTable> {
           DataCell(
             Text(
               lesson.title,
-              style: const TextStyle(fontSize: 10), // giảm từ 12 xuống 10
+              style: const TextStyle(fontSize: 10),
             ),
           ),
           DataCell(
             Text(
               lesson.skill ?? 'Unknown',
-              style: const TextStyle(fontSize: 10), // giảm từ 12 xuống 10
+              style: const TextStyle(fontSize: 10),
             ),
           ),
           DataCell(
             Text(
               lesson.status,
               style: TextStyle(
-                fontSize: 10, // giảm từ 12 xuống 10
+                fontSize: 10,
                 color: _getStatusColor(lesson.status),
               ),
             ),
@@ -150,12 +150,14 @@ class _LessonTableState extends State<LessonTable> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          icon: const Icon(Icons.edit, size: 14), // giảm từ 16 xuống 14
+          icon: const Icon(Icons.edit, size: 14),
           onPressed: () => widget.onEditLesson(lessonIndex),
         ),
         IconButton(
-          icon: const Icon(Icons.delete, size: 14), // giảm từ 16 xuống 14
+          icon: const Icon(Icons.delete, size: 14),
           onPressed: () async {
+            if (!context.mounted) return;
+
             final confirmed = await _showDeleteConfirmationDialog(
               context,
               lesson.skill ?? 'Unknown',
@@ -163,7 +165,7 @@ class _LessonTableState extends State<LessonTable> {
               widget.onFetchData,
               category: lesson.category,
             );
-            if (confirmed && mounted) {
+            if (confirmed && context.mounted) {
               try {
                 await AdminService.deleteExercise(
                   lesson.skill ?? 'Unknown',
@@ -171,14 +173,14 @@ class _LessonTableState extends State<LessonTable> {
                   category: lesson.category,
                 );
                 widget.onDeleteLesson(lessonIndex);
-                if (mounted) {
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                         content: Text('Bài học đã được xóa thành công.')),
                   );
                 }
               } catch (e) {
-                if (mounted) {
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
                   );
@@ -188,11 +190,11 @@ class _LessonTableState extends State<LessonTable> {
           },
         ),
         IconButton(
-          icon: const Icon(Icons.visibility, size: 14), // giảm từ 16 xuống 14
+          icon: const Icon(Icons.visibility, size: 14),
           onPressed: () => widget.onViewLessonDetails(lessonIndex),
         ),
         IconButton(
-          icon: const Icon(Icons.assignment, size: 14), // giảm từ 16 xuống 14
+          icon: const Icon(Icons.assignment, size: 14),
           onPressed: () => widget.onManageContent(lessonIndex),
         ),
       ],
@@ -228,15 +230,17 @@ class _LessonTableState extends State<LessonTable> {
                     if (!context.mounted) return;
                     try {
                       await AdminService.deleteExercise(skill, id, category: category);
-                      if (!context.mounted) return;
-                      onFetchData();
-                      Navigator.of(context).pop(true);
+                      if (context.mounted) {
+                        onFetchData();
+                        Navigator.of(context).pop(true);
+                      }
                     } catch (e) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
-                      );
-                      Navigator.of(context).pop(false);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
+                        );
+                      }
+                      if (context.mounted) Navigator.of(context).pop(false);
                     }
                   },
                   child: const Text('Xóa', style: TextStyle(fontSize: 10, color: Colors.red)),
@@ -245,7 +249,6 @@ class _LessonTableState extends State<LessonTable> {
             );
           },
 
-        ) ??
-        false;
+        ) ?? false;
   }
 }

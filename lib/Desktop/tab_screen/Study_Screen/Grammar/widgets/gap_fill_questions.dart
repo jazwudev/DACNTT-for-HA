@@ -13,10 +13,10 @@ class GapFillQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  _GapFillQuestionsWidgetState createState() => _GapFillQuestionsWidgetState();
+  GapFillQuestionsWidgetState createState() => GapFillQuestionsWidgetState();
 }
 
-class _GapFillQuestionsWidgetState extends State<GapFillQuestionsWidget> {
+class GapFillQuestionsWidgetState extends State<GapFillQuestionsWidget> {
   Map<int, dynamic> userAnswers = {};
   final Map<int, TextEditingController> _controllers = {};
 

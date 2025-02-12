@@ -11,10 +11,10 @@ class MatchingGameWidget extends StatefulWidget {
   });
 
   @override
-  _MatchingGameWidgetState createState() => _MatchingGameWidgetState();
+  MatchingGameWidgetState createState() => MatchingGameWidgetState();
 }
 
-class _MatchingGameWidgetState extends State<MatchingGameWidget> {
+class MatchingGameWidgetState extends State<MatchingGameWidget> {
   List<String> shuffledLeftItems = [];
   List<String> shuffledRightItems = [];
   List<bool> isMatched = [];

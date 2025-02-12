@@ -15,10 +15,10 @@ class WritingDetailScreen extends StatefulWidget {
   });
 
   @override
-  _WritingDetailScreenState createState() => _WritingDetailScreenState();
+  WritingDetailScreenState createState() => WritingDetailScreenState();
 }
 
-class _WritingDetailScreenState extends State<WritingDetailScreen> {
+class WritingDetailScreenState extends State<WritingDetailScreen> {
   final TextEditingController _writingController = TextEditingController();
   final PersonalizedService _personalizedService = PersonalizedService();
 
@@ -153,7 +153,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                       ),
                       IconButton(
                         icon: const Icon(
-                          FontAwesomeIcons.close,
+                          FontAwesomeIcons.xmark,
                           color: Colors.black54,
                         ),
                         onPressed: () {

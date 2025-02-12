@@ -13,10 +13,10 @@ class EmailVerificationSheet extends StatefulWidget {
   });
 
   @override
-  _EmailVerificationSheetState createState() => _EmailVerificationSheetState();
+  EmailVerificationSheetState createState() => EmailVerificationSheetState();
 }
 
-class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
+class EmailVerificationSheetState extends State<EmailVerificationSheet> {
   final List<TextEditingController> _controllers = 
       List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());

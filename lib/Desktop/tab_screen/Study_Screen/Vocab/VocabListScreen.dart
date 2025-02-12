@@ -32,6 +32,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
       setState: setState,
       category: widget.category,
       limit: 20,
+      isMounted: mounted
     );
     _fetchInitialData();
   }
@@ -65,13 +66,12 @@ class _VocabListScreenState extends State<VocabListScreen> {
               color: Colors.black54,
             ),
           ),
-          // Nút close ở góc phải
           IconButton(
             onPressed: () {
               Navigator.pop(context);
             },
             icon: const Icon(
-              FontAwesomeIcons.close,
+              FontAwesomeIcons.xmark,
               size: 16,
               color: Color(0xffafafaf),
             ),
@@ -83,7 +83,6 @@ class _VocabListScreenState extends State<VocabListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Container lớn sẽ có chiều rộng bằng 70% của màn hình
     return Scaffold(
       backgroundColor: Color(0xfff2f4fa),
       body: Center(
@@ -93,18 +92,14 @@ class _VocabListScreenState extends State<VocabListScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
           ),
-          // Sử dụng CustomScrollView để cho phép cuộn toàn bộ nội dung (header + danh sách)
           child: CustomScrollView(
             slivers: [
-              // Header
               SliverToBoxAdapter(child: _buildHeader()),
-              // Nếu đang loading, hiển thị một loading indicator
               if (_isLoading)
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(child: CircularProgressIndicator()),
                 )
-              // Nếu không có từ vựng nào
               else if (_categoryHelper.vocabList.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
@@ -115,7 +110,6 @@ class _VocabListScreenState extends State<VocabListScreen> {
                     ),
                   ),
                 )
-              // Phần danh sách từ vựng dưới dạng grid
               else
                 SliverPadding(
                   padding: const EdgeInsets.all(8.0),
@@ -129,7 +123,6 @@ class _VocabListScreenState extends State<VocabListScreen> {
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        // Nếu đây là phần loading thêm (pagination)
                         if (index == _categoryHelper.vocabList.length) {
                           return const Center(
                               child: CircularProgressIndicator());

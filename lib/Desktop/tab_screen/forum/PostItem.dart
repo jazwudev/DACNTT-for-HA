@@ -25,10 +25,10 @@ class PostItem extends StatefulWidget {
   });
 
   @override
-  _PostItemState createState() => _PostItemState();
+  PostItemState createState() => PostItemState();
 }
 
-class _PostItemState extends State<PostItem> {
+class PostItemState extends State<PostItem> {
   late bool isLiked;
   late int likesCount;
   late String currentUserId;
@@ -46,11 +46,14 @@ class _PostItemState extends State<PostItem> {
 
   Future<void> _initializeState() async {
     currentUserId = await _getCurrentUserId();
-    setState(() {
-      isLiked = widget.post['likedBy'] != null &&
-          widget.post['likedBy'][currentUserId] == true;
-    });
+    if (mounted) {
+      setState(() {
+        isLiked = widget.post['likedBy'] != null &&
+            widget.post['likedBy'][currentUserId] == true;
+      });
+    }
   }
+
 
   Future<String> _getCurrentUserId() async {
     String? userId;
@@ -80,22 +83,24 @@ class _PostItemState extends State<PostItem> {
     try {
       if (isLiked) {
         await PostActions.handleLike(
-            widget.post['id'], currentUserId, setState, [widget.post]);
+          widget.post['id'], currentUserId, setState, [widget.post]);
       } else {
         await PostActions.handleUnlike(
-            widget.post['id'], currentUserId, setState, [widget.post]);
+          widget.post['id'], currentUserId, setState, [widget.post]);
       }
     } catch (e) {
-      setState(() {
-        if (isLiked) {
-          likesCount--;
-          widget.post['likedBy'].remove(currentUserId);
-        } else {
-          likesCount++;
-          widget.post['likedBy'][currentUserId] = true;
-        }
-        isLiked = !isLiked;
-      });
+      if (mounted) {
+        setState(() {
+          if (isLiked) {
+            likesCount--;
+            widget.post['likedBy'].remove(currentUserId);
+          } else {
+            likesCount++;
+            widget.post['likedBy'][currentUserId] = true;
+          }
+          isLiked = !isLiked;
+        });
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to toggle like: $e')),
       );
@@ -113,11 +118,13 @@ class _PostItemState extends State<PostItem> {
     if (newContent.isNotEmpty) {
       try {
         await widget.onUpdate(
-            widget.post['id'], newContent, widget.post['fileUrl']?['url']);
-        setState(() {
-          widget.post['content'] = newContent;
-          isEditing = false;
-        });
+          widget.post['id'], newContent, widget.post['fileUrl']?['url']);
+        if (mounted) {
+          setState(() {
+            widget.post['content'] = newContent;
+            isEditing = false;
+          });
+        }
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to update post: $e')),
@@ -125,7 +132,6 @@ class _PostItemState extends State<PostItem> {
       }
     }
   }
-
 
   Widget _buildImageGrid(List<dynamic> fileUrls) {
     final List<String> imageUrls = fileUrls.map((fileUrl) {
@@ -269,7 +275,7 @@ class _PostItemState extends State<PostItem> {
         actions: [
           TextButton(
             onPressed: () {
-              if (context.mounted) {
+              if (mounted) {
                 Navigator.pop(context, false);
               }
             },
@@ -280,7 +286,7 @@ class _PostItemState extends State<PostItem> {
           ),
           TextButton(
             onPressed: () {
-              if (context.mounted) {
+              if (mounted) {
                 Navigator.pop(context, true);
               }
             },

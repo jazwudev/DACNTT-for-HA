@@ -13,16 +13,15 @@ class MultipleChoiceWidget extends StatefulWidget {
   });
 
   @override
-  _MultipleChoiceWidgetState createState() => _MultipleChoiceWidgetState();
+  MultipleChoiceWidgetState createState() => MultipleChoiceWidgetState();
 }
 
-class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
+class MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
   Map<int, dynamic> userAnswers = {};
 
   @override
   void initState() {
     super.initState();
-    // Khởi tạo userAnswers ban đầu
     for (var question in widget.questions) {
       userAnswers[question['id']] = null;
     }

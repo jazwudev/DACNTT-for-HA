@@ -9,10 +9,10 @@ class LessonListPage extends StatefulWidget {
   const LessonListPage({super.key});
 
   @override
-  _LessonListPageState createState() => _LessonListPageState();
+  LessonListPageState createState() => LessonListPageState();
 }
 
-class _LessonListPageState extends State<LessonListPage> {
+class LessonListPageState extends State<LessonListPage> {
   bool isLoading = true;
   List<Map<String, dynamic>> lessons = [];
 
@@ -22,7 +22,6 @@ class _LessonListPageState extends State<LessonListPage> {
     _fetchLessons();
   }
 
-  // Lấy danh sách bài học từ API
   Future<void> _fetchLessons() async {
     setState(() {
       isLoading = true;
@@ -32,14 +31,18 @@ class _LessonListPageState extends State<LessonListPage> {
       setState(() {
         lessons = List<Map<String, dynamic>>.from(fetchedLessons);
       });
-        } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error fetching lessons: $error')),
-      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error fetching lessons: $error')),
+        );
+      }
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 

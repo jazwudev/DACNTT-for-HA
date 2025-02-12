@@ -12,10 +12,10 @@ class ManageContentDialog extends StatefulWidget {
   });
 
   @override
-  _ManageContentDialogState createState() => _ManageContentDialogState();
+  ManageContentDialogState createState() => ManageContentDialogState();
 }
 
-class _ManageContentDialogState extends State<ManageContentDialog> {
+class ManageContentDialogState extends State<ManageContentDialog> {
   late String video;
   late Map<String, dynamic> exercises;
   late List<String> images;

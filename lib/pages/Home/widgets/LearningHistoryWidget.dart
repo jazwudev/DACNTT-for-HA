@@ -14,10 +14,10 @@ class LearningHistoryWidget extends StatefulWidget {
   });
 
   @override
-  _LearningHistoryWidgetState createState() => _LearningHistoryWidgetState();
+  LearningHistoryWidgetState createState() => LearningHistoryWidgetState();
 }
 
-class _LearningHistoryWidgetState extends State<LearningHistoryWidget> {
+class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
   bool _isNewestFirst = true;
 
   DateTime _parseTimestamp(dynamic timestamp) {

@@ -40,11 +40,15 @@ class PDFGenerator {
 
       await _savePDF(context, pdf);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to generate PDF: $e')),
-      );
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to generate PDF: $e')),
+        );
+      });
     }
   }
+
 
   static pw.Widget _generatePDFHeader(
     Map<String, dynamic> exercise, 

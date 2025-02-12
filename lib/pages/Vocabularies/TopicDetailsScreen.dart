@@ -31,6 +31,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
       setState: setState,
       category: widget.category,
       limit: 20,
+      isMounted: mounted
     );
     _categoryHelper.fetchInitialData();
   }

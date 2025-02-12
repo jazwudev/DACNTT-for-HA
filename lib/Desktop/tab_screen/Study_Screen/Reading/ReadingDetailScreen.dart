@@ -216,7 +216,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(FontAwesomeIcons.close,
+                      icon: const Icon(FontAwesomeIcons.xmark,
                           color: Colors.black54),
                       onPressed: () => Navigator.pop(context),
                     ),

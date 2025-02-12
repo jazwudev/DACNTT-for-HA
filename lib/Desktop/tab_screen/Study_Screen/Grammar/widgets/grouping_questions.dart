@@ -11,11 +11,11 @@ class GroupingQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  _GroupingQuestionsWidgetState createState() =>
-      _GroupingQuestionsWidgetState();
+  GroupingQuestionsWidgetState createState() =>
+      GroupingQuestionsWidgetState();
 }
 
-class _GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
+class GroupingQuestionsWidgetState extends State<GroupingQuestionsWidget> {
   Map<int, dynamic> userAnswers = {};
 
   @override

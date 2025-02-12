@@ -129,7 +129,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                   Navigator.pop(context);
                                 },
                                 icon: const FaIcon(
-                                  FontAwesomeIcons.times,
+                                  FontAwesomeIcons.xmark,
                                   color: Color(0xffafafaf),
                                   size: 20,
                                 ),

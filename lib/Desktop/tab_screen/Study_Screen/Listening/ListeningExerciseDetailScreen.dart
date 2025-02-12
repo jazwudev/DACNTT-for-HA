@@ -179,7 +179,7 @@ class _ListeningExerciseDetailScreenState
                       ),
                       IconButton(
                         icon: const Icon(
-                          FontAwesomeIcons.close,
+                          FontAwesomeIcons.xmark,
                           size: 20,
                           color: Colors.black87,
                         ),

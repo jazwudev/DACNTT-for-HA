@@ -18,6 +18,10 @@ class EmailLoginService {
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   
   Future<void> handleSignIn(BuildContext context, String email, String password) async {
+    // Lưu trữ context trước khi sử dụng async
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+
     _showLoadingDialog(context);
 
     try {
@@ -29,11 +33,13 @@ class EmailLoginService {
       final response = await _loginWithRetry(email, password, fcmToken);
       debugPrint("Phản hồi đăng nhập: $response");
 
-      _hideLoadingDialog(context);
+      // Đóng dialog loading
+      navigator.pop();
 
       await _handleLoginResponse(context, response);
     } catch (error) {
-      _hideLoadingDialog(context);
+      // Đóng dialog loading
+      navigator.pop();
       debugPrint("Lỗi khi đăng nhập: $error");
       _showErrorDialog(context, error);
     }
@@ -49,12 +55,6 @@ class EmailLoginService {
     );
   }
 
-  void _hideLoadingDialog(BuildContext context) {
-    if (Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-  }
-
   Future<String> _getDeviceToken() async {
     try {
       await _notificationService.requestNotificationPermission();
@@ -67,18 +67,17 @@ class EmailLoginService {
     }
   }
 
-Future<void> _handleLoginResponse(BuildContext context, Map<String, dynamic> response) async {
-  if (response['token'] != null) {
-    await _saveLoginCredentials(response);
+  Future<void> _handleLoginResponse(BuildContext context, Map<String, dynamic> response) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
 
-    _hideLoadingDialog(context);
+    if (response['token'] != null) {
+      await _saveLoginCredentials(response);
 
-    _navigateBasedOnRole(context, response['role'] ?? 'user');
-  } else {
-    _hideLoadingDialog(context);
-    _showErrorDialog(context, response['message'] ?? 'Đăng nhập thất bại');
+      _navigateBasedOnRole(context, response['role'] ?? 'user');
+    } else {
+      _showErrorDialog(context, response['message'] ?? 'Đăng nhập thất bại');
+    }
   }
-}
 
   Future<Map<String, dynamic>> _loginWithRetry(
     String email, 
@@ -131,23 +130,25 @@ Future<void> _handleLoginResponse(BuildContext context, Map<String, dynamic> res
     }
   }
 
-void _navigateBasedOnRole(BuildContext context, String role) {
-  try {
-    Widget targetPage;
+  void _navigateBasedOnRole(BuildContext context, String role) {
+    final navigator = Navigator.of(context, rootNavigator: true);
 
-    if (role == 'admin' && kIsWeb) {
-      targetPage = const AdminPanel();
-    } else {
-      targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+    try {
+      Widget targetPage;
+
+      if (role == 'admin' && kIsWeb) {
+        targetPage = const AdminPanel();
+      } else {
+        targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+      }
+
+      navigator.pushReplacement(
+        MaterialPageRoute(builder: (context) => targetPage),
+      );
+    } catch (e) {
+      debugPrint('Lỗi chuyển trang: $e');
     }
-
-    Navigator.of(context, rootNavigator: true).pushReplacement(
-      MaterialPageRoute(builder: (context) => targetPage),
-    );
-  } catch (e) {
-    debugPrint('Lỗi chuyển trang: $e');
   }
-}
 
   void _showErrorDialog(BuildContext context, dynamic error) {
     final errorMessage = _getErrorMessage(error);

@@ -13,17 +13,16 @@ class ErrorCorrectionWidget extends StatefulWidget {
   });
 
   @override
-  _ErrorCorrectionWidgetState createState() => _ErrorCorrectionWidgetState();
+  ErrorCorrectionWidgetState createState() => ErrorCorrectionWidgetState();
 }
 
-class _ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
+class ErrorCorrectionWidgetState extends State<ErrorCorrectionWidget> {
   Map<int, dynamic> userAnswers = {};
   final Map<int, TextEditingController> _controllers = {};
 
   @override
   void initState() {
     super.initState();
-    // Khởi tạo controllers và userAnswers
     for (var question in widget.questions) {
       userAnswers[question['id']] = {
         'original': question['sentence'],

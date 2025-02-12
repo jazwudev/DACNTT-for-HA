@@ -13,12 +13,11 @@ class OrderingQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
-  _OrderingQuestionsWidgetState createState() =>
-      _OrderingQuestionsWidgetState();
+  OrderingQuestionsWidgetState createState() =>
+      OrderingQuestionsWidgetState();
 }
 
-class _OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
+class OrderingQuestionsWidgetState extends State<OrderingQuestionsWidget> {
   Map<int, List<String>> userAnswers = {};
 
   @override

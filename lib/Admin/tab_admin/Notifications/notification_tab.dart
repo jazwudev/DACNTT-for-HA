@@ -45,7 +45,7 @@ class _NotificationTabState extends State<NotificationTab> {
       });
     });
   }
-
+  
   @override
   void dispose() {
     _titleController.dispose();
@@ -67,13 +67,13 @@ class _NotificationTabState extends State<NotificationTab> {
   Future<void> _loadUsers() async {
     try {
       final users = await _userController.fetchUsers();
-      if (mounted) {
-        setState(() {
-          _users = Future.value(users);
-          _filterUsers();
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _users = Future.value(users);
+        _filterUsers();
+      });
     } catch (e) {
+      if (!mounted) return;
       _showErrorSnackBar("Không thể tải danh sách người dùng: $e");
     }
   }
@@ -119,9 +119,8 @@ class _NotificationTabState extends State<NotificationTab> {
       if (!mounted) return;
       _showErrorSnackBar("Lỗi khi gửi thông báo: $e");
     } finally {
-      if (mounted) {
-        setState(() => _isSending = false);
-      }
+      if (!mounted) return;
+      setState(() => _isSending = false);
     }
   }
 
@@ -168,6 +167,7 @@ class _NotificationTabState extends State<NotificationTab> {
   }
 
   void _showSuccessSnackBar(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -185,6 +185,7 @@ class _NotificationTabState extends State<NotificationTab> {
   }
 
   void _showErrorSnackBar(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(

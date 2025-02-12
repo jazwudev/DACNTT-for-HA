@@ -13,11 +13,11 @@ class TrueFalseQuestionsWidget extends StatefulWidget {
   });
 
   @override
-  _TrueFalseQuestionsWidgetState createState() =>
-      _TrueFalseQuestionsWidgetState();
+  TrueFalseQuestionsWidgetState createState() =>
+      TrueFalseQuestionsWidgetState();
 }
 
-class _TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
+class TrueFalseQuestionsWidgetState extends State<TrueFalseQuestionsWidget> {
   Map<int, dynamic> userAnswers = {};
 
   @override

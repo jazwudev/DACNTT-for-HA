@@ -20,10 +20,10 @@ class AddLessonDialog extends StatefulWidget {
   });
 
   @override
-  _AddLessonDialogState createState() => _AddLessonDialogState();
+  AddLessonDialogState createState() => AddLessonDialogState();
 }
 
-class _AddLessonDialogState extends State<AddLessonDialog> {
+class AddLessonDialogState extends State<AddLessonDialog> {
   late String title;
   late String level;
   late String selectedSkill;

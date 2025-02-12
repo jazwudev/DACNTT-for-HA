@@ -14,10 +14,10 @@ class EmailVerificationSheet extends StatefulWidget {
   });
 
   @override
-  _EmailVerificationSheetState createState() => _EmailVerificationSheetState();
+  EmailVerificationSheetState createState() => EmailVerificationSheetState();
 }
 
-class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
+class EmailVerificationSheetState extends State<EmailVerificationSheet> {
   final _codeController = TextEditingController();
   bool _isLoading = false;
   int _remainingTime = 300; // 5 phút
@@ -54,8 +54,9 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
     });
   }
 
-  void _handleVerificationTimeout() {
-    showDialog(
+  void _handleVerificationTimeout() async {
+    if (!mounted) return; // Kiểm tra widget có còn tồn tại không
+    await showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hết Thời Gian'),
@@ -78,14 +79,17 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
   }
 
   Future<void> _resendVerificationCode() async {
-    // Giới hạn số lần gửi lại mã
+    if (!mounted) return; // Kiểm tra widget có còn tồn tại không
+
     if (_resendAttempts >= 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bạn đã vượt quá số lần gửi lại mã. Vui lòng thử lại sau.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bạn đã vượt quá số lần gửi lại mã. Vui lòng thử lại sau.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       return;
     }
 
@@ -97,41 +101,49 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
     try {
       // await UserService().resendVerificationCode(widget.email);
       
-      // Đặt lại thời gian đếm ngược
       setState(() {
         _remainingTime = 300;
       });
       _startCountdown();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mã xác thực mới đã được gửi'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Mã xác thực mới đã được gửi'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gửi lại mã thất bại: $error'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gửi lại mã thất bại: $error'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
   void _verifyCode() async {
-    // Kiểm tra độ dài mã xác thực
+    if (!mounted) return;
+
     if (_codeController.text.trim().length != 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mã xác thực phải có 6 chữ số'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Mã xác thực phải có 6 chữ số'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       return;
     }
 
@@ -143,18 +155,21 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
         _codeController.text.trim()
       );
       
-      // Hủy timer khi xác thực thành công
       _countdownTimer?.cancel();
       widget.onVerificationSuccess();
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString()),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -193,9 +208,9 @@ class _EmailVerificationSheetState extends State<EmailVerificationSheet> {
               ),
             ),
             keyboardType: TextInputType.number,
-            maxLength: 6, // Giới hạn 6 ký tự
-            textAlign: TextAlign.center, // Canh giữa
-            style: const TextStyle(letterSpacing: 10), // Khoảng cách giữa các số
+            maxLength: 6,
+            textAlign: TextAlign.center,
+            style: const TextStyle(letterSpacing: 10),
           ),
           const SizedBox(height: 10),
           Text(

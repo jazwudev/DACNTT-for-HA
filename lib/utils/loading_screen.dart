@@ -5,10 +5,10 @@ class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
 
   @override
-  _LoadingScreenState createState() => _LoadingScreenState();
+  LoadingScreenState createState() => LoadingScreenState();
 }
 
-class _LoadingScreenState extends State<LoadingScreen>
+class LoadingScreenState extends State<LoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -23,7 +23,6 @@ class _LoadingScreenState extends State<LoadingScreen>
 
     _animation = Tween<double>(begin: 0.3, end: 1.0).animate(_controller);
 
-    // Tự động đóng màn hình sau 3 giây
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.of(context).pop();

@@ -11,11 +11,11 @@ class VideoPlayerScreenMobile extends StatefulWidget {
   const VideoPlayerScreenMobile({super.key, required this.video});
 
   @override
-  _VideoPlayerScreenMobileState createState() =>
-      _VideoPlayerScreenMobileState();
+  VideoPlayerScreenMobileState createState() =>
+      VideoPlayerScreenMobileState();
 }
 
-class _VideoPlayerScreenMobileState extends State<VideoPlayerScreenMobile> {
+class VideoPlayerScreenMobileState extends State<VideoPlayerScreenMobile> {
   late VideoPlayerController _controller;
   final ScrollController _scrollController = ScrollController();
   int _currentTranscriptIndex = 0;
