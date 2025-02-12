@@ -45,7 +45,7 @@ class _ListeningExerciseListScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -145,7 +145,7 @@ class _ListeningExerciseListScreenState
                                         iconData: Iconsax.headphone,
                                         iconColor: Colors.green,
                                         iconBgColor:
-                                            Colors.green.withOpacity(0.1),
+                                            Colors.green.withAlpha((0.1 * 255).toInt()), 
                                         onTap: () {
                                           Navigator.push(
                                             context,

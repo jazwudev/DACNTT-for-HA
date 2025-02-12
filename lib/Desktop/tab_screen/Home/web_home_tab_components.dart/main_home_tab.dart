@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen>
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: SingleChildScrollView(
         child: Center(
           child: Container(

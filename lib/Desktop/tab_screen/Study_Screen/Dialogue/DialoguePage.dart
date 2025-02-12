@@ -116,7 +116,7 @@ Future<void> _processVoiceInput(String message) async {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -178,7 +178,7 @@ Future<void> _processVoiceInput(String message) async {
                                   ? FontAwesomeIcons.microphoneSlash
                                   : FontAwesomeIcons.microphone,
                               size: 35,
-                              color: const Color(0xFF1c49ff),
+                              color: Color(0xFF1c49ff),
                             ),
                           ),
                         ),

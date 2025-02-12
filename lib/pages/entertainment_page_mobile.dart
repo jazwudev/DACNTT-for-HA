@@ -15,7 +15,7 @@ class EntertainmentPageMobile extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,
-          backgroundColor: const Color(0XFFfdfdfd),
+          backgroundColor: Color(0XFFfdfdfd),
           shape: const Border(
             bottom: BorderSide(
               color: Color(0xeff4e4e3),

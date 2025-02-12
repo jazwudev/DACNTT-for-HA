@@ -203,7 +203,7 @@ class _GrammarExerciseDetailScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Center(
@@ -249,7 +249,7 @@ class _GrammarExerciseDetailScreenState
                         child: ElevatedButton(
                           onPressed: _submitAnswers,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1c49ff),
+                            backgroundColor: Color(0xFF1c49ff),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(5),

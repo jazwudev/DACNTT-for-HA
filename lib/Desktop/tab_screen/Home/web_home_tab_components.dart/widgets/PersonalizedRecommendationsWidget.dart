@@ -20,8 +20,8 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () {},
-        splashColor: Colors.blue.withOpacity(0.1),
-        highlightColor: Colors.blue.withOpacity(0.05),
+        splashColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
+        highlightColor: Colors.blue.withAlpha((0.05 * 255).toInt()), 
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -35,7 +35,7 @@ class PersonalizedRecommendationsWidget extends StatelessWidget {
                     width: 50,
                     height: 50,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1c49ff),
+                      color: Color(0xFF1c49ff),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(

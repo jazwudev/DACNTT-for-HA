@@ -37,10 +37,10 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
       showResult = true;
       if (isAnswerCorrect == true) {
         resultMessage = "Tuyệt vời!";
-        resultColor = const Color(0xffd7ffb8);
+        resultColor = Color(0xffd7ffb8);
       } else {
         resultMessage = "Đáp án đúng: ${currentQuestion['options'][correctAnswerIndex]}";
-        resultColor = const Color(0xffffdfdf);
+        resultColor = Color(0xffffdfdf);
       }
     });
   }
@@ -93,7 +93,7 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff1cb0f6),
+                      backgroundColor: Color(0xff1cb0f6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8.0),
                       ),
@@ -222,7 +222,7 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           border: Border.all(
-                            color: const Color(0xFFe5e5e5),
+                            color: Color(0xFFe5e5e5),
                             width: 2.0,
                           ),
                           borderRadius: BorderRadius.circular(10),
@@ -320,7 +320,7 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                           handleAnswer(-1); // -1 để không chọn đáp án nào
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xffe5e5e5),
+                          backgroundColor: Color(0xffe5e5e5),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -360,16 +360,16 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                               : EvaIcons.closeCircleOutline,
                           size: 40,
                           color: isAnswerCorrect == true
-                              ? const Color(0xff59a700)
-                              : const Color(0xffea2c2b),
+                              ? Color(0xff59a700)
+                              : Color(0xffea2c2b),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           resultMessage,
                           style: TextStyle(
                             color: isAnswerCorrect == true
-                                ? const Color(0xff59a700)
-                                : const Color(0xffea2c2b),
+                                ? Color(0xff59a700)
+                                : Color(0xffea2c2b),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -380,9 +380,9 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                       onPressed: nextQuestion,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isAnswerCorrect == true
-                            ? const Color(0xff58cc06)
+                            ? Color(0xff58cc06)
                             // ignore: use_full_hex_values_for_flutter_colors
-                            : const Color(0xff5ff4c4b),
+                            : Color(0xff5ff4c4b),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

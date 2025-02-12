@@ -11,7 +11,7 @@ class Footer extends StatelessWidget {
       child: Container(
         height: MediaQuery.of(context).size.height * 0.3,
         decoration: BoxDecoration(
-          color: const Color(0xff1c49ff),
+          color: Color(0xff1c49ff),
           borderRadius: BorderRadius.circular(20.0),
         ),
         child: Row(

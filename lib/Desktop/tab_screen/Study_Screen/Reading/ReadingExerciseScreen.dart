@@ -21,7 +21,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Color(0xFFF8F9FA),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -131,7 +131,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                                         iconData: Iconsax.document_text,
                                         iconColor: Colors.purple,
                                         iconBgColor:
-                                            Colors.purple.withOpacity(0.1),
+                                            Colors.purple.withAlpha((0.1 * 255).toInt()), 
                                         onTap: () {
                                           Navigator.push(
                                             context,

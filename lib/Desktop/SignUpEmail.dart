@@ -92,7 +92,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
           child: ElevatedButton(
             onPressed: _register,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1c49ff),
+              backgroundColor: Color(0xFF1c49ff),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
               ),

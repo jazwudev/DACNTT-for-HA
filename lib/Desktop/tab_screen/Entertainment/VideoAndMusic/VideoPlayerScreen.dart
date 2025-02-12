@@ -145,7 +145,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.grey.withOpacity(0.2),
+                                  color: Colors.grey.withAlpha((0.2 * 255).toInt()),
                                   spreadRadius: 2,
                                   blurRadius: 5,
                                   offset: const Offset(0, 3),
@@ -217,7 +217,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.grey.withOpacity(0.2),
+                                  color: Colors.grey.withAlpha((0.2 * 255).toInt()), 
                                   spreadRadius: 2,
                                   blurRadius: 5,
                                   offset: const Offset(0, 3),
@@ -243,7 +243,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                                   margin: const EdgeInsets.only(bottom: 8),
                                   decoration: BoxDecoration(
                                     color: isCurrentTranscript
-                                        ? Colors.blue.withOpacity(0.1)
+                                        ? Colors.blue.withAlpha((0.1 * 255).toInt())
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(4),
                                   ),

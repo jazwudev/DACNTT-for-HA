@@ -19,7 +19,7 @@ class Achievements extends StatelessWidget {
               height: 50,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey.withOpacity(0.2),
+                color: Colors.grey.withAlpha((0.2 * 255).toInt()), 
               ),
               child: const Icon(
                 FontAwesomeIcons.solidStar,

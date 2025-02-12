@@ -98,7 +98,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
             color: Colors.black87,
           ),
         ),
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -128,7 +128,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
             const SizedBox(height: 16),
             TextField(
   autofillHints: null,
-              cursorColor: const Color(0xFF1c49ff),
+              cursorColor: Color(0xFF1c49ff),
               controller: _writingController,
               maxLines: 8,
               decoration: InputDecoration(
@@ -177,7 +177,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xffe5e5e5),
+                  backgroundColor: Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

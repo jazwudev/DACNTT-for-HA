@@ -41,7 +41,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -66,7 +66,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : Container(
-              color: const Color(0xFFF8F9FA),
+              color: Color(0xFFF8F9FA),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -124,7 +124,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
                 subtitle: "Click to view details",
                 iconData: Iconsax.edit,
                 iconColor: Colors.green,
-                iconBgColor: Colors.greenAccent.withOpacity(0.2),
+                iconBgColor: Colors.greenAccent.withAlpha((0.2 * 255).toInt()), 
                 onTap: () {
                   Navigator.push(
                     context,

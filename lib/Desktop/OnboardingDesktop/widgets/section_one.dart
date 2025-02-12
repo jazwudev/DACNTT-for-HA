@@ -46,7 +46,7 @@ class SectionOne extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff1c49ff),
+                            backgroundColor: Color(0xff1c49ff),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),

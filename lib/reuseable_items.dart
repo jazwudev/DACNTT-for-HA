@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 final ButtonStyle customElevatedButtonStyle = ElevatedButton.styleFrom(
-  backgroundColor: const Color(0xFF1c49ff),
+  backgroundColor: Color(0xFF1c49ff),
   shadowColor: null,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(50),
@@ -16,7 +16,7 @@ final ButtonStyle customElevatedButtonStyle = ElevatedButton.styleFrom(
   padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
 );
 final ButtonStyle customEmailButtonStyle = ElevatedButton.styleFrom(
-  backgroundColor: const Color(0xFFd0011c),
+  backgroundColor: Color(0xFFd0011c),
   shadowColor: null,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(50),
@@ -30,7 +30,7 @@ final ButtonStyle customEmailButtonStyle = ElevatedButton.styleFrom(
 );
 
 final ButtonStyle customGoogleButtonStyle = ElevatedButton.styleFrom(
-  backgroundColor: const Color(0xFFFFFFFF),
+  backgroundColor: Color(0xFFFFFFFF),
   shadowColor: null,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(50),
@@ -44,7 +44,7 @@ final ButtonStyle customGoogleButtonStyle = ElevatedButton.styleFrom(
 );
 
 final ButtonStyle customFacebookButtonStyle = ElevatedButton.styleFrom(
-  backgroundColor: const Color(0xFF3a5997),
+  backgroundColor: Color(0xFF3a5997),
   shadowColor: null,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(50),
@@ -59,7 +59,7 @@ final ButtonStyle customFacebookButtonStyle = ElevatedButton.styleFrom(
 
 final InputDecoration customTextFieldDecoration = InputDecoration(
   filled: true,
-  fillColor: const Color(0xFFD9D9D9),
+  fillColor: Color(0xFFD9D9D9),
   hintStyle: const TextStyle(
     color: Colors.grey,
     fontSize: 14.0,
@@ -118,14 +118,14 @@ class ReusableCard extends StatelessWidget {
 class CustomReusableCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon; // Thêm biến icon
+  final IconData icon;
   final VoidCallback onTap;
 
   const CustomReusableCard({
     super.key,
     required this.title,
     required this.subtitle,
-    required this.icon, // Thêm tham số icon
+    required this.icon,
     required this.onTap,
   });
 
@@ -136,19 +136,19 @@ class CustomReusableCard extends StatelessWidget {
       child: Card(
         shape: RoundedRectangleBorder(
           borderRadius:
-              BorderRadius.circular(16.0), // Đổi radius để có góc bo tròn khác
+              BorderRadius.circular(16.0),
         ),
-        color: const Color(0XFFfdfdfd), // Thay đổi màu ở đây
+        color: Color(0XFFfdfdfd),
         child: Container(
           alignment: Alignment.center,
           height: MediaQuery.of(context).size.height *
-              0.11, // Chiều cao khác so với card cũ
+              0.11,
           child: ListTile(
             leading: Container(
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: Colors.yellow.withOpacity(0.2),
+                color: Colors.yellow.withAlpha((0.2 * 255).toInt()),
                 shape: BoxShape.circle,
               ),
               child: Icon(

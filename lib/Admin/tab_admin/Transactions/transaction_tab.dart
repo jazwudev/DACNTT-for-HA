@@ -108,7 +108,9 @@ class _TransactionTabState extends State<TransactionTab> {
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: theme.colorScheme.outline.withOpacity(0.2)),
+                side: BorderSide(
+                  color: theme.colorScheme.outline.withAlpha((0.2 * 255).toInt()),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),

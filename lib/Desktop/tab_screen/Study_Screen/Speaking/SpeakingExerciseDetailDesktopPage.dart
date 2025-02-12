@@ -17,7 +17,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
     List<String> dialogues = List<String>.from(exercise['sample_sentences']);
 
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: SingleChildScrollView(
         child: Center(
           child: Padding(
@@ -85,7 +85,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        shadowColor: Colors.black.withOpacity(0.2),
+                        shadowColor: Colors.black.withAlpha((0.2 * 255).toInt()), 
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(16.0),
                           title: Text(
@@ -111,7 +111,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1c49ff),
+                        backgroundColor: Color(0xFF1c49ff),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(5),

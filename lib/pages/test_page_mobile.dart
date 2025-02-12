@@ -224,7 +224,7 @@ class _TestPageMobileState extends State<TestPageMobile> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),

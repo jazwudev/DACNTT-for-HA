@@ -168,14 +168,18 @@ void _navigateBasedOnRole(BuildContext context, String role) {
   }
 
   String _getErrorMessage(dynamic error) {
-    if (error is TimeoutException) 
+    if (error is TimeoutException) {
       return 'Hết thời gian kết nối. Vui lòng thử lại.';
-    if (error is SocketException) 
+    }
+    if (error is SocketException) {
       return 'Lỗi kết nối mạng. Vui lòng kiểm tra đường truyền.';
-    if (error is FirebaseException) 
+    }
+    if (error is FirebaseException) {
       return 'Lỗi xác thực Firebase: ${error.message}';
-    if (error is String) 
+    }
+    if (error is String) {
       return error;
+    }
     return 'Đăng nhập thất bại. Vui lòng thử lại.';
   }
 }

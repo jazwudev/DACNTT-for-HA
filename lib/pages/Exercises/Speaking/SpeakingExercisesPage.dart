@@ -24,7 +24,7 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -41,7 +41,7 @@ class _SpeakingExercisesPageState extends State<SpeakingExercisesPage> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA), // Nền body
+        color: Color(0xFFF8F9FA), // Nền body
         child: SingleChildScrollView(
           child: Column(
             children: [

@@ -61,7 +61,7 @@ class _CustomHeaderState extends State<CustomHeader> {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withAlpha((0.1 * 255).toInt()),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -113,7 +113,7 @@ class _CustomHeaderState extends State<CustomHeader> {
                                 child: TextField(
   autofillHints: null,
                                   controller: _searchController,
-                                  cursorColor: const Color(0xff1c49ff),
+                                  cursorColor: Color(0xff1c49ff),
                                   decoration: InputDecoration(
                                     hintText: 'Tìm kiếm từ vựng...',
                                     hintStyle: const TextStyle(
@@ -185,7 +185,7 @@ class _CustomHeaderState extends State<CustomHeader> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: widget.selectedIndex == index
-                                        ? const Color(0xFF1c49ff)
+                                        ? Color(0xFF1c49ff)
                                         : Colors.black54,
                                   ),
                                 ),
@@ -241,7 +241,7 @@ class _CustomHeaderState extends State<CustomHeader> {
 
   Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isSelected = widget.selectedIndex == index;
-    const Color selectedColor = Color(0xFF1c49ff);
+    Color selectedColor = Color(0xFF1c49ff);
 
     if (title == 'Hồ sơ') {
       return Padding(
@@ -258,7 +258,7 @@ class _CustomHeaderState extends State<CustomHeader> {
                 ? NetworkImage(widget.userInfo!["photoUrl"])
                 : null,
             backgroundColor: isSelected
-                ? selectedColor.withOpacity(0.1)
+                ? selectedColor.withAlpha((0.1 * 255).toInt())
                 : Colors.transparent,
             child: (widget.userInfo == null ||
                     widget.userInfo!["photoUrl"] == null)
@@ -283,7 +283,7 @@ class _CustomHeaderState extends State<CustomHeader> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: isSelected
                 ? BoxDecoration(
-                    color: selectedColor.withOpacity(0.1),
+                    color: selectedColor.withAlpha((0.1 * 255).toInt()),
                     borderRadius: BorderRadius.circular(8),
                   )
                 : null,

@@ -47,7 +47,7 @@ void emailLoginScreen(BuildContext context) {
                   TextField(
   autofillHints: null,
                     controller: emailController,
-                    cursorColor: const Color(0xFF1c49ff),
+                    cursorColor: Color(0xFF1c49ff),
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Email',
                     ),
@@ -56,7 +56,7 @@ void emailLoginScreen(BuildContext context) {
                   TextField(
   autofillHints: null,
                     controller: passwordController,
-                    cursorColor: const Color(0xFF1c49ff),
+                    cursorColor: Color(0xFF1c49ff),
                     decoration: customTextFieldDecoration.copyWith(
                       hintText: 'Mật khẩu',
                     ),

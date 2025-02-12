@@ -130,7 +130,7 @@ class _CommentModalState extends State<CommentModal> {
 
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: Colors.blue.withOpacity(0.1),
+                              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
                               child: avatarUrl != null && avatarUrl is String
                                   ? Image.network(
                                       avatarUrl,

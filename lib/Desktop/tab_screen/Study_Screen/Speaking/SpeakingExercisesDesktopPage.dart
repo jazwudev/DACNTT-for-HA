@@ -25,7 +25,7 @@ class _SpeakingExercisesDesktopPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -132,7 +132,7 @@ class _SpeakingExercisesDesktopPageState
                               subtitle: exercise["subtitle"] ?? "No Subtitle",
                               iconData: Iconsax.microphone,
                               iconColor: Colors.orange,
-                              iconBgColor: Colors.orange.withOpacity(0.2),
+                              iconBgColor: Colors.orange.withAlpha((0.2 * 255).toInt()), 
                               onTap: () {
                                 Navigator.push(
                                   context,

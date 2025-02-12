@@ -458,7 +458,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),

@@ -13,7 +13,7 @@ class SectionFour extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: const Color(0xfff5f5f5),
+      color: Color(0xfff5f5f5),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         child: Column(
@@ -118,7 +118,7 @@ class SectionFour extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withAlpha((0.1 * 255).toInt()),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -127,7 +127,7 @@ class SectionFour extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 50, color: const Color(0xff12205a)),
+          Icon(icon, size: 50, color: Color(0xff12205a)),
           const SizedBox(height: 20),
           Text(
             title,

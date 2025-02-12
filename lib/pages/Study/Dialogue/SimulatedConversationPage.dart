@@ -129,7 +129,7 @@ Future<void> _processVoiceInput(String message) async {
         ),
       ),
       body: Container(
-        color: const Color(0xfff2f4fa),
+        color: Color(0xfff2f4fa),
         child: Column(
           children: [
             Expanded(
@@ -141,7 +141,7 @@ Future<void> _processVoiceInput(String message) async {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withAlpha((0.05 * 255).toInt()), 
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -201,7 +201,7 @@ Future<void> _processVoiceInput(String message) async {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF1c49ff).withOpacity(0.3),
+                        color: Color.fromARGB((0.3 * 255).toInt(), 28, 73, 255),
                         blurRadius: 15,
                         offset: const Offset(0, 5),
                       ),
@@ -210,7 +210,7 @@ Future<void> _processVoiceInput(String message) async {
                   child: Icon(
                     _isListening ? FontAwesomeIcons.microphoneSlash : FontAwesomeIcons.microphone,
                     size: 35,
-                    color: const Color(0xFF1c49ff),
+                    color: Color(0xFF1c49ff),
                   ),
                 ),
               ),

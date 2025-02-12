@@ -87,7 +87,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1.0),
             child: Container(
-              color: const Color(0xFFE4E4E3),
+              color: Color(0xFFE4E4E3),
               height: 1.0,
             ),
           ),
@@ -117,7 +117,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1.0),
           child: Container(
-            color: const Color(0xFFE4E4E3),
+            color: Color(0xFFE4E4E3),
             height: 1.0,
           ),
         ),

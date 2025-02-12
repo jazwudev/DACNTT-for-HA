@@ -28,11 +28,11 @@ class RevenueChart extends StatelessWidget {
 
     return Card(
       elevation: 2,
-      shadowColor: Colors.blue.withOpacity(0.1),
+      shadowColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withAlpha((0.1 * 255).toInt()),
           width: 1,
         ),
       ),
@@ -240,7 +240,7 @@ Widget _buildHeader(BuildContext context) {
       horizontalInterval: 1000000,
       getDrawingHorizontalLine: (value) {
         return FlLine(
-          color: Colors.grey.withOpacity(0.15),
+          color: Colors.grey.withAlpha((0.15 * 255).toInt()),
           strokeWidth: 1,
           dashArray: [5, 5],
         );

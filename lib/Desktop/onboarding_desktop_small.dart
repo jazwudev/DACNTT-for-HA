@@ -78,7 +78,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                           child: ElevatedButton(
                               onPressed: () {},
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xff1c49ff),
+                                backgroundColor: Color(0xff1c49ff),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
                                 ),
@@ -99,7 +99,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
           Container(
             width: double.infinity,
             height: MediaQuery.of(context).size.height * 0.8,
-            color: const Color(0xfff5f5f5),
+            color: Color(0xfff5f5f5),
             child: const Column(
               children: [
                 Expanded(
@@ -277,14 +277,14 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
           for (int i = 0; i < 5; i++)
             Container(
               height: MediaQuery.of(context).size.height * 0.8,
-              color: i % 2 == 0 ? const Color(0xfff5f5f5) : Colors.white,
+              color: i % 2 == 0 ? Color(0xfff5f5f5) : Colors.white,
             ),
           Padding(
             padding: const EdgeInsets.all(32.0),
             child: Container(
               height: MediaQuery.of(context).size.height * 0.5,
               decoration: BoxDecoration(
-                color: const Color(0xff1c49ff),
+                color: Color(0xff1c49ff),
                 borderRadius: BorderRadius.circular(20.0),
               ),
               child: const Row(
@@ -334,7 +334,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withAlpha((0.2 * 255).toInt()),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -362,7 +362,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "English",
-                  color: const Color(0xfff5f5f5),
+                  color: Color(0xfff5f5f5),
                   textColor: Colors.black,
                   icon: Iconsax.arrow_down_14,
                   onPressed: () {},
@@ -370,7 +370,7 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "Get Started",
-                  color: const Color(0xff1c49ff),
+                  color: Color(0xff1c49ff),
                   textColor: Colors.white,
                   icon: Iconsax.arrow_right_1,
                   onPressed: () {

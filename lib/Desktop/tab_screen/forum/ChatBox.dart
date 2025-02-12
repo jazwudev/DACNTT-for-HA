@@ -284,7 +284,7 @@ class _ChatBoxState extends State<ChatBox> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.5),
+            color: Colors.grey.withAlpha((0.5 * 255).toInt()), 
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -412,7 +412,7 @@ class _ChatBoxMessages extends StatelessWidget {
               children: [
                 if (!isCurrentUser)
                   CircleAvatar(
-                    backgroundColor: Colors.blue.withOpacity(0.1),
+                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
                     radius: 15,
                     backgroundImage: photoUrl != null
                         ? NetworkImage(photoUrl)
@@ -467,7 +467,7 @@ class _ChatBoxMessages extends StatelessWidget {
                 if (isCurrentUser) const SizedBox(width: 8),
                 if (isCurrentUser)
                   CircleAvatar(
-                    backgroundColor: Colors.blue.withOpacity(0.1),
+                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
                     radius: 15,
                     backgroundImage: photoUrl != null
                         ? NetworkImage(photoUrl)

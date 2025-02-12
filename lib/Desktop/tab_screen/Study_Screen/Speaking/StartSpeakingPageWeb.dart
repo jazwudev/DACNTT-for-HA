@@ -227,7 +227,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -347,7 +347,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
                       onPressed:
                           _isListening ? _stopListening : _startListening,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(
+                        backgroundColor: Color(
                             0xFF1c49ff), // Màu nền xanh giống giao diện Desktop
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(

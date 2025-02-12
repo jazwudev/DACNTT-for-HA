@@ -20,7 +20,7 @@ class NavigationBarWidgets extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withAlpha((0.2 * 255).toInt()),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -52,7 +52,7 @@ class NavigationBarWidgets extends StatelessWidget {
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "English",
-                  color: const Color(0xfff5f5f5),
+                  color: Color(0xfff5f5f5),
                   textColor: Colors.black,
                   icon: Iconsax.arrow_down_14,
                   onPressed: () {
@@ -62,7 +62,7 @@ class NavigationBarWidgets extends StatelessWidget {
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "Get Started",
-                  color: const Color(0xff1c49ff),
+                  color: Color(0xff1c49ff),
                   textColor: Colors.white,
                   icon: Iconsax.arrow_right_1,
                   onPressed: () {

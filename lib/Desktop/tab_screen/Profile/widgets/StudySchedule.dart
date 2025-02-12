@@ -11,7 +11,7 @@ class StudySchedule extends StatelessWidget {
     return Container(
       height: 400,
       decoration: BoxDecoration(
-        color: const Color(0xFF1c49ff),
+        color: Color(0xFF1c49ff),
         borderRadius: BorderRadius.circular(8),
       ),
       child: TableCalendar(
@@ -20,24 +20,21 @@ class StudySchedule extends StatelessWidget {
         focusedDay: DateTime.now(),
         calendarFormat: CalendarFormat.month,
         headerStyle: HeaderStyle(
-          // Đặt tiêu đề lịch có chữ trắng và nền xanh đậm
           titleTextStyle: const TextStyle(fontSize: 14, color: Colors.white),
           leftChevronIcon: const Icon(Icons.chevron_left, color: Colors.white),
           rightChevronIcon:
               const Icon(Icons.chevron_right, color: Colors.white),
           formatButtonVisible: false,
           decoration: BoxDecoration(
-            color: const Color(0xFF1c49ff).withOpacity(0.6),
+            color: Color(0xFF1c49ff).withAlpha((0.6 * 255).toInt()), 
             borderRadius: BorderRadius.circular(8),
           ),
         ),
         daysOfWeekStyle: const DaysOfWeekStyle(
-          // Đặt chữ của ngày trong tuần thành trắng
           weekdayStyle: TextStyle(fontSize: 12, color: Colors.white),
           weekendStyle: TextStyle(fontSize: 12, color: Colors.white70),
         ),
         calendarStyle: CalendarStyle(
-          // Các style chữ cho ngày
           defaultTextStyle: const TextStyle(fontSize: 12, color: Colors.white),
           weekendTextStyle:
               const TextStyle(fontSize: 12, color: Colors.white70),

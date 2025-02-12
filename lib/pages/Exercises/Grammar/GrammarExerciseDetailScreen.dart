@@ -80,7 +80,7 @@ class _GrammarExerciseDetailScreenState
             color: Colors.black87,
           ),
         ),
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -127,7 +127,7 @@ class _GrammarExerciseDetailScreenState
                 child: ElevatedButton(
                   onPressed: _submitAnswers,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xffe5e5e5),
+                    backgroundColor: Color(0xffe5e5e5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -194,9 +194,9 @@ class _GrammarExerciseDetailScreenState
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         decoration: BoxDecoration(
           color: isItemMatched
-              ? Colors.green.withOpacity(0.1)
+              ? Colors.green.withAlpha((0.1 * 255).toInt())
               : isSelected
-                  ? Colors.blue.withOpacity(0.1)
+                  ? Colors.blue.withAlpha((0.1 * 255).toInt())
                   : Colors.white,
           border: Border.all(
             color: isItemMatched

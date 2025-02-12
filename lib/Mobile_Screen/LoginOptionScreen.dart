@@ -10,7 +10,7 @@ import '../Mobile_Screen/signup_option_bottomsheet.dart';
 import '../reuseable_items.dart';
 
 class LoginOptionScreen extends StatefulWidget {
-  const LoginOptionScreen({Key? key}) : super(key: key);
+  const LoginOptionScreen({super.key});
 
   @override
   State<LoginOptionScreen> createState() => _LoginOptionScreenState();

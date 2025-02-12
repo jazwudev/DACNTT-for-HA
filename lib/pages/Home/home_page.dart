@@ -13,7 +13,7 @@ class NetworkException implements Exception {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({Key? key}) : super(key: key);
+  const HomePage({super.key});
 
   @override
   _HomePageState createState() => _HomePageState();
@@ -123,7 +123,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildRecommendationsSection() {
     return Container(
-      color: const Color(0xFFf3f3f3),
+      color: Color(0xFFf3f3f3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,7 +141,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildLearningHistorySection() {
     return Container(
-      color: const Color(0xFFf3f3f3),
+      color: Color(0xFFf3f3f3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -190,7 +190,7 @@ class _HomePageState extends State<HomePage>
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFf3f3f3),
+        backgroundColor: Color(0xFFf3f3f3),
         appBar: AppBar(
           automaticallyImplyLeading: false,
           toolbarHeight: kToolbarHeight * 0.5,

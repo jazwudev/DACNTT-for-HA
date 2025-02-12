@@ -105,7 +105,7 @@ class _MatchingGameState extends State<MatchingGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: Color(0xFFF5F5F5),
       body: SafeArea(
         child: Column(
           children: [
@@ -128,7 +128,7 @@ class _MatchingGameState extends State<MatchingGame> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withAlpha((0.2 * 255).toInt()),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -226,9 +226,9 @@ class _MatchingGameState extends State<MatchingGame> {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         decoration: BoxDecoration(
           color: isItemMatched
-              ? Colors.green.withOpacity(0.1)
+              ? Colors.green.withAlpha((0.1 * 255).toInt())
               : isSelected
-                  ? Colors.blue.withOpacity(0.1)
+                  ? Colors.blue.withAlpha((0.1 * 255).toInt())
                   : Colors.white,
           border: Border.all(
             color: isItemMatched
@@ -242,9 +242,7 @@ class _MatchingGameState extends State<MatchingGame> {
           boxShadow: isSelected || isItemMatched
               ? [
                   BoxShadow(
-                    color: (isItemMatched ? Colors.green : Colors.blue)
-                        // ignore: deprecated_member_use
-                        .withOpacity(0.2),
+                    color: (isItemMatched ? Colors.green : Colors.blue).withAlpha((0.2 * 255).toInt()),
                     blurRadius: 10,
                     spreadRadius: 2,
                   )
@@ -291,8 +289,7 @@ class _MatchingGameState extends State<MatchingGame> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withAlpha((0.2 * 255).toInt()),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, -3),
@@ -325,7 +322,7 @@ class _MatchingGameState extends State<MatchingGame> {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary ? const Color(0xFF4CAF50) : Colors.white,
+        backgroundColor: isPrimary ? Color(0xFF4CAF50) : Colors.white,
         foregroundColor: isPrimary ? Colors.white : Colors.black87,
         side: isPrimary ? null : BorderSide(color: Colors.grey[300]!),
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),

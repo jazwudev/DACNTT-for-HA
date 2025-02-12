@@ -12,13 +12,13 @@ class LoginScreen extends StatelessWidget {
   final VoidCallback onSignUpTap;
 
   const LoginScreen({
-    Key? key,
+    super.key,
     required this.commonWidth,
     required this.onContinueWithEmail,
     required this.onFacebookLogin,
     required this.onGoogleLogin,
     required this.onSignUpTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +43,7 @@ class LoginScreen extends StatelessWidget {
           icon: EvaIcons.facebook,
           label: 'Continue with Facebook',
           buttonWidth: commonWidth,
-          iconColor: const Color(0xFF1c49ff),
+          iconColor: Color(0xFF1c49ff),
           onPressed: onFacebookLogin,
         ),
         const SizedBox(height: 5),
@@ -72,7 +72,7 @@ class LoginScreen extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1c49ff),
+          backgroundColor: Color(0xFF1c49ff),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(50),
           ),

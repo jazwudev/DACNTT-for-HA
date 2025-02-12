@@ -113,7 +113,7 @@ class _CoursesTabState extends State<CoursesTab> {
     final filteredCourses = _filterCourses();
 
     return Scaffold(
-      backgroundColor: const Color(0xfff5f5f5),
+      backgroundColor: Color(0xfff5f5f5),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

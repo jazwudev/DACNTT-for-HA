@@ -329,7 +329,7 @@ class _AddListeningExerciseDialogState
       height: 40,
       child: TextFormField(
         controller: TextEditingController(text: initialValue),
-        cursorColor: const Color(0xFF1c49ff),
+        cursorColor: Color(0xFF1c49ff),
         decoration: commonInputDecoration(label),
         style: const TextStyle(fontSize: 10),
         onChanged: onChanged,

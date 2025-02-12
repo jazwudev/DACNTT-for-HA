@@ -124,7 +124,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
      
       body: SingleChildScrollView(
         child: Padding(
@@ -165,7 +165,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                   const SizedBox(height: 16),
                   TextField(
   autofillHints: null,
-                    cursorColor: const Color(0xFF1c49ff),
+                    cursorColor: Color(0xFF1c49ff),
                     controller: _writingController,
                     maxLines: 8,
                     decoration: InputDecoration(
@@ -214,7 +214,7 @@ class _WritingDetailScreenState extends State<WritingDetailScreen> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xffe5e5e5),
+                        backgroundColor: Color(0xffe5e5e5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

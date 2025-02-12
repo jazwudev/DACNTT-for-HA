@@ -274,7 +274,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     // Post Content
                                     TextField(
   autofillHints: null,
-                                      cursorColor: const Color(0xFF1c49ff),
+                                      cursorColor: Color(0xFF1c49ff),
                                       controller: _postController,
                                       maxLines: null,
                                       style: const TextStyle(
@@ -295,7 +295,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     // Hashtags
                                     TextField(
   autofillHints: null,
-                                      cursorColor: const Color(0xFF1c49ff),
+                                      cursorColor: Color(0xFF1c49ff),
                                       controller: _hashtagController,
                                       style: const TextStyle(
                                         fontSize: 14,

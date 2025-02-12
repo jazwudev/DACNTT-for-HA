@@ -52,7 +52,7 @@ class _MatchingGameLevelState extends State<MatchingGameLevel> {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: SafeArea(
         child: Center(
           child: Padding(

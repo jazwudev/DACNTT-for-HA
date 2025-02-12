@@ -7,7 +7,7 @@ class Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: const Color(0xfff5f5f5),
+      color: Color(0xfff5f5f5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -29,7 +29,7 @@ class Header extends StatelessWidget {
                 width: 200,
                 child: TextField(
   autofillHints: null,
-                  cursorColor: const Color(0xFF1c49ff),
+                  cursorColor: Color(0xFF1c49ff),
                   decoration: InputDecoration(
                     labelText: 'Type here...',
                     labelStyle:

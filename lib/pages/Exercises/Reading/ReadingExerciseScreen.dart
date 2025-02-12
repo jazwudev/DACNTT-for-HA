@@ -28,7 +28,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -51,7 +51,7 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA),
+        color: Color(0xFFF8F9FA),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(

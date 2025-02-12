@@ -201,7 +201,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(
-                  color: const Color(0xFFe5e5e5),
+                  color: Color(0xFFe5e5e5),
                   width: 2.0,
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -229,7 +229,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
           icon: Icon(
             isSpeaking ? EvaIcons.volumeOff : EvaIcons.volumeUp,
             size: 40,
-            color: const Color(0xff1cb0f6),
+            color: Color(0xff1cb0f6),
           ),
         ),
         const SizedBox(height: 20),
@@ -273,8 +273,8 @@ class _FillBlankGameState extends State<FillBlankGame> {
       child: isFooterChanged
           ? Container(
               color: isCorrect!
-                  ? const Color(0xffd7ffb8)
-                  : const Color(0xffffd1d1),
+                  ? Color(0xffd7ffb8)
+                  : Color(0xffffd1d1),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Column(
@@ -290,16 +290,16 @@ class _FillBlankGameState extends State<FillBlankGame> {
                                   : EvaIcons.closeCircle,
                               size: 40,
                               color: isCorrect!
-                                  ? const Color(0xff59a700)
-                                  : const Color(0xffd9534f),
+                                  ? Color(0xff59a700)
+                                  : Color(0xffd9534f),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               isCorrect! ? "Great!" : "Try Again!",
                               style: TextStyle(
                                 color: isCorrect!
-                                    ? const Color(0xff59a700)
-                                    : const Color(0xffd9534f),
+                                    ? Color(0xff59a700)
+                                    : Color(0xffd9534f),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -310,8 +310,8 @@ class _FillBlankGameState extends State<FillBlankGame> {
                           onPressed: nextQuestion,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isCorrect!
-                                ? const Color(0xff58cc06)
-                                : const Color(0xffff4c4b),
+                                ? Color(0xff58cc06)
+                                : Color(0xffff4c4b),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -373,7 +373,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
                             ? checkAnswer
                             : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff1cb0f6),
+                      backgroundColor: Color(0xff1cb0f6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

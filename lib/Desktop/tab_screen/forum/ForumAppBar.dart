@@ -153,7 +153,7 @@ class _SearchBar extends StatelessWidget {
       height: 40,
       child: TextField(
   autofillHints: null,
-        cursorColor: const Color(0xFF1c49ff),
+        cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
           contentPadding: const EdgeInsets.symmetric(vertical: 8),
           hintText: "Search...",
@@ -172,7 +172,7 @@ class _SearchBar extends StatelessWidget {
             borderSide: BorderSide.none,
           ),
           filled: true,
-          fillColor: const Color(0xfff2f4fa),
+          fillColor: Color(0xfff2f4fa),
         ),
       ),
     );
@@ -399,7 +399,7 @@ class _ProfileButton extends StatelessWidget {
               );
             },
             icon: CircleAvatar(
-              backgroundColor: Colors.blue.withOpacity(0.1),
+              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
               radius: 15,
               backgroundImage: userData["photoUrl"] != null
                   ? NetworkImage(userData["photoUrl"])

@@ -34,7 +34,7 @@ class _AdminPanelState extends State<AdminPanel> {
     bool isSmallScreen = MediaQuery.of(context).size.width < 760;
 
     return Scaffold(
-      backgroundColor: const Color(0xfff5f5f5),
+      backgroundColor: Color(0xfff5f5f5),
       body: Row(
         children: [
           Container(
@@ -43,7 +43,7 @@ class _AdminPanelState extends State<AdminPanel> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withAlpha((0.1 * 255).toInt()),
                   spreadRadius: 1,
                   blurRadius: 5,
                   offset: const Offset(0, 2),
@@ -95,7 +95,7 @@ class _AdminPanelState extends State<AdminPanel> {
           ),
           Expanded(
             child: Container(
-              color: const Color(0xfff5f5f5),
+              color: Color(0xfff5f5f5),
               child: _pages[_selectedIndex],
             ),
           ),

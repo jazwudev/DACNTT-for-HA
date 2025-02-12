@@ -40,7 +40,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : Center(
@@ -144,7 +144,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
                 subtitle: "Click to view details",
                 iconData: Iconsax.edit,
                 iconColor: Colors.green,
-                iconBgColor: Colors.greenAccent.withOpacity(0.2),
+                iconBgColor: Colors.greenAccent.withAlpha((0.2 * 255).toInt()), 
                 onTap: () {
                   Navigator.push(
                     context,

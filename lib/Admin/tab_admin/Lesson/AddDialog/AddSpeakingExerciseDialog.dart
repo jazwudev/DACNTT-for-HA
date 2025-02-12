@@ -139,7 +139,7 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
       height: 40,
       child: TextField(
   autofillHints: null,
-        cursorColor: const Color(0xFF1c49ff),
+        cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),

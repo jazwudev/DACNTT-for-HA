@@ -91,7 +91,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
   Widget build(BuildContext context) {
     // Container lớn sẽ có chiều rộng bằng 70% của màn hình
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Container(
           width: MediaQuery.of(context).size.width * 0.7,

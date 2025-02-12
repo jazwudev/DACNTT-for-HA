@@ -127,7 +127,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
       debugShowCheckedModeBanner: false,
       home: SafeArea(
         child: Scaffold(
-          backgroundColor: const Color(0xfff2f4fa),
+          backgroundColor: Color(0xfff2f4fa),
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(32.0),

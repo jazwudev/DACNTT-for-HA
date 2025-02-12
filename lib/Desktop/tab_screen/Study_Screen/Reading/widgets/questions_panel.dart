@@ -70,7 +70,7 @@ class QuestionsPanel extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onCheckAnswers,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xffe5e5e5),
+                    backgroundColor: Color(0xffe5e5e5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),

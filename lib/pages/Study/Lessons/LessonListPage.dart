@@ -86,7 +86,7 @@ class _LessonListPageState extends State<LessonListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1c49ff),
+        backgroundColor: Color(0xFF1c49ff),
         title: const Text('Lessons', style: TextStyle(color: Colors.white)),
       ),
       body: isLoading
@@ -103,8 +103,8 @@ class _LessonListPageState extends State<LessonListPage> {
                       title: lesson['title'],
                       subtitle: lesson['content'] ?? 'No description',
                       iconData: Iconsax.book,
-                      iconColor: const Color(0xFF1c49ff),
-                      iconBgColor: const Color(0xFF1c49ff).withOpacity(0.2),
+                      iconColor: Color(0xFF1c49ff),
+                      iconBgColor: Color.fromARGB((0.2 * 255).toInt(), 28, 73, 255),
                       onTap: () {
                         if (lesson.containsKey('title') &&
                             lesson['exercises'] is List) {
@@ -125,7 +125,7 @@ class _LessonListPageState extends State<LessonListPage> {
                   },
                 ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF1c49ff),
+        backgroundColor: Color(0xFF1c49ff),
         onPressed: () async {
           final createdLesson = await Navigator.push(
             context,

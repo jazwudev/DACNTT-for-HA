@@ -59,7 +59,7 @@ class _ListeningExercisesPageState extends State<ListeningExercisesPage> {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA),
+        color: Color(0xFFF8F9FA),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage.isNotEmpty

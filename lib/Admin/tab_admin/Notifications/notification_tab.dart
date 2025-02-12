@@ -606,14 +606,14 @@ class _NotificationTabState extends State<NotificationTab> {
           ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: _isScheduled ? Colors.orange : const Color(0xFF1c49ff),
+          backgroundColor: _isScheduled ? Colors.orange : Color(0xFF1c49ff),
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.grey[300],
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           elevation: 5,
-          shadowColor: Colors.black.withOpacity(0.3),
+          shadowColor: Color.fromARGB(77, 0, 0, 0), 
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
@@ -623,9 +623,9 @@ class _NotificationTabState extends State<NotificationTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff5f5f5),
+      backgroundColor: Color(0xfff5f5f5),
       appBar: AppBar(
-        backgroundColor: const Color(0xfff5f5f5),
+        backgroundColor: Color(0xfff5f5f5),
         title: const Text("Gửi thông báo"),
         centerTitle: true,
         actions: [

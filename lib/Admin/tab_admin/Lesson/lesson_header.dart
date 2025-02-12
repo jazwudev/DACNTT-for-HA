@@ -41,7 +41,7 @@ class LessonHeader extends StatelessWidget {
                 width: 200,
                 child: TextField(
   autofillHints: null,
-                  cursorColor: const Color(0xFF1c49ff),
+                  cursorColor: Color(0xFF1c49ff),
                   decoration: InputDecoration(
                     labelText: 'Searching...',
                     labelStyle: const TextStyle(color: Colors.grey, fontSize: 10),

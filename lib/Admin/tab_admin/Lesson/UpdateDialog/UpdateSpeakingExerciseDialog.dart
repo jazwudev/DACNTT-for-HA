@@ -189,7 +189,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
       child: TextField(
   autofillHints: null,
         controller: TextEditingController(text: initialValue),
-        cursorColor: const Color(0xFF1c49ff),
+        cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(color: Colors.grey, fontSize: 12),

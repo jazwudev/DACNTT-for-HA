@@ -17,7 +17,7 @@ class EmailSignInScreen extends StatelessWidget {
   final VoidCallback onBack;
 
   const EmailSignInScreen({
-    Key? key,
+    super.key,
     required this.commonWidth,
     required this.emailController,
     required this.passwordController,
@@ -28,7 +28,7 @@ class EmailSignInScreen extends StatelessWidget {
     required this.isLoading,
     required this.onSignUpTap,
     required this.onBack,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +82,7 @@ class EmailSignInScreen extends StatelessWidget {
           child: ElevatedButton(
             onPressed: isLoading ? null : onSignIn,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1c49ff),
+              backgroundColor: Color(0xFF1c49ff),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
               ),

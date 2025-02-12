@@ -117,9 +117,9 @@ class _MatchingGameWidgetState extends State<MatchingGameWidget> {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         decoration: BoxDecoration(
           color: isItemMatched
-              ? Colors.green.withOpacity(0.1)
+              ? Colors.green.withAlpha((0.1 * 255).toInt())
               : isSelected
-                  ? Colors.blue.withOpacity(0.1)
+                  ? Colors.blue.withAlpha((0.1 * 255).toInt())
                   : Colors.white,
           border: Border.all(
             color: isItemMatched

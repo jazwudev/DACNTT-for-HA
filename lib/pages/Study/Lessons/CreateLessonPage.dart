@@ -96,7 +96,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
               fontWeight: FontWeight.bold,
               color: Color(0xFFfefefe)),
         ),
-        backgroundColor: const Color(0xFF1c49ff),
+        backgroundColor: Color(0xFF1c49ff),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -179,8 +179,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(0),
                           ),
-                          backgroundColor: const Color(0xFF1c49ff),
-                          foregroundColor: const Color(0xFFfefefe),
+                          backgroundColor: Color(0xFF1c49ff),
+                          foregroundColor: Color(0xFFfefefe),
                         ),
                         child: const Text('Add Answer'),
                       ),
@@ -205,8 +205,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: const Color(0xFF1c49ff),
-                foregroundColor: const Color(0xFFfefefe),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(180, 45),
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
               ),
@@ -259,8 +259,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          backgroundColor: const Color(0xFF1c49ff),
-                          foregroundColor: const Color(0xFFfefefe),
+                          backgroundColor: Color(0xFF1c49ff),
+                          foregroundColor: Color(0xFFfefefe),
                           minimumSize: const Size(180, 45),
                           padding: const EdgeInsets.symmetric(
                               vertical: 10, horizontal: 20),
@@ -292,8 +292,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: const Color(0xFF1c49ff),
-                foregroundColor: const Color(0xFFfefefe),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(200, 50),
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
               ),
@@ -309,8 +309,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                backgroundColor: const Color(0xFF1c49ff),
-                foregroundColor: const Color(0xFFfefefe),
+                backgroundColor: Color(0xFF1c49ff),
+                foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(200, 50),
 
                 padding: const EdgeInsets.symmetric(

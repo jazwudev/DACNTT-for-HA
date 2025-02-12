@@ -11,14 +11,14 @@ class AdvertisementWidget extends StatefulWidget {
 }
 
 class _AdvertisementWidgetState extends State<AdvertisementWidget> {
-  Color _currentColor = Colors.blue.withOpacity(0.1);
+  Color _currentColor = Colors.blue.withAlpha((0.1 * 255).toInt());
   final List<Color> _colors = [
-    Colors.blue.withOpacity(0.1),
-    Colors.red.withOpacity(0.1),
-    Colors.green.withOpacity(0.1),
-    Colors.orange.withOpacity(0.1),
-    Colors.purple.withOpacity(0.1),
-    Colors.yellow.withOpacity(0.1),
+    Colors.blue.withAlpha((0.1 * 255).toInt()), 
+    Colors.red.withAlpha((0.1 * 255).toInt()), 
+    Colors.green.withAlpha((0.1 * 255).toInt()), 
+    Colors.orange.withAlpha((0.1 * 255).toInt()), 
+    Colors.purple.withAlpha((0.1 * 255).toInt()), 
+    Colors.yellow.withAlpha((0.1 * 255).toInt()), 
   ];
   int _colorIndex = 0;
 

@@ -15,7 +15,7 @@ class TestButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xfffafafa),
+      color: Color(0xfffafafa),
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -34,7 +34,7 @@ class TestButton extends StatelessWidget {
             onPressed: onPressed,
             style: TextButton.styleFrom(
             
-              foregroundColor: const Color(0xffafafaf),
+              foregroundColor: Color(0xffafafaf),
             ),
             child: Text(
               description,

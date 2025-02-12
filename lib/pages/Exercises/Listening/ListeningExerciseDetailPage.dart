@@ -59,7 +59,7 @@ class _ListeningExerciseDetailPageState
             color: Colors.black87,
           ),
         ),
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
@@ -86,7 +86,7 @@ class _ListeningExerciseDetailPageState
               child: ElevatedButton(
                 onPressed: _checkAnswers,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xffe5e5e5),
+                  backgroundColor: Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

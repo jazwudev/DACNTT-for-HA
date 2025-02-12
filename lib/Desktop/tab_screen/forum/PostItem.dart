@@ -130,13 +130,13 @@ class _PostItemState extends State<PostItem> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        color: Colors.grey.withOpacity(0.1),
+        color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: Image.network(
           imageUrl,
-          fit: BoxFit.contain, // Hiển thị toàn bộ ảnh
+          fit: BoxFit.contain,
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
             return Center(
@@ -192,7 +192,7 @@ class _PostItemState extends State<PostItem> {
             width: 200, // Fixed width for each image container
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -235,7 +235,7 @@ class _PostItemState extends State<PostItem> {
           margin: const EdgeInsets.only(top: 8.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -375,7 +375,7 @@ class _PostItemState extends State<PostItem> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CircleAvatar(
-                            backgroundColor: Colors.blue.withOpacity(0.1),
+                            backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
                             radius: 15,
                             backgroundImage: avatar.isNotEmpty
                                 ? NetworkImage(avatar)
@@ -448,8 +448,7 @@ class _PostItemState extends State<PostItem> {
                                                       color: Colors.blue,
                                                     ),
                                                   ),
-                                                  backgroundColor: Colors.blue
-                                                      .withOpacity(0.1),
+                                                  backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
                                                 ),
                                               )
                                               .toList(),

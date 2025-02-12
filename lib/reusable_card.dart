@@ -22,14 +22,14 @@ class ReusableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0XFFfdfdfd),
+      color: Color(0XFFfdfdfd),
       elevation: 4.0,
       child: ListTile(
         leading: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: iconBgColor.withOpacity(0.2),
+            color: iconBgColor.withAlpha((0.2 * 255).toInt()),
             shape: BoxShape.circle,
           ),
           child: Icon(

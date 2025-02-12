@@ -88,7 +88,7 @@ class _CourseTabPageState extends State<CourseTabPage> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFf3f3f3),
+      color: Color(0xFFf3f3f3),
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -161,8 +161,8 @@ class _CourseTabPageState extends State<CourseTabPage> {
                               title: course['title'] ?? 'Untitled Course',
                               subtitle: course['description'] ?? 'No description provided',
                               iconData: Iconsax.book,
-                              iconColor: const Color(0xFF1c49ff),
-                              iconBgColor: const Color(0xFF1c49ff),
+                              iconColor: Color(0xFF1c49ff),
+                              iconBgColor: Color(0xFF1c49ff),
                               onTap: () {
                                 Navigator.push(
                                   context,

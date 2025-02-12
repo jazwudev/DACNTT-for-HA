@@ -14,7 +14,7 @@ class ListGrammarExerciseScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -28,7 +28,7 @@ class ListGrammarExerciseScreen extends StatelessWidget {
         ),
       ),
       body: Container(
-        color: const Color(0xFFF8F9FA), // Màu nền tùy chỉnh
+        color: Color(0xFFF8F9FA), // Màu nền tùy chỉnh
         child: FutureBuilder<List<Map<String, dynamic>>>(
           future: exercisesFuture,
           builder: (context, snapshot) {

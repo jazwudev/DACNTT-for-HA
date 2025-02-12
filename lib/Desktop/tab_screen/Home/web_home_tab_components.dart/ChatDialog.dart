@@ -109,7 +109,7 @@ Future<void> _sendMessage() async {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: Color(0xFFF5F5F7),
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -130,7 +130,7 @@ Future<void> _sendMessage() async {
       title: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Colors.blueAccent.withOpacity(0.1),
+            backgroundColor: Colors.blueAccent.withAlpha((0.1 * 255).toInt()), 
             child: const Icon(Icons.android, color: Colors.blueAccent),
           ),
           const SizedBox(width: 10),
@@ -198,7 +198,7 @@ Future<void> _sendMessage() async {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
             spreadRadius: 1,
             blurRadius: 5,
           ),
@@ -287,7 +287,7 @@ class ChatBubble extends StatelessWidget {
           borderRadius: _getBorderRadius(),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withAlpha((0.05 * 255).toInt()), 
               blurRadius: 3,
               offset: const Offset(0, 2),
             ),

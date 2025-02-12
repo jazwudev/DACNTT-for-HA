@@ -29,7 +29,7 @@ class CourseCard extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          color: const Color(0xfff7f7f7),
+          color: Color(0xfff7f7f7),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(

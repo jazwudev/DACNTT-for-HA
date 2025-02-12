@@ -42,7 +42,7 @@ class _ListGrammarExerciseScreenState extends State<ListGrammarExerciseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff2f4fa),
+      backgroundColor: Color(0xfff2f4fa),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -142,7 +142,7 @@ class _ListGrammarExerciseScreenState extends State<ListGrammarExerciseScreen> {
                                         iconData: Iconsax.book,
                                         iconColor: Colors.blue,
                                         iconBgColor:
-                                            Colors.blue.withOpacity(0.1),
+                                            Colors.blue.withAlpha((0.1 * 255).toInt()), 
                                         onTap: () {
                                           Navigator.push(
                                             context,

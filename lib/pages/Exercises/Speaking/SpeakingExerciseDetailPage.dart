@@ -21,7 +21,7 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
             color: Colors.black87,
           ),
         ),
-        backgroundColor: const Color(0xFFfdfdfd),
+        backgroundColor: Color(0xFFfdfdfd),
         shape: const Border(
           bottom: BorderSide(
             color: Color(0xeff4e4e3),
@@ -116,7 +116,7 @@ class SpeakingExerciseDetailPage extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xffe5e5e5),
+                  backgroundColor: Color(0xffe5e5e5),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

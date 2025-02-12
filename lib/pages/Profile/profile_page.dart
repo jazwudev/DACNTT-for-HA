@@ -321,7 +321,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.green.withOpacity(0.5),
+                                color: Colors.green.withAlpha((0.5 * 255).toInt()), 
                                 blurRadius: 6,
                                 offset: const Offset(0, 3),
                               ),

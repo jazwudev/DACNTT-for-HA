@@ -74,7 +74,7 @@ class _LessonTabState extends State<LessonTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff5f5f5),
+      backgroundColor: Color(0xfff5f5f5),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),

@@ -125,7 +125,7 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
           child: ElevatedButton(
             onPressed: () => setState(() => _currentScreen = 'email'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1c49ff),
+              backgroundColor: Color(0xFF1c49ff),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
               ),
@@ -153,7 +153,7 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
           icon: EvaIcons.facebook,
           label: 'Continue with Facebook',
           buttonWidth: buttonWidth,
-          iconColor: const Color(0xFF1c49ff),
+          iconColor: Color(0xFF1c49ff),
         ),
         SocialLoginButton(
           icon: EvaIcons.google,

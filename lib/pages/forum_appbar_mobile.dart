@@ -101,7 +101,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                 child: TextField(
                   autofillHints: null,
                   controller: _searchController,
-                  cursorColor: const Color(0xFF1c49ff),
+                  cursorColor: Color(0xFF1c49ff),
                   decoration: InputDecoration(
                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     hintText: "Search...",
@@ -120,7 +120,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                       borderSide: BorderSide.none,
                     ),
                     filled: true,
-                    fillColor: const Color(0xfff2f4fa),
+                    fillColor: Color(0xfff2f4fa),
                   ),
                   onChanged: (value) {
                     print("Search query: $value");

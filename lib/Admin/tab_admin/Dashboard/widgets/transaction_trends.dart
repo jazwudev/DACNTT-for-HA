@@ -19,7 +19,7 @@ class TransactionTrends extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: Colors.green.withOpacity(0.2),
+          color: Color.fromARGB(51, Colors.green.red, Colors.green.green, Colors.green.blue),
         ),
       ),
       child: Padding(
@@ -52,8 +52,8 @@ class TransactionTrends extends StatelessWidget {
                               show: true,
                               gradient: LinearGradient(
                                 colors: [
-                                  Colors.green.withOpacity(0.2),
-                                  Colors.greenAccent.withOpacity(0.0),
+                                  Color.fromARGB(51, Colors.green.red, Colors.green.green, Colors.green.blue),  
+                                  Color.fromARGB(0, Colors.greenAccent.red, Colors.greenAccent.green, Colors.greenAccent.blue),
                                 ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -65,7 +65,7 @@ class TransactionTrends extends StatelessWidget {
                           horizontalInterval: 1000000,
                           getDrawingHorizontalLine: (value) {
                             return FlLine(
-                              color: Colors.grey.withOpacity(0.2),
+                              color: Color.fromARGB(51, Colors.grey.red, Colors.grey.green, Colors.grey.blue),
                               strokeWidth: 1,
                             );
                           },

@@ -8,7 +8,7 @@ class SectionTwo extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: MediaQuery.of(context).size.height,
-      color: const Color(0xfff5f5f5),
+      color: Color(0xfff5f5f5),
       child: Padding(
         padding: const EdgeInsets.only(left: 100.0, right: 100),
         child: Container(

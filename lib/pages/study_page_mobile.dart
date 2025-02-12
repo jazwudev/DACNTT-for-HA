@@ -135,7 +135,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: height * 0.005,
-          backgroundColor: const Color(0XFFfdfdfd),
+          backgroundColor: Color(0XFFfdfdfd),
           shape: const Border(
             bottom: BorderSide(
               color: Color(0xeff4e4e3),
@@ -170,7 +170,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
           children: [
             const CourseTabPage(),
             Container(
-            color: const Color(0xFFF3F3F3),
+            color: Color(0xFFF3F3F3),
             child: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),

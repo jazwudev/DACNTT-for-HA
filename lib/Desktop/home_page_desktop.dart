@@ -115,7 +115,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: const Color(0xfff2f4fa),
+        backgroundColor: Color(0xfff2f4fa),
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(90),
           child: Padding(
@@ -143,7 +143,7 @@ Widget _buildCustomHeader() {
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withAlpha((0.1 * 255).toInt()),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -194,7 +194,7 @@ Widget _buildCustomHeader() {
                               child: TextField(
   autofillHints: null,
                                 controller: _searchController,
-                                cursorColor: const Color(0xff1c49ff),
+                                cursorColor: Color(0xff1c49ff),
                                 decoration: InputDecoration(
                                   hintText: 'Tìm kiếm từ vựng...',
                                   hintStyle: const TextStyle(
@@ -292,7 +292,7 @@ Widget _buildCustomHeader() {
 
   Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isSelected = _selectedIndex == index;
-    const Color selectedColor = Color(0xFF1c49ff);
+    Color selectedColor = Color(0xFF1c49ff);
 
     if (title == 'Hồ sơ') {
       return Padding(
@@ -310,7 +310,7 @@ Widget _buildCustomHeader() {
                 ? NetworkImage(userInfo!["photoUrl"])
                 : null,
             backgroundColor: isSelected
-                ? selectedColor.withOpacity(0.1)
+                ? selectedColor.withAlpha((0.1 * 255).toInt())
                 : Colors.transparent,
             child: (userInfo == null || userInfo!["photoUrl"] == null)
                 ? const Icon(
@@ -336,7 +336,7 @@ Widget _buildCustomHeader() {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: isSelected
                 ? BoxDecoration(
-                    color: selectedColor.withOpacity(0.1),
+                    color: selectedColor.withAlpha((0.1 * 255).toInt()),
                     borderRadius: BorderRadius.circular(8),
                   )
                 : null,
@@ -374,11 +374,11 @@ Widget _buildCustomHeader() {
           width: _isChatExpanded ? 350 : 60,
           height: _isChatExpanded ? 500 : 60,
           decoration: BoxDecoration(
-            color: const Color(0xfff2f4fa),
+            color: Color(0xfff2f4fa),
             borderRadius: BorderRadius.circular(_isChatExpanded ? 20 : 30),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withAlpha((0.3 * 255).toInt()),
                 spreadRadius: 2,
                 blurRadius: 10,
               ),

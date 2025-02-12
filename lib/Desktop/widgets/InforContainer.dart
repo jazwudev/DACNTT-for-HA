@@ -23,7 +23,7 @@ class InforContainer extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xffe5e5e5),
+          color: Color(0xffe5e5e5),
           width: 2,
         ),
       ),

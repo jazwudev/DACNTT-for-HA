@@ -40,7 +40,7 @@ class _LoadingScreenState extends State<LoadingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue.withOpacity(0.3),
+      backgroundColor: Colors.blue.withAlpha((0.3 * 255).toInt()), 
       body: Center(
         child: FadeTransition(
           opacity: _animation,

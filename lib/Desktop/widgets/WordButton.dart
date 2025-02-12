@@ -33,7 +33,7 @@ class WordButton extends StatelessWidget {
           backgroundColor: WidgetStateProperty.resolveWith<Color>(
             (Set<WidgetState> states) {
               if (states.contains(WidgetState.hovered)) {
-                return const Color(0xFF1c49ff).withOpacity(0.1);
+                return Color(0xFF1c49ff).withAlpha((0.1 * 255).toInt());
               }
               return Colors.white;
             },

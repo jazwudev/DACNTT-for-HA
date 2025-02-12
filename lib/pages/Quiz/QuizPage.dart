@@ -103,7 +103,7 @@ class _QuizPageState extends State<QuizPage> {
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1c49ff),
+                  backgroundColor: Color(0xFF1c49ff),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 60, vertical: 16),
                   shape: RoundedRectangleBorder(

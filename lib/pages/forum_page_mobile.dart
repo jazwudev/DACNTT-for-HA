@@ -144,7 +144,7 @@ class _ForumPageMobileState extends State<ForumPageMobile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3),
+      backgroundColor: Color(0xFFF3F3F3),
       appBar: 
       ForumAppbarMobile(
         userInfo: _loadUserInfo(),
