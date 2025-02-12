@@ -32,14 +32,18 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
     subtitle = widget.lesson.subtitle ?? '';
 
     sampleSentences = SplayTreeMap<int, String>();
-    for (int i = 0; i < widget.lesson.content.exercises.length; i++) {
-      sampleSentences[i] = widget.lesson.content.exercises[i].toString();
-    }
+
+    widget.lesson.content.exercises.entries.toList()
+      .asMap()
+      .forEach((index, entry) {
+        sampleSentences[index] = entry.value.toString();
+      });
 
     _sentenceControllers = sampleSentences.entries
         .map((entry) => TextEditingController(text: entry.value))
         .toList();
   }
+
 
   @override
   void dispose() {
@@ -161,9 +165,11 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
     try {
       await _adminService.updateSpeakingExercise(widget.lesson.id, exerciseData);
 
-      final Map<String, String> exercisesMap = {
-        for (int i = 0; i < exercisesList.length; i++) i.toString(): exercisesList[i]
+      final Map<String, dynamic> exercisesMap = {
+        for (int i = 0; i < exercisesList.length; i++) 
+          i.toString(): exercisesList[i]
       };
+
 
       final updatedLesson = widget.lesson.copyWith(
         title: title,
