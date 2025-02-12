@@ -18,7 +18,7 @@ class EmailLoginService {
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   
 Future<void> handleSignIn(BuildContext context, String email, String password) async {
-  final scaffoldMessenger = ScaffoldMessenger.of(context);
+  ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
 
   _showLoadingDialog(context);
@@ -72,7 +72,7 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
   }
 
   Future<void> _handleLoginResponse(BuildContext context, Map<String, dynamic> response) async {
-    final navigator = Navigator.of(context, rootNavigator: true);
+    Navigator.of(context, rootNavigator: true);
 
     if (response['token'] != null) {
       await _saveLoginCredentials(response);
