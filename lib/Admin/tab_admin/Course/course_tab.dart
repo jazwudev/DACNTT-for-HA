@@ -5,7 +5,7 @@ import 'package:my_project/Admin/tab_admin/Course/widgets/course_table.dart';
 import 'package:my_project/Admin/tab_admin/Course/widgets/course_header.dart';
 import 'package:my_project/Admin/tab_admin/Course/widgets/edit_course_dialog.dart';
 import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/api/AdminService.dart';
+import 'package:my_project/Api/AdminService.dart';
 
 class CoursesTab extends StatefulWidget {
   const CoursesTab({super.key});

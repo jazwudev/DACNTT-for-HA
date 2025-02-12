@@ -3,12 +3,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_project/Api/PaymentService.dart';
 import 'dart:io';
 import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/CustomStatistics.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
 import 'package:my_project/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
