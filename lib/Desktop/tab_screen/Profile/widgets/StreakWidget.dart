@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously, deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +20,21 @@ class StreakWidget extends StatefulWidget {
 
 class _StreakWidgetState extends State<StreakWidget> {
   final PaymentService _paymentService = PaymentService();
+
+  // Định nghĩa custom ElevatedButton style
+  final ButtonStyle customElevatedButtonStyle = ElevatedButton.styleFrom(
+    backgroundColor: const Color(0xFF1c49ff),
+    shadowColor: null,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(50),
+    ),
+    textStyle: const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 14.0,
+      fontWeight: FontWeight.bold,
+    ),
+    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
+  );
 
   void _upgradePremium() async {
     if (widget.userId == null) {
@@ -63,7 +76,8 @@ class _StreakWidgetState extends State<StreakWidget> {
           await launch(payUrl);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
+              content: Text(
+                  "Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
               backgroundColor: Colors.green,
             ),
           );
@@ -145,20 +159,27 @@ class _StreakWidgetState extends State<StreakWidget> {
             final userData = snapshot.data!;
             final premium = userData['premium'];
             final isPremium = premium?['isPremium'] ?? false;
-            final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
-            final premiumExpiry = premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+            final premiumStart =
+                premium?['premiumStart'] ?? 'Chưa có thông tin';
+            final premiumExpiry =
+                premium?['premiumExpiry'] ?? 'Chưa có thông tin';
 
-            String formattedPremiumStart = (premiumStart != null && premiumStart is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumStart))
-              : 'Chưa có thông tin';
+            String formattedPremiumStart =
+                (premiumStart != null && premiumStart is int)
+                    ? _formatDateTime(
+                        DateTime.fromMillisecondsSinceEpoch(premiumStart))
+                    : 'Chưa có thông tin';
 
-            String formattedPremiumExpiry = (premiumExpiry != null && premiumExpiry is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
-              : 'Chưa có thông tin';
+            String formattedPremiumExpiry =
+                (premiumExpiry != null && premiumExpiry is int)
+                    ? _formatDateTime(
+                        DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
+                    : 'Chưa có thông tin';
 
             return isPremium
                 ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [Colors.green.shade400, Colors.green.shade700],
@@ -168,7 +189,7 @@ class _StreakWidgetState extends State<StreakWidget> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.green.withAlpha((0.5 * 255).toInt()), 
+                          color: Colors.green.withAlpha((0.5 * 255).toInt()),
                           blurRadius: 6,
                           offset: const Offset(0, 3),
                         ),
@@ -214,29 +235,24 @@ class _StreakWidgetState extends State<StreakWidget> {
                   )
                 : ElevatedButton(
                     onPressed: _upgradePremium,
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.deepPurple,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      elevation: 8,
-                      shadowColor: Colors.black45,
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.upgrade, color: Colors.amber),
-                        SizedBox(width: 8),
-                        Text(
-                          'Nâng cấp Premium',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                    style: customElevatedButtonStyle,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(FontAwesomeIcons.solidWebAwesome, color: Colors.amber),
+                          SizedBox(width: 16),
+                          Text(
+                            'Mua gói Zap Premium',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
           },

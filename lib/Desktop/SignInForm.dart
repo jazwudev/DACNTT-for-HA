@@ -54,7 +54,8 @@ class _SignInFormState extends State<SignInForm> {
 
   void _handleForgotPassword() {
     if (context.mounted) {
-      Navigator.of(context).push(_buildSlideTransition(const ResetPasswordBottomSheet()));
+      Navigator.of(context)
+          .push(_buildSlideTransition(const ResetPasswordBottomSheet()));
     }
   }
 
@@ -72,7 +73,8 @@ class _SignInFormState extends State<SignInForm> {
 
   void _onSignUpTap() {
     if (context.mounted) {
-      Navigator.of(context).push(_buildSlideTransition(const SignUpChromeScreen()));
+      Navigator.of(context)
+          .push(_buildSlideTransition(const SignUpChromeScreen()));
     }
   }
 
@@ -84,7 +86,8 @@ class _SignInFormState extends State<SignInForm> {
         const end = Offset.zero;
         const curve = Curves.easeInOut;
 
-        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+        var tween =
+            Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
 
         return SlideTransition(
           position: animation.drive(tween),
@@ -103,11 +106,8 @@ class _SignInFormState extends State<SignInForm> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(
-        padding: const EdgeInsets.all(32.0),
-        child: screenWidth > 600
-            ? _buildLargeScreenLayout(commonWidth)
-            : _buildSmallScreenLayout(commonWidth),
-      ),
+          padding: const EdgeInsets.all(32.0),
+          child: _buildLargeScreenLayout(commonWidth)),
     );
   }
 
@@ -147,41 +147,6 @@ class _SignInFormState extends State<SignInForm> {
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSmallScreenLayout(double commonWidth) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Expanded(
-          child: _currentScreen == 'login'
-              ? LoginScreen(
-                  commonWidth: commonWidth,
-                  onContinueWithEmail: _switchToEmailLogin,
-                  onFacebookLogin: _handleFacebookLogin,
-                  onGoogleLogin: _handleGoogleLogin,
-                  onSignUpTap: _onSignUpTap,
-                )
-              : EmailSignInScreen(
-                  commonWidth: commonWidth,
-                  emailController: emailController,
-                  passwordController: passwordController,
-                  obscurePassword: _obscurePassword,
-                  onTogglePasswordVisibility: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                  onForgotPassword: _handleForgotPassword,
-                  onSignIn: _handleSignIn,
-                  isLoading: _isLoading,
-                  onSignUpTap: _onSignUpTap,
-                  onBack: _switchToLogin,
-                ),
         ),
       ],
     );
