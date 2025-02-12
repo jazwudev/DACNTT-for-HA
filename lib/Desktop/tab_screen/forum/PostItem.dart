@@ -126,40 +126,6 @@ class _PostItemState extends State<PostItem> {
     }
   }
 
-  Widget _buildImageItem(String imageUrl) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          imageUrl,
-          fit: BoxFit.contain,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return Center(
-              child: CircularProgressIndicator(
-                value: loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
-                    : null,
-              ),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) {
-            return const Center(
-              child: Icon(
-                Icons.broken_image,
-                color: Colors.grey,
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
 
   Widget _buildImageGrid(List<dynamic> fileUrls) {
     final List<String> imageUrls = fileUrls.map((fileUrl) {

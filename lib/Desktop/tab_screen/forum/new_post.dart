@@ -68,7 +68,7 @@ class _NewPostButtonState extends State<NewPostButton> {
 
   Future<void> _uploadPost() async {
     final content = _postController.text.trim();
-    final hashtags = _hashtagController.text.trim();
+    _hashtagController.text.trim();
 
     if (content.isEmpty && _images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

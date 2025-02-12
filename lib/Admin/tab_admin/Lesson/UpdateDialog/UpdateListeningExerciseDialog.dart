@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
-import 'package:my_project/Api/AdminService.dart';
 
 class UpdateListeningExerciseDialog extends StatefulWidget {
   final Lesson lesson;
@@ -230,14 +229,6 @@ Widget _buildTextField(String label, Function(String) onChanged, {String? initia
   }
 
   try {
-    final response = await AdminService.updateListeningExercise(
-      id: widget.lesson.id,
-      title: updatedFields['title'] ?? widget.lesson.title,
-      level: updatedFields['level'] ?? currentListeningExercise['level'],
-      transcript: updatedFields['transcript'] ?? currentListeningExercise['transcript'],
-      exercises: updatedFields['exercises'] ?? currentListeningExercise['exercises'],
-      answers: updatedFields['answers'] ?? currentListeningExercise['answers'],
-    );
 
     final updatedListeningExercise = {
       ...currentListeningExercise,

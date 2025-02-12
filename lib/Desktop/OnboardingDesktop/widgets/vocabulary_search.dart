@@ -11,6 +11,7 @@ class VocabularySearch extends StatefulWidget {
 }
 
 class _VocabularySearchState extends State<VocabularySearch> {
+  // ignore: unused_field
   String _word = '';
   Map<String, dynamic>? _definition;
   final String _selectedLanguage = 'en';

@@ -10,16 +10,16 @@ class TestService {
 
   static void initialize() {
     if (kIsWeb) {
-      baseUrl = 'http://localhost:3006/api/tests';
+      baseUrl = 'http://localhost:3003/api/exercises';
     } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3006/api/tests';
-      baseUrl = 'http://192.168.1.11:3006/api/tests';
+      // baseUrl = 'http://10.0.2.2:3003/api/exercises';
+      baseUrl = 'http://192.168.1.11:3003/api/exercises';
     } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:3006/api/tests';
-      baseUrl = 'http://192.168.100.85:3006/api/tests';
-      baseUrl = 'http://192.168.1.6:3006/api/tests';
+    
+      baseUrl = 'http://192.168.100.85:3004/api/exercises';
+      baseUrl = 'http://192.168.1.6:3003/api/exercises';
     } else {
-      baseUrl = 'http://192.168.1.13:3006/api/tests';
+      baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }
   }
 

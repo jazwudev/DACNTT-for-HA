@@ -5,17 +5,19 @@ import 'package:http/http.dart' as http;
 
 class VideoService {
   static late String baseUrl;
+
   static void initialize() {
     if (kIsWeb) {
-      baseUrl = 'http://localhost:3008/api/videos';
+      baseUrl = 'http://localhost:3003/api/exercises';
     } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3008/api/videos';
-      baseUrl = 'http://192.168.1.11:3008/api/videos';
+      // baseUrl = 'http://10.0.2.2:3003/api/exercises';
+      baseUrl = 'http://192.168.1.11:3003/api/exercises';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3008/api/videos';
-       baseUrl = 'http://192.168.1.6:3008/api/videos';
+    
+      baseUrl = 'http://192.168.100.85:3004/api/exercises';
+      baseUrl = 'http://192.168.1.6:3003/api/exercises';
     } else {
-      baseUrl = 'http://192.168.1.13:3008/api/videos';
+      baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }
   }
 
