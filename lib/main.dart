@@ -23,7 +23,7 @@ import 'package:my_project/Desktop/onboarding_desktop_small.dart';
 import 'package:my_project/Mobile_Screen/home_screen.dart';
 import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
 import 'package:my_project/NotificationService.dart';
-import 'package:my_project/api/AdminService.dart';
+import 'package:my_project/Api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppConfig {

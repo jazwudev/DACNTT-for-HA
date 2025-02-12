@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/api/AdminService.dart';
+import 'package:my_project/Api/AdminService.dart';
 
 class EditCourseDialog extends StatefulWidget {
   final Map<String, dynamic> course;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/api/AdminService.dart';
+import 'package:my_project/Api/AdminService.dart';
 
 class AddCourseDialog extends StatefulWidget {
   final Function() onCourseAdded;
