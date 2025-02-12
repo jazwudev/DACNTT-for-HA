@@ -60,13 +60,12 @@ class FacebookLoginService {
   Future<void> _processSuccessfulLogin(LoginResult result, String fcmToken) async {
     try {
       final userData = await _getUserDataFromFacebook();
-      print("USERDATA: $userData");
       await _saveLoginCredentials(userData);
       await _saveUserInformation(userData, fcmToken);
 
       final role = await _userService.getUserRole(userData['id'] ?? '');
 
-      _navigateBasedOnRole(context, role ?? 'user');
+      _navigateBasedOnRole(context, role);
     } catch (e) {
       _handleLoginError(e);
     }
@@ -174,10 +173,10 @@ void _navigateBasedOnRole(BuildContext context, String role) {
 
   String _getErrorMessage(dynamic error) {
     return switch (error) {
-      TimeoutException => 'Hết thời gian kết nối. Vui lòng thử lại.',
-      SocketException => 'Lỗi kết nối mạng. Vui lòng kiểm tra đường truyền.',
-      FirebaseException => 'Lỗi xác thực Firebase: ${error.message}',
-      String => error,
+      TimeoutException _ => 'Hết thời gian kết nối. Vui lòng thử lại.',
+      SocketException _ => 'Lỗi kết nối mạng. Vui lòng kiểm tra đường truyền.',
+      FirebaseException _ => 'Lỗi xác thực Firebase: ${error.message}',
+      String _ => error,
       _ => 'Đăng nhập thất bại. Vui lòng thử lại.',
     };
   }

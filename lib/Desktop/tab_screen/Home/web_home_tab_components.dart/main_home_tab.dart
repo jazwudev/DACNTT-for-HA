@@ -22,7 +22,6 @@ class _HomeScreenState extends State<HomeScreen>
   final ScrollController _scrollController = ScrollController();
 
   List<Map<String, dynamic>> _learningHistory = [];
-  List<dynamic> _personalizedRecommendations = [];
   String? userId;
 
   @override
@@ -78,10 +77,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void> _fetchPersonalizedRecommendations() async {
     try {
-      final recommendations =
-          await PersonalizedService().getPersonalizedRecommendations(userId!);
       setState(() {
-        _personalizedRecommendations = recommendations['recommendations'] ?? [];
       });
     } catch (e) {
       debugPrint("Error fetching personalized recommendations: $e");
@@ -111,12 +107,6 @@ class _HomeScreenState extends State<HomeScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('Gợi ý bài học'),
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(horizontal: _sectionTitlePadding),
-        //   child: PersonalizedRecommendationsWidget(
-        //     recommendations: _personalizedRecommendations,
-        //   ),
-        // ),
         TextButton(onPressed: () {
           Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginOptionScreen()));
         }, child: Text("GET OUT"))

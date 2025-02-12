@@ -271,21 +271,6 @@ class _PostItemState extends State<PostItem> {
     );
   }
 
-  Widget _buildFourOrMoreImages(List<String> imageUrls) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-      ),
-      itemCount: imageUrls.length,
-      itemBuilder: (context, index) {
-        return _buildImageItem(imageUrls[index]);
-      },
-    );
-  }
 
   String _parseImageUrl(String jsonString) {
     try {

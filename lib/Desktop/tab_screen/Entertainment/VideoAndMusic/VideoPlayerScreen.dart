@@ -21,7 +21,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   int _currentTranscriptIndex = 0;
   List<Map<String, dynamic>> _transcript = [];
   bool _isLoading = true;
-  String _errorMessage = '';
 
   Future<void> _fetchTranscript() async {
     try {
@@ -33,7 +32,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = e.toString();
         _isLoading = false;
       });
     }

@@ -17,16 +17,12 @@ class Forum extends StatefulWidget {
 
 class _ForumState extends State<Forum> {
   late Future<Map<String, dynamic>> _userInfo;
-  String? _currentGroupId;
-  String? _currentGroupName;
   final List<Map<String, String>> _openChatBoxes = [];
 
   @override
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
-    _currentGroupId = widget.groupId;
-    _currentGroupName = widget.groupName;
   }
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
@@ -45,13 +41,6 @@ class _ForumState extends State<Forum> {
     }
   }
 
-  void _onDataReceived(String groupId, String groupName) {
-    setState(() {
-      _currentGroupId = groupId;
-      _currentGroupName = groupName;
-      _openChatBoxes.add({'groupId': groupId, 'groupName': groupName});
-    });
-  }
 
   void _closeChatBox(String groupId) {
     setState(() {

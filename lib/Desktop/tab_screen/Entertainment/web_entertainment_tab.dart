@@ -41,7 +41,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     try {
       final types = await GameService.getGameTypes();
       setState(() {
-        gameTypes = types ?? [];
+        gameTypes = types;
         isGameLoading = false;
       });
     } catch (e) {
@@ -56,7 +56,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
     try {
       final topics = await VideoService.getVideoTopics();
       setState(() {
-        videoTopics = topics ?? {};
+        videoTopics = topics;
         isVideoLoading = false;
       });
     } catch (e) {

@@ -215,7 +215,6 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildMatchingExercise(Map<String, dynamic> matching) {
     final List<dynamic> questions = matching["questions"] ?? [];
-    final Map<String, dynamic> definitions = matching["definitions"] ?? {};
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16.0),

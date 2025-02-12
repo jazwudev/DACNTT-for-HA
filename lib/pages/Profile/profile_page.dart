@@ -25,14 +25,12 @@ class _ProfilePageState extends State<ProfilePage> {
   final PaymentService _paymentService = PaymentService();
   late Future<Map<String, dynamic>> _userInfo;
   dynamic _imageFile;
-  late Future<Map<String, dynamic>> _attendanceHistory;
   int streak = 0;
   String? _userId;
   @override
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
-    _attendanceHistory = _loadAttendanceHistory();
   }
 
   void _upgradePremium() async {
@@ -102,45 +100,10 @@ class _ProfilePageState extends State<ProfilePage> {
       return const FlutterSecureStorage().read(key: 'userId');
     } else {
       final prefs = await SharedPreferences.getInstance();
-      print("USERID: ");
-      print(prefs.getString('userId'));
       return prefs.getString('userId');
     }
   }
 
-  Future<Map<String, dynamic>> _loadAttendanceHistory() async {
-    try {
-      String? userId = await _getUserId();
-      if (userId == null) {
-        throw 'User not found';
-      }
-
-      final history = await UserService.getAttendanceHistory(userId);
-
-      if (history['data'] == null) {
-        setState(() {
-          streak = 0;
-        });
-        return {};
-      }
-
-      setState(() {
-        streak = (history['data'] as Map<String, dynamic>?)?['streak'] ?? 0;
-      });
-
-      return history;
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading attendance history: $e');
-      }
-
-      setState(() {
-        streak = 0;
-      });
-
-      rethrow;
-    }
-  }
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {

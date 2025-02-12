@@ -97,10 +97,6 @@ class _VocabDetailDialogState extends State<VocabDetailDialog> {
   }
 
   Widget _buildHeader() {
-    final String? audioUrl = _wordDetail?['phonetics']?.firstWhere(
-      (phonetic) => phonetic['audio'] != null && phonetic['audio'].isNotEmpty,
-      orElse: () => null,
-    )?['audio'];
 
     return Text(
       widget.word,

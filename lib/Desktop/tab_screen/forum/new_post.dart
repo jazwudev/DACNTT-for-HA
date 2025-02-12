@@ -66,12 +66,6 @@ class _NewPostButtonState extends State<NewPostButton> {
     });
   }
 
-  void _removeImage(int index) {
-    setState(() {
-      _images.removeAt(index);
-    });
-  }
-
   Future<void> _uploadPost() async {
     final content = _postController.text.trim();
     final hashtags = _hashtagController.text.trim();
@@ -93,11 +87,6 @@ class _NewPostButtonState extends State<NewPostButton> {
       }
 
       // Create post with all image URLs
-      final newPost = await ForumService.uploadPost(
-        content: content,
-        hashtags: hashtags,
-        images: imageUrls,
-      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

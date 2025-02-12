@@ -43,45 +43,6 @@ class _LessonListPageState extends State<LessonListPage> {
     }
   }
 
-  // Xóa bài học
-  Future<void> _deleteLesson(String lessonId) async {
-    try {
-      await LessonService().deleteLesson(lessonId);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lesson deleted successfully')),
-      );
-      _fetchLessons();
-    } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error deleting lesson: $error')),
-      );
-    }
-  }
-
-  // Hiển thị hộp thoại xác nhận xóa
-  void _confirmDelete(String lessonId) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirm Delete'),
-        content: const Text('Are you sure you want to delete this lesson?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _deleteLesson(lessonId);
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

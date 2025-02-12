@@ -49,12 +49,6 @@ class _VocabListScreenState extends State<VocabListScreen> {
     }
   }
 
-  Future<void> _fetchMoreData() async {
-    if (!_categoryHelper.isLoading && !_categoryHelper.isEnd) {
-      await _categoryHelper.fetchMoreData();
-    }
-  }
-
   Widget _buildHeader() {
     return Padding(
       padding:

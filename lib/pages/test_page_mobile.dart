@@ -22,8 +22,6 @@ class TestPageMobile extends StatefulWidget {
 
 class _TestPageMobileState extends State<TestPageMobile> {
   Map<String, dynamic>? tests;
-  bool _isLoading = false;
-  String _errorMessage = '';
   Map<String, dynamic>? readingExercises;
   List<Map<String, dynamic>> listeningExercises = [];
   List<Map<String, dynamic>> testResults = [];
@@ -55,7 +53,6 @@ class _TestPageMobileState extends State<TestPageMobile> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = e.toString();
       });
     }
   }
@@ -65,12 +62,9 @@ class _TestPageMobileState extends State<TestPageMobile> {
       final response = await ExerciseService().getListeningExercises();
       setState(() {
         listeningExercises = List<Map<String, dynamic>>.from(response);
-        _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        _errorMessage = 'Failed to load listening exercises: $e';
-        _isLoading = false;
       });
     }
   }
@@ -107,7 +101,6 @@ class _TestPageMobileState extends State<TestPageMobile> {
       });
         } catch (e) {
       setState(() {
-        _errorMessage = 'Failed to load test results: $e';
         _isLoadingResults = false;
       });
     }

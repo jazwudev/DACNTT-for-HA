@@ -28,7 +28,7 @@ class _GameTabMobileState extends State<GameTabMobile> {
     try {
       final types = await GameService.getGameTypes();
       setState(() {
-        gameTypes = types ?? [];
+        gameTypes = types;
         isGameLoading = false;
       });
     } catch (e) {

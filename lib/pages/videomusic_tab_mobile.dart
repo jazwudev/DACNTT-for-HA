@@ -24,7 +24,7 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
     try {
       final topics = await VideoService.getVideoTopics();
       setState(() {
-        videoTopics = topics ?? {};
+        videoTopics = topics;
         isVideoLoading = false;
       });
     } catch (e) {
