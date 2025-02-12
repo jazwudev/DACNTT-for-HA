@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,21 +22,6 @@ class StreakWidget extends StatefulWidget {
 
 class _StreakWidgetState extends State<StreakWidget> {
   final PaymentService _paymentService = PaymentService();
-
-  // Định nghĩa custom ElevatedButton style
-  final ButtonStyle customElevatedButtonStyle = ElevatedButton.styleFrom(
-    backgroundColor: const Color(0xFF1c49ff),
-    shadowColor: null,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(50),
-    ),
-    textStyle: const TextStyle(
-      color: Color(0xFFFFFFFF),
-      fontSize: 14.0,
-      fontWeight: FontWeight.bold,
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
-  );
 
   void _upgradePremium() async {
     if (widget.userId == null) {
@@ -235,24 +222,30 @@ class _StreakWidgetState extends State<StreakWidget> {
                   )
                 : ElevatedButton(
                     onPressed: _upgradePremium,
-                    style: customElevatedButtonStyle,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(FontAwesomeIcons.solidWebAwesome, color: Colors.amber),
-                          SizedBox(width: 16),
-                          Text(
-                            'Mua gói Zap Premium',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white
-                            ),
-                          ),
-                        ],
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.deepPurple,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
+                      elevation: 8,
+                      shadowColor: Colors.black45,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.upgrade, color: Colors.amber),
+                        SizedBox(width: 8),
+                        Text(
+                          'Nâng cấp Premium',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   );
           },
