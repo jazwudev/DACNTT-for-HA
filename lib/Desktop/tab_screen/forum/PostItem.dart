@@ -268,14 +268,22 @@ class _PostItemState extends State<PostItem> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () {
+              if (context.mounted) {
+                Navigator.pop(context, false);
+              }
+            },
             child: const Text(
               'Cancel',
               style: TextStyle(fontSize: 14),
             ),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (context.mounted) {
+                Navigator.pop(context, true);
+              }
+            },
             child: const Text(
               'Delete',
               style: TextStyle(fontSize: 14, color: Colors.red),

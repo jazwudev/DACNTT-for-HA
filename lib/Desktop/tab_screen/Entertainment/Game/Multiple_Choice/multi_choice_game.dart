@@ -52,7 +52,9 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
         isAnswerCorrect = null;
         showResult = false;
       } else {
-        Navigator.pop(context);
+        if (context.mounted) {
+          Navigator.pop(context);
+        }
       }
     });
   }
@@ -90,7 +92,9 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                   width: MediaQuery.of(context).size.width * 0.8,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color(0xff1cb0f6),
@@ -114,8 +118,10 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                   width: MediaQuery.of(context).size.width * 0.8,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.pop(context);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        Navigator.pop(context);
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -134,6 +140,7 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
                     ),
                   ),
                 ),
+
               ],
             ),
           ),

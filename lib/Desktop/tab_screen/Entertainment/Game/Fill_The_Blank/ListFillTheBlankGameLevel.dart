@@ -38,6 +38,8 @@ class _FillTheBlankGameLevelState extends State<FillTheBlankGameLevel> {
   }
 
   void navigateToGame(String levelId, Map<String, dynamic> levelData) {
+    if (!context.mounted) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -46,6 +48,7 @@ class _FillTheBlankGameLevelState extends State<FillTheBlankGameLevel> {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +72,9 @@ class _FillTheBlankGameLevelState extends State<FillTheBlankGameLevel> {
                     alignment: Alignment.topRight,
                     child: IconButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                        }
                       },
                       icon: const Icon(
                         Icons.close,

@@ -84,6 +84,8 @@ class _FillBlankGameState extends State<FillBlankGame> {
   }
 
   void nextQuestion() {
+    if (!context.mounted) return;
+
     setState(() {
       if (currentQuestionIndex < questions.length - 1) {
         currentQuestionIndex++;
@@ -97,6 +99,7 @@ class _FillBlankGameState extends State<FillBlankGame> {
       }
     });
   }
+
 
   void resetFooter() {
     setState(() {
@@ -141,12 +144,16 @@ class _FillBlankGameState extends State<FillBlankGame> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              if (!context.mounted) return;
+              Navigator.pop(context);
+            },
             icon: const Icon(
               EvaIcons.close,
               color: Color(0xffafafaf),
             ),
           ),
+
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 10),
             width: progressBarWidth,

@@ -53,11 +53,9 @@ class _SignInFormState extends State<SignInForm> {
   }
 
   void _handleForgotPassword() {
-    // DialogHelper.showDialogMessage(context, 'Forgot password not implemented');
-    Navigator.push(
-      context, 
-      MaterialPageRoute(builder: (context) => const ResetPasswordBottomSheet())
-    );
+    if (context.mounted) {
+      Navigator.of(context).push(_buildSlideTransition(const ResetPasswordBottomSheet()));
+    }
   }
 
   void _switchToEmailLogin() {
@@ -73,8 +71,26 @@ class _SignInFormState extends State<SignInForm> {
   }
 
   void _onSignUpTap() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const SignUpChromeScreen()),
+    if (context.mounted) {
+      Navigator.of(context).push(_buildSlideTransition(const SignUpChromeScreen()));
+    }
+  }
+
+  PageRouteBuilder _buildSlideTransition(Widget page) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        const begin = Offset(1.0, 0.0);
+        const end = Offset.zero;
+        const curve = Curves.easeInOut;
+
+        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
+        return SlideTransition(
+          position: animation.drive(tween),
+          child: child,
+        );
+      },
     );
   }
 

@@ -72,7 +72,9 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
       actions: [
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
           },
           child: const Text(
             'Hủy',
@@ -80,7 +82,12 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
           ),
         ),
         OutlinedButton(
-          onPressed: _addExercise,
+          onPressed: () {
+            _addExercise();
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: Colors.blue),
             shape: RoundedRectangleBorder(
@@ -93,6 +100,7 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
           ),
         ),
       ],
+
     );
   }
 
@@ -106,9 +114,11 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
 
   void _addExercise() async {
     if (title.isEmpty || subtitle.isEmpty || sampleSentences.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng điền đầy đủ thông tin')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Vui lòng điền đầy đủ thông tin')),
+        );
+      }
       return;
     }
 
@@ -125,14 +135,19 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
 
     try {
       await _adminService.addSpeakingExercise(exerciseData);
-      widget.onAddExercise(exerciseData);
-      Navigator.of(context).pop();
+      if (context.mounted) {
+        widget.onAddExercise(exerciseData);
+        Navigator.of(context).pop();
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi: $e')),
+        );
+      }
     }
   }
+
 
   Widget _buildTextField(String label, Function(String) onChanged) {
     return SizedBox(

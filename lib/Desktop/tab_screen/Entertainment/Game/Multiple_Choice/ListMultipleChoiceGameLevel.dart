@@ -38,7 +38,8 @@ class _MultipleChoiceGameLevelState extends State<MultipleChoiceGameLevel> {
     }
   }
 
-  void navigateToGame(String levelId, Map<String, dynamic> levelData) {
+void navigateToGame(String levelId, Map<String, dynamic> levelData) {
+  if (context.mounted) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -47,6 +48,8 @@ class _MultipleChoiceGameLevelState extends State<MultipleChoiceGameLevel> {
       ),
     );
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +69,13 @@ class _MultipleChoiceGameLevelState extends State<MultipleChoiceGameLevel> {
               ),
               child: Column(
                 children: [
-                  // Nút đóng được căn lề phải trong container
                   Align(
                     alignment: Alignment.topRight,
                     child: IconButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                        }
                       },
                       icon: const Icon(
                         Icons.close,

@@ -106,7 +106,9 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
       actions: [
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
           },
           child: const Text(
             'Hủy',
@@ -127,6 +129,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
           ),
         ),
       ],
+
     );
   }
 
@@ -161,6 +164,7 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
 
     try {
       await _adminService.updateSpeakingExercise(widget.lesson.id, exerciseData);
+
       final updatedLesson = widget.lesson.copyWith(
         title: title,
         subtitle: subtitle,
@@ -171,16 +175,23 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
           errors: widget.lesson.content.errors,
         ),
       );
+
       widget.onUpdate(updatedLesson);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cập nhật bài tập thành công')),
-      );
-      Navigator.of(context).pop();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật bài tập thành công')),
+        );
+        Navigator.of(context).pop();
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi: $e')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi: $e')),
+        );
+      }
     }
+
   }
 
   Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {

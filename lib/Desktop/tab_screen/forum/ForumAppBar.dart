@@ -343,19 +343,19 @@ class _ConversationPopupMenu extends StatelessWidget {
                                 color: Colors.grey, fontSize: 12),
                           ),
                           onTap: () {
-                            if (conversation['_id'] == null ||
-                                conversation['name'] == null) {
+                            if (conversation['_id'] == null || conversation['name'] == null) {
                               if (kDebugMode) {
                                 print('Invalid conversation data');
                               }
                               return;
                             }
 
-                            Navigator.of(context).pop();
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                            }
 
                             Future.microtask(() {
-                              onDataReceived(
-                                  conversation['_id']!, conversation['name']!);
+                              onDataReceived(conversation['_id']!, conversation['name']!);
                             });
                           },
                         );
@@ -393,10 +393,12 @@ class _ProfileButton extends StatelessWidget {
 
           return IconButton(
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const WebProfileTab()),
-              );
+              if (context.mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WebProfileTab()),
+                );
+              }
             },
             icon: CircleAvatar(
               backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 

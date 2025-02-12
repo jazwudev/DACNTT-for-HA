@@ -227,7 +227,8 @@ class _ChatBoxState extends State<ChatBox> {
     return 'Unknown time';
   }
 
-  Future<void> _addUserToGroup() async {
+Future<void> _addUserToGroup() async {
+  if (context.mounted) {
     final selectedUser = await showDialog(
       context: context,
       builder: (context) {
@@ -260,6 +261,8 @@ class _ChatBoxState extends State<ChatBox> {
       }
     }
   }
+}
+
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

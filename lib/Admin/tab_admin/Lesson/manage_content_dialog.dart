@@ -119,12 +119,14 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
       actions: [
         TextButton(
           onPressed: () {
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           child: const Text('Hủy'),
         ),
         ElevatedButton(
           onPressed: () {
+            if (!context.mounted) return;
             final updatedContent = LessonContent(
               video: video,
               exercises: exercises,
@@ -137,6 +139,7 @@ class _ManageContentDialogState extends State<ManageContentDialog> {
           child: const Text('Lưu'),
         ),
       ],
+
     );
   }
 }

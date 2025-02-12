@@ -24,6 +24,15 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
   bool _isLoading = false;
 
   @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _usernameController.dispose();
+    _fullNameController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isSmallScreen = screenWidth < 800;
@@ -34,10 +43,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
       children: [
         const Text(
           'Create an account to get started',
-          style: TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 30),
@@ -63,7 +69,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
                 controller: _emailController,
                 label: 'Email',
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) => _validateEmail(value),
+                validator: _validateEmail,
                 width: textFieldWidth,
               ),
               const SizedBox(height: 10),
@@ -79,7 +85,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
                   ),
                   onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                 ),
-                validator: (value) => _validatePassword(value),
+                validator: _validatePassword,
                 width: textFieldWidth,
               ),
             ],
@@ -92,7 +98,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
           child: ElevatedButton(
             onPressed: _register,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF1c49ff),
+              backgroundColor: const Color(0xFF1c49ff),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
               ),
@@ -101,10 +107,7 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
                 ? const CircularProgressIndicator(color: Colors.white)
                 : const Text(
                     'Sign up',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.white,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.white),
                   ),
           ),
         ),
@@ -124,25 +127,27 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
     return null;
   }
 
-  void _register() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
+  Future<void> _register() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      try {
-        await UserService().register(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-          _usernameController.text.trim(),
-          _fullNameController.text.trim(),
-        );
+    setState(() => _isLoading = true);
 
-        Navigator.pop(context);
-        _showVerificationBottomSheet(_emailController.text.trim());
-      } catch (error) {
-        _showErrorDialog(error.toString());
-      } finally {
-        setState(() => _isLoading = false);
-      }
+    try {
+      await UserService().register(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+        _usernameController.text.trim(),
+        _fullNameController.text.trim(),
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context);
+      _showVerificationBottomSheet(_emailController.text.trim());
+    } catch (error) {
+      if (!mounted) return;
+      _showErrorDialog(_getErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -161,8 +166,10 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
         return EmailVerificationSheet(
           email: email,
           onVerificationSuccess: () {
-            Navigator.of(context).pop();
-            _showSuccessDialog();
+            if (mounted) {
+              Navigator.of(context).pop();
+              _showSuccessDialog();
+            }
           },
         );
       },
@@ -199,5 +206,11 @@ class _SignUpEmailScreenState extends State<SignUpEmailScreen> {
         ],
       ),
     );
+  }
+
+  String _getErrorMessage(dynamic error) {
+    if (error is String) return error;
+    if (error is Exception) return error.toString();
+    return 'An unexpected error occurred. Please try again.';
   }
 }

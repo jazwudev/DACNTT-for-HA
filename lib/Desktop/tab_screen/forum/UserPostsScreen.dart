@@ -138,7 +138,9 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
           icon: const FaIcon(FontAwesomeIcons.arrowLeft,
               size: 18, color: Colors.black87),
           onPressed: () {
-            Navigator.pop(context, true);
+            if (context.mounted) {
+              Navigator.pop(context, true);
+            }
           },
         ),
         bottom: PreferredSize(

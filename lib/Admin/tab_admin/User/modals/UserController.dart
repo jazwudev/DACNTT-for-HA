@@ -14,39 +14,67 @@ class UserController {
   }
 
   Future<void> deleteUser(BuildContext context, String id) async {
-    bool confirmDelete = await showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Xác nhận xóa'),
-          content: const Text('Bạn có chắc chắn muốn xóa người dùng này không?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Hủy'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Đồng ý'),
-            ),
-          ],
-        );
-      },
-    );
+    bool confirmDelete = await showDialog<bool>(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Xác nhận xóa'),
+              content: const Text('Bạn có chắc chắn muốn xóa người dùng này không?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Hủy'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Đồng ý'),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
 
-    if (confirmDelete == true) {
+    if (confirmDelete) {
       try {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) {
+            return const AlertDialog(
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text("Đang xóa..."),
+                ],
+              ),
+            );
+          },
+        );
+
         await _adminService.deleteUser(id);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Người dùng đã được xóa thành công')),
-        );
+
+        if (context.mounted) Navigator.of(context).pop();
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Người dùng đã được xóa thành công')),
+          );
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete user: $e')),
-        );
+        if (context.mounted) Navigator.of(context).pop();
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Lỗi khi xóa người dùng: $e')),
+          );
+        }
       }
     }
   }
+
 
   Future<void> updateUser(String id, Map<String, dynamic> userData) async {
     try {

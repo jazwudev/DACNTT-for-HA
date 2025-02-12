@@ -60,31 +60,31 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
         'description': _descriptionController.text,
         'price': _priceController.text,
         'duration': _durationController.text,
-        'createdAt': widget.course['createdAt'], // Giữ nguyên giá trị số nguyên
-        'updatedAt': DateTime.now().millisecondsSinceEpoch, // Cập nhật thời gian sửa
+        'createdAt': widget.course['createdAt'],
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
       };
 
       try {
-        // Gọi API để cập nhật khóa học
         final course = Course.fromMap(updatedCourse);
         await _adminService.updateCourse(widget.course['id'], course);
 
-        // Hiển thị thông báo thành công
+        if (!context.mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Khóa học đã được cập nhật thành công!')),
         );
 
-        // Gọi callback để cập nhật UI
         widget.onSave(updatedCourse);
 
-        // Đóng dialog
         Navigator.of(context).pop();
       } catch (e) {
-        // Hiển thị thông báo lỗi
+        if (!context.mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi khi cập nhật khóa học: $e')),
         );
       }
+
     }
   }
 
@@ -206,6 +206,7 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
       actions: [
         TextButton(
           onPressed: () {
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           child: const Text('Hủy'),
@@ -215,6 +216,7 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
           child: const Text('Lưu'),
         ),
       ],
+
     );
   }
 }

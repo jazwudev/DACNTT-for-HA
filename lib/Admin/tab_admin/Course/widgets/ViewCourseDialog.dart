@@ -38,14 +38,16 @@ class ViewCourseDialog extends StatelessWidget {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: const Text('Đóng', style: TextStyle(fontSize: 10)),
-        ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+            },
+            child: const Text('Đóng', style: TextStyle(fontSize: 10)),
+          ),
+        ],
+
     );
   }
 }

@@ -370,15 +370,24 @@ class _OnboardingDesktopSmallState extends State<OnboardingDesktopSmall> {
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "Get Started",
-                  color: Color(0xff1c49ff),
+                  color: const Color(0xff1c49ff),
                   textColor: Colors.white,
                   icon: Iconsax.arrow_right_1,
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const LogInChromeScreen(),
-                      ),
-                    );
+                    if (context.mounted) {
+                      Navigator.of(context).push(
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation, secondaryAnimation) =>
+                              const LogInChromeScreen(),
+                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
+                          },
+                        ),
+                      );
+                    }
                   },
                 ),
               ],

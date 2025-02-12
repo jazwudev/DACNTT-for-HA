@@ -159,16 +159,23 @@ class _AddReadingExerciseDialogState extends State<AddReadingExerciseDialog> {
   }
 
   void _submitExercise() async {
-    if (_formKey.currentState!.validate() && questions.isNotEmpty) {
-      final List<Map<String, dynamic>> questionArray =
-          questions.map((question) {
-        return {
-          'question': question['question'],
-          'answer': question['answer'],
-          'options': question['options'],
-        };
-      }).toList();
+    if (!_formKey.currentState!.validate() || questions.isEmpty) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng thêm ít nhất một câu hỏi')),
+      );
+      return;
+    }
 
+    final List<Map<String, dynamic>> questionArray = questions.map((question) {
+      return {
+        'question': question['question'],
+        'answer': question['answer'],
+        'options': question['options'],
+      };
+    }).toList();
+
+    try {
       await AdminService.addReadingExercise(
         id: id,
         title: title,
@@ -176,6 +183,7 @@ class _AddReadingExerciseDialogState extends State<AddReadingExerciseDialog> {
         questions: questionArray,
       );
 
+      if (!context.mounted) return;
       widget.onAddExercise({
         'id': id,
         'title': title,
@@ -184,9 +192,10 @@ class _AddReadingExerciseDialogState extends State<AddReadingExerciseDialog> {
       });
 
       Navigator.of(context).pop();
-    } else {
+    } catch (e) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng thêm ít nhất một câu hỏi')),
+        SnackBar(content: Text('Lỗi khi thêm bài tập: $e')),
       );
     }
   }

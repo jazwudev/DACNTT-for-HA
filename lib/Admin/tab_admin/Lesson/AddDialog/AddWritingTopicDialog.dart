@@ -93,7 +93,11 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
           child: const Text(
             'Hủy',
             style: TextStyle(fontSize: 12, color: Colors.red),
@@ -114,6 +118,7 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
           ),
         ),
       ],
+
     );
   }
 
@@ -181,21 +186,28 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
 
       try {
         await AdminService().addWritingTopic(id, topic, category);
-        widget.onAddTopic({
-          'id': id,
-          'topic': topic,
-          'category': category,
-        });
-        Navigator.of(context).pop();
+        if (context.mounted) {
+          widget.onAddTopic({
+            'id': id,
+            'topic': topic,
+            'category': category,
+          });
+          Navigator.of(context).pop();
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: $e')),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Lỗi: $e')),
+          );
+        }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
+        );
+      }
     }
   }
+
 }

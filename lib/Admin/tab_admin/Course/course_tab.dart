@@ -29,19 +29,23 @@ class _CoursesTabState extends State<CoursesTab> {
   Future<void> _fetchCourses() async {
     try {
       List<Course> courseList = await AdminService().getAllCourses();
-      setState(() {
-        courses = courseList.map((course) => course.toMap()).toList();
-      });
+      if (mounted) {
+        setState(() {
+          courses = courseList.map((course) => course.toMap()).toList();
+        });
+      }
     } catch (e) {
       if (kDebugMode) {
         print('Lỗi khi lấy dữ liệu: $e');
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi khi tải dữ liệu: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Lỗi khi tải dữ liệu: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -81,16 +85,20 @@ class _CoursesTabState extends State<CoursesTab> {
 
     try {
       await AdminService().deleteCourse(courseId);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Khóa học đã được xóa thành công!')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Khóa học đã được xóa thành công!')),
+        );
+      }
     } catch (e) {
       setState(() {
         courses.insert(index, {'id': courseId});
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi xóa khóa học: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi xóa khóa học: $e')),
+        );
+      }
     }
   }
 

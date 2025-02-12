@@ -88,10 +88,13 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   Future<void> _checkUserRole() async {
     final role = await _getUserRole();
+
+    if (!mounted) return;
     setState(() {
       userRole = role;
     });
-    if (userRole == 'admin') {
+
+    if (userRole == 'admin' && context.mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (context) => const AdminPanel(),
@@ -99,6 +102,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
       );
     }
   }
+
 
   Future<String?> _getUserRole() async {
     if (kIsWeb) {
@@ -273,16 +277,18 @@ Widget _buildCustomHeader() {
                       color: Colors.black54,
                     ),
                     onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => const AdminPanel(),
-                        ),
-                      );
+                      if (context.mounted) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const AdminPanel(),
+                          ),
+                        );
+                      }
                     },
                     tooltip: 'Trang quản trị',
                   ),
                 )
-              : const SizedBox(width: 56),
+              : const SizedBox.shrink(),
         ],
       ),
     ),

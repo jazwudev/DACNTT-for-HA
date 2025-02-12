@@ -177,18 +177,25 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
 
         widget.onUpdate(updatedExercise);
 
-        Navigator.of(context).pop();
+        if (context.mounted) {
+          Navigator.of(context).pop();
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Có lỗi xảy ra: ${e.toString()}')),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Có lỗi xảy ra: ${e.toString()}')),
+          );
+        }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng thêm ít nhất một câu hỏi')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Vui lòng thêm ít nhất một câu hỏi')),
+        );
+      }
     }
   }
+
 
   Widget _buildTextField(
     String label,

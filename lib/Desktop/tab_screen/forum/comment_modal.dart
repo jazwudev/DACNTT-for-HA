@@ -79,9 +79,12 @@ class _CommentModalState extends State<CommentModal> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () {
-            Navigator.of(context).pop(); // Đóng CommentModal
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
           },
         ),
+
         title: const Text(
           'Comments',
           style: TextStyle(

@@ -152,7 +152,9 @@ void initState() {
       actions: [
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
           },
           child: const Text(
             'Hủy',
@@ -173,6 +175,7 @@ void initState() {
           ),
         ),
       ],
+
     );
   }
 
@@ -200,54 +203,61 @@ Widget _buildTextField(String label, Function(String) onChanged, {String? initia
       onChanged: onChanged,
     );
   }
+  
   void _saveExercise() async {
-  final currentListeningExercise = widget.lesson.listeningExercise ?? {};
-  final updatedFields = <String, dynamic>{};
+    final currentListeningExercise = widget.lesson.listeningExercise ?? {};
+    final updatedFields = <String, dynamic>{};
 
-  if (title != currentListeningExercise['title']) {
-    updatedFields['title'] = title;
-  }
-  if (level != currentListeningExercise['level']) {
-    updatedFields['level'] = level;
-  }
-  if (transcript != currentListeningExercise['transcript']) {
-    updatedFields['transcript'] = transcript;
-  }
-  if (exercises != currentListeningExercise['exercises']) {
-    updatedFields['exercises'] = exercises;
-  }
-  if (answers != currentListeningExercise['answers']) {
-    updatedFields['answers'] = answers;
+    if (title != currentListeningExercise['title']) {
+      updatedFields['title'] = title;
+    }
+    if (level != currentListeningExercise['level']) {
+      updatedFields['level'] = level;
+    }
+    if (transcript != currentListeningExercise['transcript']) {
+      updatedFields['transcript'] = transcript;
+    }
+    if (exercises != currentListeningExercise['exercises']) {
+      updatedFields['exercises'] = exercises;
+    }
+    if (answers != currentListeningExercise['answers']) {
+      updatedFields['answers'] = answers;
+    }
+
+    if (updatedFields.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không có thay đổi nào để cập nhật')),
+        );
+      }
+      return;
+    }
+
+    try {
+      final updatedListeningExercise = {
+        ...currentListeningExercise,
+        ...updatedFields,
+      };
+
+      final updatedLesson = widget.lesson.copyWith(
+        listeningExercise: updatedListeningExercise,
+      );
+
+      widget.onUpdate(updatedLesson);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật bài tập Listening thành công')),
+        );
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi: $e')),
+        );
+      }
+    }
   }
 
-
-  if (updatedFields.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Không có thay đổi nào để cập nhật')),
-    );
-    return;
-  }
-
-  try {
-
-    final updatedListeningExercise = {
-      ...currentListeningExercise,
-      ...updatedFields,
-    };
-
-    final updatedLesson = widget.lesson.copyWith(
-      listeningExercise: updatedListeningExercise,
-    );
-
-    widget.onUpdate(updatedLesson);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Cập nhật bài tập Listening thành công')),
-    );
-    Navigator.of(context).pop();
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lỗi: $e')),
-    );
-  }
-}
 }

@@ -334,7 +334,11 @@ class _TransactionTabState extends State<TransactionTab> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
             child: const Text('Close'),
           ),
         ],

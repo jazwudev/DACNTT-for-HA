@@ -158,7 +158,11 @@ Future<void> _sendMessage() async {
       ),
       actions: [
         IconButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
+          },
           icon: const Icon(
             FontAwesomeIcons.close,
             size: 20,
@@ -166,6 +170,7 @@ Future<void> _sendMessage() async {
           ),
         ),
       ],
+
     );
   }
 

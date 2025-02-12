@@ -25,11 +25,13 @@ class ViewLessonDetailsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () {
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           child: const Text('Đóng'),
         ),
       ],
+
     );
   }
 }

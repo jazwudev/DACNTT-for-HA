@@ -131,6 +131,7 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
       actions: [
         TextButton(
           onPressed: () {
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           child: const Text(
@@ -153,6 +154,7 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
           ),
         ),
       ],
+
     );
   }
 
@@ -241,15 +243,19 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
           print('Grammar exercise added successfully');
         }
         widget.onAddExercise(exerciseData);
+
+        if (!context.mounted) return;
         Navigator.of(context).pop();
       } catch (e) {
         if (kDebugMode) {
           print('Failed to add grammar exercise: $e');
         }
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to add grammar exercise: $e')),
         );
       }
     }
   }
+
 }

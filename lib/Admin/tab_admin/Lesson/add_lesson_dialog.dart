@@ -147,6 +147,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
       actions: [
         TextButton(
           onPressed: () {
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           child: const Text(
@@ -156,6 +157,13 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
         ),
         OutlinedButton(
           onPressed: () async {
+            if (title.isEmpty || selectedSkill.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Vui lòng nhập đủ thông tin!')),
+              );
+              return;
+            }
+
             final newLesson = Lesson(
               id: _uuid.v4(),
               level: level,
@@ -171,7 +179,8 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
               ),
             );
 
-            widget.onAddLesson(newLesson);
+            await widget.onAddLesson(newLesson);
+            if (!context.mounted) return;
             Navigator.of(context).pop();
           },
           style: OutlinedButton.styleFrom(
@@ -187,6 +196,7 @@ class _AddLessonDialogState extends State<AddLessonDialog> {
           ),
         ),
       ],
+
     );
   }
 

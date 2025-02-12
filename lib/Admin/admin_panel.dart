@@ -82,8 +82,7 @@ class _AdminPanelState extends State<AdminPanel> {
                     onPressed: () {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (context) =>
-                              const HomePageDesktop(isFromAdmin: true),
+                          builder: (context) => const HomePageDesktop(isFromAdmin: true),
                         ),
                       );
                     },

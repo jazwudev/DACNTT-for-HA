@@ -72,46 +72,53 @@ class _UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () {
+  TextButton(
+    onPressed: () {
+      Navigator.of(context).pop();
+    },
+    child: const Text('Hủy'),
+  ),
+  TextButton(
+    onPressed: () async {
+      final topic = _topicController.text.trim();
+      final category = _selectedCategory;
+
+      if (topic.isNotEmpty && category != null) {
+        try {
+          await AdminService().updateWritingTopic(
+            widget.initialTopic['id'],
+            topic,
+            category,
+          );
+
+          widget.onUpdateTopic({
+            'id': widget.initialTopic['id'],
+            'topic': topic,
+            'category': category,
+          });
+
+          if (context.mounted) {
             Navigator.of(context).pop();
-          },
-          child: const Text('Hủy'),
-        ),
-        TextButton(
-          onPressed: () async {
-            final topic = _topicController.text;
-            final category = _selectedCategory;
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Lỗi: $e')),
+            );
+          }
+        }
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
+          );
+        }
+      }
+    },
+    child: const Text('Lưu'),
+  ),
+],
 
-            if (topic.isNotEmpty && category != null) {
-              try {
-                await AdminService().updateWritingTopic(
-                  widget.initialTopic['id'],
-                  topic,
-                  category,
-                );
-
-                widget.onUpdateTopic({
-                  'id': widget.initialTopic['id'],
-                  'topic': topic,
-                  'category': category,
-                });
-
-                Navigator.of(context).pop();
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Lỗi: $e')),
-                );
-              }
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
-              );
-            }
-          },
-          child: const Text('Lưu'),
-        ),
-      ],
     );
   }
 }

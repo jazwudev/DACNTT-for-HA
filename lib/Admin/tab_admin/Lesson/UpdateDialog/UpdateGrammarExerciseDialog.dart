@@ -134,35 +134,37 @@ void _updateExercise() async {
   };
 
   try {
-
     await AdminService.updateGrammarExercise(
       newGrammarExercise['id'], 
-      newGrammarExercise
+      newGrammarExercise,
     );
 
-    Lesson updatedLesson = widget.lesson.copyWith(
-      grammarExercise: newGrammarExercise,
-    );
+    if (context.mounted) {
+      Lesson updatedLesson = widget.lesson.copyWith(
+        grammarExercise: newGrammarExercise,
+      );
 
-    widget.onUpdate(updatedLesson);
+      widget.onUpdate(updatedLesson);
+      Navigator.of(context).pop();
 
-    Navigator.of(context).pop();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Cập nhật bài tập ngữ pháp thành công'),
-        backgroundColor: Colors.green,
-      ),
-    );
-
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cập nhật bài tập ngữ pháp thành công'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Lỗi: Không thể cập nhật bài tập - $e'),
-        backgroundColor: Colors.red,
-      ),
-    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Lỗi: Không thể cập nhật bài tập - $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
+
 }
   @override
 Widget build(BuildContext context) {
@@ -313,7 +315,11 @@ Widget build(BuildContext context) {
     ),
     actions: [
       TextButton(
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () {
+          if (context.mounted) {
+            Navigator.of(context).pop();
+          }
+        },
         child: const Text('Hủy'),
       ),
       ElevatedButton(
@@ -321,6 +327,7 @@ Widget build(BuildContext context) {
         child: const Text('Cập Nhật'),
       ),
     ],
+
   );
 }
 

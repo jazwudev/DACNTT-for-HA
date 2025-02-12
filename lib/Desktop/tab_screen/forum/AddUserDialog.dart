@@ -135,15 +135,17 @@ Widget build(BuildContext context) {
         ),
       ],
     ),
-    actions: [
-      TextButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        child: const Text('Cancel'),
-      ),
-    ],
-    insetPadding: const EdgeInsets.all(20),
-  );
-}
+      actions: [
+        TextButton(
+          onPressed: () {
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Cancel'),
+        ),
+      ],
+      insetPadding: const EdgeInsets.all(20),
+    );
+  }
 }

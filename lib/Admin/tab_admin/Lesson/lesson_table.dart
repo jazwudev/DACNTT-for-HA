@@ -217,31 +217,34 @@ class _LessonTableState extends State<LessonTable> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () {
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop(false);
+                  },
                   child: const Text('Hủy', style: TextStyle(fontSize: 10)),
                 ),
                 TextButton(
                   onPressed: () async {
+                    if (!context.mounted) return;
                     try {
-                      await AdminService.deleteExercise(
-                        skill,
-                        id,
-                        category: category,
-                      );
+                      await AdminService.deleteExercise(skill, id, category: category);
+                      if (!context.mounted) return;
                       onFetchData();
                       Navigator.of(context).pop(true);
                     } catch (e) {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
                       );
                       Navigator.of(context).pop(false);
                     }
                   },
-                  child: const Text('Xóa', style: TextStyle(fontSize: 10)),
+                  child: const Text('Xóa', style: TextStyle(fontSize: 10, color: Colors.red)),
                 ),
               ],
             );
           },
+
         ) ??
         false;
   }

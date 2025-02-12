@@ -56,18 +56,20 @@ class NavigationBarWidgets extends StatelessWidget {
                   textColor: Colors.black,
                   icon: Iconsax.arrow_down_14,
                   onPressed: () {
-                    // làm gì đó ở đây đi Khánh Như
+
                   },
                 ),
                 const SizedBox(width: 10),
                 _buildButton(
                   label: "Get Started",
-                  color: Color(0xff1c49ff),
+                  color: const Color(0xff1c49ff),
                   textColor: Colors.white,
                   icon: Iconsax.arrow_right_1,
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => const LogInChromeScreen()));
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => const LogInChromeScreen()),
+                    );
                   },
                 ),
               ],

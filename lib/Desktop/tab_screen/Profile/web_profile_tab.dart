@@ -260,7 +260,11 @@ class _WebProfileTabState extends State<WebProfileTab> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
               child: const Text(
                 'Hủy',
                 style: TextStyle(color: Colors.red),
@@ -268,7 +272,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
             ),
             TextButton(
               onPressed: () async {
-                Navigator.of(context).pop();
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
                 await _profileService.updateProfile(
                   context: context,
                   displayName: _displayNameController.text,
@@ -286,6 +292,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
               ),
             ),
           ],
+
         );
       },
     );

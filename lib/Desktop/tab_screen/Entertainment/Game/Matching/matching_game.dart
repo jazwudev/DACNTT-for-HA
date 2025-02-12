@@ -81,19 +81,22 @@ class _MatchingGameState extends State<MatchingGame> {
     });
   }
 
-  void nextQuestion() {
-    setState(() {
-      if (currentQuestionIndex < questions.length - 1) {
-        currentQuestionIndex++;
-        isMatched = List.filled(shuffledLeftItems.length, false);
-        selectedIndices = [-1, -1];
-        progressValue = (currentQuestionIndex + 1) / questions.length;
-        shuffleItems();
-      } else {
+void nextQuestion() {
+  setState(() {
+    if (currentQuestionIndex < questions.length - 1) {
+      currentQuestionIndex++;
+      isMatched = List.filled(shuffledLeftItems.length, false);
+      selectedIndices = [-1, -1];
+      progressValue = (currentQuestionIndex + 1) / questions.length;
+      shuffleItems();
+    } else {
+      if (context.mounted) {
         Navigator.pop(context);
       }
-    });
-  }
+    }
+  });
+}
+
 
   @override
   void initState() {
@@ -146,7 +149,11 @@ class _MatchingGameState extends State<MatchingGame> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
             icon: const Icon(EvaIcons.arrowBack, color: Colors.black87),
           ).animate().fadeIn().slideX(begin: -0.1),
           Expanded(

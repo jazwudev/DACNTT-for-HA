@@ -83,6 +83,8 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   }
 
   void _navigateToGame(BuildContext context, String gameType) {
+    if (!context.mounted) return;
+
     switch (gameType) {
       case 'fill_in_the_blank':
         Navigator.push(
@@ -108,6 +110,7 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
         break;
     }
   }
+
 
   Widget _buildGameSection() {
     final List<String> imageUrls = [
@@ -226,7 +229,10 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                               child: InkWell(
                                 onTap: () {
-                                  Navigator.push(context, 
+                                  if (!context.mounted) return;
+
+                                  Navigator.push(
+                                    context, 
                                     MaterialPageRoute(builder: (context) => VideoPlayerScreen(video: video))
                                   );
                                 },
@@ -447,6 +453,8 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
   }
 
   void _showAudioPlayer(BuildContext context, Map<String, dynamic> audio) {
+    if (!context.mounted) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(

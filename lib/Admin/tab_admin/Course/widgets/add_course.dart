@@ -48,18 +48,25 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
         category: _category,
       );
 
-      try {
-        await _adminService.addCourse(course);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Khóa học đã được thêm thành công!')),
-        );
-        Navigator.of(context).pop();
-        widget.onCourseAdded();
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi khi thêm khóa học: $e')),
-        );
-      }
+    try {
+      await _adminService.addCourse(course);
+      
+      if (!context.mounted) return;
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Khóa học đã được thêm thành công!')),
+      );
+
+      Navigator.of(context).pop();
+      widget.onCourseAdded();
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi khi thêm khóa học: $e')),
+      );
+    }
+
     }
   }
 
@@ -159,10 +166,13 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Hủy'),
-        ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text('Hủy'),
+          ),
+
         TextButton(
           onPressed: _addCourse,
           child: const Text('Thêm'),

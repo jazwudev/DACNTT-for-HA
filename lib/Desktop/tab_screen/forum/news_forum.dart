@@ -239,14 +239,16 @@ class _NewsForumState extends State<NewsForum> {
                                 ),
                                 child: TextButton(
                                   onPressed: () async {
-                                    final shouldRefresh = await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              const UserPostsScreen()),
-                                    );
-                                    if (shouldRefresh == true) {
-                                      _refreshPosts();
+                                    if (context.mounted) {
+                                      final shouldRefresh = await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const UserPostsScreen(),
+                                        ),
+                                      );
+                                      if (shouldRefresh == true) {
+                                        _refreshPosts();
+                                      }
                                     }
                                   },
                                   child: const Text(
@@ -270,7 +272,7 @@ class _NewsForumState extends State<NewsForum> {
                                 fetchConversations: _fetchConversations,
                                 formatTimestamp: formatTimestamp,
                                 onDataReceived: (groupId, groupName) {
-                                  // Xử lý dữ liệu nhận được nếu cần
+
                                 },
                               ),
                             ],
@@ -278,12 +280,11 @@ class _NewsForumState extends State<NewsForum> {
                         ),
                       ],
                       onSelected: (value) {
-                        // Không cần xử lý gì thêm vì các widget có chức năng riêng
+
                       },
                     ),
                   ],
                 )
-              // Nếu màn hình lớn (>=800), hiển thị AppBar đầy đủ các item
               : Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -295,13 +296,16 @@ class _NewsForumState extends State<NewsForum> {
                       ),
                       child: TextButton(
                         onPressed: () async {
-                          final shouldRefresh = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const UserPostsScreen()),
-                          );
-                          if (shouldRefresh == true) {
-                            _refreshPosts();
+                          if (context.mounted) {
+                            final shouldRefresh = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const UserPostsScreen(),
+                              ),
+                            );
+                            if (shouldRefresh == true) {
+                              _refreshPosts();
+                            }
                           }
                         },
                         child: const Text(
@@ -540,22 +544,24 @@ class _ConversationPopupMenu extends StatelessWidget {
                             style: const TextStyle(
                                 color: Colors.grey, fontSize: 12),
                           ),
-                          onTap: () {
-                            if (conversation['_id'] == null ||
-                                conversation['name'] == null) {
-                              if (kDebugMode) {
-                                print('Invalid conversation data');
+                            onTap: () {
+                              if (conversation['_id'] == null || conversation['name'] == null) {
+                                if (kDebugMode) {
+                                  print('Invalid conversation data');
+                                }
+                                return;
                               }
-                              return;
-                            }
 
-                            Navigator.of(context).pop();
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                              }
 
-                            Future.microtask(() {
-                              onDataReceived(
-                                  conversation['_id']!, conversation['name']!);
-                            });
-                          },
+                              Future.microtask(() {
+                                if (context.mounted) {
+                                  onDataReceived(conversation['_id']!, conversation['name']!);
+                                }
+                              });
+                            },
                         );
                       }).toList(),
                     ),

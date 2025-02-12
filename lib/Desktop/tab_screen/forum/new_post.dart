@@ -156,7 +156,6 @@ class _NewPostButtonState extends State<NewPostButton> {
                 height: MediaQuery.of(context).size.height * 0.4,
                 child: Column(
                   children: [
-                    // Header
                     Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Container(
@@ -166,9 +165,12 @@ class _NewPostButtonState extends State<NewPostButton> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 IconButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const Icon(Icons.close,
-                                      color: Colors.black54),
+                                  onPressed: () {
+                                    if (context.mounted) {
+                                      Navigator.pop(context);
+                                    }
+                                  },
+                                  icon: const Icon(Icons.close, color: Colors.black54),
                                 ),
                                 const Text(
                                   'New Post',
@@ -181,7 +183,9 @@ class _NewPostButtonState extends State<NewPostButton> {
                                 TextButton(
                                   onPressed: () {
                                     _uploadPost();
-                                    Navigator.pop(context);
+                                    if (context.mounted) {
+                                      Navigator.pop(context);
+                                    }
                                   },
                                   child: const Text(
                                     'Share',
@@ -198,6 +202,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                         ),
                       ),
                     ),
+
                     const Divider(
                       thickness: 1,
                     ),
@@ -390,31 +395,32 @@ class _NewPostButtonState extends State<NewPostButton> {
                             ),
                           ),
                           const Spacer(),
-                          OutlinedButton(
-                            onPressed: () {
-                              _uploadPost();
-                              Navigator.pop(context);
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(
-                                color: Color(0xFF1c49ff),
-                                width: 1.0,
+                            OutlinedButton(
+                              onPressed: () {
+                                _uploadPost();
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                }
+                              },
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(
+                                  color: Color(0xFF1c49ff),
+                                  width: 1.0,
+                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                              child: const Text(
+                                'Post',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF1c49ff),
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                            child: const Text(
-                              'Post',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF1c49ff),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

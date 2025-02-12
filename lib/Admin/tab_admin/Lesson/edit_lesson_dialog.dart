@@ -113,15 +113,16 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: const Text(
-            'Hủy',
-            style: TextStyle(fontSize: 12, color: Colors.red),
-          ),
+      TextButton(
+        onPressed: () {
+          if (!context.mounted) return;
+          Navigator.of(context).pop();
+        },
+        child: const Text(
+          'Hủy',
+          style: TextStyle(fontSize: 12, color: Colors.red),
         ),
+      ),
         OutlinedButton(
           onPressed: _saveLesson,
           style: OutlinedButton.styleFrom(
@@ -218,25 +219,38 @@ class _EditLessonDialogState extends State<EditLessonDialog> {
   }
 
   void _saveLesson() async {
+    if (title.isEmpty || selectedSkill!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng nhập đủ thông tin bài học!')),
+      );
+      return;
+    }
+
     final updatedLesson = widget.lesson.copyWith(
       title: title,
       skill: selectedSkill,
       status: status,
     );
 
-    widget.onEditLesson(updatedLesson);
-
     try {
+      await widget.onEditLesson(updatedLesson);
+
+      if (!context.mounted) return;
+      
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cập nhật bài học thành công')),
+        const SnackBar(content: Text('Cập nhật bài học thành công!')),
       );
+
       Navigator.of(context).pop();
     } catch (e) {
+      if (!context.mounted) return;
+      
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi: $e')),
+        SnackBar(content: Text('Lỗi khi cập nhật bài học: $e')),
       );
     }
   }
+
 
   Widget _buildTextField(String label, Function(String) onChanged,
       {String? initialValue}) {

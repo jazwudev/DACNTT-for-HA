@@ -107,12 +107,10 @@ class _HomeScreenState extends State<HomeScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('Gợi ý bài học'),
-        TextButton(onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginOptionScreen()));
-        }, child: Text("GET OUT"))
       ],
     );
   }
+
 
   Widget _buildLearningHistorySection() {
     return Column(

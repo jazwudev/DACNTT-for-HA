@@ -224,6 +224,7 @@ class _AddListeningExerciseDialogState
         OutlinedButton(
           onPressed: () async {
             if (id.isEmpty || level.isEmpty || transcript.isEmpty) {
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Vui lòng điền đầy đủ thông tin')),
               );
@@ -231,45 +232,45 @@ class _AddListeningExerciseDialogState
             }
 
             final List<Map<String, dynamic>> exercisesArray = [];
-            if (selectedExerciseTypes.contains('Discussion')) {
+            if (selectedExerciseTypes.contains('Discussion') && exercises['discussion'] != null) {
               exercisesArray.add({
                 'type': 'discussion',
-                'questions': exercises['discussion']['questions'],
+                'questions': exercises['discussion']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Gap Fill')) {
+            if (selectedExerciseTypes.contains('Gap Fill') && exercises['gap_fill'] != null) {
               exercisesArray.add({
                 'type': 'gap_fill',
-                'instructions': exercises['gap_fill']['instructions'],
-                'questions': exercises['gap_fill']['questions'],
-                'word_box': exercises['gap_fill']['word_box'],
+                'instructions': exercises['gap_fill']['instructions'] ?? '',
+                'questions': exercises['gap_fill']['questions'] ?? [],
+                'word_box': exercises['gap_fill']['word_box'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Matching')) {
+            if (selectedExerciseTypes.contains('Matching') && exercises['matching'] != null) {
               exercisesArray.add({
                 'type': 'matching',
-                'instructions': exercises['matching']['instructions'],
-                'words': exercises['matching']['words'],
+                'instructions': exercises['matching']['instructions'] ?? '',
+                'words': exercises['matching']['words'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('True or False')) {
+            if (selectedExerciseTypes.contains('True or False') && exercises['true_or_false'] != null) {
               exercisesArray.add({
                 'type': 'true_or_false',
-                'instructions': exercises['true_or_false']['instructions'],
-                'questions': exercises['true_or_false']['questions'],
+                'instructions': exercises['true_or_false']['instructions'] ?? '',
+                'questions': exercises['true_or_false']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Multiple Choice')) {
+            if (selectedExerciseTypes.contains('Multiple Choice') && exercises['multiple_choice'] != null) {
               exercisesArray.add({
                 'type': 'multiple_choice',
-                'instructions': exercises['multiple_choice']['instructions'],
-                'questions': exercises['multiple_choice']['questions'],
+                'instructions': exercises['multiple_choice']['instructions'] ?? '',
+                'questions': exercises['multiple_choice']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Vocabulary Box')) {
+            if (selectedExerciseTypes.contains('Vocabulary Box') && exercises['vocabulary_box'] != null) {
               exercisesArray.add({
                 'type': 'vocabulary_box',
-                'instructions': exercises['vocabulary_box']['instructions'],
+                'instructions': exercises['vocabulary_box']['instructions'] ?? '',
               });
             }
 
@@ -292,16 +293,17 @@ class _AddListeningExerciseDialogState
                 audioFile: audioFile,
               );
 
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content:
-                        Text('Thêm bài tập thành công: ${response['id']}')),
+                SnackBar(content: Text('Thêm bài tập thành công: ${response['id']}')),
               );
 
               widget.onAddExercise(exerciseData);
 
+              if (!context.mounted) return;
               Navigator.of(context).pop();
             } catch (e) {
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Lỗi khi thêm bài tập: $e')),
               );
@@ -320,6 +322,7 @@ class _AddListeningExerciseDialogState
           ),
         ),
       ],
+
     );
   }
 

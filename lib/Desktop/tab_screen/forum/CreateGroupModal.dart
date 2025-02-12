@@ -116,14 +116,15 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
       return;
     }
 
-    // Thêm userId của người tạo vào danh sách thành viên
     if (!_selectedMembers.contains(widget.creatorUserId)) {
       _selectedMembers.add(widget.creatorUserId);
     }
 
-    // Gọi hàm onCreateGroup với danh sách thành viên đã cập nhật
     widget.onCreateGroup(groupName, _selectedMembers);
-    Navigator.of(context).pop();
+
+    if (context.mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
