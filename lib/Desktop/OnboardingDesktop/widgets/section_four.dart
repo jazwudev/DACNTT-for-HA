@@ -51,23 +51,45 @@ class SectionFour extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 40),
-            // Phần hiển thị hình ảnh, responsive theo kích thước màn hình
             Container(
               height: 300,
               width: screenWidth < 800 ? screenWidth * 0.8 : screenWidth * 0.5,
               margin: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(100),
                   topRight: Radius.circular(15),
                   bottomLeft: Radius.circular(15),
                   bottomRight: Radius.circular(100),
                 ),
-                image: DecorationImage(
-                  image: NetworkImage(
-                    "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
-                  ),
+              ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(100),
+                  topRight: Radius.circular(15),
+                  bottomLeft: Radius.circular(15),
+                  bottomRight: Radius.circular(100),
+                ),
+                child: Image.network(
+                  "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                  headers: {"User-Agent": "Mozilla/5.0"},
                   fit: BoxFit.cover,
+                  loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                    if (loadingProgress == null) {
+                      return child;
+                    } else {
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                              : null,
+                        ),
+                      );
+                    }
+                  },
+                  errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
+                    return Center(child: Text("Failed to load image"));
+                  },
                 ),
               ),
             ),
@@ -127,7 +149,7 @@ class SectionFour extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 50, color: Color(0xff12205a)),
+          Icon(icon, size: 50, color: const Color(0xff12205a)),
           const SizedBox(height: 20),
           Text(
             title,

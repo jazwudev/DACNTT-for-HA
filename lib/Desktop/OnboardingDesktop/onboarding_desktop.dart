@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:my_project/Desktop/OnboardingDesktop/widgets/navigation_bar.dart';
 import 'package:my_project/Desktop/OnboardingDesktop/widgets/section_four.dart';
 import 'widgets/section_one.dart';
@@ -11,31 +12,54 @@ class OnboardingDesktop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: Colors.white,
-        body: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                children: [
-                  SectionOne(),
-                  SectionTwo(),
-                  SectionThree(),
-                  SectionFour(),
-                  Padding(
-                    padding: EdgeInsets.only(top:40.0),
-                    child: Footer(),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 20,
-              left: 40,
-              right: 40,
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
               child: NavigationBarWidgets(),
+            ),
+            SliverLayoutBuilder(
+              builder: (BuildContext context, SliverConstraints constraints) {
+                return SliverList(
+                  delegate: SliverChildListDelegate([
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.crossAxisExtent,
+                      ),
+                      child: const SectionOne(),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.crossAxisExtent,
+                      ),
+                      child: const SectionTwo(),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.crossAxisExtent,
+                      ),
+                      child: const SectionThree(),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.crossAxisExtent,
+                      ),
+                      child: const SectionFour(),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 40.0),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.crossAxisExtent,
+                        ),
+                        child: const Footer(),
+                      ),
+                    ),
+                  ]),
+                );
+              },
             ),
           ],
         ),

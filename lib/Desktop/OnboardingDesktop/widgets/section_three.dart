@@ -62,17 +62,39 @@ class SectionThree extends StatelessWidget {
                         width: 200,
                         child: Container(
                           margin: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.only(
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(100),
                               topRight: Radius.circular(15),
                               bottomLeft: Radius.circular(15),
                               bottomRight: Radius.circular(100),
                             ),
-                            image: DecorationImage(
-                              image: NetworkImage(
-                                  "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg"),
+                            child: Image.network(
+                              "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                              headers: {"User-Agent": "Mozilla/5.0"},
                               fit: BoxFit.cover,
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) {
+                                  return child; // If image is loaded, return the image
+                                }
+                                return Center(
+                                  child: CircularProgressIndicator(
+                                    value: loadingProgress.expectedTotalBytes != null
+                                        ? loadingProgress.cumulativeBytesLoaded /
+                                            (loadingProgress.expectedTotalBytes ?? 1)
+                                        : null,
+                                  ),
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                return Center(
+                                  child: Icon(
+                                    Icons.error,
+                                    color: Colors.red,
+                                    size: 50,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -89,17 +111,39 @@ class SectionThree extends StatelessWidget {
                               height: 300,
                               child: Container(
                                 margin: const EdgeInsets.all(10),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.only(
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(15),
                                     topRight: Radius.circular(100),
                                     bottomLeft: Radius.circular(15),
                                     bottomRight: Radius.circular(15),
                                   ),
-                                  image: DecorationImage(
-                                    image: NetworkImage(
-                                        "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg"),
+                                  child: Image.network(
+                                    "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                                    headers: {"User-Agent": "Mozilla/5.0"},
                                     fit: BoxFit.cover,
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) {
+                                        return child;
+                                      }
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          value: loadingProgress.expectedTotalBytes != null
+                                              ? loadingProgress.cumulativeBytesLoaded /
+                                                  (loadingProgress.expectedTotalBytes ?? 1)
+                                              : null,
+                                        ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Center(
+                                        child: Icon(
+                                          Icons.error,
+                                          color: Colors.red,
+                                          size: 50,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ),
@@ -109,17 +153,39 @@ class SectionThree extends StatelessWidget {
                               height: 300,
                               child: Container(
                                 margin: const EdgeInsets.all(10),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.only(
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(15),
                                     topRight: Radius.circular(15),
                                     bottomLeft: Radius.circular(100),
                                     bottomRight: Radius.circular(15),
                                   ),
-                                  image: DecorationImage(
-                                    image: NetworkImage(
-                                        "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg"),
+                                  child: Image.network(
+                                    "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                                    headers: {"User-Agent": "Mozilla/5.0"},
                                     fit: BoxFit.cover,
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) {
+                                        return child;
+                                      }
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          value: loadingProgress.expectedTotalBytes != null
+                                              ? loadingProgress.cumulativeBytesLoaded /
+                                                  (loadingProgress.expectedTotalBytes ?? 1)
+                                              : null,
+                                        ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Center(
+                                        child: Icon(
+                                          Icons.error,
+                                          color: Colors.red,
+                                          size: 50,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ),

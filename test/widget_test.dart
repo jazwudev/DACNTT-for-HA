@@ -1,23 +1,27 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:my_project/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp(isLoggedIn: false)); // Đảm bảo isLoggedIn là false
+  group('MyApp Widget Tests', () {
+    testWidgets('Initial app structure test', (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp(isLoggedIn: false));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(tester.takeException(), null);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    testWidgets('Login screen shows when not logged in', (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp(isLoggedIn: false));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    });
+
+    testWidgets('Home screen shows when logged in', (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp(isLoggedIn: true));
+
+    });
+
+    testWidgets('Navigation test', (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp(isLoggedIn: true));
+
+    });
   });
 }

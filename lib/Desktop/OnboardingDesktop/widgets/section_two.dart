@@ -8,80 +8,80 @@ class SectionTwo extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: MediaQuery.of(context).size.height,
-      color: Color(0xfff5f5f5),
+      color: const Color(0xfff5f5f5),
       child: Padding(
-        padding: const EdgeInsets.only(left: 100.0, right: 100),
+        padding: const EdgeInsets.symmetric(horizontal: 100.0),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               flex: 4,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Container(
+                    height: constraints.maxHeight * 0.7, // Limit height to 70% of available space
                     padding: const EdgeInsets.only(top: 10),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(50),
-                        bottomRight: Radius.circular(50),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(100),
+                        topRight: Radius.circular(15),
+                        bottomLeft: Radius.circular(15),
+                        bottomRight: Radius.circular(100),
+                      ),
+                      child: Image.network(
+                        "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
+                        headers: {"User-Agent": "Mozilla/5.0"},
+                        fit: BoxFit.cover,
+                        loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                          if (loadingProgress == null) {
+                            return child;
+                          } else {
+                            return Center(
+                              child: CircularProgressIndicator(
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded /
+                                        (loadingProgress.expectedTotalBytes ?? 1)
+                                    : null,
+                              ),
+                            );
+                          }
+                        },
+                        errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
+                          return Center(child: Text("Failed to load image"));
+                        },
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: SizedBox(
-                            height: 500,
-                            width: 100,
-                            child: Container(
-                              margin: const EdgeInsets.all(10),
-                              decoration: const BoxDecoration(
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(100),
-                                  topRight: Radius.circular(15),
-                                  bottomLeft: Radius.circular(15),
-                                  bottomRight: Radius.circular(100),
-                                ),
-                                image: DecorationImage(
-                                  image: NetworkImage(
-                                      "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg"),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
-            const Expanded(
+            Expanded(
               flex: 3,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 40.0),
+                padding: const EdgeInsets.symmetric(horizontal: 40.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Become fluent with the world’s most advanced speaking curriculum",
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xff12205a),
+                    const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Become fluent with the world's most advanced speaking curriculum",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xff12205a),
+                        ),
                       ),
-                      textAlign: TextAlign.left,
                     ),
-                    SizedBox(height: 20),
-                    Text(
-                      "Speak’s language education program gets you speaking fluently as quickly as possible. It’s one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
+                    const SizedBox(height: 20),
+                    const Text(
+                      "Speak's language education program gets you speaking fluently as quickly as possible. It's one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
                       style: TextStyle(
                         fontSize: 14,
                         color: Color(0xff666666),
                       ),
-                      textAlign: TextAlign.left,
                     ),
                   ],
                 ),
