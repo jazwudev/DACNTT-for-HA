@@ -17,20 +17,30 @@ class NotificationService {
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      print("User granted permission");
+      if (kDebugMode) {
+        print("User granted permission");
+      }
     } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
-      print("User granted provisional permission");
+      if (kDebugMode) {
+        print("User granted provisional permission");
+      }
     } else {
       if (kIsWeb) {
-        print("Notification permission denied on web");
+        if (kDebugMode) {
+          print("Notification permission denied on web");
+        }
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         AppSettings.openAppSettings(type: AppSettingsType.notification);
       } else if (defaultTargetPlatform == TargetPlatform.android) {
         AppSettings.openAppSettings(type: AppSettingsType.notification);
       } else {
-        print("Unsupported platform for opening notification settings");
+        if (kDebugMode) {
+          print("Unsupported platform for opening notification settings");
+        }
       }
-      print("User denied permission");
+      if (kDebugMode) {
+        print("User denied permission");
+      }
     }
   }
 
@@ -39,7 +49,9 @@ class NotificationService {
       String? token = await messaging.getToken();
       return token;
     } catch (e) {
-      print("Error getting device token: $e");
+      if (kDebugMode) {
+        print("Error getting device token: $e");
+      }
       return null;
     }
   }
@@ -50,18 +62,24 @@ class NotificationService {
         event.toString();
       });
     } catch (e) {
-      print("Error getting device token: $e");
+      if (kDebugMode) {
+        print("Error getting device token: $e");
+      }
       return null;
     }
   }
 
   void setupFirebaseMessaging() {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print("Foreground message: ${message.notification?.title}");
+      if (kDebugMode) {
+        print("Foreground message: ${message.notification?.title}");
+      }
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print("Message opened app: ${message.notification?.title}");
+      if (kDebugMode) {
+        print("Message opened app: ${message.notification?.title}");
+      }
     });
   }
 }

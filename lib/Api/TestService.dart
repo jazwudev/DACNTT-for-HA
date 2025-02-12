@@ -83,7 +83,9 @@ static Future<Map<String, dynamic>> getTestResults(String userId) async {
       throw Exception("Failed to load test results: ${response.statusCode}");
     }
   } catch (e) {
-    print("Error in getTestResults: $e");
+    if (kDebugMode) {
+      print("Error in getTestResults: $e");
+    }
     return {};
   }
 }

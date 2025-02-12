@@ -89,7 +89,9 @@ class PersonalizedService {
     );
 
     if (response.statusCode == 201) {
-      print('Learning history added successfully.');
+      if (kDebugMode) {
+        print('Learning history added successfully.');
+      }
     } else {
       throw Exception(
           'Failed to add learning history. Status code: ${response.statusCode}');

@@ -75,7 +75,9 @@ class UserService {
         throw Exception(errorData['message'] ?? 'Failed to search users');
       }
     } catch (e) {
-      print('Error searching users: $e');
+      if (kDebugMode) {
+        print('Error searching users: $e');
+      }
       rethrow;
     }
   }
@@ -108,7 +110,9 @@ class UserService {
         throw Exception(errorData['message'] ?? 'Failed to fetch users');
       }
     } catch (e) {
-      print('Error fetching users: $e');
+      if (kDebugMode) {
+        print('Error fetching users: $e');
+      }
       rethrow;
     }
   }
@@ -274,12 +278,18 @@ class UserService {
       );
 
       if (response.statusCode == 200) {
-        print('Thông tin người dùng đã được lưu thành công');
+        if (kDebugMode) {
+          print('Thông tin người dùng đã được lưu thành công');
+        }
       } else {
-        print('Lỗi khi lưu thông tin người dùng: ${response.body}');
+        if (kDebugMode) {
+          print('Lỗi khi lưu thông tin người dùng: ${response.body}');
+        }
       }
     } catch (error) {
-      print('Lỗi kết nối: $error');
+      if (kDebugMode) {
+        print('Lỗi kết nối: $error');
+      }
     }
   }
 
@@ -449,7 +459,9 @@ class UserService {
         };
       }
     } catch (e) {
-      print("Error in checkIn: $e");
+      if (kDebugMode) {
+        print("Error in checkIn: $e");
+      }
       return {
         'success': false,
         'message': 'Lỗi kết nối: $e',

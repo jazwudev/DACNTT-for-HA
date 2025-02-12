@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/VocabService.dart';
@@ -39,7 +40,9 @@ class _VocabDetailDialogState extends State<VocabDetailDialog> {
         _isLoading = false;
         _isError = true;
       });
-      print("Error loading word detail: $error");
+      if (kDebugMode) {
+        print("Error loading word detail: $error");
+      }
     });
   }
 

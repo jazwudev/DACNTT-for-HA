@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Desktop/widgets/custom_text_field.dart';
 
@@ -230,9 +231,13 @@ class _GrammarExerciseDetailScreenState
     if (widget.exercise['type'] == 'matching') {
       for (var i = 0; i < isMatched.length; i++) {
         if (isMatched[i]) {
-          print('Pair ${i + 1}: Correct!');
+          if (kDebugMode) {
+            print('Pair ${i + 1}: Correct!');
+          }
         } else {
-          print('Pair ${i + 1}: Incorrect.');
+          if (kDebugMode) {
+            print('Pair ${i + 1}: Incorrect.');
+          }
         }
       }
     } else {
@@ -242,10 +247,14 @@ class _GrammarExerciseDetailScreenState
         final correctAnswer = _getCorrectAnswer(questionId);
 
         if (userAnswer == correctAnswer) {
-          print('Question $questionId: Correct!');
+          if (kDebugMode) {
+            print('Question $questionId: Correct!');
+          }
         } else {
-          print(
+          if (kDebugMode) {
+            print(
               'Question $questionId: Incorrect. Correct answer: $correctAnswer');
+          }
         }
       }
     }

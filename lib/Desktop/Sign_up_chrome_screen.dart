@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:my_project/Desktop/SignInScreenWeb.dart';
@@ -32,7 +33,9 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
         await userRef.update({
           "fcmToken": token,
         });
-        print("FCM Token saved: $token");
+        if (kDebugMode) {
+          print("FCM Token saved: $token");
+        }
       }
     } catch (e) {
       if (token != null) {
@@ -44,7 +47,9 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
           await userRef.update({
             "fcmToken": token,
           });
-          print("FCM Token saved: $token");
+          if (kDebugMode) {
+            print("FCM Token saved: $token");
+          }
         }
       }
     }

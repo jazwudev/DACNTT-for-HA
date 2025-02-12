@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/ForumService.dart';
 
@@ -45,7 +46,9 @@ class _AdvForumState extends State<AdvForum> {
         hotHashtags = top10Hashtags;
       });
     } catch (error) {
-      print('Error fetching or processing hashtags: $error');
+      if (kDebugMode) {
+        print('Error fetching or processing hashtags: $error');
+      }
     }
   }
 

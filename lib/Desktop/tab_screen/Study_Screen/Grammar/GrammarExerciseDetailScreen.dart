@@ -105,9 +105,10 @@ class _GrammarExerciseDetailScreenState
         score: correctCount,
         duration: durationInSeconds,
       );
-      print('Learning history recorded.');
     } catch (error) {
-      print("Error recording learning history: $error");
+      if (kDebugMode) {
+        print("Error recording learning history: $error");
+      }
     }
 
     _showResultDialog(correctCount, questions.length);
@@ -175,24 +176,26 @@ class _GrammarExerciseDetailScreenState
 
             questionsForPdf.add(pdfQuestion);
           } else {
-            print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
+            if (kDebugMode) {
+              print("Lỗi: Định dạng câu hỏi không hợp lệ: $question");
+            }
           }
         }
 
         pdfData['questions'] = questionsForPdf;
 
-        print('Dữ liệu PDF cuối cùng: $pdfData');
 
         await PDFGenerator.generateExercisePDF(context, pdfData, userAnswers);
       } else {
-        print(
+        if (kDebugMode) {
+          print(
             "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+        }
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Lỗi tải PDF: $e')),
       );
-      print('Lỗi tải PDF: $e');
     } finally {
       setState(() {
         isDownloading = false;

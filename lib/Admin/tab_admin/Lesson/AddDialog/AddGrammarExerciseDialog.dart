@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:my_project/Api/AdminService.dart';
@@ -236,11 +237,15 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
 
       try {
         await AdminService.addGrammarExercise(exerciseData);
-        print('Grammar exercise added successfully');
+        if (kDebugMode) {
+          print('Grammar exercise added successfully');
+        }
         widget.onAddExercise(exerciseData);
         Navigator.of(context).pop();
       } catch (e) {
-        print('Failed to add grammar exercise: $e');
+        if (kDebugMode) {
+          print('Failed to add grammar exercise: $e');
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to add grammar exercise: $e')),
         );

@@ -243,7 +243,9 @@ class _PostItemState extends State<PostItem> {
       final Map<String, dynamic> jsonData = jsonDecode(jsonString);
       return jsonData['url'] as String;
     } catch (e) {
-      print('Error parsing image URL: $e');
+      if (kDebugMode) {
+        print('Error parsing image URL: $e');
+      }
       return '';
     }
   }

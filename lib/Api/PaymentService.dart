@@ -76,7 +76,9 @@ class PaymentService {
         throw Exception('Tạo thanh toán thất bại: ${response.body}');
       }
     } catch (e) {
-      print('Lỗi trong quá trình tạo thanh toán: $e');
+      if (kDebugMode) {
+        print('Lỗi trong quá trình tạo thanh toán: $e');
+      }
       rethrow;
     }
   }

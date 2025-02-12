@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/AdminService.dart';
 
@@ -31,7 +32,9 @@ class _UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
     super.initState();
     _topicController.text = widget.initialTopic['topic'];
     _selectedCategory = widget.initialTopic['category'];
-    print("widget.initialTopic['Category']: ${widget.initialTopic['category']}");
+    if (kDebugMode) {
+      print("widget.initialTopic['Category']: ${widget.initialTopic['category']}");
+    }
   }
 
   @override

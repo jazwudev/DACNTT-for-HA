@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Api/UserService.dart';
 
@@ -71,7 +72,9 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error searching users: $e');
+      if (kDebugMode) {
+        print('Error searching users: $e');
+      }
 
       if (!mounted) return;
 

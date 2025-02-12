@@ -1,4 +1,5 @@
 // lib/utils/text_to_speech_mobile.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 final FlutterTts flutterTts = FlutterTts();
@@ -13,6 +14,8 @@ void speakAnswerMobile(String text) async {
 
     await flutterTts.speak(text);
   } else {
-    print("Text-to-Speech không được hỗ trợ trên thiết bị này.");
+    if (kDebugMode) {
+      print("Text-to-Speech không được hỗ trợ trên thiết bị này.");
+    }
   }
 }

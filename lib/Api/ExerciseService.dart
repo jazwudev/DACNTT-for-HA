@@ -123,12 +123,16 @@ class ExerciseService {
 
         return data;
       } else {
-        print(
+        if (kDebugMode) {
+          print(
             'Failed to load reading exercises. Status code: ${response.statusCode}');
+        }
         throw Exception('Failed to load reading exercises');
       }
     } catch (e) {
-      print('Error in getReadingExercises: $e');
+      if (kDebugMode) {
+        print('Error in getReadingExercises: $e');
+      }
       throw Exception('Error fetching reading exercises');
     }
   }

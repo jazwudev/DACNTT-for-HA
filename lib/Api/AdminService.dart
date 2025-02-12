@@ -249,7 +249,9 @@ Future<bool> sendNotification({
     );
 
     if (response.statusCode == 201) {
-      print('Speaking exercise added successfully');
+      if (kDebugMode) {
+        print('Speaking exercise added successfully');
+      }
     } else {
       throw Exception('Failed to add speaking exercise');
     }
@@ -265,7 +267,9 @@ Future<bool> sendNotification({
     );
 
     if (response.statusCode == 200) {
-      print('Speaking exercise updated successfully');
+      if (kDebugMode) {
+        print('Speaking exercise updated successfully');
+      }
     } else {
       throw Exception('Failed to update speaking exercise');
     }
@@ -282,13 +286,19 @@ Future<bool> sendNotification({
       );
 
       if (response.statusCode == 201) {
-        print('Grammar exercise added successfully');
+        if (kDebugMode) {
+          print('Grammar exercise added successfully');
+        }
       } else {
-        print('Failed to add grammar exercise: ${response.body}');
+        if (kDebugMode) {
+          print('Failed to add grammar exercise: ${response.body}');
+        }
         throw Exception('Failed to add grammar exercise');
       }
     } catch (e) {
-      print('Error adding grammar exercise: $e');
+      if (kDebugMode) {
+        print('Error adding grammar exercise: $e');
+      }
       throw Exception('Error adding grammar exercise');
     }
   }
@@ -304,13 +314,19 @@ Future<bool> sendNotification({
       );
 
       if (response.statusCode == 200) {
-        print('Grammar exercise updated successfully');
+        if (kDebugMode) {
+          print('Grammar exercise updated successfully');
+        }
       } else {
-        print('Failed to update grammar exercise: ${response.body}');
+        if (kDebugMode) {
+          print('Failed to update grammar exercise: ${response.body}');
+        }
         throw Exception('Failed to update grammar exercise');
       }
     } catch (e) {
-      print('Error updating grammar exercise: $e');
+      if (kDebugMode) {
+        print('Error updating grammar exercise: $e');
+      }
       throw Exception('Error updating grammar exercise');
     }
   }

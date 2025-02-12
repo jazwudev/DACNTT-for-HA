@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_project/Admin/tab_admin/Course/widgets/ViewCourseDialog.dart';
 import 'package:my_project/Admin/tab_admin/Course/widgets/add_course.dart';
@@ -32,7 +33,9 @@ class _CoursesTabState extends State<CoursesTab> {
         courses = courseList.map((course) => course.toMap()).toList();
       });
     } catch (e) {
-      print('Lỗi khi lấy dữ liệu: $e');
+      if (kDebugMode) {
+        print('Lỗi khi lấy dữ liệu: $e');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Lỗi khi tải dữ liệu: $e'),

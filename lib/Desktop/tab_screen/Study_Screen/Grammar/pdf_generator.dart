@@ -21,7 +21,9 @@ class PDFGenerator {
       final fontData = await rootBundle.load('assets/fonts/FZ Poppins-Bold.ttf');
       ttf = pw.Font.ttf(fontData);
     } catch (e) {
-      print('Font loading error: $e');
+      if (kDebugMode) {
+        print('Font loading error: $e');
+      }
     }
 
     try {
@@ -328,7 +330,9 @@ static pw.Widget _generateMultipleChoicePDFContent(
           if (answer != null && options.isNotEmpty) {
             correctAnswerIndex = options.indexOf(answer);
             if (correctAnswerIndex == -1) {
-              print("Warning: Correct answer '$answer' not found in options: $options");
+              if (kDebugMode) {
+                print("Warning: Correct answer '$answer' not found in options: $options");
+              }
               correctAnswerIndex = null;
             }
           }
@@ -574,7 +578,9 @@ static pw.Widget _generateMultipleChoicePDFContent(
 
       return correctCount;
     } catch (e) {
-      print('Error calculating correct answers: $e');
+      if (kDebugMode) {
+        print('Error calculating correct answers: $e');
+      }
       return 0;
     }
   }
@@ -600,7 +606,9 @@ static bool _checkAnswerCorrectness(
         final correctMatches = Map<String, String>.from(question['correct_matches']);
         return userMatches.toString() == correctMatches.toString();
       } catch (e) {
-        print('Error checking matching answer: $e');
+        if (kDebugMode) {
+          print('Error checking matching answer: $e');
+        }
         return false;
       }
     
@@ -611,7 +619,9 @@ static bool _checkAnswerCorrectness(
         final correctForm = question['correct_form']?.toString().toLowerCase().trim();
         return userCorrection == correctForm;
       } catch (e) {
-        print('Error checking error correction answer: $e');
+        if (kDebugMode) {
+          print('Error checking error correction answer: $e');
+        }
         return false;
       }
     
@@ -632,7 +642,9 @@ static bool _checkAnswerCorrectness(
         }
         return true;
       } catch (e) {
-        print('Error checking ordering answer: $e');
+        if (kDebugMode) {
+          print('Error checking ordering answer: $e');
+        }
         return false;
       }
     
@@ -660,7 +672,9 @@ static bool _checkAnswerCorrectness(
       await OpenFile.open(file.path);
     }
   } catch (e) {
-    print('Error saving PDF: $e');
+    if (kDebugMode) {
+      print('Error saving PDF: $e');
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Failed to save PDF: $e')),
     );

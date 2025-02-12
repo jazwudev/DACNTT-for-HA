@@ -68,7 +68,6 @@ class CategoryHelper {
         limit: limit,
         startAfter: lastKey,
       );
-      print('API Response (More Data): $result');
       final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       setState(() {
         vocabList.addAll(newData);
@@ -76,7 +75,6 @@ class CategoryHelper {
         isEnd = newData.isEmpty;
       });
     } catch (error) {
-      print('Error fetching more data: $error');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading more vocab: $error')),
       );

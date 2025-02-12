@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
 
 List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
@@ -147,7 +148,9 @@ List<String> _extractExercises(Map<dynamic, dynamic> readingData) {
           .toList();
     }
   } catch (e) {
-    print("Lỗi khi trích xuất câu hỏi: $e");
+    if (kDebugMode) {
+      print("Lỗi khi trích xuất câu hỏi: $e");
+    }
   }
   return [];
 }
@@ -162,7 +165,9 @@ List<String> _extractGrammarExercises(Map<String, dynamic> grammarData) {
           .toList();
     }
   } catch (e) {
-    print("Lỗi khi trích xuất câu hỏi grammar: $e");
+    if (kDebugMode) {
+      print("Lỗi khi trích xuất câu hỏi grammar: $e");
+    }
   }
   return [];
 }

@@ -31,7 +31,6 @@ class _NotificationWidgetState extends State<NotificationWidget> {
       _isLoading = true;
     });
     try {
-      print('userId: ${widget.userId}');
       final notifications = 
         await AdminService.getNotificationsByUserId(widget.userId);
       setState(() {

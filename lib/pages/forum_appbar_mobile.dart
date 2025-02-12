@@ -123,7 +123,9 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                     fillColor: Color(0xfff2f4fa),
                   ),
                   onChanged: (value) {
-                    print("Search query: $value");
+                    if (kDebugMode) {
+                      print("Search query: $value");
+                    }
                   },
                 ),
               ),
@@ -208,7 +210,9 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                                 onTap: () {
                                   if (conversation['_id'] == null ||
                                       conversation['name'] == null) {
-                                    print('Invalid conversation data');
+                                    if (kDebugMode) {
+                                      print('Invalid conversation data');
+                                    }
                                     return;
                                   }
 

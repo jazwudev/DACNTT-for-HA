@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:my_project/Api/ExerciseService.dart';
@@ -33,7 +34,9 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
       setState(() {
         isLoading = false;
       });
-      print("Failed to load writing topics: $e");
+      if (kDebugMode) {
+        print("Failed to load writing topics: $e");
+      }
     }
   }
 
