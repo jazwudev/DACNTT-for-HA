@@ -113,8 +113,8 @@ class GoogleLoginService {
   }
 
   Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
-    final Map<String, String> data = {
-      'isLoggedIn': 'true',
+    final Map<String, dynamic> data = {
+      'isLoggedIn': true,
       'userId': response['id'] ?? '',
       'token': response['token'] ?? '',
       'role': response['role'] ?? 'user',
@@ -124,12 +124,18 @@ class GoogleLoginService {
       if (kIsWeb) {
         await Future.wait(
           data.entries.map((entry) =>
-              _secureStorage.write(key: entry.key, value: entry.value)),
+            _secureStorage.write(key: entry.key, value: entry.value.toString())),
         );
       } else {
         final SharedPreferences prefs = await SharedPreferences.getInstance();
         await Future.wait(
-          data.entries.map((entry) => prefs.setString(entry.key, entry.value)),
+          data.entries.map((entry) {
+            if (entry.key == 'isLoggedIn') {
+              return prefs.setBool(entry.key, entry.value as bool);
+            } else {
+              return prefs.setString(entry.key, entry.value.toString());
+            }
+          }),
         );
       }
     } catch (e) {

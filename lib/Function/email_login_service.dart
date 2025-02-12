@@ -24,13 +24,10 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
   _showLoadingDialog(context);
 
     try {
-      debugPrint("Bắt đầu lấy device token...");
       final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
-      debugPrint("Device token nhận được: $fcmToken");
 
-      debugPrint("Bắt đầu đăng nhập...");
       final response = await _loginWithRetry(email, password, fcmToken);
-      debugPrint("Phản hồi đăng nhập: $response");
+
 
       if (navigator.canPop()) navigator.pop();
 
@@ -40,7 +37,6 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
 
     } catch (error) {
       if (navigator.canPop()) navigator.pop();
-      debugPrint("Lỗi khi đăng nhập: $error");
 
       if (context.mounted) {
         _showErrorDialog(context, error);
@@ -118,25 +114,25 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
     try {
       final prefs = await SharedPreferences.getInstance();
       final data = {
-        'isLoggedIn': 'true',
+        'isLoggedIn': true,
         'userId': response['uid'] ?? '',
         'token': response['token'],
         'role': response['role'] ?? 'user'
       };
-
       if (kIsWeb) {
         await Future.wait(data.entries.map((e) => 
-          _secureStorage.write(key: e.key, value: e.value)
+          _secureStorage.write(key: e.key, value: e.value.toString())
         ));
       } else {
         await Future.wait(data.entries.map((e) => 
-          prefs.setString(e.key, e.value)
+          e.key == 'isLoggedIn' ? prefs.setBool(e.key, e.value as bool) : prefs.setString(e.key, e.value.toString())
         ));
       }
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
     }
   }
+
 
   void _navigateBasedOnRole(BuildContext context, String role) {
     final navigator = Navigator.of(context, rootNavigator: true);

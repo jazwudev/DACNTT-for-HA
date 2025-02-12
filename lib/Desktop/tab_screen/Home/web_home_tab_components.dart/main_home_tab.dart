@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_project/Api/PersonalizedService.dart';
 import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/LearningHistoryWidget.dart';
+import 'package:my_project/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/PersonalizedRecommendationsWidget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,7 +23,8 @@ class HomeScreenState extends State<HomeScreen>
 
   List<Map<String, dynamic>> _learningHistory = [];
   String? userId;
-
+  List<dynamic> _personalizedRecommendations = [];
+  
   @override
   bool get wantKeepAlive => true;
 
@@ -76,7 +78,10 @@ class HomeScreenState extends State<HomeScreen>
 
   Future<void> _fetchPersonalizedRecommendations() async {
     try {
+       final recommendations =
+          await PersonalizedService().getPersonalizedRecommendations(userId!);
       setState(() {
+        _personalizedRecommendations = recommendations['recommendations'] ?? [];
       });
     } catch (e) {
       debugPrint("Error fetching personalized recommendations: $e");
@@ -106,6 +111,7 @@ class HomeScreenState extends State<HomeScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('Gợi ý bài học'),
+        PersonalizedRecommendationsWidget(recommendations: _personalizedRecommendations,)
       ],
     );
   }

@@ -75,13 +75,16 @@ class LoginStatusChecker {
   static Future<bool> checkLoginStatus() async {
     try {
       if (kIsWeb) {
-        const secureStorage = FlutterSecureStorage();
-        final storedLoginStatus = await secureStorage.read(key: 'isLoggedIn');
-        return storedLoginStatus == 'true';
+        FlutterSecureStorage storage = FlutterSecureStorage();
+        final storedLoginStatus = await storage.read(key: 'isLoggedIn');
+        
+        if (storedLoginStatus != null) {
+          return storedLoginStatus.toLowerCase() == 'true';
+        }
       } else {
         final prefs = await SharedPreferences.getInstance();
         final storedLoginStatus = prefs.get('isLoggedIn');
-
+        
         if (storedLoginStatus is bool) {
           return storedLoginStatus;
         } else if (storedLoginStatus is String) {
@@ -94,6 +97,8 @@ class LoginStatusChecker {
     return false;
   }
 }
+
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

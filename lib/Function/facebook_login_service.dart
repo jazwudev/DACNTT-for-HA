@@ -116,7 +116,7 @@ class FacebookLoginService {
 
   Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
     final data = {
-      'isLoggedIn': 'true',
+      'isLoggedIn': true,
       'userId': response['id'] ?? '',
       'token': response['token'],
       'role': response['role'] ?? 'user'
@@ -125,7 +125,12 @@ class FacebookLoginService {
     try {
       kIsWeb 
         ? await _saveCredentialsForWeb(data.map((key, value) => MapEntry(key, value.toString())))
-        : await _saveCredentialsForMobile(data.map((key, value) => MapEntry(key, value.toString())));
+        : await _saveCredentialsForMobile(data.map((key, value) {
+            if (key == 'isLoggedIn') {
+              return MapEntry(key, value);
+            }
+            return MapEntry(key, value.toString());
+          }));
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
     }
