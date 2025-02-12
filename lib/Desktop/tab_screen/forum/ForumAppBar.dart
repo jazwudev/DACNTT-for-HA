@@ -179,7 +179,6 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-// Widget con: Nút tạo nhóm
 class _CreateGroupButton extends StatelessWidget {
   final String? userId;
 
@@ -195,7 +194,6 @@ class _CreateGroupButton extends StatelessWidget {
           );
           return;
         }
-
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,
@@ -206,21 +204,25 @@ class _CreateGroupButton extends StatelessWidget {
                 creatorUserId: userId!,
                 onCreateGroup: (String name, List<String> members) async {
                   try {
-                    final response = await ChatService().createGroup(
-                      name: name,
-                      createdBy: userId!,
-                      members: members,
-                    );
+                    if (context.mounted) {
+                      final response = await ChatService().createGroup(
+                        name: name,
+                        createdBy: userId!,
+                        members: members,
+                      );
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content: Text(
-                              'Group created successfully: ${response['message']}')),
-                    );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Group created successfully: ${response['message']}')),
+                        );
+                      }
+                    }
                   } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to create group: $e')),
-                    );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to create group: $e')),
+                      );
+                    }
                   }
                 },
               ),

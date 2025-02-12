@@ -161,14 +161,16 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
     try {
       await _adminService.updateSpeakingExercise(widget.lesson.id, exerciseData);
 
+      final Map<String, String> exercisesMap = {
+        for (int i = 0; i < exercisesList.length; i++) i.toString(): exercisesList[i]
+      };
+
       final updatedLesson = widget.lesson.copyWith(
         title: title,
         subtitle: subtitle,
         content: LessonContent(
           video: widget.lesson.content.video,
-          exercises: {
-            for (int i = 0; i < exercisesList.length; i++) i.toString(): exercisesList[i]
-          },
+          exercises: exercisesMap,
           images: widget.lesson.content.images,
           errors: widget.lesson.content.errors,
         ),
@@ -182,15 +184,13 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
         );
         Navigator.of(context).pop();
       }
-
     } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Lỗi: $e')),
-          );
-        }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi: $e')),
+        );
+      }
     }
-
   }
 
   Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {

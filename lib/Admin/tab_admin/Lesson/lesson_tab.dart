@@ -246,13 +246,18 @@ class _LessonTabState extends State<LessonTab> {
         lessons.removeWhere((l) => l.id == lesson.id);
         _applyFilters();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bài học đã được xóa thành công.')),
-      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Bài học đã được xóa thành công.')),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi xóa bài học: $e')),
+        );
+      }
     }
   }
 

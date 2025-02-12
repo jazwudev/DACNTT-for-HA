@@ -107,7 +107,9 @@ class _NotificationTabState extends State<NotificationTab> {
         scheduledTime: _isScheduled ? _scheduledDateTime : null,
       );
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       if (success) {
         _showSuccessSnackBar(_getSuccessMessage());
@@ -119,13 +121,13 @@ class _NotificationTabState extends State<NotificationTab> {
       if (!mounted) return;
       _showErrorSnackBar("Lỗi khi gửi thông báo: $e");
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _isSending = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+        });
+      }
     }
   }
-
 
   bool _validateNotification() {
     final title = _titleController.text.trim();
@@ -216,55 +218,59 @@ class _NotificationTabState extends State<NotificationTab> {
     });
   }
 
-  Future<void> _showSchedulePicker() async {
-    final currentDate = DateTime.now();
+Future<void> _showSchedulePicker() async {
+  final currentDate = DateTime.now();
 
-    final DateTime? selectedDate = await showDatePicker(
-      context: context,
-      initialDate: _scheduledDateTime ?? currentDate,
-      firstDate: currentDate,
-      lastDate: currentDate.add(const Duration(days: 30)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: Theme.of(context).primaryColor,
-            ),
+  final DateTime? selectedDate = await showDatePicker(
+    context: context,
+    initialDate: _scheduledDateTime ?? currentDate,
+    firstDate: currentDate,
+    lastDate: currentDate.add(const Duration(days: 30)),
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: ColorScheme.light(
+            primary: Theme.of(context).primaryColor,
           ),
-          child: child!,
-        );
-      },
-    );
+        ),
+        child: child!,
+      );
+    },
+  );
 
-    if (selectedDate != null) {
-      final TimeOfDay? selectedTime = await showTimePicker(
+  if (selectedDate != null) {
+    final TimeOfDay? selectedTime = mounted 
+    ? await showTimePicker(
         context: context,
         initialTime: TimeOfDay.fromDateTime(_scheduledDateTime ?? currentDate),
-        builder: (context, child) {
+        builder: (builderContext, child) {
           return Theme(
-            data: Theme.of(context).copyWith(
+            data: Theme.of(builderContext).copyWith(
               colorScheme: ColorScheme.light(
-                primary: Theme.of(context).primaryColor,
+                primary: Theme.of(builderContext).primaryColor,
               ),
             ),
             child: child!,
           );
         },
-      );
+      )
+    : null;
 
-      if (selectedTime != null) {
-        setState(() {
-          _scheduledDateTime = DateTime(
-            selectedDate.year,
-            selectedDate.month,
-            selectedDate.day,
-            selectedTime.hour,
-            selectedTime.minute,
-          );
-        });
-      }
+    if (!context.mounted) return;
+
+    if (selectedTime != null) {
+      setState(() {
+        _scheduledDateTime = DateTime(
+          selectedDate.year,
+          selectedDate.month,
+          selectedDate.day,
+          selectedTime.hour,
+          selectedTime.minute,
+        );
+      });
     }
   }
+}
 
   Widget _buildReceiverSection() {
     return Card(
