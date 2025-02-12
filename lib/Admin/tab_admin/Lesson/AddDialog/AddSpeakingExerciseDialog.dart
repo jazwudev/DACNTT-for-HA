@@ -10,11 +10,11 @@ class AddSpeakingExerciseDialog extends StatefulWidget {
   });
 
   @override
-  _AddSpeakingExerciseDialogState createState() =>
-      _AddSpeakingExerciseDialogState();
+  AddSpeakingExerciseDialogState createState() =>
+      AddSpeakingExerciseDialogState();
 }
 
-class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
+class AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
   late String title;
   late String subtitle;
   late Map<int, String> sampleSentences;
@@ -114,6 +114,7 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
 
   void _addExercise() async {
     if (title.isEmpty || subtitle.isEmpty || sampleSentences.isEmpty) {
+      final context = this.context;
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Vui lòng điền đầy đủ thông tin')),
@@ -135,11 +136,13 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
 
     try {
       await _adminService.addSpeakingExercise(exerciseData);
+      final context = this.context;
       if (context.mounted) {
         widget.onAddExercise(exerciseData);
         Navigator.of(context).pop();
       }
     } catch (e) {
+      final context = this.context;
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi: $e')),
@@ -147,7 +150,6 @@ class _AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
       }
     }
   }
-
 
   Widget _buildTextField(String label, Function(String) onChanged) {
     return SizedBox(

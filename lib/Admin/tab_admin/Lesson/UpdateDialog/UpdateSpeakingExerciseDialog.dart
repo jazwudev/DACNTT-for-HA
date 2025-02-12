@@ -14,16 +14,15 @@ class UpdateSpeakingExerciseDialog extends StatefulWidget {
   });
 
   @override
-  _UpdateSpeakingExerciseDialogState createState() => _UpdateSpeakingExerciseDialogState();
+  UpdateSpeakingExerciseDialogState createState() => UpdateSpeakingExerciseDialogState();
 }
 
-class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDialog> {
+class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDialog> {
   late String title;
   late String subtitle;
-  late SplayTreeMap<int, String> sampleSentences;
+  late Map<int, String> sampleSentences;
   final AdminService _adminService = AdminService();
 
-  // Danh sách các controller để quản lý text input
   late List<TextEditingController> _sentenceControllers;
 
   @override
@@ -32,13 +31,11 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
     title = widget.lesson.title;
     subtitle = widget.lesson.subtitle ?? '';
 
-    // Chuyển đổi List<String> thành SplayTreeMap<int, String>
     sampleSentences = SplayTreeMap<int, String>();
     for (int i = 0; i < widget.lesson.content.exercises.length; i++) {
       sampleSentences[i] = widget.lesson.content.exercises[i];
     }
 
-    // Khởi tạo controllers
     _sentenceControllers = sampleSentences.entries
         .map((entry) => TextEditingController(text: entry.value))
         .toList();
@@ -46,7 +43,6 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
 
   @override
   void dispose() {
-    // Giải phóng bộ nhớ cho các controllers
     for (var controller in _sentenceControllers) {
       controller.dispose();
     }
@@ -178,18 +174,19 @@ class _UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDia
 
       widget.onUpdate(updatedLesson);
 
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Cập nhật bài tập thành công')),
         );
         Navigator.of(context).pop();
       }
+
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: $e')),
-        );
-      }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Lỗi: $e')),
+          );
+        }
     }
 
   }

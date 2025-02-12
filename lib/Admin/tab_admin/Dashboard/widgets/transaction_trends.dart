@@ -19,8 +19,14 @@ class TransactionTrends extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: Color.fromARGB(51, Colors.green.red, Colors.green.green, Colors.green.blue),
+          color: Color.fromARGB(
+            51, 
+            (Colors.green.r * 255).toInt(), 
+            (Colors.green.g * 255).toInt(), 
+            (Colors.green.b * 255).toInt(),
+          ),
         ),
+
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -50,14 +56,24 @@ class TransactionTrends extends StatelessWidget {
                             dotData: const FlDotData(show: false),
                             belowBarData: BarAreaData(
                               show: true,
-                              gradient: LinearGradient(
-                                colors: [
-                                  Color.fromARGB(51, Colors.green.red, Colors.green.green, Colors.green.blue),  
-                                  Color.fromARGB(0, Colors.greenAccent.red, Colors.greenAccent.green, Colors.greenAccent.blue),
-                                ],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color.fromARGB(
+                                      51, 
+                                      (Colors.green.r * 255).toInt(), 
+                                      (Colors.green.g * 255).toInt(), 
+                                      (Colors.green.b * 255).toInt()
+                                    ),  
+                                    Color.fromARGB(
+                                      0, 
+                                      (Colors.greenAccent.r * 255).toInt(), 
+                                      (Colors.greenAccent.g * 255).toInt(), 
+                                      (Colors.greenAccent.b * 255).toInt()
+                                    ),
+                                  ],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
                             ),
                           ),
                         ],
@@ -65,7 +81,12 @@ class TransactionTrends extends StatelessWidget {
                           horizontalInterval: 1000000,
                           getDrawingHorizontalLine: (value) {
                             return FlLine(
-                              color: Color.fromARGB(51, Colors.grey.red, Colors.grey.green, Colors.grey.blue),
+                              color: Color.fromARGB(
+                                51, 
+                                (Colors.grey.r * 255).toInt(), 
+                                (Colors.grey.g * 255).toInt(), 
+                                (Colors.grey.b * 255).toInt()
+                              ),
                               strokeWidth: 1,
                             );
                           },

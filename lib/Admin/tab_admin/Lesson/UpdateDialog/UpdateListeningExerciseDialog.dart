@@ -13,10 +13,10 @@ class UpdateListeningExerciseDialog extends StatefulWidget {
   });
 
   @override
-  _UpdateListeningExerciseDialogState createState() => _UpdateListeningExerciseDialogState();
+  UpdateListeningExerciseDialogState createState() => UpdateListeningExerciseDialogState();
 }
 
-class _UpdateListeningExerciseDialogState extends State<UpdateListeningExerciseDialog> {
+class UpdateListeningExerciseDialogState extends State<UpdateListeningExerciseDialog> {
   late String title;
   late String level;
   late String transcript;

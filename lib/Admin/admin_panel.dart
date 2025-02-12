@@ -75,7 +75,7 @@ class _AdminPanelState extends State<AdminPanel> {
                   padding: const EdgeInsets.all(8.0),
                   child: IconButton(
                     icon: FaIcon(
-                      FontAwesomeIcons.home,
+                      FontAwesomeIcons.house, // Đã thay 'home' bằng 'house'
                       color: Colors.blue[800],
                       size: 18,
                     ),
@@ -106,17 +106,17 @@ class _AdminPanelState extends State<AdminPanel> {
   List<Widget> _buildDrawerItems(BuildContext context, bool isSmallScreen) {
     return [
       _buildDrawerItem(
-          FontAwesomeIcons.tachometerAlt, 'Dashboard', 0, isSmallScreen),
+          FontAwesomeIcons.gaugeHigh, 'Dashboard', 0, isSmallScreen),
       _buildDrawerItem(FontAwesomeIcons.users, 'Users', 1, isSmallScreen),
       _buildDrawerItem(FontAwesomeIcons.book, 'Courses', 2, isSmallScreen),
       _buildDrawerItem(
-          FontAwesomeIcons.playCircle, 'Lessons', 3, isSmallScreen),
+          FontAwesomeIcons.circlePlay, 'Lessons', 3, isSmallScreen),
       _buildDrawerItem(
           FontAwesomeIcons.bell, 'Notifications', 4, isSmallScreen),
       _buildDrawerItem(
           FontAwesomeIcons.wallet, 'Transactions', 5, isSmallScreen),
       _buildDrawerItem(FontAwesomeIcons.chartBar, 'Reports', 6, isSmallScreen),
-      _buildDrawerItem(FontAwesomeIcons.cog, 'Settings', 7, isSmallScreen),
+      _buildDrawerItem(FontAwesomeIcons.gear, 'Settings', 7, isSmallScreen),
     ];
   }
 

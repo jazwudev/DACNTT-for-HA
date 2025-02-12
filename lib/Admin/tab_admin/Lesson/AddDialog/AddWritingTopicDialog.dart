@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:my_project/Api/AdminService.dart';
 import 'package:uuid/uuid.dart';
 
-/// Hàm tiện ích chung để tạo InputDecoration đồng nhất cho các TextFormField
 InputDecoration commonInputDecoration(String label, {String? hintText}) {
   return InputDecoration(
     labelText: label,
@@ -30,10 +29,10 @@ class AddWritingTopicDialog extends StatefulWidget {
   const AddWritingTopicDialog({super.key, required this.onAddTopic});
 
   @override
-  _AddWritingTopicDialogState createState() => _AddWritingTopicDialogState();
+  AddWritingTopicDialogState createState() => AddWritingTopicDialogState();
 }
 
-class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
+class AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _topicController = TextEditingController();
   String? _selectedCategory;
@@ -186,7 +185,7 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
 
       try {
         await AdminService().addWritingTopic(id, topic, category);
-        if (context.mounted) {
+        if (mounted) {
           widget.onAddTopic({
             'id': id,
             'topic': topic,
@@ -195,19 +194,20 @@ class _AddWritingTopicDialogState extends State<AddWritingTopicDialog> {
           Navigator.of(context).pop();
         }
       } catch (e) {
-        if (context.mounted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Lỗi: $e')),
           );
         }
       }
     } else {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
         );
       }
     }
   }
+
 
 }

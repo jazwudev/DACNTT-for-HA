@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:my_project/Api/AdminService.dart';
 
-/// Hàm tiện ích chung để tạo InputDecoration đồng nhất cho các TextFormField
 InputDecoration commonInputDecoration(String label, {String? hintText}) {
   return InputDecoration(
     labelText: label,
@@ -32,11 +31,11 @@ class AddListeningExerciseDialog extends StatefulWidget {
   const AddListeningExerciseDialog({super.key, required this.onAddExercise});
 
   @override
-  _AddListeningExerciseDialogState createState() =>
-      _AddListeningExerciseDialogState();
+  AddListeningExerciseDialogState createState() =>
+      AddListeningExerciseDialogState();
 }
 
-class _AddListeningExerciseDialogState
+class AddListeningExerciseDialogState
     extends State<AddListeningExerciseDialog> {
   late String id;
   late String level;

@@ -33,14 +33,14 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
 
       final course = Course(
         id: '',
-        createdAt: DateTime.now().millisecondsSinceEpoch, // Đảm bảo là số nguyên
+        createdAt: DateTime.now().millisecondsSinceEpoch,
         description: _description ?? 'Không có mô tả',
         duration: _duration ?? 'Không có thời lượng',
         lessons: _lessons,
         level: _level,
         price: _price ?? 'Không có giá',
         title: _title,
-        updatedAt: DateTime.now().millisecondsSinceEpoch, // Đảm bảo là số nguyên
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
         language: _language,
         status: _status,
         instructor: _instructor,
@@ -48,27 +48,27 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
         category: _category,
       );
 
-    try {
-      await _adminService.addCourse(course);
-      
-      if (!context.mounted) return;
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Khóa học đã được thêm thành công!')),
-      );
+      try {
+        await _adminService.addCourse(course);
 
-      Navigator.of(context).pop();
-      widget.onCourseAdded();
-    } catch (e) {
-      if (!context.mounted) return;
+        if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi thêm khóa học: $e')),
-      );
-    }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Khóa học đã được thêm thành công!')),
+        );
 
+        Navigator.of(context).pop();
+        widget.onCourseAdded();
+      } catch (e) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi thêm khóa học: $e')),
+        );
+      }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

@@ -20,7 +20,14 @@ class StatCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Color.fromARGB(51, color.red, color.green, color.blue)), 
+        side: BorderSide(
+          color: Color.fromARGB(
+            51, 
+            (color.red * 255).toInt(),
+            (color.green * 255).toInt(),
+            (color.blue * 255).toInt()
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

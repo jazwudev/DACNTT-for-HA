@@ -13,10 +13,10 @@ class UpdateWritingTopicDialog extends StatefulWidget {
   });
 
   @override
-  _UpdateWritingTopicDialogState createState() => _UpdateWritingTopicDialogState();
+  UpdateWritingTopicDialogState createState() => UpdateWritingTopicDialogState();
 }
 
-class _UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
+class UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
   final TextEditingController _topicController = TextEditingController();
   String? _selectedCategory;
 

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:my_project/Api/AdminService.dart';
 
-/// Hàm tiện ích chung để tạo InputDecoration đồng nhất cho các TextFormField
 InputDecoration commonInputDecoration(String label, {String? hintText}) {
   return InputDecoration(
     labelText: label,
@@ -34,11 +33,11 @@ class AddGrammarExerciseDialog extends StatefulWidget {
   });
 
   @override
-  _AddGrammarExerciseDialogState createState() =>
-      _AddGrammarExerciseDialogState();
+  AddGrammarExerciseDialogState createState() =>
+      AddGrammarExerciseDialogState();
 }
 
-class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
+class AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late String instructions;
@@ -239,23 +238,25 @@ class _AddGrammarExerciseDialogState extends State<AddGrammarExerciseDialog> {
 
       try {
         await AdminService.addGrammarExercise(exerciseData);
+
         if (kDebugMode) {
           print('Grammar exercise added successfully');
         }
         widget.onAddExercise(exerciseData);
 
-        if (!context.mounted) return;
+        if (!mounted) return;
         Navigator.of(context).pop();
       } catch (e) {
         if (kDebugMode) {
           print('Failed to add grammar exercise: $e');
         }
-        if (!context.mounted) return;
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to add grammar exercise: $e')),
         );
       }
     }
   }
+
 
 }

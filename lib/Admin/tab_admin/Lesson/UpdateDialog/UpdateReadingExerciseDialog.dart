@@ -175,20 +175,19 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
           questions: questions,
         );
 
-        widget.onUpdate(updatedExercise);
-
-        if (context.mounted) {
+        if (mounted) {
+          widget.onUpdate(updatedExercise);
           Navigator.of(context).pop();
         }
       } catch (e) {
-        if (context.mounted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Có lỗi xảy ra: ${e.toString()}')),
           );
         }
       }
     } else {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Vui lòng thêm ít nhất một câu hỏi')),
         );
