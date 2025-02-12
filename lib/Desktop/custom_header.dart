@@ -70,16 +70,13 @@ class _CustomHeaderState extends State<CustomHeader> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Logo
             Image.asset(
-              'assets/images/logo.png',
+              'assets/images/Logo.png',
               width: 40,
               height: 40,
             ),
-            // Phần giữa: Search + Nav Items
             Row(
               children: [
-                // Thanh tìm kiếm có hiệu ứng AnimatedSwitcher
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder:

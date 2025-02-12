@@ -121,6 +121,7 @@ flutter:
   assets:
     - assets/fonts/
     - assets/images/
+    - assets/images/Logo.png
     - assets/images/cardcourseimage/
     - assets/images/gamebuttonimages/
     - assets/images/testimages/

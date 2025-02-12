@@ -157,7 +157,7 @@ Widget _buildCustomHeader() {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Image.asset(
-            'assets/images/logo.png',
+            'assets/images/Logo.png',
             width: 40,
             height: 40,
           ),
