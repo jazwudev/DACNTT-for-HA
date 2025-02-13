@@ -1,23 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class GameService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3005/api/games';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3005/api/games';
-      baseUrl = 'http://192.168.1.11:3005/api/games';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3005/api/games';
-      baseUrl = 'http://192.168.1.6:3005/api/games';
-    } else {
-      baseUrl = 'http://192.168.1.13:3005/api/games';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/games/api/game';
   }
 
   static Future<List<String>> getGameTypes() async {

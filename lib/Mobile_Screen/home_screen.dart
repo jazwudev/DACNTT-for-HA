@@ -44,9 +44,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: NavigationBar(
               backgroundColor: Colors.transparent,
               onDestinationSelected: (int index) {
-                setState(() {
-                  currentPageIndex = index;
-                });
+                if (mounted) {
+                  setState(() {
+                    currentPageIndex = index;
+                  });
+                }
               },
               selectedIndex: currentPageIndex,
               destinations: const <Widget>[

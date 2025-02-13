@@ -1,5 +1,4 @@
 // ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:my_project/Admin/tab_admin/models/TransactionModel.dart';
@@ -49,7 +48,7 @@ class _TransactionTabState extends State<TransactionTab> {
           results = [];
           break;
       }
-      
+
       setState(() {
         _transactions = results.map((json) {
           DateTime date = json['completedAt'] != null 
@@ -62,7 +61,7 @@ class _TransactionTabState extends State<TransactionTab> {
           if (status.isNotEmpty) {
             status = status[0].toUpperCase() + status.substring(1);
           }
-          
+
           return Transaction(
             id: json['id'] ?? '',
             amount: json['amount'] ?? 0,
@@ -86,6 +85,7 @@ class _TransactionTabState extends State<TransactionTab> {
       }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

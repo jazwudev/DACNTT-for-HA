@@ -14,20 +14,21 @@ class UserService {
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3004/api/users';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3004/api/users';
-      baseUrl = 'http://192.168.1.11:3004/api/users';
-    } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:8080/api/users';
-      baseUrl = 'http://192.168.1.6:3004/api/users';
-      baseUrl = 'http://192.168.100.85:3004/api/users';
+    // if (kIsWeb) {
+    //   baseUrl = 'http://localhost:3004/api/users';
+    // } else if (Platform.isAndroid) {
+    //   // baseUrl = 'http://10.0.2.2:3004/api/users';
+    //   baseUrl = 'http://192.168.1.11:3004/api/users';
+    // } else if (Platform.isIOS) {
+    //   // baseUrl = 'http://localhost:8080/api/users';
+    //   baseUrl = 'http://192.168.1.6:3004/api/users';
+    //   baseUrl = 'http://192.168.100.85:3004/api/users';
 
-      baseUrl = 'http://192.168.1.6:3004/api/users';
-    } else {
-      baseUrl = 'http://192.168.1.13:3004/api/users';
-    }
+    //   baseUrl = 'http://192.168.1.6:3004/api/users';
+    // } else {
+    //   baseUrl = 'http://192.168.1.13:3004/api/users';
+    // }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user/api/user';
   }
 
   Future<String> getUserRole(String uid) async {

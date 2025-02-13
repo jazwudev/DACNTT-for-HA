@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -12,18 +11,7 @@ class AdminService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3010/api/admin';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3010/api/admin';
-      baseUrl = 'http://192.168.1.11:3010/api/admin';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3010/api/admin';
-
-      baseUrl = 'http://192.168.1.6:3010/api/admin';
-    } else {
-      baseUrl = 'http://192.168.1.13:3010/api/admin';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/admin/api/admin';
   }
 
   static Future<List<dynamic>> getNotificationsByUserId(String userId) async {

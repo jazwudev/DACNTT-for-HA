@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -9,17 +8,7 @@ class PersonalizedService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3013/api/personalized';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3013/api/personalized';
-      baseUrl = 'http://192.168.1.11:3013/api/personalized';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3013/api/personalized';
-      baseUrl = 'http://192.168.1.6:3013/api/personalized';
-    } else {
-      baseUrl = 'http://192.168.1.13:3013/api/personalized';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized/api/personalized';
   }
 
   Future<Map<String, dynamic>> getPersonalizedRecommendations(String userId) async {

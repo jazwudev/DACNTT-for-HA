@@ -41,6 +41,7 @@ class ChatbotService {
     } else {
       baseUrl = 'http://localhost:3011/api/chatbot';
     }
+    // baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user/api/user';
   }
 
 

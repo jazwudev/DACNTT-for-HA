@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
@@ -9,16 +8,7 @@ class ChatService {
   static Function(Map<String, dynamic>)? _onNewMessage;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3009/api/chat';
-    } else if (Platform.isAndroid) {
-      baseUrl = 'http://192.168.1.11:3009/api/chat';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3009/api/chat';
-      baseUrl = 'http://192.168.1.6:3009/api/chat';
-    } else {
-      baseUrl = 'http://192.168.1.13:3009/api/chat';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat/api/chat';
   }
 
   final Dio _dio = Dio(BaseOptions(
