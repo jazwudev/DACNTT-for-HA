@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -7,16 +6,7 @@ class PaymentService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3014/api/premium';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3006/api/tests';
-      baseUrl = 'http://192.168.1.11:3014/api/premium';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.5:3014/api/premium';
-    } else {
-      baseUrl = 'http://192.168.1.13:3014/api/premium';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/premium';
   }
 
   Future<List<Map<String, dynamic>>> getCompletedTransactions() async {

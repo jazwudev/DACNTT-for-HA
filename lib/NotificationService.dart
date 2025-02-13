@@ -81,5 +81,13 @@ class NotificationService {
         print("Message opened app: ${message.notification?.title}");
       }
     });
+
+    FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
+      if (message != null) {
+        if (kDebugMode) {
+          print("App opened from terminated state: ${message.notification?.title}");
+        }
+      }
+    });
   }
 }

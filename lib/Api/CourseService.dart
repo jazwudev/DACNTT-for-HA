@@ -1,25 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class CourseService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/api/courses';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/api/courses';
-      baseUrl = 'http://192.168.1.11:3000/api/courses';
-    } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:8080/api/users';
-
-      baseUrl = 'http://192.168.100.85:3000/api/courses';
-      baseUrl = 'http://192.168.1.5:3000/api/courses';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/api/courses';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/course';
   }
 
   Future<Map<String, dynamic>> createCourse(

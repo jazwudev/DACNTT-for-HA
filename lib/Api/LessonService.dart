@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,17 +9,7 @@ class LessonService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3002/api/lessons';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3002/api/lessons';
-      baseUrl = 'http://192.168.1.11:3002/api/lessons';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3002/api/lessons';
-      baseUrl = 'http://192.168.1.5:3002/api/lessons';
-    } else {
-      baseUrl = 'http://192.168.1.13:3002/api/lessons';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
   }
 
   Future<String?> _getToken() async {

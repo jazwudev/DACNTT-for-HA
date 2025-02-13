@@ -185,8 +185,12 @@ class UserWidgets {
       cells: [
         DataCell(
           CircleAvatar(
-            backgroundImage: NetworkImage(user.photoUrl),
             radius: 16,
+            backgroundImage: NetworkImage(user.photoUrl),
+            onBackgroundImageError: (_, __) {
+
+            },
+            child: Icon(Icons.person, size: 16),
           ),
         ),
         DataCell(Text(user.displayName, style: const TextStyle(fontSize: 10))),

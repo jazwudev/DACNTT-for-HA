@@ -9,18 +9,7 @@ class ForumService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3007/api/forums';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3007/api/forums';
-      baseUrl = 'http://192.168.1.11:3007/api/forums';
-    } else if (Platform.isIOS) {
-      // baseUrl = 'http://localhost:3007/api/forums';
-      baseUrl = 'http://192.168.1.5:3007/api/forums';
-      baseUrl = 'http://192.168.100.85:3007/api/forums';
-    } else {
-      baseUrl = 'http://192.168.1.5:3007/api/forums';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
   }
 
   static Future<void> likePost(String postId, String userId) async {

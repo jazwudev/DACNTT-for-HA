@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -7,17 +6,7 @@ class VocabService {
   static late String baseUrl;
 
   static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3001/api/vocabulary';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3001/api/vocabulary';
-      baseUrl = 'http://192.168.1.11:3001/api/vocabulary';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3001/api/vocabulary';
-      baseUrl = 'http://192.168.1.5:3001/api/vocabulary';
-    } else {
-      baseUrl = 'http://192.168.1.13:3001/api/vocabulary';
-    }
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/vocabulary';
   }
 
   static Future<Map<String, dynamic>> getVocabularyByCategory(String category,
