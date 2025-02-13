@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateReadingExerciseDialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateGrammarExerciseDialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateListeningExerciseDialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateSpeakingExerciseDialog.dart';
-import 'package:my_project/Admin/tab_admin/Lesson/UpdateDialog/UpdateWritingTopicDialog.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Admin/tab_admin/Lesson/UpdateDialog/UpdateReadingExerciseDialog.dart';
+import 'package:zap/Admin/tab_admin/Lesson/UpdateDialog/UpdateGrammarExerciseDialog.dart';
+import 'package:zap/Admin/tab_admin/Lesson/UpdateDialog/UpdateListeningExerciseDialog.dart';
+import 'package:zap/Admin/tab_admin/Lesson/UpdateDialog/UpdateSpeakingExerciseDialog.dart';
+import 'package:zap/Admin/tab_admin/Lesson/UpdateDialog/UpdateWritingTopicDialog.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 
 class EditLessonDialog extends StatefulWidget {
   final Lesson lesson;
@@ -72,7 +72,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
               if (selectedSkill == 'Speaking') ...[
                 ElevatedButton(
                   onPressed: () {
-                    _showUpdateSpeakingExerciseDialog(context, widget.onFetchData);
+                    _showUpdateSpeakingExerciseDialog(
+                        context, widget.onFetchData);
                   },
                   child: const Text('Chỉnh sửa bài tập Speaking'),
                 ),
@@ -80,7 +81,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
               if (selectedSkill == 'Grammar') ...[
                 ElevatedButton(
                   onPressed: () {
-                    _showUpdateGrammarExerciseDialog(context, widget.onFetchData);
+                    _showUpdateGrammarExerciseDialog(
+                        context, widget.onFetchData);
                   },
                   child: const Text('Chỉnh sửa bài tập Grammar'),
                 ),
@@ -96,33 +98,36 @@ class EditLessonDialogState extends State<EditLessonDialog> {
               if (selectedSkill == 'Listening') ...[
                 ElevatedButton(
                   onPressed: () {
-                    _showUpdateListeningExerciseDialog(context, widget.onFetchData);
+                    _showUpdateListeningExerciseDialog(
+                        context, widget.onFetchData);
                   },
                   child: const Text('Chỉnh sửa bài tập Listening'),
                 ),
               ],
-              if(selectedSkill == 'Reading') ...[
+              if (selectedSkill == 'Reading') ...[
                 ElevatedButton(
                   onPressed: () {
-                    _showUpdateReadingExerciseDialog(context, widget.onFetchData);
+                    _showUpdateReadingExerciseDialog(
+                        context, widget.onFetchData);
                   },
                   child: const Text('Chỉnh sửa bài tập Reading'),
-                ),]
+                ),
+              ]
             ],
           ),
         ),
       ),
       actions: [
-      TextButton(
-        onPressed: () {
-          if (!context.mounted) return;
-          Navigator.of(context).pop();
-        },
-        child: const Text(
-          'Hủy',
-          style: TextStyle(fontSize: 12, color: Colors.red),
+        TextButton(
+          onPressed: () {
+            if (!context.mounted) return;
+            Navigator.of(context).pop();
+          },
+          child: const Text(
+            'Hủy',
+            style: TextStyle(fontSize: 12, color: Colors.red),
+          ),
         ),
-      ),
         OutlinedButton(
           onPressed: _saveLesson,
           style: OutlinedButton.styleFrom(
@@ -140,7 +145,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  void _showUpdateReadingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showUpdateReadingExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -155,7 +161,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  void _showUpdateSpeakingExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showUpdateSpeakingExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -170,7 +177,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  void _showUpdateGrammarExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showUpdateGrammarExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -185,13 +193,14 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  void _showUpdateWritingTopicDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showUpdateWritingTopicDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
         return UpdateWritingTopicDialog(
           initialTopic: {
-            'title': widget.lesson.title, 
+            'title': widget.lesson.title,
             'topic': widget.lesson.title,
             'category': widget.lesson.category,
           },
@@ -203,7 +212,8 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     );
   }
 
-  void _showUpdateListeningExerciseDialog(BuildContext context, VoidCallback onFetchData) {
+  void _showUpdateListeningExerciseDialog(
+      BuildContext context, VoidCallback onFetchData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -250,13 +260,12 @@ class EditLessonDialogState extends State<EditLessonDialog> {
     }
   }
 
-
   Widget _buildTextField(String label, Function(String) onChanged,
       {String? initialValue}) {
     return SizedBox(
       height: 40,
       child: TextField(
-  autofillHints: null,
+        autofillHints: null,
         controller: TextEditingController(text: initialValue),
         cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 
 class ManageContentDialog extends StatefulWidget {
   final Lesson lesson;
@@ -39,7 +39,7 @@ class ManageContentDialogState extends State<ManageContentDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-  autofillHints: null,
+              autofillHints: null,
               decoration: const InputDecoration(labelText: 'Video URL'),
               controller: TextEditingController(text: video),
               onChanged: (value) => video = value,
@@ -91,7 +91,8 @@ class ManageContentDialogState extends State<ManageContentDialog> {
               child: const Text('Thêm hình ảnh'),
             ),
             const SizedBox(height: 12),
-            const Text('Lỗi:', style: TextStyle(fontSize: 12, color: Colors.red)),
+            const Text('Lỗi:',
+                style: TextStyle(fontSize: 12, color: Colors.red)),
             ...errors.map((error) {
               return ListTile(
                 title: Text(error),
@@ -139,7 +140,6 @@ class ManageContentDialogState extends State<ManageContentDialog> {
           child: const Text('Lưu'),
         ),
       ],
-
     );
   }
 }

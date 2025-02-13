@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class NotificationWidget extends StatefulWidget {
   final String userId;

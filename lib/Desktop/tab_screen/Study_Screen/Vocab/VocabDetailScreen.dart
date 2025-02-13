@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/VocabService.dart';
+import 'package:zap/Api/VocabService.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:my_project/Desktop/widgets/loading_overlay.dart';
-import 'package:my_project/reuseable_items.dart';
+import 'package:zap/Desktop/widgets/loading_overlay.dart';
+import 'package:zap/reuseable_items.dart';
 
 class VocabDetailDialog extends StatefulWidget {
   final String word;
@@ -87,7 +87,8 @@ class _VocabDetailDialogState extends State<VocabDetailDialog> {
                               onPressed: () => Navigator.pop(context),
                               child: const Text(
                                 'Close',
-                                style: TextStyle(color: Color(0xFFFFFFFF),
+                                style: TextStyle(
+                                  color: Color(0xFFFFFFFF),
                                   fontSize: 14.0,
                                 ),
                               ),
@@ -100,7 +101,6 @@ class _VocabDetailDialogState extends State<VocabDetailDialog> {
   }
 
   Widget _buildHeader() {
-
     return Text(
       widget.word,
       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

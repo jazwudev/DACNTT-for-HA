@@ -1,7 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/LessonService.dart';
+import 'package:zap/Api/LessonService.dart';
 
 class CreateLessonPage extends StatefulWidget {
   const CreateLessonPage({super.key});
@@ -14,7 +14,8 @@ class CreateLessonPage extends StatefulWidget {
 class _CreateLessonPageState extends State<CreateLessonPage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final TextEditingController _additionalInfoController = TextEditingController();
+  final TextEditingController _additionalInfoController =
+      TextEditingController();
 
   final List<Map<String, dynamic>> _exercises = [];
   final List<Map<String, dynamic>> _quizzes = [];
@@ -60,7 +61,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
     };
 
     try {
-      final response = await  LessonService().createLesson(lessonData);
+      final response = await LessonService().createLesson(lessonData);
       if (response != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Lesson created successfully!')),
@@ -88,7 +89,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar( 
+      appBar: AppBar(
         title: const Text(
           'Create Lesson',
           style: TextStyle(
@@ -104,7 +105,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: _titleController,
               decoration: const InputDecoration(
                 labelText: 'Lesson Title',
@@ -114,7 +115,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             ),
             const SizedBox(height: 16.0),
             TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: _contentController,
               decoration: const InputDecoration(
                 labelText: 'Lesson Content',
@@ -125,7 +126,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
             ),
             const SizedBox(height: 16.0),
             TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: _additionalInfoController,
               decoration: const InputDecoration(
                 labelText: 'Additional Info',
@@ -147,7 +148,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                   child: Column(
                     children: [
                       TextField(
-  autofillHints: null,
+                        autofillHints: null,
                         decoration: const InputDecoration(
                             labelText: 'Exercise Question'),
                         onChanged: (value) {
@@ -159,7 +160,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                       ...exercise['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
-  autofillHints: null,
+                          autofillHints: null,
                           decoration: InputDecoration(
                               labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
@@ -185,7 +186,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                         child: const Text('Add Answer'),
                       ),
                       TextField(
-  autofillHints: null,
+                        autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {
@@ -208,7 +209,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 backgroundColor: Color(0xFF1c49ff),
                 foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(180, 45),
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
               ),
               child: const Text(
                 'Add Exercise',
@@ -227,7 +229,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                   child: Column(
                     children: [
                       TextField(
-  autofillHints: null,
+                        autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Quiz Question'),
                         onChanged: (value) {
@@ -239,7 +241,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                       ...quiz['answers'].asMap().entries.map((answerEntry) {
                         int answerIndex = answerEntry.key;
                         return TextField(
-  autofillHints: null,
+                          autofillHints: null,
                           decoration: InputDecoration(
                               labelText: 'Answer ${answerIndex + 1}'),
                           onChanged: (value) {
@@ -272,7 +274,7 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                         ),
                       ),
                       TextField(
-  autofillHints: null,
+                        autofillHints: null,
                         decoration:
                             const InputDecoration(labelText: 'Correct Answer'),
                         onChanged: (value) {
@@ -295,7 +297,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 backgroundColor: Color(0xFF1c49ff),
                 foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(200, 50),
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
               ),
               child: const Text(
                 'Add Quiz',
@@ -312,9 +315,8 @@ class _CreateLessonPageState extends State<CreateLessonPage> {
                 backgroundColor: Color(0xFF1c49ff),
                 foregroundColor: Color(0xFFfefefe),
                 minimumSize: const Size(200, 50),
-
-                padding: const EdgeInsets.symmetric(
-                    vertical: 12, horizontal: 24),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
               ),
               child: const Text(
                 'Save Lesson',

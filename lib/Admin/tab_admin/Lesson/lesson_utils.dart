@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 
 List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
   final List<Lesson> lessons = [];
@@ -11,21 +11,24 @@ List<Lesson> createLessonsFromReading(Map<String, dynamic> readingData) {
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: '',
-        exercises: {'questions': _extractExercises(entry.value)},  
+        exercises: {'questions': _extractExercises(entry.value)},
         images: [],
         errors: [],
       ),
       readingExercise: {
         'content': entry.value['content'] ?? '',
         'questions': entry.value['questions'] ?? [],
-      }, level: '', transcript: '',
+      },
+      level: '',
+      transcript: '',
     );
     lessons.add(lesson);
   }
   return lessons;
 }
 
-List<Lesson> createLessonsFromSpeaking(List<Map<String, dynamic>> speakingData) {
+List<Lesson> createLessonsFromSpeaking(
+    List<Map<String, dynamic>> speakingData) {
   return speakingData.map((data) {
     return Lesson(
       id: data['id']?.toString() ?? data['title']?.toString() ?? 'No ID',
@@ -34,11 +37,15 @@ List<Lesson> createLessonsFromSpeaking(List<Map<String, dynamic>> speakingData) 
       status: 'Chưa kiểm tra',
       content: LessonContent(
         video: '',
-        exercises: {'sample_sentences': List<String>.from(data['sample_sentences'] ?? [])},
+        exercises: {
+          'sample_sentences': List<String>.from(data['sample_sentences'] ?? [])
+        },
         images: [],
         errors: [],
       ),
-      speakingExercise: data, level: '', transcript: '',
+      speakingExercise: data,
+      level: '',
+      transcript: '',
     );
   }).toList();
 }
@@ -65,7 +72,9 @@ List<Lesson> createLessonsFromWriting(Map<String, dynamic> writingData) {
 
 Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
   return Lesson(
-    id: writingData['id']?.toString() ?? writingData['topic']?.toString() ?? 'No ID',
+    id: writingData['id']?.toString() ??
+        writingData['topic']?.toString() ??
+        'No ID',
     title: writingData['topic'] ?? 'No Topic',
     category: type,
     skill: 'Writing',
@@ -79,11 +88,14 @@ Lesson _createLessonFromWriting(Map<String, dynamic> writingData, String type) {
     writingExercise: {
       ...writingData,
       'type': type,
-    }, level: '', transcript: '',
+    },
+    level: '',
+    transcript: '',
   );
 }
 
-List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData) {
+List<Lesson> createLessonsFromListening(
+    List<Map<String, dynamic>> listeningData) {
   return listeningData.map((data) {
     Map<String, dynamic> exercises = {};
     Map<String, dynamic> answers = {};
@@ -119,7 +131,6 @@ List<Lesson> createLessonsFromListening(List<Map<String, dynamic>> listeningData
   }).toList();
 }
 
-
 List<Lesson> createLessonsFromGrammar(List<Map<String, dynamic>> grammarData) {
   return grammarData.map((data) {
     return Lesson(
@@ -133,7 +144,9 @@ List<Lesson> createLessonsFromGrammar(List<Map<String, dynamic>> grammarData) {
         images: [],
         errors: [],
       ),
-      grammarExercise: data, level: '', transcript: '',
+      grammarExercise: data,
+      level: '',
+      transcript: '',
     );
   }).toList();
 }
@@ -160,7 +173,9 @@ List<String> _extractGrammarExercises(Map<String, dynamic> grammarData) {
     if (grammarData.containsKey('questions')) {
       List<dynamic> questions = grammarData['questions'];
       return questions
-          .map((q) => q is Map ? q['sentence']?.toString() ?? q['part1']?.toString() ?? '' : '')
+          .map((q) => q is Map
+              ? q['sentence']?.toString() ?? q['part1']?.toString() ?? ''
+              : '')
           .where((q) => q.isNotEmpty)
           .toList();
     }

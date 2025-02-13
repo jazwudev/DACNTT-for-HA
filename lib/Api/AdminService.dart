@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
+import 'package:zap/Admin/tab_admin/models/UserModel.dart';
 
 import '../Admin/tab_admin/models/CourseModel.dart';
 
@@ -20,7 +20,7 @@ class AdminService {
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3010/api/admin';
 
-      baseUrl = 'http://192.168.1.6:3010/api/admin';
+      baseUrl = 'http://192.168.1.5:3010/api/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3010/api/admin';
     }
@@ -41,36 +41,35 @@ class AdminService {
     }
   }
 
-Future<bool> sendNotification({
-  required String title,
-  required String body,
-  List<String>? userIds,
-  DateTime? scheduledTime,
-}) async {
-  try {
-    final url = Uri.parse("$baseUrl/sendNotification");
+  Future<bool> sendNotification({
+    required String title,
+    required String body,
+    List<String>? userIds,
+    DateTime? scheduledTime,
+  }) async {
+    try {
+      final url = Uri.parse("$baseUrl/sendNotification");
 
-    final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "title": title,
-        "body": body,
-        "userIds": userIds,
-        "scheduledTime": scheduledTime?.toIso8601String(),
-      }),
-    );
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "title": title,
+          "body": body,
+          "userIds": userIds,
+          "scheduledTime": scheduledTime?.toIso8601String(),
+        }),
+      );
 
-    if (response.statusCode == 200) {
-      return true;
-    } else {
-      return false;
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      throw Exception("Không thể gửi thông báo: $e");
     }
-  } catch (e) {
-    throw Exception("Không thể gửi thông báo: $e");
   }
-}
-
 
   static Future<Map<String, dynamic>> addReadingExercise({
     required String id,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/GameService.dart'; // Import GameService
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMatchingGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
-import 'package:my_project/Desktop/widgets/game_button.dart'; // Import GameButton
+import 'package:zap/Api/GameService.dart';
+import 'package:zap/Desktop/widgets/game_button.dart';
+import 'package:zap/Mobile_Screen/Entertainment/mobile_games/Fill_The_Blank/mobile_list_fill_the_blank_gameLevel.dart';
+import 'package:zap/Mobile_Screen/Entertainment/mobile_games/Matching/mobile_list_matching_game.dart';
+import 'package:zap/Mobile_Screen/Entertainment/mobile_games/Multiple_Choice/mobile_list_multiple_choice_game.dart.dart'; // Import GameButton
 
 class GameTabMobile extends StatefulWidget {
   const GameTabMobile({super.key});
@@ -98,8 +98,8 @@ class _GameTabMobileState extends State<GameTabMobile> {
                 child: GridView.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
-                    crossAxisSpacing: 16.0, 
-                    mainAxisSpacing: 16.0, 
+                    crossAxisSpacing: 16.0,
+                    mainAxisSpacing: 16.0,
                     childAspectRatio: 4,
                   ),
                   itemCount: gameTypes.length,

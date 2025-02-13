@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExerciseDetailDesktopPage.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExerciseDetailDesktopPage.dart';
+import 'package:zap/reusable_card.dart';
 
 class SpeakingExercisesDesktopPage extends StatefulWidget {
   const SpeakingExercisesDesktopPage({super.key});
@@ -132,7 +132,8 @@ class SpeakingExercisesDesktopPageState
                               subtitle: exercise["subtitle"] ?? "No Subtitle",
                               iconData: Iconsax.microphone,
                               iconColor: Colors.orange,
-                              iconBgColor: Colors.orange.withAlpha((0.2 * 255).toInt()), 
+                              iconBgColor:
+                                  Colors.orange.withAlpha((0.2 * 255).toInt()),
                               onTap: () {
                                 Navigator.push(
                                   context,

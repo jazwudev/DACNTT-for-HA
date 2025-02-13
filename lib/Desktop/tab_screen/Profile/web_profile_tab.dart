@@ -8,14 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/Achievements.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/CustomStatistics.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/NotificationWidget.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/StreakWidget.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/UserProfileHeader.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/Achievements.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/CustomStatistics.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/NotificationWidget.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/StreakWidget.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/UserProfileHeader.dart';
 
 class WebProfileTab extends StatefulWidget {
   const WebProfileTab({super.key});
@@ -230,7 +230,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
-  autofillHints: null,
+                    autofillHints: null,
                     controller: _displayNameController,
                     decoration: const InputDecoration(
                       labelText: 'Tên hiển thị',
@@ -243,7 +243,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
                   ),
                   const SizedBox(height: 16),
                   TextField(
-  autofillHints: null,
+                    autofillHints: null,
                     controller: _usernameController,
                     decoration: const InputDecoration(
                       labelText: 'Tên người dùng',
@@ -292,7 +292,6 @@ class _WebProfileTabState extends State<WebProfileTab> {
               ),
             ),
           ],
-
         );
       },
     );
@@ -364,12 +363,13 @@ class _WebProfileTabState extends State<WebProfileTab> {
         const SizedBox(width: 20),
         Expanded(
           flex: 1,
-          child: userId != null ? NotificationWidget(userId: userId!) : const SizedBox(),
+          child: userId != null
+              ? NotificationWidget(userId: userId!)
+              : const SizedBox(),
         ),
       ],
     );
   }
-
 
   Widget _buildBodyProfile(Map<String, dynamic> userInfo) {
     return Padding(
@@ -476,11 +476,10 @@ class _WebProfileTabState extends State<WebProfileTab> {
                     0;
             return Column(
               children: [
-                userId != null ?StreakWidget(
-                  streak: streak,
-                  userId: userId,
-                  userData: _userInfo
-                ) : const SizedBox()
+                userId != null
+                    ? StreakWidget(
+                        streak: streak, userId: userId, userData: _userInfo)
+                    : const SizedBox()
               ],
             );
           } else {

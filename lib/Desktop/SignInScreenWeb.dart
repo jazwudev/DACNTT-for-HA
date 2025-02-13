@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/SignInForm.dart';
-import 'package:my_project/Desktop/widgets/AdvertisementWidget.dart';
+import 'package:zap/Desktop/SignInForm.dart';
+import 'package:zap/Desktop/widgets/AdvertisementWidget.dart';
 
 class LogInChromeScreen extends StatelessWidget {
   const LogInChromeScreen({super.key});

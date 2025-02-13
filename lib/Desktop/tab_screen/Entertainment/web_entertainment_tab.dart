@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/GameService.dart';
-import 'package:my_project/Api/VideoService.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/ListMatchingGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
+import 'package:zap/Api/GameService.dart';
+import 'package:zap/Api/VideoService.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/Game/Fill_The_Blank/ListFillTheBlankGameLevel.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/Game/Matching/ListMatchingGameLevel.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/ListMultipleChoiceGameLevel.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/VideoAndMusic/MusicPlayerScreen.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/VideoAndMusic/VideoPlayerScreen.dart';
 
 class WebEntertainmentTab extends StatefulWidget {
   const WebEntertainmentTab({super.key});
@@ -110,7 +110,6 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
         break;
     }
   }
-
 
   Widget _buildGameSection() {
     final List<String> imageUrls = [
@@ -232,9 +231,10 @@ class _WebEntertainmentTabState extends State<WebEntertainmentTab> {
                                   if (!context.mounted) return;
 
                                   Navigator.push(
-                                    context, 
-                                    MaterialPageRoute(builder: (context) => VideoPlayerScreen(video: video))
-                                  );
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              VideoPlayerScreen(video: video)));
                                 },
                                 child: SizedBox(
                                   width: 200,

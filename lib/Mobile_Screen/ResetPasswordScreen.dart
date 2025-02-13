@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
-import 'package:my_project/reuseable_items.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
+import 'package:zap/reuseable_items.dart';
 
 class ResetPasswordBottomSheet extends StatefulWidget {
   const ResetPasswordBottomSheet({super.key});

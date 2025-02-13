@@ -1,112 +1,120 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
+import 'package:zap/Admin/tab_admin/models/UserModel.dart';
 
 class UserWidgets {
   static Widget buildHeader(
-  TextEditingController searchController,
-  String selectedRole,
-  Function(String?) onRoleChanged,
-  Function(String) onSearchChanged,
-) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    color: Color(0xfff5f5f5),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              height: 40,
-              width: 200,
-              child: TextField(
-  autofillHints: null,
-                controller: searchController,
-                cursorColor: Color(0xFF1c49ff),
-                decoration: InputDecoration(
-                  labelText: 'Searching...',
-                  labelStyle: const TextStyle(color: Color(0xff828282), fontSize: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade300,
-                      width: 1.5,
+    TextEditingController searchController,
+    String selectedRole,
+    Function(String?) onRoleChanged,
+    Function(String) onSearchChanged,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      color: Color(0xfff5f5f5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                height: 40,
+                width: 200,
+                child: TextField(
+                  autofillHints: null,
+                  controller: searchController,
+                  cursorColor: Color(0xFF1c49ff),
+                  decoration: InputDecoration(
+                    labelText: 'Searching...',
+                    labelStyle:
+                        const TextStyle(color: Color(0xff828282), fontSize: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: Colors.grey.shade300,
+                        width: 1.5,
+                      ),
                     ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade300,
-                      width: 1.5,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: Colors.grey.shade300,
+                        width: 1.5,
+                      ),
                     ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade500,
-                      width: 1.5,
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                        color: Colors.grey.shade500,
+                        width: 1.5,
+                      ),
                     ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 12,
+                    ),
+                    isDense: true,
+                    hintStyle:
+                        const TextStyle(fontSize: 10, color: Color(0xff828282)),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 12,
-                  ),
-                  isDense: true,
-                  hintStyle: const TextStyle(fontSize: 10, color: Color(0xff828282)),
+                  onChanged: onSearchChanged,
                 ),
-                onChanged: onSearchChanged,
               ),
-            ),
-            const SizedBox(width: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.grey.shade300, width: 1.5),
-                borderRadius: BorderRadius.circular(8),
+              const SizedBox(width: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade300, width: 1.5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: DropdownButton<String>(
+                  value: selectedRole,
+                  onChanged: onRoleChanged,
+                  items: <String>['All', 'user', 'admin']
+                      .map<DropdownMenuItem<String>>((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(
+                        value,
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    );
+                  }).toList(),
+                  underline: const SizedBox(),
+                  icon: const Icon(Icons.arrow_drop_down, size: 16),
+                  isDense: true,
+                  dropdownColor: Colors.white,
+                ),
               ),
-              child: DropdownButton<String>(
-                value: selectedRole,
-                onChanged: onRoleChanged,
-                items: <String>['All', 'user', 'admin']
-                    .map<DropdownMenuItem<String>>((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(
-                      value,
-                      style: const TextStyle(fontSize: 10),
-                    ),
-                  );
-                }).toList(),
-                underline: const SizedBox(),
-                icon: const Icon(Icons.arrow_drop_down, size: 16),
-                isDense: true,
-                dropdownColor: Colors.white,
+            ],
+          ),
+          const Row(
+            children: [
+              Text(
+                'Pages',
+                style: TextStyle(fontSize: 10, color: Colors.grey),
               ),
-            ),
-          ],
-        ),
-        const Row(
-          children: [
-            Text(
-              'Pages',
-              style: TextStyle(fontSize: 10, color: Colors.grey),
-            ),
-            SizedBox(width: 4),
-            Icon(Icons.chevron_right, size: 10, color: Colors.grey),
-            SizedBox(width: 4),
-            Text(
-              'Users',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
+              SizedBox(width: 4),
+              Icon(Icons.chevron_right, size: 10, color: Colors.grey),
+              SizedBox(width: 4),
+              Text(
+                'Users',
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-  static Widget buildDataTable(List<UserModel> users, String selectedRole, BuildContext context, Function(String) onDelete, Function(UserModel) onEdit, Function(String) onToggleStatus) {
+  static Widget buildDataTable(
+      List<UserModel> users,
+      String selectedRole,
+      BuildContext context,
+      Function(String) onDelete,
+      Function(UserModel) onEdit,
+      Function(String) onToggleStatus) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: SingleChildScrollView(
@@ -157,15 +165,22 @@ class UserWidgets {
                     ))),
           ],
           rows: users
-              .where((user) => selectedRole == 'All' || user.role == selectedRole)
-              .map((user) => _buildUserRow(user, context, onDelete, onEdit, onToggleStatus))
+              .where(
+                  (user) => selectedRole == 'All' || user.role == selectedRole)
+              .map((user) => _buildUserRow(
+                  user, context, onDelete, onEdit, onToggleStatus))
               .toList(),
         ),
       ),
     );
   }
 
-  static DataRow _buildUserRow(UserModel user, BuildContext context, Function(String) onDelete, Function(UserModel) onEdit, Function(String) onToggleStatus) {
+  static DataRow _buildUserRow(
+      UserModel user,
+      BuildContext context,
+      Function(String) onDelete,
+      Function(UserModel) onEdit,
+      Function(String) onToggleStatus) {
     return DataRow(
       cells: [
         DataCell(

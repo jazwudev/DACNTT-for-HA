@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Notifications/widgets/NotificationContent.dart';
-import 'package:my_project/Admin/tab_admin/Notifications/widgets/TemplateSection.dart';
-import 'package:my_project/Admin/tab_admin/User/modals/UserController.dart';
-import 'package:my_project/Admin/tab_admin/models/NotificationTemplate.dart';
-import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/Notifications/widgets/NotificationContent.dart';
+import 'package:zap/Admin/tab_admin/Notifications/widgets/TemplateSection.dart';
+import 'package:zap/Admin/tab_admin/User/modals/UserController.dart';
+import 'package:zap/Admin/tab_admin/models/NotificationTemplate.dart';
+import 'package:zap/Admin/tab_admin/models/UserModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class NotificationTab extends StatefulWidget {
   const NotificationTab({super.key});
@@ -45,7 +45,7 @@ class _NotificationTabState extends State<NotificationTab> {
       });
     });
   }
-  
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -78,7 +78,6 @@ class _NotificationTabState extends State<NotificationTab> {
     }
   }
 
-
   void _filterUsers() {
     if (!mounted) return;
 
@@ -99,7 +98,8 @@ class _NotificationTabState extends State<NotificationTab> {
     setState(() => _isSending = true);
 
     try {
-      final userIds = _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
+      final userIds =
+          _isSendToAll ? null : _selectedUsers.map((u) => u.uid).toList();
       final success = await AdminService().sendNotification(
         title: _titleController.text.trim(),
         body: _bodyController.text.trim(),
@@ -218,59 +218,60 @@ class _NotificationTabState extends State<NotificationTab> {
     });
   }
 
-Future<void> _showSchedulePicker() async {
-  final currentDate = DateTime.now();
+  Future<void> _showSchedulePicker() async {
+    final currentDate = DateTime.now();
 
-  final DateTime? selectedDate = await showDatePicker(
-    context: context,
-    initialDate: _scheduledDateTime ?? currentDate,
-    firstDate: currentDate,
-    lastDate: currentDate.add(const Duration(days: 30)),
-    builder: (context, child) {
-      return Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.light(
-            primary: Theme.of(context).primaryColor,
-          ),
-        ),
-        child: child!,
-      );
-    },
-  );
-
-  if (selectedDate != null) {
-    final TimeOfDay? selectedTime = mounted 
-    ? await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(_scheduledDateTime ?? currentDate),
-        builder: (builderContext, child) {
-          return Theme(
-            data: Theme.of(builderContext).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: Theme.of(builderContext).primaryColor,
-              ),
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: _scheduledDateTime ?? currentDate,
+      firstDate: currentDate,
+      lastDate: currentDate.add(const Duration(days: 30)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: Theme.of(context).primaryColor,
             ),
-            child: child!,
-          );
-        },
-      )
-    : null;
-
-    if (!context.mounted) return;
-
-    if (selectedTime != null) {
-      setState(() {
-        _scheduledDateTime = DateTime(
-          selectedDate.year,
-          selectedDate.month,
-          selectedDate.day,
-          selectedTime.hour,
-          selectedTime.minute,
+          ),
+          child: child!,
         );
-      });
+      },
+    );
+
+    if (selectedDate != null) {
+      final TimeOfDay? selectedTime = mounted
+          ? await showTimePicker(
+              context: context,
+              initialTime:
+                  TimeOfDay.fromDateTime(_scheduledDateTime ?? currentDate),
+              builder: (builderContext, child) {
+                return Theme(
+                  data: Theme.of(builderContext).copyWith(
+                    colorScheme: ColorScheme.light(
+                      primary: Theme.of(builderContext).primaryColor,
+                    ),
+                  ),
+                  child: child!,
+                );
+              },
+            )
+          : null;
+
+      if (!context.mounted) return;
+
+      if (selectedTime != null) {
+        setState(() {
+          _scheduledDateTime = DateTime(
+            selectedDate.year,
+            selectedDate.month,
+            selectedDate.day,
+            selectedTime.hour,
+            selectedTime.minute,
+          );
+        });
+      }
     }
   }
-}
 
   Widget _buildReceiverSection() {
     return Card(
@@ -351,7 +352,7 @@ Future<void> _showSchedulePicker() async {
       children: [
         const SizedBox(height: 8),
         TextField(
-  autofillHints: null,
+          autofillHints: null,
           controller: _searchController,
           decoration: InputDecoration(
             labelText: "Tìm kiếm người dùng",
@@ -623,7 +624,7 @@ Future<void> _showSchedulePicker() async {
             borderRadius: BorderRadius.circular(12),
           ),
           elevation: 5,
-          shadowColor: Color.fromARGB(77, 0, 0, 0), 
+          shadowColor: Color.fromARGB(77, 0, 0, 0),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),

@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/forum/ChatBox.dart';
-import 'package:my_project/Desktop/tab_screen/forum/ForumBody.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/forum/ChatBox.dart';
+import 'package:zap/Desktop/tab_screen/forum/ForumBody.dart';
 
 class Forum extends StatefulWidget {
   final String groupId;
@@ -41,7 +41,6 @@ class _ForumState extends State<Forum> {
     }
   }
 
-
   void _closeChatBox(String groupId) {
     setState(() {
       _openChatBoxes.removeWhere((chatBox) => chatBox['groupId'] == groupId);
@@ -56,7 +55,7 @@ class _ForumState extends State<Forum> {
         topRight: Radius.circular(16),
       ),
       child: Scaffold(
-        backgroundColor:  Color(0xfff2f4fa),
+        backgroundColor: Color(0xfff2f4fa),
         body: Stack(
           children: [
             RepublicBody(

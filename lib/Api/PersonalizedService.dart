@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-
 class PersonalizedService {
-
   static late String baseUrl;
 
   static void initialize() {
@@ -16,13 +14,14 @@ class PersonalizedService {
       baseUrl = 'http://192.168.1.11:3013/api/personalized';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3013/api/personalized';
-      baseUrl = 'http://192.168.1.6:3013/api/personalized';
+      baseUrl = 'http://192.168.1.5:3013/api/personalized';
     } else {
       baseUrl = 'http://192.168.1.13:3013/api/personalized';
     }
   }
 
-  Future<Map<String, dynamic>> getPersonalizedRecommendations(String userId) async {
+  Future<Map<String, dynamic>> getPersonalizedRecommendations(
+      String userId) async {
     final url = Uri.parse('$baseUrl/personalized-recommendations/$userId');
     final response = await http.get(url);
 
@@ -74,7 +73,6 @@ class PersonalizedService {
     required int score,
     required int duration,
   }) async {
-
     final url = Uri.parse('$baseUrl/');
     final response = await http.post(
       url,
@@ -98,7 +96,8 @@ class PersonalizedService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getLearningHistory({required String userId}) async {
+  Future<List<Map<String, dynamic>>> getLearningHistory(
+      {required String userId}) async {
     final url = Uri.parse('$baseUrl/$userId');
     final response = await http.get(url);
 

@@ -1,4 +1,4 @@
-package com.example.my_project
+package com.example.zap
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -14,9 +14,8 @@ class ExerciseService {
       // baseUrl = 'http://10.0.2.2:3003/api/exercises';
       baseUrl = 'http://192.168.1.11:3003/api/exercises';
     } else if (Platform.isIOS) {
-    
       baseUrl = 'http://192.168.100.85:3004/api/exercises';
-      baseUrl = 'http://192.168.1.6:3003/api/exercises';
+      baseUrl = 'http://192.168.1.5:3003/api/exercises';
     } else {
       baseUrl = 'http://192.168.1.13:3003/api/exercises';
     }
@@ -125,7 +124,7 @@ class ExerciseService {
       } else {
         if (kDebugMode) {
           print(
-            'Failed to load reading exercises. Status code: ${response.statusCode}');
+              'Failed to load reading exercises. Status code: ${response.statusCode}');
         }
         throw Exception('Failed to load reading exercises');
       }
@@ -288,5 +287,4 @@ class ExerciseService {
       throw Exception('Error adding speaking exercise: $e');
     }
   }
-
 }

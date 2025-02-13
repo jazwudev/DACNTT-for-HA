@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Course/widgets/ViewCourseDialog.dart';
-import 'package:my_project/Admin/tab_admin/Course/widgets/add_course.dart';
-import 'package:my_project/Admin/tab_admin/Course/widgets/course_table.dart';
-import 'package:my_project/Admin/tab_admin/Course/widgets/course_header.dart';
-import 'package:my_project/Admin/tab_admin/Course/widgets/edit_course_dialog.dart';
-import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/Course/widgets/ViewCourseDialog.dart';
+import 'package:zap/Admin/tab_admin/Course/widgets/add_course.dart';
+import 'package:zap/Admin/tab_admin/Course/widgets/course_table.dart';
+import 'package:zap/Admin/tab_admin/Course/widgets/course_header.dart';
+import 'package:zap/Admin/tab_admin/Course/widgets/edit_course_dialog.dart';
+import 'package:zap/Admin/tab_admin/models/CourseModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class CoursesTab extends StatefulWidget {
   const CoursesTab({super.key});
@@ -113,8 +113,10 @@ class _CoursesTabState extends State<CoursesTab> {
 
   List<Map<String, dynamic>> _filterCourses() {
     return courses.where((course) {
-      final matchesCategory = _selectedCategory == 'All' || course['level'] == _selectedCategory;
-      final matchesSearch = course['title'].toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesCategory =
+          _selectedCategory == 'All' || course['level'] == _selectedCategory;
+      final matchesSearch =
+          course['title'].toLowerCase().contains(_searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).toList();
   }

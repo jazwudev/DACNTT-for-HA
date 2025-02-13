@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class UpdateWritingTopicDialog extends StatefulWidget {
   final Map<String, dynamic> initialTopic;
@@ -13,7 +13,8 @@ class UpdateWritingTopicDialog extends StatefulWidget {
   });
 
   @override
-  UpdateWritingTopicDialogState createState() => UpdateWritingTopicDialogState();
+  UpdateWritingTopicDialogState createState() =>
+      UpdateWritingTopicDialogState();
 }
 
 class UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
@@ -33,7 +34,8 @@ class UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
     _topicController.text = widget.initialTopic['topic'];
     _selectedCategory = widget.initialTopic['category'];
     if (kDebugMode) {
-      print("widget.initialTopic['Category']: ${widget.initialTopic['category']}");
+      print(
+          "widget.initialTopic['Category']: ${widget.initialTopic['category']}");
     }
   }
 
@@ -45,7 +47,7 @@ class UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-  autofillHints: null,
+            autofillHints: null,
             controller: _topicController,
             decoration: const InputDecoration(labelText: 'Chủ đề'),
           ),
@@ -72,53 +74,52 @@ class UpdateWritingTopicDialogState extends State<UpdateWritingTopicDialog> {
         ],
       ),
       actions: [
-  TextButton(
-    onPressed: () {
-      Navigator.of(context).pop();
-    },
-    child: const Text('Hủy'),
-  ),
-  TextButton(
-    onPressed: () async {
-      final topic = _topicController.text.trim();
-      final category = _selectedCategory;
-
-      if (topic.isNotEmpty && category != null) {
-        try {
-          await AdminService().updateWritingTopic(
-            widget.initialTopic['id'],
-            topic,
-            category,
-          );
-
-          widget.onUpdateTopic({
-            'id': widget.initialTopic['id'],
-            'topic': topic,
-            'category': category,
-          });
-
-          if (context.mounted) {
+        TextButton(
+          onPressed: () {
             Navigator.of(context).pop();
-          }
-        } catch (e) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Lỗi: $e')),
-            );
-          }
-        }
-      } else {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
-          );
-        }
-      }
-    },
-    child: const Text('Lưu'),
-  ),
-],
+          },
+          child: const Text('Hủy'),
+        ),
+        TextButton(
+          onPressed: () async {
+            final topic = _topicController.text.trim();
+            final category = _selectedCategory;
 
+            if (topic.isNotEmpty && category != null) {
+              try {
+                await AdminService().updateWritingTopic(
+                  widget.initialTopic['id'],
+                  topic,
+                  category,
+                );
+
+                widget.onUpdateTopic({
+                  'id': widget.initialTopic['id'],
+                  'topic': topic,
+                  'category': category,
+                });
+
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Lỗi: $e')),
+                  );
+                }
+              }
+            } else {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Vui lòng nhập đủ thông tin')),
+                );
+              }
+            }
+          },
+          child: const Text('Lưu'),
+        ),
+      ],
     );
   }
 }

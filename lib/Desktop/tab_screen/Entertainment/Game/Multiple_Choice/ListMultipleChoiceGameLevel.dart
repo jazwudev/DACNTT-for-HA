@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/GameService.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/multi_choice_game.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
+import 'package:zap/Api/GameService.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/Game/Multiple_Choice/multi_choice_game.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 
 class MultipleChoiceGameLevel extends StatefulWidget {
   const MultipleChoiceGameLevel({super.key});
@@ -38,18 +38,17 @@ class _MultipleChoiceGameLevelState extends State<MultipleChoiceGameLevel> {
     }
   }
 
-void navigateToGame(String levelId, Map<String, dynamic> levelData) {
-  if (context.mounted) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            MultiChoiceGame(levelId: levelId, levelData: levelData),
-      ),
-    );
+  void navigateToGame(String levelId, Map<String, dynamic> levelData) {
+    if (context.mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              MultiChoiceGame(levelId: levelId, levelData: levelData),
+        ),
+      );
+    }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -117,8 +116,8 @@ void navigateToGame(String levelId, Map<String, dynamic> levelData) {
                               height: 200,
                               child: GameButton(
                                 title: levelData['title'] ?? levelKey,
-                                description:
-                                    levelData['description'] ?? 'No description',
+                                description: levelData['description'] ??
+                                    'No description',
                                 onPressed: () {
                                   navigateToGame(levelKey, levelData);
                                 },

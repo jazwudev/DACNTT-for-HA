@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
-import 'package:my_project/pages/Home/widgets/LearningHistoryWidget.dart';
-import 'package:my_project/pages/Home/widgets/PersonalizedRecommendationsWidget.dart';
-import 'package:my_project/pages/Study/Courses/CourseTabPage.dart';
+import 'package:zap/Api/PersonalizedService.dart';
+import 'package:zap/pages/Home/widgets/LearningHistoryWidget.dart';
+import 'package:zap/pages/Home/widgets/PersonalizedRecommendationsWidget.dart';
+import 'package:zap/pages/Study/Courses/CourseTabPage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NetworkException implements Exception {
@@ -19,8 +19,7 @@ class HomePage extends StatefulWidget {
   HomePageState createState() => HomePageState();
 }
 
-class HomePageState extends State<HomePage>
-    with AutomaticKeepAliveClientMixin {
+class HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   static const _sectionPadding = 16.0;
   static const _sectionSpacing = 24.0;
 
@@ -123,12 +122,11 @@ class HomePageState extends State<HomePage>
 
   Widget _buildRecommendationsSection() {
     return Container(
-      color: Color(0xFFf3f3f3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top:16.0),
+            padding: const EdgeInsets.only(top: 16.0),
             child: _buildSectionTitle('Gợi ý bài học'),
           ),
           PersonalizedRecommendationsWidget(
@@ -141,7 +139,6 @@ class HomePageState extends State<HomePage>
 
   Widget _buildLearningHistorySection() {
     return Container(
-      color: Color(0xFFf3f3f3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,13 +146,10 @@ class HomePageState extends State<HomePage>
           ValueListenableBuilder<bool>(
             valueListenable: _isLoadingNotifier,
             builder: (context, isLoading, _) {
-              return SizedBox(
-                height: MediaQuery.of(context).size.height * 0.5,
-                child: LearningHistoryWidget(
-                  learningHistory: _learningHistory,
-                  isLoading: isLoading,
-                  onRefresh: _fetchLearningHistory,
-                ),
+              return LearningHistoryWidget(
+                learningHistory: _learningHistory,
+                isLoading: isLoading,
+                onRefresh: _fetchLearningHistory,
               );
             },
           ),

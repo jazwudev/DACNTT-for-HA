@@ -90,7 +90,8 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
               ),
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.grey[50],
                   borderRadius: BorderRadius.circular(8),
@@ -160,7 +161,8 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
     );
   }
 
-  Widget _buildStatItem(IconData icon, String value, String label, Color color) {
+  Widget _buildStatItem(
+      IconData icon, String value, String label, Color color) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -218,7 +220,7 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Container(
-            height: 180,
+            height: 160,
             decoration: BoxDecoration(
               color: Colors.grey[50],
               borderRadius: BorderRadius.circular(12),
@@ -244,6 +246,15 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  'Hãy hoàn thành thêm bài học để tạo lịch sử',
+                  style: TextStyle(
+                    color: Colors.grey[500],
+                    fontSize: 12,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),
@@ -251,7 +262,8 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
       );
     }
 
-    List<Map<String, dynamic>> sortedHistory = List.from(widget.learningHistory);
+    List<Map<String, dynamic>> sortedHistory =
+        List.from(widget.learningHistory);
     sortedHistory.sort((a, b) {
       DateTime dateA = _parseTimestamp(a['timestamp']);
       DateTime dateB = _parseTimestamp(b['timestamp']);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/reusable_card.dart';
 import 'ReadingDetailScreen.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
@@ -100,7 +100,9 @@ class ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                             ),
                           );
 
-                          if (context.mounted && result != null && result is int) {
+                          if (context.mounted &&
+                              result != null &&
+                              result is int) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(

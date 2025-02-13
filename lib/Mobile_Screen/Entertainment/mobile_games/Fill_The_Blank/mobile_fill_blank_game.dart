@@ -1,0 +1,391 @@
+import 'package:eva_icons_flutter/eva_icons_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+class FillBlankGame extends StatefulWidget {
+  final String levelId;
+  final Map<String, dynamic> levelData;
+
+  const FillBlankGame({
+    super.key,
+    required this.levelId,
+    required this.levelData,
+  });
+
+  @override
+  State<FillBlankGame> createState() => _FillBlankGameState();
+}
+
+class _FillBlankGameState extends State<FillBlankGame> {
+  String? selectedAnswer;
+  bool isFooterChanged = false;
+  bool? isCorrect;
+  int currentQuestionIndex = 0;
+  double progressValue = 0.0;
+  final TextEditingController _answerController = TextEditingController();
+  TtsState ttsState = TtsState.stopped;
+  bool isSpeaking = false;
+  final FlutterTts flutterTts = FlutterTts();
+
+  List<Map<String, dynamic>> get questions {
+    return widget.levelData.entries
+        .map((entry) => entry.value as Map<String, dynamic>)
+        .toList();
+  }
+
+  Map<String, dynamic> get currentQuestion {
+    return questions[currentQuestionIndex];
+  }
+
+  String get correctAnswer {
+    return currentQuestion['correctAnswer'] ?? '';
+  }
+
+  void toggleSpeak() async {
+    if (isSpeaking) {
+      await flutterTts.stop();
+      setState(() {
+        isSpeaking = false;
+      });
+    } else {
+      if (correctAnswer.isNotEmpty) {
+        await speakAnswer(correctAnswer);
+      }
+    }
+  }
+
+  Future<void> speakAnswer(String text) async {
+    await flutterTts.setLanguage("en-US");
+    await flutterTts.setSpeechRate(0.8);
+    await flutterTts.speak(text);
+    setState(() {
+      isSpeaking = true;
+    });
+  }
+
+  void handleAnswer(String answer) {
+    setState(() {
+      selectedAnswer = answer;
+    });
+  }
+
+  void checkAnswer() {
+    if (selectedAnswer == null || selectedAnswer!.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Vui lòng nhập câu trả lời')));
+      return;
+    }
+
+    setState(() {
+      isCorrect = (selectedAnswer?.toLowerCase().trim() ==
+          correctAnswer.toLowerCase().trim());
+      isFooterChanged = true;
+    });
+  }
+
+  void nextQuestion() {
+    if (!context.mounted) return;
+
+    setState(() {
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        selectedAnswer = null;
+        _answerController.clear();
+        isFooterChanged = false;
+        isCorrect = null;
+        progressValue = (currentQuestionIndex + 1) / questions.length;
+      } else {
+        Navigator.pop(context);
+      }
+    });
+  }
+
+  void resetFooter() {
+    setState(() {
+      isFooterChanged = false;
+      selectedAnswer = null;
+      _answerController.clear();
+    });
+  }
+
+  @override
+  void dispose() {
+    _answerController.dispose();
+    flutterTts.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildHeader(),
+            Expanded(
+              child: SingleChildScrollView(
+                child: _buildQuestionAndAnswerSection(),
+              ),
+            ),
+            _buildFooter(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            onPressed: () {
+              if (!context.mounted) return;
+              Navigator.pop(context);
+            },
+            icon: const Icon(
+              EvaIcons.close,
+              color: Color(0xffafafaf),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: LinearProgressIndicator(
+                value: progressValue,
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
+                backgroundColor: Colors.grey[300],
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(
+              EvaIcons.heart,
+              color: Colors.red,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuestionAndAnswerSection() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        children: [
+          const Text(
+            'Fill in the blank!',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Image.asset(
+            'assets/images/gamebuttonimages/fillblank.png',
+            width: 80,
+            height: 80,
+          ),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: const Color(0xFFe5e5e5),
+                width: 2.0,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              currentQuestion['sentence'] ?? "Question: ______ is what?",
+              style: const TextStyle(
+                color: Color(0xff4b4b4b),
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 20),
+          IconButton(
+            onPressed: toggleSpeak,
+            icon: Icon(
+              isSpeaking ? EvaIcons.volumeOff : EvaIcons.volumeUp,
+              size: 40,
+              color: const Color(0xff1cb0f6),
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: TextField(
+              controller: _answerController,
+              onChanged: handleAnswer,
+              decoration: InputDecoration(
+                hintText: "Nhập đáp án của bạn",
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xffe5e5e5),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xff1cb0f6),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooter() {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFe5e5e5),
+            width: 1.0,
+          ),
+        ),
+      ),
+      child: isFooterChanged
+          ? Container(
+              color: isCorrect!
+                  ? const Color(0xffd7ffb8)
+                  : const Color(0xffffd1d1),
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            isCorrect!
+                                ? EvaIcons.checkmarkCircle2
+                                : EvaIcons.closeCircle,
+                            size: 30,
+                            color: isCorrect!
+                                ? const Color(0xff59a700)
+                                : const Color(0xffd9534f),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            isCorrect! ? "Great!" : "Try Again!",
+                            style: TextStyle(
+                              color: isCorrect!
+                                  ? const Color(0xff59a700)
+                                  : const Color(0xffd9534f),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                      ElevatedButton(
+                        onPressed: nextQuestion,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isCorrect!
+                              ? const Color(0xff58cc06)
+                              : const Color(0xffff4c4b),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: const Text(
+                          "Tiếp tục",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!isCorrect!)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16.0),
+                      child: Text(
+                        "Correct Answer: $correctAnswer",
+                        style: const TextStyle(
+                          color: Color(0xffd9534f),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton(
+                    onPressed: nextQuestion,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(
+                        color: Color(0xffe5e5e5),
+                        width: 1,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: const Text(
+                      "Bỏ qua",
+                      style: TextStyle(
+                        color: Color(0xffafafaf),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed:
+                        selectedAnswer != null && selectedAnswer!.isNotEmpty
+                            ? checkAnswer
+                            : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xff1cb0f6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      disabledBackgroundColor: Colors.grey[300],
+                    ),
+                    child: const Text(
+                      "Kiểm tra",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+enum TtsState { playing, stopped }

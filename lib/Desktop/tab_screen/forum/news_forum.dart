@@ -3,16 +3,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ForumService.dart';
-import 'package:my_project/Api/ChatService.dart';
-import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
-import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
-import 'package:my_project/Desktop/tab_screen/forum/UserPostsScreen.dart';
-import 'package:my_project/Desktop/tab_screen/forum/new_post.dart';
-import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
+import 'package:zap/Api/ForumService.dart';
+import 'package:zap/Api/ChatService.dart';
+import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
+import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
+import 'package:zap/Desktop/tab_screen/forum/UserPostsScreen.dart';
+import 'package:zap/Desktop/tab_screen/forum/new_post.dart';
+import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:intl/intl.dart';
-import 'package:my_project/Desktop/tab_screen/forum/CreateGroupModal.dart';
+import 'package:zap/Desktop/tab_screen/forum/CreateGroupModal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NewsForum extends StatefulWidget {
@@ -61,7 +61,8 @@ class _NewsForumState extends State<NewsForum> {
 
   Future<void> _loadPosts() async {
     try {
-      final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
+      final newPosts =
+          await ForumService.getPosts(page: currentPage, limit: limit);
       newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
 
       if (mounted) {
@@ -85,6 +86,7 @@ class _NewsForumState extends State<NewsForum> {
       }
     }
   }
+
   void _onScroll() {
     if (_scrollController.position.pixels ==
         _scrollController.position.maxScrollExtent) {
@@ -109,7 +111,8 @@ class _NewsForumState extends State<NewsForum> {
                 throw Exception('User ID is null: $userId');
               }
               if (mounted) {
-                await PostActions.handleAddComment(postId, userId, content, setState, posts);
+                await PostActions.handleAddComment(
+                    postId, userId, content, setState, posts);
               }
             } catch (e) {
               if (context.mounted) {
@@ -136,7 +139,6 @@ class _NewsForumState extends State<NewsForum> {
       setState(() {});
     }
   }
-
 
   String formatTimestamp(dynamic timestamp) {
     try {
@@ -241,10 +243,12 @@ class _NewsForumState extends State<NewsForum> {
                                 child: TextButton(
                                   onPressed: () async {
                                     if (context.mounted) {
-                                      final shouldRefresh = await Navigator.push(
+                                      final shouldRefresh =
+                                          await Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => const UserPostsScreen(),
+                                          builder: (context) =>
+                                              const UserPostsScreen(),
                                         ),
                                       );
                                       if (shouldRefresh == true) {
@@ -272,17 +276,13 @@ class _NewsForumState extends State<NewsForum> {
                               _ConversationPopupMenu(
                                 fetchConversations: _fetchConversations,
                                 formatTimestamp: formatTimestamp,
-                                onDataReceived: (groupId, groupName) {
-
-                                },
+                                onDataReceived: (groupId, groupName) {},
                               ),
                             ],
                           ),
                         ),
                       ],
-                      onSelected: (value) {
-
-                      },
+                      onSelected: (value) {},
                     ),
                   ],
                 )
@@ -440,7 +440,6 @@ class _CreateGroupButton extends StatelessWidget {
   }
 }
 
-
 class _ConversationPopupMenu extends StatelessWidget {
   final Future<List<Map<String, dynamic>>> Function() fetchConversations;
   final String Function(dynamic) formatTimestamp;
@@ -550,24 +549,26 @@ class _ConversationPopupMenu extends StatelessWidget {
                             style: const TextStyle(
                                 color: Colors.grey, fontSize: 12),
                           ),
-                            onTap: () {
-                              if (conversation['_id'] == null || conversation['name'] == null) {
-                                if (kDebugMode) {
-                                  print('Invalid conversation data');
-                                }
-                                return;
+                          onTap: () {
+                            if (conversation['_id'] == null ||
+                                conversation['name'] == null) {
+                              if (kDebugMode) {
+                                print('Invalid conversation data');
                               }
+                              return;
+                            }
 
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                            }
+
+                            Future.microtask(() {
                               if (context.mounted) {
-                                Navigator.of(context).pop();
+                                onDataReceived(conversation['_id']!,
+                                    conversation['name']!);
                               }
-
-                              Future.microtask(() {
-                                if (context.mounted) {
-                                  onDataReceived(conversation['_id']!, conversation['name']!);
-                                }
-                              });
-                            },
+                            });
+                          },
                         );
                       }).toList(),
                     ),

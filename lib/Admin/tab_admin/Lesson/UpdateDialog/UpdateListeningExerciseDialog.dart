@@ -1,6 +1,5 @@
-
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 
 class UpdateListeningExerciseDialog extends StatefulWidget {
   final Lesson lesson;
@@ -13,10 +12,12 @@ class UpdateListeningExerciseDialog extends StatefulWidget {
   });
 
   @override
-  UpdateListeningExerciseDialogState createState() => UpdateListeningExerciseDialogState();
+  UpdateListeningExerciseDialogState createState() =>
+      UpdateListeningExerciseDialogState();
 }
 
-class UpdateListeningExerciseDialogState extends State<UpdateListeningExerciseDialog> {
+class UpdateListeningExerciseDialogState
+    extends State<UpdateListeningExerciseDialog> {
   late String title;
   late String level;
   late String transcript;
@@ -24,18 +25,20 @@ class UpdateListeningExerciseDialogState extends State<UpdateListeningExerciseDi
   late Map<String, dynamic> answers;
   final FocusNode _titleFocusNode = FocusNode();
 
-@override
-void initState() {
-  super.initState();
-  title = widget.lesson.title;
-  level = widget.lesson.level;
-  transcript = widget.lesson.transcript;
-  exercises = Map<String, dynamic>.from(widget.lesson.listeningExercise?['exercises'] ?? {});
+  @override
+  void initState() {
+    super.initState();
+    title = widget.lesson.title;
+    level = widget.lesson.level;
+    transcript = widget.lesson.transcript;
+    exercises = Map<String, dynamic>.from(
+        widget.lesson.listeningExercise?['exercises'] ?? {});
 
-  answers = Map<String, dynamic>.from(widget.lesson.listeningExercise?['answers'] ?? {});
-}
+    answers = Map<String, dynamic>.from(
+        widget.lesson.listeningExercise?['answers'] ?? {});
+  }
 
-@override
+  @override
   void dispose() {
     _titleFocusNode.dispose(); // Đảm bảo giải phóng FocusNode
     super.dispose();
@@ -55,11 +58,14 @@ void initState() {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField('Tiêu đề', (value) => title = value, initialValue: title, focusNode: _titleFocusNode),
+            _buildTextField('Tiêu đề', (value) => title = value,
+                initialValue: title, focusNode: _titleFocusNode),
             const SizedBox(height: 12),
-            _buildTextField('Cấp độ', (value) => level = value, initialValue: level, focusNode: _titleFocusNode),
+            _buildTextField('Cấp độ', (value) => level = value,
+                initialValue: level, focusNode: _titleFocusNode),
             const SizedBox(height: 12),
-            _buildTextField('Chuyển ngữ', (value) => transcript = value, initialValue: transcript, focusNode: _titleFocusNode),
+            _buildTextField('Chuyển ngữ', (value) => transcript = value,
+                initialValue: transcript, focusNode: _titleFocusNode),
             const SizedBox(height: 12),
             _buildExerciseSection(
               title: 'Discussion',
@@ -70,8 +76,8 @@ void initState() {
                   (value) {
                     exercises['discussion'] = {'questions': value.split(',')};
                   },
-                  initialValue: exercises['discussion']?['questions']?.join(','),
-                  
+                  initialValue:
+                      exercises['discussion']?['questions']?.join(','),
                 ),
               ],
             ),
@@ -82,7 +88,10 @@ void initState() {
                   'Hướng dẫn Điền từ',
                   focusNode: _titleFocusNode,
                   (value) {
-                    exercises['gap_fill'] = {...?exercises['gap_fill'], 'instructions': value};
+                    exercises['gap_fill'] = {
+                      ...?exercises['gap_fill'],
+                      'instructions': value
+                    };
                   },
                   initialValue: exercises['gap_fill']?['instructions'],
                 ),
@@ -91,7 +100,10 @@ void initState() {
                   'Câu hỏi Điền từ (phân cách bằng dấu phẩy)',
                   focusNode: _titleFocusNode,
                   (value) {
-                    exercises['gap_fill'] = {...?exercises['gap_fill'], 'questions': value.split(',')};
+                    exercises['gap_fill'] = {
+                      ...?exercises['gap_fill'],
+                      'questions': value.split(',')
+                    };
                   },
                   initialValue: exercises['gap_fill']?['questions']?.join(','),
                 ),
@@ -100,7 +112,10 @@ void initState() {
                   'Hộp từ Điền từ (phân cách bằng dấu phẩy)',
                   focusNode: _titleFocusNode,
                   (value) {
-                    exercises['gap_fill'] = {...?exercises['gap_fill'], 'word_box': value.split(',')};
+                    exercises['gap_fill'] = {
+                      ...?exercises['gap_fill'],
+                      'word_box': value.split(',')
+                    };
                   },
                   initialValue: exercises['gap_fill']?['word_box']?.join(','),
                 ),
@@ -121,7 +136,10 @@ void initState() {
                 _buildTextField(
                   'Hướng dẫn Ghép nghĩa',
                   (value) {
-                    exercises['matching'] = {...?exercises['matching'], 'instructions': value};
+                    exercises['matching'] = {
+                      ...?exercises['matching'],
+                      'instructions': value
+                    };
                   },
                   initialValue: exercises['matching']?['instructions'],
                   focusNode: _titleFocusNode,
@@ -130,7 +148,10 @@ void initState() {
                 _buildTextField(
                   'Danh sách từ Ghép nghĩa (phân cách bằng dấu phẩy)',
                   (value) {
-                    exercises['matching'] = {...?exercises['matching'], 'words': value.split(',')};
+                    exercises['matching'] = {
+                      ...?exercises['matching'],
+                      'words': value.split(',')
+                    };
                   },
                   initialValue: exercises['matching']?['words']?.join(','),
                   focusNode: _titleFocusNode,
@@ -175,11 +196,11 @@ void initState() {
           ),
         ),
       ],
-
     );
   }
 
-  Widget _buildExerciseSection({required String title, required List<Widget> children}) {
+  Widget _buildExerciseSection(
+      {required String title, required List<Widget> children}) {
     return ExpansionTile(
       title: Text(
         title,
@@ -189,7 +210,8 @@ void initState() {
     );
   }
 
-Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue, FocusNode? focusNode}) {
+  Widget _buildTextField(String label, Function(String) onChanged,
+      {String? initialValue, FocusNode? focusNode}) {
     return TextFormField(
       initialValue: initialValue,
       focusNode: focusNode,
@@ -203,7 +225,7 @@ Widget _buildTextField(String label, Function(String) onChanged, {String? initia
       onChanged: onChanged,
     );
   }
-  
+
   void _saveExercise() async {
     final currentListeningExercise = widget.lesson.listeningExercise ?? {};
     final updatedFields = <String, dynamic>{};
@@ -247,7 +269,8 @@ Widget _buildTextField(String label, Function(String) onChanged, {String? initia
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cập nhật bài tập Listening thành công')),
+          const SnackBar(
+              content: Text('Cập nhật bài tập Listening thành công')),
         );
         Navigator.of(context).pop();
       }
@@ -259,5 +282,4 @@ Widget _buildTextField(String label, Function(String) onChanged, {String? initia
       }
     }
   }
-
 }

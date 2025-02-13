@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/reuseable_items.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
+import 'package:zap/reuseable_items.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
@@ -100,7 +100,7 @@ void showOtpInputDialog(BuildContext context, String verificationId) {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: otpController,
               decoration: const InputDecoration(hintText: 'Nhập mã OTP'),
             ),
@@ -184,7 +184,7 @@ void numberPhoneLoginScreen(BuildContext context) {
               ),
               const SizedBox(height: 30),
               TextField(
-  autofillHints: null,
+                autofillHints: null,
                 controller: phoneController,
                 decoration: customTextFieldDecoration.copyWith(
                   hintText: 'Nhập số điện thoại',
@@ -192,7 +192,7 @@ void numberPhoneLoginScreen(BuildContext context) {
               ),
               const SizedBox(height: 20),
               TextField(
-  autofillHints: null,
+                autofillHints: null,
                 controller: passwordController,
                 decoration: customTextFieldDecoration.copyWith(
                   hintText: 'Nhập mật khẩu',

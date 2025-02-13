@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/VocabDetailScreen.dart';
-import 'package:my_project/Desktop/widgets/WordButton.dart';
-import 'package:my_project/Function/VocabFetch.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Vocab/VocabDetailScreen.dart';
+import 'package:zap/Desktop/widgets/WordButton.dart';
+import 'package:zap/Function/VocabFetch.dart';
 
 class VocabListScreen extends StatefulWidget {
   final double formWidth;
@@ -28,12 +28,11 @@ class _VocabListScreenState extends State<VocabListScreen> {
   void initState() {
     super.initState();
     _categoryHelper = CategoryHelper(
-      context: context,
-      setState: setState,
-      category: widget.category,
-      limit: 20,
-      isMounted: mounted
-    );
+        context: context,
+        setState: setState,
+        category: widget.category,
+        limit: 20,
+        isMounted: mounted);
     _fetchInitialData();
   }
 

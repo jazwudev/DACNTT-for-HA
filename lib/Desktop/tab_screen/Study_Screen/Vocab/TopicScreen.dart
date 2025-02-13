@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/VocabListScreen.dart';
-import 'package:my_project/Desktop/widgets/CustomCard.dart';
-import 'package:my_project/Function/VocabFetch.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Vocab/VocabListScreen.dart';
+import 'package:zap/Desktop/widgets/CustomCard.dart';
+import 'package:zap/Function/VocabFetch.dart';
 
 class TopicScreen extends StatefulWidget {
   const TopicScreen({super.key});

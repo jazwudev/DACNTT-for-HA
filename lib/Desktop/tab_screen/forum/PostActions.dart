@@ -1,14 +1,16 @@
-import 'package:my_project/Api/ForumService.dart';
+import 'package:zap/Api/ForumService.dart';
 
 class PostActions {
- static Future<void> handleLike(String postId, String userId, Function setState, List<dynamic> posts) async {
+  static Future<void> handleLike(String postId, String userId,
+      Function setState, List<dynamic> posts) async {
     try {
       await ForumService.likePost(postId, userId);
 
       setState(() {
         final postIndex = posts.indexWhere((post) => post['id'] == postId);
         if (postIndex != -1) {
-          if (posts[postIndex]['likes'] == null || posts[postIndex]['likes'] is! int) {
+          if (posts[postIndex]['likes'] == null ||
+              posts[postIndex]['likes'] is! int) {
             posts[postIndex]['likes'] = 0;
           }
           if (posts[postIndex]['likedBy'] == null) {
@@ -23,14 +25,16 @@ class PostActions {
     }
   }
 
-static Future<void> handleUnlike(String postId, String userId, Function setState, List<dynamic> posts) async {
+  static Future<void> handleUnlike(String postId, String userId,
+      Function setState, List<dynamic> posts) async {
     try {
       await ForumService.unlikePost(postId, userId);
 
       setState(() {
         final postIndex = posts.indexWhere((post) => post['id'] == postId);
         if (postIndex != -1) {
-          if (posts[postIndex]['likes'] == null || posts[postIndex]['likes'] is! int) {
+          if (posts[postIndex]['likes'] == null ||
+              posts[postIndex]['likes'] is! int) {
             posts[postIndex]['likes'] = 0;
           }
           if (posts[postIndex]['likedBy'] == null) {
@@ -45,7 +49,7 @@ static Future<void> handleUnlike(String postId, String userId, Function setState
     }
   }
 
-static Future<void> handleAddComment(
+  static Future<void> handleAddComment(
     String postId,
     String userId,
     String content,

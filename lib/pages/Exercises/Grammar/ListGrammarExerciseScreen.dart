@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/reusable_card.dart';
 
 import 'GrammarExerciseDetailScreen.dart';
 

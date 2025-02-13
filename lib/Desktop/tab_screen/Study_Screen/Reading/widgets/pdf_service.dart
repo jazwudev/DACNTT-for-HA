@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -163,7 +163,8 @@ class PdfService {
           ),
         ),
         pw.Paragraph(
-          text: "Score: ${(correctCount / totalQuestions * 100).toStringAsFixed(2)}%",
+          text:
+              "Score: ${(correctCount / totalQuestions * 100).toStringAsFixed(2)}%",
           style: pw.TextStyle(
             font: ttf,
             fontSize: 16,

@@ -17,31 +17,38 @@ class ConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: Colors.white,
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.bold,
-          color: Colors.deepPurple,
+          color: Color(0xFF1c49ff),
         ),
       ),
-      content: Text(message),
-      actions: [
+      content: Text(
+        message,
+        style: TextStyle(
+          color: Colors.black54,
+        ),
+      ),
+      actions: <Widget>[
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
-            onCancel?.call();
+            Navigator.pop(context);
           },
-          child: const Text(
+          child: Text(
             'Hủy',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Colors.red),
           ),
         ),
-        ElevatedButton(
+        TextButton(
           onPressed: onConfirm,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.deepPurple,
+          child: Text(
+            'Xác nhận',
+            style: TextStyle(
+              color: Color(0xFF1c49ff),
+            ),
           ),
-          child: const Text('Xác nhận'),
         ),
       ],
     );

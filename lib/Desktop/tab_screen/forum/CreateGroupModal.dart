@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
+import 'package:zap/Api/UserService.dart';
 
 class CreateGroupModal extends StatefulWidget {
   final Function(String name, List<String> members) onCreateGroup;
@@ -137,7 +137,7 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-  autofillHints: null,
+            autofillHints: null,
             controller: _groupNameController,
             decoration: const InputDecoration(
               labelText: 'Group Name',
@@ -146,7 +146,7 @@ class _CreateGroupModalState extends State<CreateGroupModal> {
           ),
           const SizedBox(height: 16),
           TextField(
-  autofillHints: null,
+            autofillHints: null,
             controller: _searchController,
             decoration: InputDecoration(
               labelText: 'Search Members',

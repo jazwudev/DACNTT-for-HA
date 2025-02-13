@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/reusable_card.dart';
 
 import 'WritingDetailScreen.dart';
 
@@ -127,7 +127,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
                 subtitle: "Click to view details",
                 iconData: Iconsax.edit,
                 iconColor: Colors.green,
-                iconBgColor: Colors.greenAccent.withAlpha((0.2 * 255).toInt()), 
+                iconBgColor: Colors.greenAccent.withAlpha((0.2 * 255).toInt()),
                 onTap: () {
                   Navigator.push(
                     context,

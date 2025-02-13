@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/widgets/custom_text_field.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/widgets/custom_text_field.dart';
 import 'email_verification_sheet.dart';
 
 class SignUpEmailScreen extends StatefulWidget {
@@ -36,7 +36,8 @@ class SignUpEmailScreenState extends State<SignUpEmailScreen> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isSmallScreen = screenWidth < 800;
-    final double textFieldWidth = isSmallScreen ? screenWidth * 0.7 : screenWidth * 0.4;
+    final double textFieldWidth =
+        isSmallScreen ? screenWidth * 0.7 : screenWidth * 0.4;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -54,14 +55,16 @@ class SignUpEmailScreenState extends State<SignUpEmailScreen> {
               CustomTextField(
                 controller: _fullNameController,
                 label: 'Full Name',
-                validator: (value) => value!.isEmpty ? 'Full Name is required' : null,
+                validator: (value) =>
+                    value!.isEmpty ? 'Full Name is required' : null,
                 width: textFieldWidth,
               ),
               const SizedBox(height: 10),
               CustomTextField(
                 controller: _usernameController,
                 label: 'Username',
-                validator: (value) => value!.isEmpty ? 'Username is required' : null,
+                validator: (value) =>
+                    value!.isEmpty ? 'Username is required' : null,
                 width: textFieldWidth,
               ),
               const SizedBox(height: 10),
@@ -83,7 +86,8 @@ class SignUpEmailScreenState extends State<SignUpEmailScreen> {
                     color: Colors.grey,
                     size: 20,
                   ),
-                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                 ),
                 validator: _validatePassword,
                 width: textFieldWidth,
@@ -181,7 +185,8 @@ class SignUpEmailScreenState extends State<SignUpEmailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Registration Successful'),
-        content: const Text('Your account has been created. You can log in now.'),
+        content:
+            const Text('Your account has been created. You can log in now.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

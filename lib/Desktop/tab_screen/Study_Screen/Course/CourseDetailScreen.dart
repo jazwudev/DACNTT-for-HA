@@ -3,10 +3,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/PaymentService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/widgets/course_details_card.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/widgets/course_header.dart';
-import 'package:my_project/pages/Study/Lessons/LessonDetailPage.dart';
+import 'package:zap/Api/PaymentService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Course/widgets/course_details_card.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Course/widgets/course_header.dart';
+import 'package:zap/pages/Study/Lessons/LessonDetailPage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -38,8 +38,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   Future<void> _initializeUserData() async {
     try {
       _currentUserId = await _getUserId();
-      if (_currentUserId != null) {
-      }
+      if (_currentUserId != null) {}
     } catch (e) {
       _handleError('Lỗi tải thông tin người dùng', e);
     } finally {
@@ -107,10 +106,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
   }
 
-Widget _buildCourseContent(Map<String, dynamic> courseData, List<dynamic> lessons) {
-  bool isUserRegistered = _checkUserRegistration(courseData);
+  Widget _buildCourseContent(
+      Map<String, dynamic> courseData, List<dynamic> lessons) {
+    bool isUserRegistered = _checkUserRegistration(courseData);
 
-  return Container(
+    return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -122,13 +122,12 @@ Widget _buildCourseContent(Map<String, dynamic> courseData, List<dynamic> lesson
           children: [
             CourseDetailsCard(courseData: courseData),
             const SizedBox(height: 16),
-
             if (isUserRegistered)
               LessonsList(
                 lessons: lessons,
                 onLessonTap: _navigateToLessonDetail,
               )
-            else 
+            else
               RegisterButton(
                 onRegister: () => _handleRegisterCourse(context),
               ),
@@ -212,8 +211,8 @@ Widget _buildCourseContent(Map<String, dynamic> courseData, List<dynamic> lesson
       }
 
       final paymentResult = await _paymentService.createPayment(
-        amount: int.parse(widget.course['price']
-            .replaceAll(RegExp(r'[^0-9]'), '')),
+        amount:
+            int.parse(widget.course['price'].replaceAll(RegExp(r'[^0-9]'), '')),
         orderInfo: 'Đăng ký khóa học ${widget.course['title']}',
         userId: _currentUserId!,
         type: 'course',
@@ -236,8 +235,7 @@ Widget _buildCourseContent(Map<String, dynamic> courseData, List<dynamic> lesson
       }
     } catch (e) {
       Navigator.of(context).pop();
-      _showErrorSnackBar(
-          context, 'Đăng ký khóa học thất bại: ${e.toString()}');
+      _showErrorSnackBar(context, 'Đăng ký khóa học thất bại: ${e.toString()}');
     }
   }
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/StatCardsGrid.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/revenue_chart.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/time_range_selector.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/transaction_trends.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/StatCardsGrid.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/revenue_chart.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/time_range_selector.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/transaction_trends.dart';
 import 'package:provider/provider.dart';
 
 class DashboardContent extends StatelessWidget {

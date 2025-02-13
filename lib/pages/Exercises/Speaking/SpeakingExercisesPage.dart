@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/reusable_card.dart';
-import 'package:my_project/pages/Exercises/Speaking/AddSpeakingExercisePage.dart';
-import 'package:my_project/pages/Exercises/Speaking/SpeakingExerciseDetailPage.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/reusable_card.dart';
+import 'package:zap/pages/Exercises/Speaking/AddSpeakingExercisePage.dart';
+import 'package:zap/pages/Exercises/Speaking/SpeakingExerciseDetailPage.dart';
 
 class SpeakingExercisesPage extends StatefulWidget {
   const SpeakingExercisesPage({super.key});

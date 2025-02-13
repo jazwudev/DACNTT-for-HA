@@ -3,8 +3,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/widgets/custom_text_field.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/widgets/custom_text_field.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CommentModal extends StatefulWidget {
@@ -90,7 +90,6 @@ class _CommentModalState extends State<CommentModal> {
             }
           },
         ),
-
         title: const Text(
           'Comments',
           style: TextStyle(
@@ -117,7 +116,8 @@ class _CommentModalState extends State<CommentModal> {
                     return FutureBuilder<Map<String, dynamic>>(
                       future: UserService().getUserProfile(comment['userId']),
                       builder: (context, userSnapshot) {
-                        if (userSnapshot.connectionState == ConnectionState.waiting) {
+                        if (userSnapshot.connectionState ==
+                            ConnectionState.waiting) {
                           return const ListTile(
                             leading: CircularProgressIndicator(),
                             title: Text('Loading...'),
@@ -134,12 +134,14 @@ class _CommentModalState extends State<CommentModal> {
                           );
                         } else {
                           final userProfile = userSnapshot.data!;
-                          final username = userProfile['displayName'] ?? 'username';
+                          final username =
+                              userProfile['displayName'] ?? 'username';
                           final avatarUrl = userProfile['photoUrl'];
 
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
+                              backgroundColor:
+                                  Colors.blue.withAlpha((0.1 * 255).toInt()),
                               child: avatarUrl != null && avatarUrl is String
                                   ? Image.network(
                                       avatarUrl,

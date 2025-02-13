@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/Quiz/QuizPage.dart';
+import 'package:zap/pages/Quiz/QuizPage.dart';
 
 class LessonDetailPage extends StatelessWidget {
   final Map<String, dynamic> lessonData;

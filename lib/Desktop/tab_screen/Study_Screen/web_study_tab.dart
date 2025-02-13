@@ -1,19 +1,19 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/CourseService.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Dialogue/DialoguePage.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/TopicScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Writing/WritingExerciseScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Grammar/ListGrammarExerciseScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseListScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExercisesDesktopPage.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/TestScreen.dart';
-import 'package:my_project/Desktop/widgets/CustomCard.dart';
+import 'package:zap/Api/CourseService.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Dialogue/DialoguePage.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Vocab/TopicScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Writing/WritingExerciseScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Grammar/ListGrammarExerciseScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseListScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExercisesDesktopPage.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/TestScreen.dart';
+import 'package:zap/Desktop/widgets/CustomCard.dart';
 
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
@@ -69,7 +69,9 @@ class _WebStudyTabState extends State<WebStudyTab> {
       if (userId == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User ID không tồn tại. Vui lòng đăng nhập lại.')),
+            const SnackBar(
+                content:
+                    Text('User ID không tồn tại. Vui lòng đăng nhập lại.')),
           );
         }
         return;
@@ -83,7 +85,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
               : false;
         });
       }
-        } catch (e) {
+    } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');
       }
@@ -159,12 +161,19 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                   child: FutureBuilder<List<dynamic>>(
                                     future: courses,
                                     builder: (context, snapshot) {
-                                      if (snapshot.connectionState == ConnectionState.waiting) {
-                                        return const Center(child: CircularProgressIndicator());
+                                      if (snapshot.connectionState ==
+                                          ConnectionState.waiting) {
+                                        return const Center(
+                                            child: CircularProgressIndicator());
                                       } else if (snapshot.hasError) {
-                                        return Center(child: Text('Lỗi: ${snapshot.error}'));
-                                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                                        return const Center(child: Text('Không có khoá học nào.'));
+                                        return Center(
+                                            child:
+                                                Text('Lỗi: ${snapshot.error}'));
+                                      } else if (!snapshot.hasData ||
+                                          snapshot.data!.isEmpty) {
+                                        return const Center(
+                                            child:
+                                                Text('Không có khoá học nào.'));
                                       } else {
                                         final courseList = snapshot.data!;
                                         return ListView.builder(
@@ -173,15 +182,20 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                           itemBuilder: (context, index) {
                                             final course = courseList[index];
                                             return Padding(
-                                              padding: const EdgeInsets.all(8.0),
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
                                               child: CourseCard(
-                                                courseTitle: course['title'] ?? 'Khóa học không có tên',
-                                                courseDescription: course['description'] ?? '',
+                                                courseTitle: course['title'] ??
+                                                    'Khóa học không có tên',
+                                                courseDescription:
+                                                    course['description'] ?? '',
                                                 onTap: () {
                                                   Navigator.push(
                                                     context,
                                                     MaterialPageRoute(
-                                                      builder: (context) => CourseDetailScreen(course: course),
+                                                      builder: (context) =>
+                                                          CourseDetailScreen(
+                                                              course: course),
                                                     ),
                                                   );
                                                 },
@@ -201,7 +215,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                 const SizedBox(height: 16),
                                 Center(
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 40.0),
                                     child: GridView.count(
                                       shrinkWrap: true,
                                       crossAxisCount: 2,
@@ -213,12 +228,16 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                           imageUrl:
                                               'https://png.pngtree.com/png-vector/20230729/ourlarge/pngtree-conversation-clipart-two-cartoon-characters-talking-to-each-other-vector-png-image_6810868.png',
                                           title: 'Đối thoại mô phỏng',
-                                          subtitle: 'Hãy học cách mở mồm cùng tôi',
+                                          subtitle:
+                                              'Hãy học cách mở mồm cùng tôi',
                                           onPressed: isPremium
                                               ? _navigateToDetail
                                               : () {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    const SnackBar(content: Text('Mua premium để mở khoá')),
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                        content: Text(
+                                                            'Mua premium để mở khoá')),
                                                   );
                                                 },
                                         ),
@@ -231,7 +250,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => const TopicScreen(),
+                                                builder: (context) =>
+                                                    const TopicScreen(),
                                               ),
                                             );
                                           },
@@ -241,12 +261,14 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                           imageUrl:
                                               'https://media.istockphoto.com/id/473026416/vector/child-using-headphones-listening-to-music.jpg?s=1024x1024&w=is&k=20&c=ohegvqyeFWYjvApWZp8Rggusgo0hM3i95UL7LnJ4XDs=',
                                           title: 'Listening',
-                                          subtitle: 'Rèn luyện kỹ năng nghe hiệu quả.',
+                                          subtitle:
+                                              'Rèn luyện kỹ năng nghe hiệu quả.',
                                           onPressed: () {
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => const ListeningExerciseListScreen(),
+                                                builder: (context) =>
+                                                    const ListeningExerciseListScreen(),
                                               ),
                                             );
                                           },
@@ -262,15 +284,20 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                                   Navigator.push(
                                                     context,
                                                     MaterialPageRoute(
-                                                      builder: (context) => ReadingExerciseScreen(
-                                                        reading: readingExercises,
+                                                      builder: (context) =>
+                                                          ReadingExerciseScreen(
+                                                        reading:
+                                                            readingExercises,
                                                       ),
                                                     ),
                                                   );
                                                 }
                                               : () {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    const SnackBar(content: Text('Bài tập Reading chưa sẵn sàng.')),
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                        content: Text(
+                                                            'Bài tập Reading chưa sẵn sàng.')),
                                                   );
                                                 },
                                         ),
@@ -279,13 +306,16 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                           imageUrl:
                                               'https://www.dreamlandpublications.com/wp-content/uploads/2023/02/9789350895948_1.jpg',
                                           title: 'Grammar',
-                                          subtitle: 'Hiểu sâu ngữ pháp tiếng Anh.',
+                                          subtitle:
+                                              'Hiểu sâu ngữ pháp tiếng Anh.',
                                           onPressed: () {
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => ListGrammarExerciseScreen(
-                                                  exercisesFuture: _exercisesFuture,
+                                                builder: (context) =>
+                                                    ListGrammarExerciseScreen(
+                                                  exercisesFuture:
+                                                      _exercisesFuture,
                                                 ),
                                               ),
                                             );
@@ -293,28 +323,33 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                         ),
                                         // Nút Speaking
                                         buildCustomButton(
-                                          imageUrl: 'https://yourserver.com/icons/speaking.png',
+                                          imageUrl:
+                                              'https://yourserver.com/icons/speaking.png',
                                           title: 'Speaking',
-                                          subtitle: 'Cải thiện phát âm và giao tiếp.',
+                                          subtitle:
+                                              'Cải thiện phát âm và giao tiếp.',
                                           onPressed: () {
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => const SpeakingExercisesDesktopPage(),
+                                                builder: (context) =>
+                                                    const SpeakingExercisesDesktopPage(),
                                               ),
                                             );
                                           },
                                         ),
                                         // Nút Writing
                                         buildCustomButton(
-                                          imageUrl: 'https://yourserver.com/icons/writing.png',
+                                          imageUrl:
+                                              'https://yourserver.com/icons/writing.png',
                                           title: 'Writing',
                                           subtitle: 'Phát triển kỹ năng viết.',
                                           onPressed: () {
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => const WritingExerciseScreen(),
+                                                builder: (context) =>
+                                                    const WritingExerciseScreen(),
                                               ),
                                             );
                                           },
@@ -344,7 +379,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                           Navigator.push(
                                             context,
                                             MaterialPageRoute(
-                                              builder: (context) => const TestScreen(),
+                                              builder: (context) =>
+                                                  const TestScreen(),
                                             ),
                                           );
                                         },

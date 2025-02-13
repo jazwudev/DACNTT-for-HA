@@ -4,26 +4,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/ChatService.dart';
-import 'package:my_project/Api/ChatbotService.dart';
-import 'package:my_project/Api/CourseService.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/ForumService.dart';
-import 'package:my_project/Api/LessonService.dart';
-import 'package:my_project/Api/PaymentService.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
-import 'package:my_project/Api/TestService.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Api/VideoService.dart';
-import 'package:my_project/Api/VocabService.dart';
-import 'package:my_project/Api/YoutubeService.dart';
-import 'package:my_project/Desktop/home_page_desktop.dart';
-import 'package:my_project/Desktop/OnboardingDesktop/onboarding_desktop.dart';
-import 'package:my_project/Desktop/onboarding_desktop_small.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/Mobile_Screen/mobile_onboarding.dart';
-import 'package:my_project/NotificationService.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Api/ChatService.dart';
+import 'package:zap/Api/ChatbotService.dart';
+import 'package:zap/Api/CourseService.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/ForumService.dart';
+import 'package:zap/Api/LessonService.dart';
+import 'package:zap/Api/PaymentService.dart';
+import 'package:zap/Api/PersonalizedService.dart';
+import 'package:zap/Api/TestService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Api/VideoService.dart';
+import 'package:zap/Api/VocabService.dart';
+import 'package:zap/Api/YoutubeService.dart';
+import 'package:zap/Desktop/home_page_desktop.dart';
+import 'package:zap/Desktop/OnboardingDesktop/onboarding_desktop.dart';
+import 'package:zap/Desktop/onboarding_desktop_small.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
+import 'package:zap/NotificationService.dart';
+import 'package:zap/Api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppConfig {
@@ -35,9 +35,9 @@ class AppConfig {
     messagingSenderId: "79853946102",
     appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
     measurementId: "G-5QF5YT3B3R",
-    databaseURL: "https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/",
+    databaseURL:
+        "https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/",
   );
-
 
   static const facebookWebConfig = {
     'appId': "1252053459184425",
@@ -70,21 +70,20 @@ class ServiceInitializer {
   }
 }
 
-
 class LoginStatusChecker {
   static Future<bool> checkLoginStatus() async {
     try {
       if (kIsWeb) {
         FlutterSecureStorage storage = FlutterSecureStorage();
         final storedLoginStatus = await storage.read(key: 'isLoggedIn');
-        
+
         if (storedLoginStatus != null) {
           return storedLoginStatus.toLowerCase() == 'true';
         }
       } else {
         final prefs = await SharedPreferences.getInstance();
         final storedLoginStatus = prefs.get('isLoggedIn');
-        
+
         if (storedLoginStatus is bool) {
           return storedLoginStatus;
         } else if (storedLoginStatus is String) {
@@ -97,7 +96,6 @@ class LoginStatusChecker {
     return false;
   }
 }
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -148,26 +146,26 @@ class MyApp extends StatelessWidget {
 
   ThemeData _buildAppTheme() {
     return ThemeData(
-        fontFamily: 'Poppins',
-        textTheme: const TextTheme(
-          displayLarge: TextStyle(
-              fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
-          displayMedium: TextStyle(
-              fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
-          displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
-          headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
-          headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
-          titleLarge: TextStyle(
-              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
-          bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
-          bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-          titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
-          titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-          labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-          bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
-          labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
-        ),
-      );
+      fontFamily: 'Poppins',
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+            fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
+        displayMedium: TextStyle(
+            fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
+        displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
+        headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+        headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
+        titleLarge: TextStyle(
+            fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+        bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+        titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+        labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
+      ),
+    );
   }
 }
 

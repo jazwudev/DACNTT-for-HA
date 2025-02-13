@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:my_project/Admin/tab_admin/models/TransactionModel.dart';
-import 'package:my_project/Api/PaymentService.dart';
+import 'package:zap/Admin/tab_admin/models/TransactionModel.dart';
+import 'package:zap/Api/PaymentService.dart';
 
 class TransactionTab extends StatefulWidget {
   const TransactionTab({super.key});
@@ -49,20 +49,20 @@ class _TransactionTabState extends State<TransactionTab> {
           results = [];
           break;
       }
-      
+
       setState(() {
         _transactions = results.map((json) {
-          DateTime date = json['completedAt'] != null 
+          DateTime date = json['completedAt'] != null
               ? DateTime.fromMillisecondsSinceEpoch(json['completedAt'])
-              : json['createdAt'] != null 
+              : json['createdAt'] != null
                   ? DateTime.fromMillisecondsSinceEpoch(json['createdAt'])
                   : DateTime.now();
-                  
+
           String status = json['status']?.toString() ?? '';
           if (status.isNotEmpty) {
             status = status[0].toUpperCase() + status.substring(1);
           }
-          
+
           return Transaction(
             id: json['id'] ?? '',
             amount: json['amount'] ?? 0,
@@ -90,7 +90,7 @@ class _TransactionTabState extends State<TransactionTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -109,7 +109,8 @@ class _TransactionTabState extends State<TransactionTab> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(
-                  color: theme.colorScheme.outline.withAlpha((0.2 * 255).toInt()),
+                  color:
+                      theme.colorScheme.outline.withAlpha((0.2 * 255).toInt()),
                 ),
               ),
               child: Padding(
@@ -138,7 +139,8 @@ class _TransactionTabState extends State<TransactionTab> {
                           child: SegmentedButton<String>(
                             segments: const [
                               ButtonSegment(value: 'All', label: Text('All')),
-                              ButtonSegment(value: 'Completed', label: Text('✓')),
+                              ButtonSegment(
+                                  value: 'Completed', label: Text('✓')),
                               ButtonSegment(value: 'Pending', label: Text('⏳')),
                             ],
                             selected: {_selectedStatus},
@@ -151,7 +153,7 @@ class _TransactionTabState extends State<TransactionTab> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Date Range Filters
                     Row(
                       children: [
@@ -181,7 +183,7 @@ class _TransactionTabState extends State<TransactionTab> {
               ),
             ),
           ),
-          
+
           // Transactions Table
           if (isLoading)
             const SliverFillRemaining(
@@ -219,7 +221,8 @@ class _TransactionTabState extends State<TransactionTab> {
                             Text(
                               'Amount: ${NumberFormat.currency(locale: 'vi_VN', symbol: '₫').format(transaction.amount)}',
                             ),
-                            Text('Date: ${_dateFormat.format(transaction.date)}'),
+                            Text(
+                                'Date: ${_dateFormat.format(transaction.date)}'),
                           ],
                         ),
                         trailing: Row(
@@ -227,7 +230,8 @@ class _TransactionTabState extends State<TransactionTab> {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.visibility_outlined),
-                              onPressed: () => _showTransactionDetails(transaction),
+                              onPressed: () =>
+                                  _showTransactionDetails(transaction),
                             ),
                             IconButton(
                               icon: const Icon(Icons.edit_outlined),
@@ -298,7 +302,7 @@ class _TransactionTabState extends State<TransactionTab> {
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
     );
-    
+
     if (date != null) {
       setState(() {
         if (isStartDate) {

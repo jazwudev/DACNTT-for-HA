@@ -1,8 +1,8 @@
 // lib/widgets/login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:my_project/Desktop/widgets/or_divider.dart';
-import 'package:my_project/Desktop/widgets/social_login_button.dart';
+import 'package:zap/Desktop/widgets/or_divider.dart';
+import 'package:zap/Desktop/widgets/social_login_button.dart';
 
 class LoginScreen extends StatelessWidget {
   final double commonWidth;

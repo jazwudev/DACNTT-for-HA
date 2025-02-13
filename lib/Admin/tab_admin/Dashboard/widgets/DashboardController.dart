@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import 'package:my_project/Api/PaymentService.dart';
+import 'package:zap/Api/PaymentService.dart';
 
 class DashboardController extends ChangeNotifier {
   final PaymentService _paymentService;
   final currencyFormat = NumberFormat.currency(locale: 'vi_VN', symbol: '₫');
-  
-  DashboardController({PaymentService? paymentService}) 
-    : _paymentService = paymentService ?? PaymentService();
+
+  DashboardController({PaymentService? paymentService})
+      : _paymentService = paymentService ?? PaymentService();
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -79,7 +79,7 @@ class DashboardController extends ChangeNotifier {
     double todayRev = 0;
     double monthRev = 0;
     Map<DateTime, double> dailyRevenue = {};
-    
+
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final thisMonth = DateTime(now.year, now.month);
@@ -105,12 +105,12 @@ class DashboardController extends ChangeNotifier {
     }
 
     _updateChartData(dailyRevenue);
-    
+
     _totalRevenue = sumRevenue;
     _todayRevenue = todayRev;
     _monthlyRevenue = monthRev;
     _totalTransactions = filteredTransactions.length;
-    
+
     notifyListeners();
   }
 
@@ -122,7 +122,7 @@ class DashboardController extends ChangeNotifier {
     for (int i = 0; i < sortedDays.length; i++) {
       final day = sortedDays[i];
       final revenue = dailyRevenue[day]!;
-      
+
       barData.add(BarChartGroupData(
         x: i,
         barRods: [
@@ -138,7 +138,7 @@ class DashboardController extends ChangeNotifier {
           ),
         ],
       ));
-      
+
       lineData.add(FlSpot(i.toDouble(), revenue));
     }
 

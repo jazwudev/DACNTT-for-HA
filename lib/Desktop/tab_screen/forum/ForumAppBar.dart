@@ -2,11 +2,11 @@ import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/ChatService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/web_profile_tab.dart';
+import 'package:zap/Api/ChatService.dart';
+import 'package:zap/Desktop/tab_screen/Profile/web_profile_tab.dart';
 import 'package:intl/intl.dart';
 import 'package:badges/badges.dart' as badges;
-import 'package:my_project/Desktop/tab_screen/forum/CreateGroupModal.dart';
+import 'package:zap/Desktop/tab_screen/forum/CreateGroupModal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RepublicAppBar extends StatefulWidget implements PreferredSizeWidget {
@@ -152,7 +152,7 @@ class _SearchBar extends StatelessWidget {
     return SizedBox(
       height: 40,
       child: TextField(
-  autofillHints: null,
+        autofillHints: null,
         cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
           contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -213,7 +213,9 @@ class _CreateGroupButton extends StatelessWidget {
 
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Group created successfully: ${response['message']}')),
+                          SnackBar(
+                              content: Text(
+                                  'Group created successfully: ${response['message']}')),
                         );
                       }
                     }
@@ -312,57 +314,60 @@ class _ConversationPopupMenu extends StatelessWidget {
                             : null;
 
                         return ListTile(
-                          leading: CircleAvatar(
-                            backgroundImage: conversation['avatarUrl'] != null
-                                ? NetworkImage(conversation['avatarUrl'])
-                                : const AssetImage(
-                                        'assets/images/default_avatar.png')
-                                    as ImageProvider,
-                            child: conversation['avatarUrl'] == null
-                                ? Text(
-                                    conversation['name'][0],
-                                    style: const TextStyle(
-                                        color: Colors.white, fontSize: 14),
-                                  )
-                                : null,
-                          ),
-                          title: Text(conversation['name'] ?? 'Unknown'),
-                          subtitle: SizedBox(
-                            width: 300,
-                            child: Text(
-                              lastMessage != null
-                                  ? '${lastMessage['sender']}: ${lastMessage['content']}'
-                                  : 'No messages yet',
-                              maxLines: 2,
-                              overflow: TextOverflow.visible,
-                              style: const TextStyle(
-                                  color: Colors.black87, fontSize: 12),
+                            leading: CircleAvatar(
+                              backgroundImage: conversation['avatarUrl'] != null
+                                  ? NetworkImage(conversation['avatarUrl'])
+                                  : const AssetImage(
+                                          'assets/images/default_avatar.png')
+                                      as ImageProvider,
+                              child: conversation['avatarUrl'] == null
+                                  ? Text(
+                                      conversation['name'][0],
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 14),
+                                    )
+                                  : null,
                             ),
-                          ),
-                          trailing: Text(
-                            timestamp != null ? formatTimestamp(timestamp) : '',
-                            style: const TextStyle(
-                                color: Colors.grey, fontSize: 12),
-                          ),
-                          onTap: () {
-                            if (conversation['_id'] == null || conversation['name'] == null) {
-                              if (kDebugMode) {
-                                print('Invalid conversation data');
+                            title: Text(conversation['name'] ?? 'Unknown'),
+                            subtitle: SizedBox(
+                              width: 300,
+                              child: Text(
+                                lastMessage != null
+                                    ? '${lastMessage['sender']}: ${lastMessage['content']}'
+                                    : 'No messages yet',
+                                maxLines: 2,
+                                overflow: TextOverflow.visible,
+                                style: const TextStyle(
+                                    color: Colors.black87, fontSize: 12),
+                              ),
+                            ),
+                            trailing: Text(
+                              timestamp != null
+                                  ? formatTimestamp(timestamp)
+                                  : '',
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 12),
+                            ),
+                            onTap: () {
+                              if (conversation['_id'] == null ||
+                                  conversation['name'] == null) {
+                                if (kDebugMode) {
+                                  print('Invalid conversation data');
+                                }
+                                return;
                               }
-                              return;
-                            }
 
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                            }
-
-                            Future.microtask(() {
                               if (context.mounted) {
-                                onDataReceived(conversation['_id']!, conversation['name']!);
+                                Navigator.of(context).pop();
                               }
+
+                              Future.microtask(() {
+                                if (context.mounted) {
+                                  onDataReceived(conversation['_id']!,
+                                      conversation['name']!);
+                                }
+                              });
                             });
-                          }
-                        );
                       }).toList(),
                     ),
                   );
@@ -400,12 +405,13 @@ class _ProfileButton extends StatelessWidget {
               if (context.mounted) {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const WebProfileTab()),
+                  MaterialPageRoute(
+                      builder: (context) => const WebProfileTab()),
                 );
               }
             },
             icon: CircleAvatar(
-              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
+              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
               radius: 15,
               backgroundImage: userData["photoUrl"] != null
                   ? NetworkImage(userData["photoUrl"])

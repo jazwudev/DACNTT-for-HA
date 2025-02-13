@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/reuseable_items.dart';
+import 'package:zap/reuseable_items.dart';
 
 void numberphoneSignUpScreen(BuildContext context) {
-
-
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -35,7 +33,7 @@ void numberphoneSignUpScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: TextField(
-            autofillHints: null,
+                  autofillHints: null,
                   decoration: customTextFieldDecoration.copyWith(
                     hintText: 'Nhập số điện thoại',
                   ),
@@ -45,7 +43,7 @@ void numberphoneSignUpScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: TextField(
-            autofillHints: null,
+                  autofillHints: null,
                   decoration: customTextFieldDecoration.copyWith(
                     hintText: 'Nhập mật khẩu',
                   ),
@@ -55,7 +53,7 @@ void numberphoneSignUpScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: TextField(
-            autofillHints: null,
+                  autofillHints: null,
                   decoration: customTextFieldDecoration.copyWith(
                     hintText: 'Nhập mã OTP',
                   ),
@@ -65,7 +63,7 @@ void numberphoneSignUpScreen(BuildContext context) {
               SizedBox(
                 width: MediaQuery.of(context).size.width * 0.75,
                 child: TextField(
-            autofillHints: null,
+                  autofillHints: null,
                   decoration: customTextFieldDecoration.copyWith(
                     hintText: 'Nhập tên người dùng',
                   ),

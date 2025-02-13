@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Grammar/pdf_generator.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Grammar/pdf_generator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/matching_game.dart';
 import 'widgets/multiple_choice.dart';
@@ -10,7 +10,7 @@ import 'widgets/ordering_questions.dart';
 import 'widgets/gap_fill_questions.dart';
 import 'widgets/error_correction.dart';
 import 'widgets/true_false_questions.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:zap/Api/PersonalizedService.dart';
 
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
@@ -18,7 +18,6 @@ class GrammarExerciseDetailScreen extends StatefulWidget {
   const GrammarExerciseDetailScreen({super.key, required this.exercise});
 
   @override
-
   GrammarExerciseDetailScreenState createState() =>
       GrammarExerciseDetailScreenState();
 }
@@ -220,7 +219,7 @@ class GrammarExerciseDetailScreenState
     } else {
       if (kDebugMode) {
         print(
-          "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
+            "Lỗi: Dữ liệu câu hỏi không hợp lệ trong bài tập: ${widget.exercise}");
       }
     }
 

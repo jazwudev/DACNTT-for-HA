@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/game_tab_mobile.dart';
-import 'package:my_project/pages/videomusic_tab_mobile.dart';
+import 'package:zap/pages/game_tab_mobile.dart';
+import 'package:zap/pages/videomusic_tab_mobile.dart';
 
 class EntertainmentPageMobile extends StatelessWidget {
   const EntertainmentPageMobile({super.key});

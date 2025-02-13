@@ -15,7 +15,7 @@ class ChatService {
       baseUrl = 'http://192.168.1.11:3009/api/chat';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.100.85:3009/api/chat';
-      baseUrl = 'http://192.168.1.6:3009/api/chat';
+      baseUrl = 'http://192.168.1.5:3009/api/chat';
     } else {
       baseUrl = 'http://192.168.1.13:3009/api/chat';
     }
@@ -35,7 +35,8 @@ class ChatService {
   static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
     _onNewMessage = onNewMessage;
 
-    _socket = socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+    _socket =
+        socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': true,
     });
