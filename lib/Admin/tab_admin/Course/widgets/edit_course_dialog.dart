@@ -78,8 +78,9 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
         final course = Course.fromMap(updatedCourse);
         await _adminService.updateCourse(widget.course['id'], course);
 
-        if (!mounted)
-          return; // Corrected: use `mounted` to check if the widget is still in the tree.
+        if (!mounted) {
+          return;
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -90,8 +91,9 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
 
         Navigator.of(context).pop();
       } catch (e) {
-        if (!mounted)
-          return; // Corrected: check if the widget is mounted before using context.
+        if (!mounted) {
+          return;
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi khi cập nhật khóa học: $e')),
@@ -218,7 +220,9 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
       actions: [
         TextButton(
           onPressed: () {
-            if (!mounted) return;
+            if (!mounted) {
+              return;
+            }
             Navigator.of(context).pop();
           },
           child: const Text('Hủy'),
