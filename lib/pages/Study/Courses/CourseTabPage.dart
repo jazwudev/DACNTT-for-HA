@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:zap/Api/CourseService.dart';
 import 'package:zap/Api/LessonService.dart';
 import 'package:zap/pages/Study/Courses/CourseDetailPage.dart';
-import 'package:zap/pages/Home/home_page.dart';
 import 'package:zap/reusable_card.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -19,7 +18,6 @@ class CourseTabPage extends StatefulWidget {
 class _CourseTabPageState extends State<CourseTabPage> {
   late Future<List> courses;
   late Future<List<dynamic>> lessons;
-  final _formKey = GlobalKey<FormState>();
 
   String courseName = '';
   String courseDescription = '';
@@ -33,31 +31,6 @@ class _CourseTabPageState extends State<CourseTabPage> {
     super.initState();
     courses = CourseService().getAllCourses();
     lessons = LessonService().getAllLessons();
-  }
-
-  void _addNewCourse(Map<String, dynamic> courseData) async {
-    try {
-      await CourseService().createCourse(courseData);
-      setState(() {
-        courses = CourseService().getAllCourses();
-      });
-
-      if (Navigator.canPop(context)) {
-        Navigator.of(context).pop();
-      } else {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => const HomePage(),
-          ),
-        );
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Course added successfully!')));
-    } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to add course: $e')));
-    }
   }
 
   @override

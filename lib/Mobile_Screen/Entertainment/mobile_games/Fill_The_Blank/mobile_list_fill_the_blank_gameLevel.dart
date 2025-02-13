@@ -51,8 +51,6 @@ class _FillTheBlankGameLevelState extends State<FillTheBlankGameLevel> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(

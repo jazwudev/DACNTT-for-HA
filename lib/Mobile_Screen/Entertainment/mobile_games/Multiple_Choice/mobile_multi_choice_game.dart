@@ -65,8 +65,6 @@ class _MultiChoiceGameState extends State<MultiChoiceGame> {
     final options = currentQuestion['options'];
 
     final screenWidth = MediaQuery.of(context).size.width;
-    // Sử dụng 60% của chiều rộng màn hình cho progress bar
-    final progressBarWidth = screenWidth * 0.6;
 
     return Scaffold(
       backgroundColor: Colors.white,

@@ -51,8 +51,6 @@ class _MatchingGameLevelState extends State<MatchingGameLevel> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
