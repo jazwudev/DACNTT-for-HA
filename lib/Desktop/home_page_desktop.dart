@@ -93,14 +93,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
     setState(() {
       userRole = role;
     });
-
-    if (userRole == 'admin' && context.mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const AdminPanel(),
-        ),
-      );
-    }
   }
 
 
@@ -368,7 +360,7 @@ Widget _buildCustomHeader() {
   Widget _buildChatBox() {
     return Positioned(
       bottom: 20,
-      right: 20,
+      left: 20,
       child: GestureDetector(
         onTap: () {
           setState(() {
@@ -391,7 +383,13 @@ Widget _buildCustomHeader() {
             ],
           ),
           child: _isChatExpanded
-              ? const ChatDialog()
+              ? ChatDialog(
+                  onClose: () {
+                    setState(() {
+                      _isChatExpanded = false;
+                    });
+                  },
+                )
               : _buildMinimizedChatHeader(),
         ),
       ),

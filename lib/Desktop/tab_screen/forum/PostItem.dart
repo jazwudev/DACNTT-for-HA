@@ -317,206 +317,233 @@ void _toggleLike() async {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: UserService().getUserProfile(widget.post['userId']),
-      builder: (context, userSnapshot) {
-        if (userSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (userSnapshot.hasError) {
-          return Center(child: Text('Error: ${userSnapshot.error}'));
-        } else if (!userSnapshot.hasData) {
-          return const Center(child: Text('User not found'));
-        } else {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: FutureBuilder<Map<String, dynamic>>(
+        future: Future.sync(() => UserService().getUserProfile(widget.post['userId'])),
+        builder: (context, userSnapshot) {
+          if (userSnapshot.connectionState == ConnectionState.waiting) {
+            return _buildSkeletonLoading();
+          }
+
+          if (!userSnapshot.hasData) {
+            return _buildEmptyState();
+          }
+
           final userProfile = userSnapshot.data!;
-          final username = userProfile['displayName'] ?? 'username';
-          final avatar = userProfile['photoUrl'] ?? '';
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8.0),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
-                            radius: 15,
-                            backgroundImage: avatar.isNotEmpty
-                                ? NetworkImage(avatar)
-                                : const AssetImage('assets/images/profile.png')
-                                    as ImageProvider,
-                            onBackgroundImageError: (exception, stackTrace) {},
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Column(
-                                  children: [
-                                    Text(
-                                      username,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: 6,
-                                    ),
-                                    Text(
-                                      DateFormat('dd/MM/yyyy HH:mm').format(
-                                        DateTime.fromMillisecondsSinceEpoch(
-                                            widget.post['timestamp']),
-                                      ),
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8.0),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      if (widget.post['content'] != null &&
-                                          widget.post['content'] is String &&
-                                          (widget.post['content'] as String)
-                                              .isNotEmpty)
-                                        Text(
-                                          widget.post['content'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      const SizedBox(height: 4),
-                                      if (widget.post['hashtags'] != null &&
-                                          widget.post['hashtags'] is List)
-                                        Wrap(
-                                          spacing: 4.0,
-                                          children: (widget.post['hashtags']
-                                                  as List<dynamic>)
-                                              .map<Widget>(
-                                                (hashtag) => Chip(
-                                                  label: Text(
-                                                    '#$hashtag',
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.blue,
-                                                    ),
-                                                  ),
-                                                  backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
-                                                ),
-                                              )
-                                              .toList(),
-                                        ),
-                                      const SizedBox(height: 8),
-                                      if (widget.post['fileUrls'] != null &&
-                                          widget.post['fileUrls'] is List)
-                                        _buildImageGrid(widget.post['fileUrls']
-                                            as List<dynamic>),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  children: [
+                    _buildUserInfo(userProfile),
+                    _buildPostContent(),
+                  ],
                 ),
-                const Divider(
-                  color: Color(0xfff5f6fc),
-                  thickness: 1,
-                  height: 1,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8.0, vertical: 4.0),
-                  child: Row(
-                    children: [
-                      // Like Button với text
-                      TextButton.icon(
-                        icon: FaIcon(
-                          isLiked
-                              ? FontAwesomeIcons.solidHeart
-                              : FontAwesomeIcons.heart,
-                          size: 16,
-                          color: isLiked ? Colors.red : Colors.grey,
-                        ),
-                        label: Text(
-                          '$likesCount Likes',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
-                        ),
-                        onPressed: _toggleLike,
-                      ),
-                      const SizedBox(width: 16),
-
-                      TextButton.icon(
-                        icon: const FaIcon(
-                          FontAwesomeIcons.commentDots,
-                          size: 16,
-                          color: Colors.grey,
-                        ),
-                        label: Text(
-                          '${widget.post['comments']?.length ?? 0} Comments',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
-                        ),
-                        onPressed: () {
-                          widget.onComment(widget.post['id']);
-                        },
-                      ),
-                      const Spacer(),
-
-                      if (currentUserId == widget.post['userId'])
-                        IconButton(
-                          icon: const FaIcon(
-                            FontAwesomeIcons.pen,
-                            size: 16,
-                            color: Colors.grey,
-                          ),
-                          onPressed: isEditing ? _submitEdit : _startEditing,
-                        ),
-
-                      if (currentUserId == widget.post['userId'])
-                        IconButton(
-                          icon: const FaIcon(
-                            FontAwesomeIcons.trash,
-                            size: 16,
-                            color: Colors.grey,
-                          ),
-                          onPressed: _confirmDelete,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const Divider(
+                color: Color(0xfff5f6fc),
+                thickness: 1,
+                height: 1,
+              ),
+              _buildActionButtons(),
+            ],
           );
-        }
-      },
+        },
+      ),
+    );
+  }
+
+  Widget _buildSkeletonLoading() {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE0E0E0),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 100,
+                    height: 12,
+                    color: const Color(0xFFE0E0E0),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 60,
+                    height: 10,
+                    color: const Color(0xFFE0E0E0),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildUserInfo(Map<String, dynamic> userProfile) {
+    final username = userProfile['displayName'] ?? 'username';
+    final avatar = userProfile['photoUrl'] ?? '';
+    
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
+          radius: 15,
+          backgroundImage: avatar.isNotEmpty
+              ? NetworkImage(avatar)
+              : const AssetImage('assets/images/profile.png') as ImageProvider,
+          onBackgroundImageError: (exception, stackTrace) {},
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                username,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                DateFormat('dd/MM/yyyy HH:mm').format(
+                  DateTime.fromMillisecondsSinceEpoch(widget.post['timestamp']),
+                ),
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPostContent() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.post['content'] != null &&
+              widget.post['content'] is String &&
+              (widget.post['content'] as String).isNotEmpty)
+            Text(
+              widget.post['content'] as String,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Colors.black,
+              ),
+            ),
+          const SizedBox(height: 4),
+          if (widget.post['hashtags'] != null && widget.post['hashtags'] is List)
+            Wrap(
+              spacing: 4.0,
+              children: (widget.post['hashtags'] as List<dynamic>)
+                  .map<Widget>(
+                    (hashtag) => Chip(
+                      label: Text(
+                        '#$hashtag',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.blue,
+                        ),
+                      ),
+                      backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
+                    ),
+                  )
+                  .toList(),
+            ),
+          const SizedBox(height: 8),
+          if (widget.post['fileUrls'] != null && widget.post['fileUrls'] is List)
+            _buildImageGrid(widget.post['fileUrls'] as List<dynamic>),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButtons() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      child: Row(
+        children: [
+          TextButton.icon(
+            icon: FaIcon(
+              isLiked ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart,
+              size: 16,
+              color: isLiked ? Colors.red : Colors.grey,
+            ),
+            label: Text(
+              '$likesCount Likes',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            onPressed: _toggleLike,
+          ),
+          const SizedBox(width: 16),
+          TextButton.icon(
+            icon: const FaIcon(
+              FontAwesomeIcons.commentDots,
+              size: 16,
+              color: Colors.grey,
+            ),
+            label: Text(
+              '${widget.post['comments']?.length ?? 0} Comments',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            onPressed: () => widget.onComment(widget.post['id']),
+          ),
+          const Spacer(),
+          if (currentUserId == widget.post['userId']) ...[
+            IconButton(
+              icon: const FaIcon(
+                FontAwesomeIcons.pen,
+                size: 16,
+                color: Colors.grey,
+              ),
+              onPressed: isEditing ? _submitEdit : _startEditing,
+            ),
+            IconButton(
+              icon: const FaIcon(
+                FontAwesomeIcons.trash,
+                size: 16,
+                color: Colors.grey,
+              ),
+              onPressed: _confirmDelete,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

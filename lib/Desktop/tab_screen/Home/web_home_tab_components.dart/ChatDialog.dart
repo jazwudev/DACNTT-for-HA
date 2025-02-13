@@ -6,7 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_project/Api/ChatbotService.dart';
 
 class ChatDialog extends StatefulWidget {
-  const ChatDialog({super.key});
+  final VoidCallback onClose; 
+  const ChatDialog({super.key, required this.onClose});
 
   @override
   State<ChatDialog> createState() => _ChatDialogState();
@@ -158,19 +159,14 @@ Future<void> _sendMessage() async {
       ),
       actions: [
         IconButton(
-          onPressed: () {
-            if (context.mounted) {
-              Navigator.pop(context);
-            }
-          },
+          onPressed: widget.onClose,
           icon: const Icon(
-            FontAwesomeIcons.close,
+            FontAwesomeIcons.xmark,
             size: 20,
             color: Colors.black54,
           ),
         ),
       ],
-
     );
   }
 

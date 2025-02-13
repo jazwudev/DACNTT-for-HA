@@ -60,6 +60,12 @@ class _NewsForumState extends State<NewsForum> {
   }
 
   Future<void> _loadPosts() async {
+    if (isLoading || !hasMore) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
     try {
       final newPosts = await ForumService.getPosts(page: currentPage, limit: limit);
       newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
@@ -79,12 +85,14 @@ class _NewsForumState extends State<NewsForum> {
         setState(() {
           isLoading = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load posts: $e')),
-        );
+        if (kDebugMode) {
+          print('Failed to load posts: $e');
+        }
       }
     }
   }
+
+
   void _onScroll() {
     if (_scrollController.position.pixels ==
         _scrollController.position.maxScrollExtent) {
@@ -136,7 +144,6 @@ class _NewsForumState extends State<NewsForum> {
       setState(() {});
     }
   }
-
 
   String formatTimestamp(dynamic timestamp) {
     try {
@@ -439,7 +446,6 @@ class _CreateGroupButton extends StatelessWidget {
     );
   }
 }
-
 
 class _ConversationPopupMenu extends StatelessWidget {
   final Future<List<Map<String, dynamic>>> Function() fetchConversations;

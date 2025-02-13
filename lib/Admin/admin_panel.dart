@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:my_project/Admin/tab_admin/Course/course_tab.dart';
 import 'package:my_project/Admin/tab_admin/Notifications/notification_tab.dart';
+import 'package:my_project/Admin/tab_admin/Settings/setting_tab.dart';
 import 'package:my_project/Admin/tab_admin/Transactions/transaction_tab.dart';
 import 'package:my_project/Admin/tab_admin/Dashboard/dashboard_tab.dart';
 import 'package:my_project/Admin/tab_admin/User/users_tab.dart';
@@ -25,8 +26,7 @@ class _AdminPanelState extends State<AdminPanel> {
     Center(child: LessonTab()),
     Center(child: NotificationTab(),),
     Center(child: TransactionTab()),
-    Center(child: Text('Báo cáo & phản hồi Content')),
-    Center(child: Text('Cài đặt Content')),
+    Center(child: SettingTab()),
   ];
 
   @override
@@ -75,7 +75,7 @@ class _AdminPanelState extends State<AdminPanel> {
                   padding: const EdgeInsets.all(8.0),
                   child: IconButton(
                     icon: FaIcon(
-                      FontAwesomeIcons.house, // Đã thay 'home' bằng 'house'
+                      FontAwesomeIcons.house,
                       color: Colors.blue[800],
                       size: 18,
                     ),
@@ -115,8 +115,7 @@ class _AdminPanelState extends State<AdminPanel> {
           FontAwesomeIcons.bell, 'Notifications', 4, isSmallScreen),
       _buildDrawerItem(
           FontAwesomeIcons.wallet, 'Transactions', 5, isSmallScreen),
-      _buildDrawerItem(FontAwesomeIcons.chartBar, 'Reports', 6, isSmallScreen),
-      _buildDrawerItem(FontAwesomeIcons.gear, 'Settings', 7, isSmallScreen),
+      _buildDrawerItem(FontAwesomeIcons.gear, 'Settings', 6, isSmallScreen),
     ];
   }
 

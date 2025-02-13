@@ -16,7 +16,6 @@ class _HomchildscreenState extends State<Homchildscreen> {
       ),
       body: const Column(
         children: [
-          // First Row with horizontal scrollable cards
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -65,7 +64,6 @@ class _HomchildscreenState extends State<Homchildscreen> {
             ),
           ),
 
-          // Second Row with horizontal scrollable cards
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -98,7 +96,6 @@ class _HomchildscreenState extends State<Homchildscreen> {
             ),
           ),
 
-          // Third Row with horizontal scrollable cards
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(

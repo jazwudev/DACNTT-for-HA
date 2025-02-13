@@ -90,7 +90,6 @@ class _CommentModalState extends State<CommentModal> {
             }
           },
         ),
-
         title: const Text(
           'Comments',
           style: TextStyle(
@@ -114,96 +113,175 @@ class _CommentModalState extends State<CommentModal> {
                   itemCount: _comments.length,
                   itemBuilder: (context, index) {
                     final comment = _comments[index];
-                    return FutureBuilder<Map<String, dynamic>>(
-                      future: UserService().getUserProfile(comment['userId']),
-                      builder: (context, userSnapshot) {
-                        if (userSnapshot.connectionState == ConnectionState.waiting) {
-                          return const ListTile(
-                            leading: CircularProgressIndicator(),
-                            title: Text('Loading...'),
-                          );
-                        } else if (userSnapshot.hasError) {
-                          return ListTile(
-                            leading: const Icon(Icons.error, color: Colors.red),
-                            title: Text('Error: ${userSnapshot.error}'),
-                          );
-                        } else if (!userSnapshot.hasData) {
-                          return const ListTile(
-                            leading: Icon(Icons.warning, color: Colors.orange),
-                            title: Text('User not found'),
-                          );
-                        } else {
-                          final userProfile = userSnapshot.data!;
-                          final username = userProfile['displayName'] ?? 'username';
-                          final avatarUrl = userProfile['photoUrl'];
-
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
-                              child: avatarUrl != null && avatarUrl is String
-                                  ? Image.network(
-                                      avatarUrl,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : Image.asset(
-                                      'assets/images/profile.png',
-                                      fit: BoxFit.cover,
-                                    ),
-                            ),
-                            title: Text(username),
-                            subtitle: Text(comment['content']),
-                          );
-                        }
-                      },
-                    );
+                    return _buildCommentTile(comment);
                   },
                 ),
               ),
               const Divider(),
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        controller: _commentController,
-                        label: 'Write a comment...',
-                        width: double.infinity * 0.7,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () {
-                        final content = _commentController.text.trim();
-                        if (content.isNotEmpty) {
-                          _addComment(content);
-                          _commentController.clear();
-                        }
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.grey[300],
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                      ),
-                      child: const Text(
-                        'Đăng',
-                        style: TextStyle(
-                          color: Colors.black54,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildCommentInput(),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  final Map<String, Map<String, dynamic>> _userProfileCache = {};
+
+  Widget _buildCommentTile(Map<String, dynamic> comment) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: Future.sync(() => _getUserProfile(comment['userId'])),
+      builder: (context, userSnapshot) {
+        if (userSnapshot.connectionState == ConnectionState.waiting) {
+          return _buildSkeletonCommentTile();
+        }
+
+        if (!userSnapshot.hasData) {
+          return _buildEmptyCommentTile();
+        }
+
+        return _buildLoadedCommentTile(comment, userSnapshot.data!);
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> _getUserProfile(String userId) async {
+
+    if (_userProfileCache.containsKey(userId)) {
+      return _userProfileCache[userId]!;
+    }
+
+    final userProfile = await UserService().getUserProfile(userId);
+    _userProfileCache[userId] = userProfile;
+    return userProfile;
+  }
+
+  Widget _buildSkeletonCommentTile() {
+    return ListTile(
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: const BoxDecoration(
+          color: Color(0xFFE0E0E0),
+          shape: BoxShape.circle,
+        ),
+      ),
+      title: Container(
+        width: 100,
+        height: 16,
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE0E0E0),
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+      subtitle: Container(
+        width: double.infinity,
+        height: 14,
+        decoration: BoxDecoration(
+          color: const Color(0xFFE0E0E0),
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyCommentTile() {
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildLoadedCommentTile(
+    Map<String, dynamic> comment,
+    Map<String, dynamic> userProfile,
+  ) {
+    final username = userProfile['displayName'] ?? 'username';
+    final avatarUrl = userProfile['photoUrl'];
+
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
+        child: avatarUrl != null && avatarUrl is String
+            ? Image.network(
+                avatarUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Image.asset(
+                  'assets/images/profile.png',
+                  fit: BoxFit.cover,
+                ),
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return const Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    ),
+                  );
+                },
+              )
+            : Image.asset(
+                'assets/images/profile.png',
+                fit: BoxFit.cover,
+              ),
+      ),
+      title: Text(
+        username,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      subtitle: Text(
+        comment['content'],
+        style: const TextStyle(
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentInput() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: CustomTextField(
+              controller: _commentController,
+              label: 'Write a comment...',
+              width: double.infinity * 0.7,
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: () {
+              final content = _commentController.text.trim();
+              if (content.isNotEmpty) {
+                _addComment(content);
+                _commentController.clear();
+              }
+            },
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.grey[300],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+            ),
+            child: const Text(
+              'Đăng',
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
