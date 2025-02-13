@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/ThemeProvider.dart';
 import 'package:provider/provider.dart';
+import 'package:zap/ThemeProvider.dart';
 
 class SettingTab extends StatelessWidget {
   const SettingTab({super.key});
@@ -18,7 +18,7 @@ class SettingTab extends StatelessWidget {
             trailing: Switch(
               value: themeProvider.isDarkMode,
               onChanged: (value) {
-                themeProvider.setDarkMode(value); // Lưu và cập nhật UI ngay
+                themeProvider.setDarkMode(value);
               },
             ),
           ),
