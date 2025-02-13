@@ -28,7 +28,7 @@ class UserService {
     // } else {
     //   baseUrl = 'http://192.168.1.13:3004/api/users';
     // }
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user/api/user';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/user';
   }
 
   Future<String> getUserRole(String uid) async {

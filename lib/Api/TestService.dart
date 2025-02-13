@@ -8,7 +8,7 @@ class TestService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise/api/exercise';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/exercise';
   }
 
   static Future<Map<String, dynamic>> getTests() async {

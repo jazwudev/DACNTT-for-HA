@@ -5,7 +5,7 @@ class CourseService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/course/api/course';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/course';
   }
 
   Future<Map<String, dynamic>> createCourse(
