@@ -108,7 +108,7 @@ class _CustomHeaderState extends State<CustomHeader> {
                                 height: 35,
                                 width: 300,
                                 child: TextField(
-  autofillHints: null,
+                                  autofillHints: null,
                                   controller: _searchController,
                                   cursorColor: Color(0xff1c49ff),
                                   decoration: InputDecoration(

@@ -22,41 +22,44 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'Sign in to continue',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 20),
-        _buildContinueButton(
-          commonWidth,
-          icon: EvaIcons.emailOutline,
-          label: 'Continue with email',
-          onPressed: onContinueWithEmail,
-        ),
-        const SizedBox(height: 20),
-        const OrDivider(),
-        const SizedBox(height: 20),
-        SocialLoginButton(
-          icon: EvaIcons.facebook,
-          label: 'Continue with Facebook',
-          buttonWidth: commonWidth,
-          iconColor: Color(0xFF1c49ff),
-          onPressed: onFacebookLogin,
-        ),
-        const SizedBox(height: 5),
-        SocialLoginButton(
-          icon: EvaIcons.google,
-          label: 'Continue with Google',
-          buttonWidth: commonWidth,
-          iconColor: Colors.red,
-          onPressed: onGoogleLogin,
-        ),
-        const SizedBox(height: 20),
-        _buildSignUpLink(context),
-      ],
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Sign in to continue',
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 20),
+          _buildContinueButton(
+            commonWidth,
+            icon: EvaIcons.emailOutline,
+            label: 'Continue with email',
+            onPressed: onContinueWithEmail,
+          ),
+          const SizedBox(height: 20),
+          const OrDivider(),
+          const SizedBox(height: 20),
+          SocialLoginButton(
+            icon: EvaIcons.facebook,
+            label: 'Continue with Facebook',
+            buttonWidth: commonWidth,
+            iconColor: Color(0xFF1c49ff),
+            onPressed: onFacebookLogin,
+          ),
+          const SizedBox(height: 5),
+          SocialLoginButton(
+            icon: EvaIcons.google,
+            label: 'Continue with Google',
+            buttonWidth: commonWidth,
+            iconColor: Colors.red,
+            onPressed: onGoogleLogin,
+          ),
+          const SizedBox(height: 20),
+          _buildSignUpLink(context),
+        ],
+      ),
     );
   }
 
@@ -66,52 +69,58 @@ class LoginScreen extends StatelessWidget {
     required String label,
     required VoidCallback onPressed,
   }) {
-    return SizedBox(
-      width: buttonWidth,
-      height: 45,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF1c49ff),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              label,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: buttonWidth,
+        height: 45,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color(0xFF1c49ff),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50),
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildSignUpLink(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          "Don't have an account?",
-          style: TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-        GestureDetector(
-          onTap: onSignUpTap,
-          child: const Text(
-            ' Sign up',
-            style: TextStyle(
-              fontSize: 11,
-              color: Color(0xFF1c49ff),
-              decoration: TextDecoration.underline,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            "Don't have an account?",
+            style: TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+          GestureDetector(
+            onTap: onSignUpTap,
+            child: const Text(
+              ' Sign up',
+              style: TextStyle(
+                fontSize: 11,
+                color: Color(0xFF1c49ff),
+                decoration: TextDecoration.underline,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

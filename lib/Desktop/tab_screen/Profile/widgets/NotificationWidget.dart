@@ -31,12 +31,12 @@ class _NotificationWidgetState extends State<NotificationWidget> {
       _isLoading = true;
     });
     try {
-      final notifications = 
-        await AdminService.getNotificationsByUserId(widget.userId);
+      final notifications =
+          await AdminService.getNotificationsByUserId(widget.userId);
       setState(() {
         _notifications = notifications;
       });
-      
+
       if (notifications.isEmpty) {
         _showFeedback('Không có thông báo mới', isError: false);
       }
@@ -66,19 +66,15 @@ class _NotificationWidgetState extends State<NotificationWidget> {
     final formattedTime = DateFormat('dd/MM/yyyy HH:mm').format(
       DateTime.fromMillisecondsSinceEpoch(notification['timestamp']),
     );
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, Colors.grey.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withAlpha((0.2 * 255).toInt()), 
+            color: Colors.grey.withAlpha((0.2 * 255).toInt()),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -97,17 +93,12 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                   child: Text(
                     notification['title'] ?? 'Không có tiêu đề',
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                Icon(
-                  Icons.circle_notifications,
-                  color: Colors.blue.shade300,
-                  size: 24,
                 ),
               ],
             ),
@@ -115,7 +106,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
             Text(
               formattedTime,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 10,
                 color: Colors.grey.shade600,
               ),
             ),
@@ -123,7 +114,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
             Text(
               notification['body'] ?? 'Không có nội dung',
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 12,
                 color: Colors.black87,
                 height: 1.4,
               ),
@@ -143,7 +134,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
+              color: Colors.grey.withAlpha((0.1 * 255).toInt()),
               spreadRadius: 2,
               blurRadius: 10,
               offset: const Offset(0, 4),
@@ -156,11 +147,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.blue.shade500, Colors.blue.shade700],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Color(0xFF1c49ff),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
@@ -172,7 +159,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                   const Text(
                     'Thông Báo',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -207,7 +194,8 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _notifications.length,
                           itemBuilder: (context, index) {
-                            return _buildNotificationItem(_notifications[index]);
+                            return _buildNotificationItem(
+                                _notifications[index]);
                           },
                         ),
             ),

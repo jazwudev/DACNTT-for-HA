@@ -63,7 +63,8 @@ class _StreakWidgetState extends State<StreakWidget> {
           await launch(payUrl);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
+              content: Text(
+                  "Đã chuyển đến trang thanh toán, vui lòng hoàn tất thanh toán!"),
               backgroundColor: Colors.green,
             ),
           );
@@ -145,20 +146,27 @@ class _StreakWidgetState extends State<StreakWidget> {
             final userData = snapshot.data!;
             final premium = userData['premium'];
             final isPremium = premium?['isPremium'] ?? false;
-            final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
-            final premiumExpiry = premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+            final premiumStart =
+                premium?['premiumStart'] ?? 'Chưa có thông tin';
+            final premiumExpiry =
+                premium?['premiumExpiry'] ?? 'Chưa có thông tin';
 
-            String formattedPremiumStart = (premiumStart != null && premiumStart is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumStart))
-              : 'Chưa có thông tin';
+            String formattedPremiumStart =
+                (premiumStart != null && premiumStart is int)
+                    ? _formatDateTime(
+                        DateTime.fromMillisecondsSinceEpoch(premiumStart))
+                    : 'Chưa có thông tin';
 
-            String formattedPremiumExpiry = (premiumExpiry != null && premiumExpiry is int)
-              ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
-              : 'Chưa có thông tin';
+            String formattedPremiumExpiry =
+                (premiumExpiry != null && premiumExpiry is int)
+                    ? _formatDateTime(
+                        DateTime.fromMillisecondsSinceEpoch(premiumExpiry))
+                    : 'Chưa có thông tin';
 
             return isPremium
                 ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [Colors.green.shade400, Colors.green.shade700],
@@ -168,7 +176,7 @@ class _StreakWidgetState extends State<StreakWidget> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.green.withAlpha((0.5 * 255).toInt()), 
+                          color: Colors.green.withAlpha((0.5 * 255).toInt()),
                           blurRadius: 6,
                           offset: const Offset(0, 3),
                         ),
@@ -217,7 +225,8 @@ class _StreakWidgetState extends State<StreakWidget> {
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: Colors.deepPurple,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),

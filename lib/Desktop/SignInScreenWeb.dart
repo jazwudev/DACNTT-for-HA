@@ -19,6 +19,7 @@ class LogInChromeScreen extends StatelessWidget {
             children: [
               if (screenWidth > 600)
                 const Expanded(
+                  flex: 1,
                   child: Center(
                     child: AdvertisementWidget(),
                   ),

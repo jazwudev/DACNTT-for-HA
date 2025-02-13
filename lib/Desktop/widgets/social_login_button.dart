@@ -18,11 +18,11 @@ class SocialLoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
       child: SizedBox(
-        width: buttonWidth, // Áp dụng buttonWidth được truyền vào
-        height: 45, // Chiều cao cố định
+        width: buttonWidth, 
+        height: 45, 
         child: OutlinedButton.icon(
           onPressed: onPressed ?? () {},
           icon: Icon(icon, size: 25, color: iconColor),

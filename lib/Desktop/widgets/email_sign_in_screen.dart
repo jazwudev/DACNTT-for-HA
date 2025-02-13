@@ -112,25 +112,28 @@ class EmailSignInScreen extends StatelessWidget {
   }
 
   Widget _buildSignUpLink(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          "Don't have an account?",
-          style: TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-        GestureDetector(
-          onTap: onSignUpTap,
-          child: const Text(
-            ' Sign up',
-            style: TextStyle(
-              fontSize: 11,
-              color: Color(0xFF1c49ff),
-              decoration: TextDecoration.underline,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            "Don't have an account?",
+            style: TextStyle(fontSize: 11, color: Colors.grey),
+          ),
+          GestureDetector(
+            onTap: onSignUpTap,
+            child: const Text(
+              ' Sign up',
+              style: TextStyle(
+                fontSize: 11,
+                color: Color(0xFF1c49ff),
+                decoration: TextDecoration.underline,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

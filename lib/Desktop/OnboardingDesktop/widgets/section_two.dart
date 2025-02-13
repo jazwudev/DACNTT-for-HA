@@ -19,7 +19,7 @@ class SectionTwo extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return Container(
-                    height: constraints.maxHeight * 0.7, // Limit height to 70% of available space
+                    height: constraints.maxHeight * 0.7,
                     padding: const EdgeInsets.only(top: 10),
                     child: ClipRRect(
                       borderRadius: const BorderRadius.only(
@@ -32,21 +32,25 @@ class SectionTwo extends StatelessWidget {
                         "https://studyinternational.com/wp-content/uploads/2015/08/news_shutterstock_112421051.jpg",
                         headers: {"User-Agent": "Mozilla/5.0"},
                         fit: BoxFit.cover,
-                        loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                        loadingBuilder: (BuildContext context, Widget child,
+                            ImageChunkEvent? loadingProgress) {
                           if (loadingProgress == null) {
                             return child;
                           } else {
                             return Center(
                               child: CircularProgressIndicator(
-                                value: loadingProgress.expectedTotalBytes != null
+                                value: loadingProgress.expectedTotalBytes !=
+                                        null
                                     ? loadingProgress.cumulativeBytesLoaded /
-                                        (loadingProgress.expectedTotalBytes ?? 1)
+                                        (loadingProgress.expectedTotalBytes ??
+                                            1)
                                     : null,
                               ),
                             );
                           }
                         },
-                        errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
+                        errorBuilder: (BuildContext context, Object error,
+                            StackTrace? stackTrace) {
                           return Center(child: Text("Failed to load image"));
                         },
                       ),
@@ -59,14 +63,12 @@ class SectionTwo extends StatelessWidget {
               flex: 3,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         "Become fluent with the world's most advanced speaking curriculum",
                         style: TextStyle(
                           fontSize: 28,
@@ -74,16 +76,16 @@ class SectionTwo extends StatelessWidget {
                           color: Color(0xff12205a),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      "Speak's language education program gets you speaking fluently as quickly as possible. It's one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xff666666),
+                      const SizedBox(height: 20),
+                      const Text(
+                        "Speak's language education program gets you speaking fluently as quickly as possible. It's one of the main reasons people love Speak. We are reimagining what language education looks like. Hear directly from our instructors.",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xff666666),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
