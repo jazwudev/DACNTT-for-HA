@@ -101,7 +101,8 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
                                 return Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: GestureDetector(
-                                    onTap: () => _showVideoPlayer(context, video),
+                                    onTap: () =>
+                                        _showVideoPlayer(context, video),
                                     child: Card(
                                       color: Colors.white,
                                       margin: const EdgeInsets.symmetric(
@@ -123,7 +124,8 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
                                               ),
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.all(8.0),
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
                                               child: Text(
                                                 video['title'],
                                                 style: const TextStyle(
@@ -147,7 +149,7 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
                           const SizedBox(height: 16),
                         ],
                       );
-                    }).toList(),
+                    }),
                   ],
                 ),
     );

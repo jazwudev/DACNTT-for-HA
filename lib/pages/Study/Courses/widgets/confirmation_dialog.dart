@@ -6,11 +6,11 @@ class ConfirmationDialog extends StatelessWidget {
   final VoidCallback onConfirm;
 
   const ConfirmationDialog({
-    Key? key,
+    super.key,
     required this.title,
     required this.message,
     required this.onConfirm,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +18,14 @@ class ConfirmationDialog extends StatelessWidget {
       backgroundColor: Colors.white,
       title: Text(
         title,
-        style: TextStyle(
+        style: const TextStyle(
           fontWeight: FontWeight.bold,
           color: Color(0xFF1c49ff),
         ),
       ),
       content: Text(
         message,
-        style: TextStyle(
+        style: const TextStyle(
           color: Colors.black54,
         ),
       ),
@@ -34,14 +34,14 @@ class ConfirmationDialog extends StatelessWidget {
           onPressed: () {
             Navigator.pop(context);
           },
-          child: Text(
+          child: const Text(
             'Hủy',
             style: TextStyle(color: Colors.red),
           ),
         ),
         TextButton(
           onPressed: onConfirm,
-          child: Text(
+          child: const Text(
             'Xác nhận',
             style: TextStyle(
               color: Color(0xFF1c49ff),

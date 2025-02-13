@@ -121,40 +121,36 @@ class HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   }
 
   Widget _buildRecommendationsSection() {
-    return Container(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 16.0),
-            child: _buildSectionTitle('Gợi ý bài học'),
-          ),
-          PersonalizedRecommendationsWidget(
-            recommendations: _personalizedRecommendations,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16.0),
+          child: _buildSectionTitle('Gợi ý bài học'),
+        ),
+        PersonalizedRecommendationsWidget(
+          recommendations: _personalizedRecommendations,
+        ),
+      ],
     );
   }
 
   Widget _buildLearningHistorySection() {
-    return Container(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionTitle('Lịch sử học tập'),
-          ValueListenableBuilder<bool>(
-            valueListenable: _isLoadingNotifier,
-            builder: (context, isLoading, _) {
-              return LearningHistoryWidget(
-                learningHistory: _learningHistory,
-                isLoading: isLoading,
-                onRefresh: _fetchLearningHistory,
-              );
-            },
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Lịch sử học tập'),
+        ValueListenableBuilder<bool>(
+          valueListenable: _isLoadingNotifier,
+          builder: (context, isLoading, _) {
+            return LearningHistoryWidget(
+              learningHistory: _learningHistory,
+              isLoading: isLoading,
+              onRefresh: _fetchLearningHistory,
+            );
+          },
+        ),
+      ],
     );
   }
 
