@@ -11,7 +11,7 @@ class AdminService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/admin';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/admin';
   }
 
   static Future<List<dynamic>> getNotificationsByUserId(String userId) async {

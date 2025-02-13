@@ -6,7 +6,7 @@ class VocabService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/vocabulary';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/vocabulary';
   }
 
   static Future<Map<String, dynamic>> getVocabularyByCategory(String category,

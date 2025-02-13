@@ -8,7 +8,7 @@ class ExerciseService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/exercise';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
   }
 
   Future<Map<String, dynamic>> getWritingTopics() async {

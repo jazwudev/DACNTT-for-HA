@@ -9,7 +9,7 @@ class ForumService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/forum';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
   }
 
   static Future<void> likePost(String postId, String userId) async {

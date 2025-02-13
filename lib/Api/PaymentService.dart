@@ -6,7 +6,7 @@ class PaymentService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/premium';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/premium';
   }
 
   Future<List<Map<String, dynamic>>> getCompletedTransactions() async {

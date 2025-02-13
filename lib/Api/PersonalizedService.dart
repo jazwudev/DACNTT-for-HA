@@ -8,7 +8,7 @@ class PersonalizedService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/personalized';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized';
   }
 
   Future<Map<String, dynamic>> getPersonalizedRecommendations(String userId) async {

@@ -8,7 +8,7 @@ class ChatService {
   static Function(Map<String, dynamic>)? _onNewMessage;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/api/chat';
+    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
   }
 
   final Dio _dio = Dio(BaseOptions(
