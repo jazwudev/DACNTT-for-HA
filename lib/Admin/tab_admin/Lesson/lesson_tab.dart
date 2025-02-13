@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Api/AdminService.dart';
 import 'lesson_service.dart';
 import 'lesson_table.dart';
 import 'lesson_charts.dart';
@@ -152,7 +152,8 @@ class _LessonTabState extends State<LessonTab> {
                   _applyFilters();
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Bài học đã được thêm thành công.')),
+                  const SnackBar(
+                      content: Text('Bài học đã được thêm thành công.')),
                 );
               }
             } catch (e) {
@@ -221,8 +222,8 @@ class _LessonTabState extends State<LessonTab> {
                 _fetchData();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                      content:
-                          Text('Nội dung bài học đã được cập nhật thành công.')),
+                      content: Text(
+                          'Nội dung bài học đã được cập nhật thành công.')),
                 );
               }
             } catch (e) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class LessonTable extends StatefulWidget {
   final List<Lesson> lessons;
@@ -229,7 +229,8 @@ class _LessonTableState extends State<LessonTable> {
                   onPressed: () async {
                     if (!context.mounted) return;
                     try {
-                      await AdminService.deleteExercise(skill, id, category: category);
+                      await AdminService.deleteExercise(skill, id,
+                          category: category);
                       if (context.mounted) {
                         onFetchData();
                         Navigator.of(context).pop(true);
@@ -243,12 +244,13 @@ class _LessonTableState extends State<LessonTable> {
                       if (context.mounted) Navigator.of(context).pop(false);
                     }
                   },
-                  child: const Text('Xóa', style: TextStyle(fontSize: 10, color: Colors.red)),
+                  child: const Text('Xóa',
+                      style: TextStyle(fontSize: 10, color: Colors.red)),
                 ),
               ],
             );
           },
-
-        ) ?? false;
+        ) ??
+        false;
   }
 }

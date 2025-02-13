@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Notifications/widgets/TemplateCard.dart';
-import 'package:my_project/Admin/tab_admin/models/NotificationTemplate.dart';
+import 'package:zap/Admin/tab_admin/Notifications/widgets/TemplateCard.dart';
+import 'package:zap/Admin/tab_admin/models/NotificationTemplate.dart';
 
 class Templatesection extends StatefulWidget {
   final void Function(NotificationTemplate template) loadTemplate;

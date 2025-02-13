@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/SignInScreenWeb.dart';
+import 'package:zap/Desktop/SignInScreenWeb.dart';
 
 class SectionOne extends StatelessWidget {
   const SectionOne({super.key});

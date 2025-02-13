@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/CourseModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class AddCourseDialog extends StatefulWidget {
   final Function() onCourseAdded;
@@ -68,7 +68,6 @@ class AddCourseDialogState extends State<AddCourseDialog> {
       }
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -166,13 +165,12 @@ class AddCourseDialogState extends State<AddCourseDialog> {
         ),
       ),
       actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: const Text('Hủy'),
-          ),
-
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: const Text('Hủy'),
+        ),
         TextButton(
           onPressed: _addCourse,
           child: const Text('Thêm'),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ForumService.dart';
-import 'package:my_project/pages/forum_appbar_mobile.dart';
-import 'package:my_project/Desktop/tab_screen/forum/PostActions.dart';
-import 'package:my_project/Desktop/tab_screen/forum/PostItem.dart';
-import 'package:my_project/Desktop/tab_screen/forum/comment_modal.dart';
+import 'package:zap/Api/ForumService.dart';
+import 'package:zap/pages/forum_appbar_mobile.dart';
+import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
+import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
+import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ForumPageMobile extends StatefulWidget {
@@ -88,7 +88,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
       }
 
       final posts = await ForumService.getPostsByUserId(userId);
-      
+
       if (mounted) {
         setState(() {
           _posts = posts;
@@ -141,7 +141,6 @@ class ForumPageMobileState extends State<ForumPageMobile> {
     );
   }
 
-
   Future<Map<String, dynamic>> _loadUserInfo() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -157,8 +156,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFF3F3F3),
-      appBar: 
-      ForumAppbarMobile(
+      appBar: ForumAppbarMobile(
         userInfo: _loadUserInfo(),
         onDataReceived: (groupId, groupName) {},
       ),

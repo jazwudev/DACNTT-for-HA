@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_project/Api/ChatbotService.dart';
+import 'package:zap/Api/ChatbotService.dart';
 
 class ChatDialog extends StatefulWidget {
   final VoidCallback onClose; 
@@ -46,54 +46,54 @@ class _ChatDialogState extends State<ChatDialog> {
     });
   }
 
-Future<void> _sendMessage() async {
-  final message = _controller.text.trim();
-  if (message.isEmpty) return;
-
-  setState(() {
-    _isLoading = true;
-    _messages.add(
-      ChatMessage(
-        text: message,
-        isUser: true,
-        type: MessageType.text,
-      ),
-    );
-    _controller.clear();
-  });
-
-  _scrollToBottom();
-
-
-  try {
-    final response = await ChatbotService().sendMessage(message, sessionId: _sessionId);
+  Future<void> _sendMessage() async {
+    final message = _controller.text.trim();
+    if (message.isEmpty) return;
 
     setState(() {
-      _isLoading = false;
+      _isLoading = true;
       _messages.add(
         ChatMessage(
-          text: response.text,
-          isUser: false,
+          text: message,
+          isUser: true,
           type: MessageType.text,
         ),
       );
-      _sessionId = response.sessionId;
+      _controller.clear();
     });
-  } catch (e) {
-    setState(() {
-      _isLoading = false;
-      _messages.add(
-        ChatMessage(
-          text: 'An error occurred. Please try again.',
-          isUser: false,
-          type: MessageType.error,
-        ),
-      );
-    });
-  }
 
-  _scrollToBottom();
-}
+    _scrollToBottom();
+
+    try {
+      final response =
+          await ChatbotService().sendMessage(message, sessionId: _sessionId);
+
+      setState(() {
+        _isLoading = false;
+        _messages.add(
+          ChatMessage(
+            text: response.text,
+            isUser: false,
+            type: MessageType.text,
+          ),
+        );
+        _sessionId = response.sessionId;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _messages.add(
+          ChatMessage(
+            text: 'An error occurred. Please try again.',
+            isUser: false,
+            type: MessageType.error,
+          ),
+        );
+      });
+    }
+
+    _scrollToBottom();
+  }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -131,7 +131,7 @@ Future<void> _sendMessage() async {
       title: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Colors.blueAccent.withAlpha((0.1 * 255).toInt()), 
+            backgroundColor: Colors.blueAccent.withAlpha((0.1 * 255).toInt()),
             child: const Icon(Icons.android, color: Colors.blueAccent),
           ),
           const SizedBox(width: 10),
@@ -199,7 +199,7 @@ Future<void> _sendMessage() async {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withAlpha((0.1 * 255).toInt()), 
+            color: Colors.grey.withAlpha((0.1 * 255).toInt()),
             spreadRadius: 1,
             blurRadius: 5,
           ),
@@ -210,7 +210,7 @@ Future<void> _sendMessage() async {
           children: [
             Expanded(
               child: TextField(
-  autofillHints: null,
+                autofillHints: null,
                 controller: _controller,
                 focusNode: _focusNode,
                 decoration: InputDecoration(
@@ -288,7 +288,7 @@ class ChatBubble extends StatelessWidget {
           borderRadius: _getBorderRadius(),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha((0.05 * 255).toInt()), 
+              color: Colors.black.withAlpha((0.05 * 255).toInt()),
               blurRadius: 3,
               offset: const Offset(0, 2),
             ),

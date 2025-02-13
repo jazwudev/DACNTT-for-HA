@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
+import 'package:zap/Api/UserService.dart';
 
 class AddUserDialog extends StatefulWidget {
   final Function(String) onUserSelected;
@@ -28,113 +28,117 @@ class _AddUserDialogState extends State<AddUserDialog> {
     super.dispose();
   }
 
-Future<void> _searchUsers(String query) async {
-  if (query.isEmpty) {
-    if (!mounted) return;
-    setState(() {
-      _filteredUsers = [];
-    });
-    return;
-  }
-
-  try {
-    if (!mounted) return;
-    setState(() {
-      _isLoading = true;
-    });
-
-    final users = await _userService.listUsers();
-
-    if (!mounted) return;
-
-    final filteredUsers = users.where((user) {
-      final displayName = user['displayName']?.toString().toLowerCase() ?? '';
-      final email = user['email']?.toString().toLowerCase() ?? '';
-      return displayName.contains(query.toLowerCase()) || email.contains(query.toLowerCase());
-    }).map((user) {
-      return {
-        'photoUrl': user['photout'] ?? user['photoUrl'] ?? '',
-        'displayName': user['displayName'] ?? 'Unknown',
-        'email': user['email'] ?? 'No email',
-        'uid': user['uid'] ?? '',
-      };
-    }).toList();
-
-    if (!mounted) return;
-
-    setState(() {
-      _filteredUsers = filteredUsers;
-      _isLoading = false;
-    });
-  } catch (e) {
-    if (kDebugMode) {
-      print('Error searching users: $e');
+  Future<void> _searchUsers(String query) async {
+    if (query.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _filteredUsers = [];
+      });
+      return;
     }
 
-    if (!mounted) return;
+    try {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = true;
+      });
 
-    setState(() {
-      _isLoading = false;
-    });
+      final users = await _userService.listUsers();
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to search users: $e')),
-      );
+      if (!mounted) return;
+
+      final filteredUsers = users.where((user) {
+        final displayName = user['displayName']?.toString().toLowerCase() ?? '';
+        final email = user['email']?.toString().toLowerCase() ?? '';
+        return displayName.contains(query.toLowerCase()) ||
+            email.contains(query.toLowerCase());
+      }).map((user) {
+        return {
+          'photoUrl': user['photout'] ?? user['photoUrl'] ?? '',
+          'displayName': user['displayName'] ?? 'Unknown',
+          'email': user['email'] ?? 'No email',
+          'uid': user['uid'] ?? '',
+        };
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _filteredUsers = filteredUsers;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error searching users: $e');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to search users: $e')),
+        );
+      }
     }
   }
-}
 
-@override
-Widget build(BuildContext context) {
-  return AlertDialog(
-    title: const Text('Add User to Group'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextField(
-          controller: _searchController,
-          decoration: const InputDecoration(
-            hintText: 'Search users...',
-            prefixIcon: Icon(Icons.search),
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add User to Group'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _searchController,
+            decoration: const InputDecoration(
+              hintText: 'Search users...',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: _searchUsers,
           ),
-          onChanged: _searchUsers,
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 300,
-          width: 400,
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _filteredUsers.isEmpty
-                  ? const Center(child: Text('No matching users found'))
-                  : ListView.builder(
-                      itemCount: _filteredUsers.length,
-                      itemBuilder: (context, index) {
-                        final user = _filteredUsers[index];
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundImage: user['photoUrl'] != null
-                                ? NetworkImage(user['photoUrl'])
-                                : const AssetImage('assets/default_avatar.png') as ImageProvider,
-                          ),
-                          title: Text(user['displayName'] ?? 'Unknown'),
-                          subtitle: Text(user['email'] ?? 'No email'),
-                          onTap: () {
-                            if (user['uid'] != null) {
-                              widget.onUserSelected(user['uid']);
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('User ID is missing')),
-                              );
-                            }
-                          },
-                        );
-                      },
-                    ),
-        ),
-      ],
-    ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 300,
+            width: 400,
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _filteredUsers.isEmpty
+                    ? const Center(child: Text('No matching users found'))
+                    : ListView.builder(
+                        itemCount: _filteredUsers.length,
+                        itemBuilder: (context, index) {
+                          final user = _filteredUsers[index];
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundImage: user['photoUrl'] != null
+                                  ? NetworkImage(user['photoUrl'])
+                                  : const AssetImage(
+                                          'assets/default_avatar.png')
+                                      as ImageProvider,
+                            ),
+                            title: Text(user['displayName'] ?? 'Unknown'),
+                            subtitle: Text(user['email'] ?? 'No email'),
+                            onTap: () {
+                              if (user['uid'] != null) {
+                                widget.onUserSelected(user['uid']);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('User ID is missing')),
+                                );
+                              }
+                            },
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
       actions: [
         TextButton(
           onPressed: () {

@@ -3,8 +3,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/pages/Study/Courses/widgets/course_content.dart';
-import 'package:my_project/pages/Study/Courses/widgets/course_register_button.dart';
+import 'package:zap/pages/Study/Courses/widgets/course_content.dart';
+import 'package:zap/pages/Study/Courses/widgets/course_register_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CourseDetailPage extends StatefulWidget {
@@ -96,9 +96,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       );
     }
 
-    bool isRegistered = _currentUserId != null
-        ? _checkUserRegistration(widget.course)
-        : false;
+    bool isRegistered =
+        _currentUserId != null ? _checkUserRegistration(widget.course) : false;
 
     return Scaffold(
       backgroundColor: Colors.white,

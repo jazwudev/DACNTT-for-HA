@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/AudioSection.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/ExercisesSections.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/TranscriptSection.dart';
+import 'package:zap/Api/PersonalizedService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/AudioSection.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/ExercisesSections.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/TranscriptSection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ListeningExerciseDetailScreen extends StatefulWidget {
@@ -205,7 +205,8 @@ class _ListeningExerciseDetailScreenState
                       },
                     ),
                   if (widget.exercise["transcript"] != null)
-                    TranscriptSection(transcript: widget.exercise["transcript"]),
+                    TranscriptSection(
+                        transcript: widget.exercise["transcript"]),
                   if (widget.exercise["exercises"] != null)
                     ExercisesSections(
                       exercises: widget.exercise["exercises"],

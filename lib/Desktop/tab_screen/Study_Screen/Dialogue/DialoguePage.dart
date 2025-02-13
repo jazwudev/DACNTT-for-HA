@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ChatbotService.dart';
+import 'package:zap/Api/ChatbotService.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -79,32 +79,32 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     }
   }
 
-Future<void> _processVoiceInput(String message) async {
-  if (message.isEmpty) return;
+  Future<void> _processVoiceInput(String message) async {
+    if (message.isEmpty) return;
 
-  setState(() {
-    _isLoading = true;
-  });
-
-  try {
-    final response = await _chatBotService.sendMessage(message, sessionId: _sessionId);
-
-    String botResponse = response.text;
-    
     setState(() {
-      _isLoading = false;
-      _sessionId = response.sessionId;
+      _isLoading = true;
     });
 
-    await _flutterTts.speak(botResponse);
-  } catch (e) {
-    setState(() {
-      _isLoading = false;
-    });
-    await _flutterTts.speak('An error occurred. Please try again.');
+    try {
+      final response =
+          await _chatBotService.sendMessage(message, sessionId: _sessionId);
+
+      String botResponse = response.text;
+
+      setState(() {
+        _isLoading = false;
+        _sessionId = response.sessionId;
+      });
+
+      await _flutterTts.speak(botResponse);
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      await _flutterTts.speak('An error occurred. Please try again.');
+    }
   }
-}
-
 
   @override
   void dispose() {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class UpdateReadingExerciseDialog extends StatefulWidget {
   final Lesson exercise;
@@ -13,10 +13,12 @@ class UpdateReadingExerciseDialog extends StatefulWidget {
   });
 
   @override
-  State<UpdateReadingExerciseDialog> createState() => _UpdateReadingExerciseDialogState();
+  State<UpdateReadingExerciseDialog> createState() =>
+      _UpdateReadingExerciseDialogState();
 }
 
-class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialog> {
+class _UpdateReadingExerciseDialogState
+    extends State<UpdateReadingExerciseDialog> {
   final _formKey = GlobalKey<FormState>();
   late String title;
   late String id;
@@ -49,11 +51,14 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildTextField('Tiêu đề', (value) => title = value, validator: _validateRequired, initialValue: title),
+              _buildTextField('Tiêu đề', (value) => title = value,
+                  validator: _validateRequired, initialValue: title),
               const SizedBox(height: 16),
-              _buildTextField('Nội dung', (value) => content = value, validator: _validateRequired, maxLines: 3, initialValue: content),
+              _buildTextField('Nội dung', (value) => content = value,
+                  validator: _validateRequired,
+                  maxLines: 3,
+                  initialValue: content),
               const SizedBox(height: 20),
-
               const Text(
                 'Chỉnh sửa câu hỏi:',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -67,7 +72,6 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
                 },
               ),
               const SizedBox(height: 20),
-
               const Text(
                 'Danh sách câu hỏi:',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -77,7 +81,8 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
                 return Card(
                   margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
-                    title: Text(question['question'], style: const TextStyle(fontWeight: FontWeight.bold)),
+                    title: Text(question['question'],
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -101,17 +106,17 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
                   ),
                 );
               }),
-
               const SizedBox(height: 20),
-
               Center(
                 child: ElevatedButton(
                   onPressed: _updateExercise,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 30, vertical: 15),
                   ),
-                  child: const Text('Cập nhật bài tập', style: TextStyle(color: Colors.white, fontSize: 16)),
+                  child: const Text('Cập nhật bài tập',
+                      style: TextStyle(color: Colors.white, fontSize: 16)),
                 ),
               ),
             ],
@@ -195,7 +200,6 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
     }
   }
 
-
   Widget _buildTextField(
     String label,
     Function(String) onChanged, {
@@ -219,7 +223,8 @@ class _UpdateReadingExerciseDialogState extends State<UpdateReadingExerciseDialo
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       ),
       maxLines: maxLines,
       onChanged: onChanged,
@@ -265,9 +270,11 @@ class _QuestionFormState extends State<QuestionForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTextField('Câu hỏi', (value) => currentQuestion = value, validator: _validateRequired),
+          _buildTextField('Câu hỏi', (value) => currentQuestion = value,
+              validator: _validateRequired),
           const SizedBox(height: 10),
-          _buildTextField('Đáp án', (value) => currentAnswer = value, validator: _validateRequired),
+          _buildTextField('Đáp án', (value) => currentAnswer = value,
+              validator: _validateRequired),
           const SizedBox(height: 10),
           const Text(
             'Tùy chọn (mỗi tùy chọn một dòng):',
@@ -283,7 +290,10 @@ class _QuestionFormState extends State<QuestionForm> {
               hintText: 'Nhập các tùy chọn, mỗi tùy chọn một dòng',
             ),
             onChanged: (value) {
-              currentOptions = value.split('\n').where((option) => option.trim().isNotEmpty).toList();
+              currentOptions = value
+                  .split('\n')
+                  .where((option) => option.trim().isNotEmpty)
+                  .toList();
             },
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -299,7 +309,8 @@ class _QuestionFormState extends State<QuestionForm> {
               backgroundColor: Colors.blue,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
-            child: const Text('Thêm câu hỏi', style: TextStyle(color: Colors.white)),
+            child: const Text('Thêm câu hỏi',
+                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -343,7 +354,8 @@ class _QuestionFormState extends State<QuestionForm> {
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       ),
       maxLines: maxLines,
       onChanged: onChanged,
@@ -402,9 +414,11 @@ class _EditQuestionDialogState extends State<EditQuestionDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildTextField('Câu hỏi', (value) => currentQuestion = value, validator: _validateRequired, initialValue: currentQuestion),
+              _buildTextField('Câu hỏi', (value) => currentQuestion = value,
+                  validator: _validateRequired, initialValue: currentQuestion),
               const SizedBox(height: 10),
-              _buildTextField('Đáp án', (value) => currentAnswer = value, validator: _validateRequired, initialValue: currentAnswer),
+              _buildTextField('Đáp án', (value) => currentAnswer = value,
+                  validator: _validateRequired, initialValue: currentAnswer),
               const SizedBox(height: 10),
               const Text(
                 'Tùy chọn (mỗi tùy chọn một dòng):',
@@ -416,12 +430,16 @@ class _EditQuestionDialogState extends State<EditQuestionDialog> {
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                    borderSide:
+                        BorderSide(color: Colors.grey.shade300, width: 1.5),
                   ),
                   hintText: 'Nhập các tùy chọn, mỗi tùy chọn một dòng',
                 ),
                 onChanged: (value) {
-                  currentOptions = value.split('\n').where((option) => option.trim().isNotEmpty).toList();
+                  currentOptions = value
+                      .split('\n')
+                      .where((option) => option.trim().isNotEmpty)
+                      .toList();
                 },
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -436,9 +454,11 @@ class _EditQuestionDialogState extends State<EditQuestionDialog> {
                   onPressed: _saveQuestion,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
                   ),
-                  child: const Text('Lưu', style: TextStyle(color: Colors.white)),
+                  child:
+                      const Text('Lưu', style: TextStyle(color: Colors.white)),
                 ),
               ),
             ],
@@ -482,7 +502,8 @@ class _EditQuestionDialogState extends State<EditQuestionDialog> {
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       ),
       maxLines: maxLines,
       onChanged: onChanged,

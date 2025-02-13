@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/forum/adv_forum.dart';
-import 'package:my_project/Desktop/tab_screen/forum/news_forum.dart';
+import 'package:zap/Desktop/tab_screen/forum/adv_forum.dart';
+import 'package:zap/Desktop/tab_screen/forum/news_forum.dart';
 
 class RepublicBody extends StatefulWidget {
   final Future<Map<String, dynamic>> userInfo;

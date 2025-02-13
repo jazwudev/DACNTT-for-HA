@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:my_project/Api/PaymentService.dart';
+import 'package:zap/Api/PaymentService.dart';
 
 class StreakWidget extends StatefulWidget {
   final int streak;
@@ -224,7 +224,7 @@ class _StreakWidgetState extends State<StreakWidget> {
                     onPressed: _upgradePremium,
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
-                      backgroundColor: Colors.deepPurple,
+                      backgroundColor: Color(0xFF1c49ff),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 24, vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -239,9 +239,9 @@ class _StreakWidgetState extends State<StreakWidget> {
                         Icon(Icons.upgrade, color: Colors.amber),
                         SizedBox(width: 8),
                         Text(
-                          'Nâng cấp Premium',
+                          'Mua gói Zap Premium',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

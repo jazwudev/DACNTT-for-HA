@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:my_project/Desktop/OnboardingDesktop/widgets/navigation_bar.dart';
-import 'package:my_project/Desktop/OnboardingDesktop/widgets/section_four.dart';
+import 'package:zap/Desktop/OnboardingDesktop/widgets/navigation_bar.dart';
+import 'package:zap/Desktop/OnboardingDesktop/widgets/section_four.dart';
 import 'widgets/section_one.dart';
 import 'widgets/section_two.dart';
 import 'widgets/section_three.dart';

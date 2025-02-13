@@ -11,7 +11,8 @@ class PaymentService {
 
   Future<List<Map<String, dynamic>>> getCompletedTransactions() async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/completedTransaction"));
+      final response =
+          await http.get(Uri.parse("$baseUrl/completedTransaction"));
       if (response.statusCode == 200) {
         List<dynamic> data = jsonDecode(response.body);
         return data.map((e) => e as Map<String, dynamic>).toList();
@@ -36,7 +37,6 @@ class PaymentService {
       throw Exception("Error: ${e.toString()}");
     }
   }
-
 
   Future<Map<String, dynamic>> createPayment({
     required int amount,

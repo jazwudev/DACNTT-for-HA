@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:my_project/Api/ForumService.dart';
+import 'package:zap/Api/ForumService.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 
@@ -169,7 +169,8 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     Navigator.pop(context);
                                   }
                                 },
-                                icon: const Icon(Icons.close, color: Colors.black54),
+                                icon: const Icon(Icons.close,
+                                    color: Colors.black54),
                               ),
                               const Text(
                                 'New Post',
@@ -265,7 +266,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     const SizedBox(height: 12),
                                     // Post Content
                                     TextField(
-  autofillHints: null,
+                                      autofillHints: null,
                                       cursorColor: Color(0xFF1c49ff),
                                       controller: _postController,
                                       maxLines: null,
@@ -286,7 +287,7 @@ class _NewPostButtonState extends State<NewPostButton> {
                                     const SizedBox(height: 12),
                                     // Hashtags
                                     TextField(
-  autofillHints: null,
+                                      autofillHints: null,
                                       cursorColor: Color(0xFF1c49ff),
                                       controller: _hashtagController,
                                       style: const TextStyle(
@@ -393,32 +394,33 @@ class _NewPostButtonState extends State<NewPostButton> {
                             ),
                           ),
                           const Spacer(),
-                            OutlinedButton(
-                              onPressed: () {
-                                _uploadPost();
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                }
-                              },
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(
-                                  color: Color(0xFF1c49ff),
-                                  width: 1.0,
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                          OutlinedButton(
+                            onPressed: () {
+                              _uploadPost();
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                              }
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: Color(0xFF1c49ff),
+                                width: 1.0,
                               ),
-                              child: const Text(
-                                'Post',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF1c49ff),
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
+                            child: const Text(
+                              'Post',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF1c49ff),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

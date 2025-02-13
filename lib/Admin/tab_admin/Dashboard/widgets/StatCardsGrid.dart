@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/stat_card.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/stat_card.dart';
 
 class StatCardsGrid extends StatelessWidget {
   final DashboardController controller;

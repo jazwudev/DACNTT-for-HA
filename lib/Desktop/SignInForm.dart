@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/Sign_up_chrome_screen.dart';
-import 'package:my_project/Desktop/widgets/email_sign_in_screen.dart';
-import 'package:my_project/Desktop/widgets/login_screen.dart';
-import 'package:my_project/Function/email_login_service.dart';
-import 'package:my_project/Function/facebook_login_service.dart';
-import 'package:my_project/Function/google_login_service.dart';
-import 'package:my_project/Mobile_Screen/ResetPasswordScreen.dart';
+import 'package:zap/Desktop/Sign_up_chrome_screen.dart';
+import 'package:zap/Desktop/widgets/email_sign_in_screen.dart';
+import 'package:zap/Desktop/widgets/login_screen.dart';
+import 'package:zap/Function/email_login_service.dart';
+import 'package:zap/Function/facebook_login_service.dart';
+import 'package:zap/Function/google_login_service.dart';
+import 'package:zap/Mobile_Screen/ResetPasswordScreen.dart';
 
 class SignInForm extends StatefulWidget {
   const SignInForm({super.key});

@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ChatService.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/forum/AddUserDialog.dart';
-import 'package:my_project/Desktop/widgets/custom_text_field.dart';
+import 'package:zap/Api/ChatService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/forum/AddUserDialog.dart';
+import 'package:zap/Desktop/widgets/custom_text_field.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatBox extends StatefulWidget {
@@ -120,7 +120,8 @@ class _ChatBoxState extends State<ChatBox> {
         if (!mounted) return;
 
         final messageId = data['messageId'];
-        final isMessageExists = _messages.any((message) => message['messageId'] == messageId);
+        final isMessageExists =
+            _messages.any((message) => message['messageId'] == messageId);
 
         if (!isMessageExists) {
           setState(() {
@@ -227,42 +228,41 @@ class _ChatBoxState extends State<ChatBox> {
     return 'Unknown time';
   }
 
-Future<void> _addUserToGroup() async {
-  if (context.mounted) {
-    final selectedUser = await showDialog(
-      context: context,
-      builder: (context) {
-        return AddUserDialog(
-          onUserSelected: (userId) {
-            Navigator.pop(context, userId);
-          },
-        );
-      },
-    );
-
-    if (selectedUser != null) {
-      try {
-        await _chatService.addUserToGroup(
-          groupId: widget.groupId,
-          userId: selectedUser,
-        );
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User added to the group')),
+  Future<void> _addUserToGroup() async {
+    if (context.mounted) {
+      final selectedUser = await showDialog(
+        context: context,
+        builder: (context) {
+          return AddUserDialog(
+            onUserSelected: (userId) {
+              Navigator.pop(context, userId);
+            },
           );
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to add user: $e')),
+        },
+      );
+
+      if (selectedUser != null) {
+        try {
+          await _chatService.addUserToGroup(
+            groupId: widget.groupId,
+            userId: selectedUser,
           );
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('User added to the group')),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to add user: $e')),
+            );
+          }
         }
       }
     }
   }
-}
-
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -287,7 +287,7 @@ Future<void> _addUserToGroup() async {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withAlpha((0.5 * 255).toInt()), 
+            color: Colors.grey.withAlpha((0.5 * 255).toInt()),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -405,7 +405,8 @@ class _ChatBoxMessages extends StatelessWidget {
         final isCurrentUser = senderId == currentUserId;
 
         return Align(
-          alignment: isCurrentUser ? Alignment.centerRight : Alignment.centerLeft,
+          alignment:
+              isCurrentUser ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
             padding: const EdgeInsets.all(8.0),
@@ -415,11 +416,12 @@ class _ChatBoxMessages extends StatelessWidget {
               children: [
                 if (!isCurrentUser)
                   CircleAvatar(
-                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
+                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
                     radius: 15,
                     backgroundImage: photoUrl != null
                         ? NetworkImage(photoUrl)
-                        : const AssetImage('assets/images/profile.png') as ImageProvider,
+                        : const AssetImage('assets/images/profile.png')
+                            as ImageProvider,
                     child: photoUrl == null
                         ? Image.asset(
                             'assets/images/profile.png',
@@ -435,7 +437,9 @@ class _ChatBoxMessages extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8.0),
                   ),
                   child: Column(
-                    crossAxisAlignment: isCurrentUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    crossAxisAlignment: isCurrentUser
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.start,
                     children: [
                       if (!isCurrentUser)
                         Text(
@@ -470,11 +474,12 @@ class _ChatBoxMessages extends StatelessWidget {
                 if (isCurrentUser) const SizedBox(width: 8),
                 if (isCurrentUser)
                   CircleAvatar(
-                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()), 
+                    backgroundColor: Colors.blue.withAlpha((0.1 * 255).toInt()),
                     radius: 15,
                     backgroundImage: photoUrl != null
                         ? NetworkImage(photoUrl)
-                        : const AssetImage('assets/images/profile.png') as ImageProvider,
+                        : const AssetImage('assets/images/profile.png')
+                            as ImageProvider,
                     child: photoUrl == null
                         ? Image.asset(
                             'assets/images/profile.png',

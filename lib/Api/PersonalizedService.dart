@@ -2,16 +2,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-
 class PersonalizedService {
-
   static late String baseUrl;
 
   static void initialize() {
     baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized';
   }
 
-  Future<Map<String, dynamic>> getPersonalizedRecommendations(String userId) async {
+  Future<Map<String, dynamic>> getPersonalizedRecommendations(
+      String userId) async {
     final url = Uri.parse('$baseUrl/personalized-recommendations/$userId');
     final response = await http.get(url);
 
@@ -63,7 +62,6 @@ class PersonalizedService {
     required int score,
     required int duration,
   }) async {
-
     final url = Uri.parse('$baseUrl/');
     final response = await http.post(
       url,
@@ -87,7 +85,8 @@ class PersonalizedService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getLearningHistory({required String userId}) async {
+  Future<List<Map<String, dynamic>>> getLearningHistory(
+      {required String userId}) async {
     final url = Uri.parse('$baseUrl/$userId');
     final response = await http.get(url);
 

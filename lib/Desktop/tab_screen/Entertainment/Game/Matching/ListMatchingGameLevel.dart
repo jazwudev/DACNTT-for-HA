@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/GameService.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/Game/Matching/matching_game.dart';
-import 'package:my_project/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
+import 'package:zap/Api/GameService.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/Game/Matching/matching_game.dart';
+import 'package:zap/Desktop/tab_screen/Entertainment/GameButtonWebEnt.dart';
 
 class MatchingGameLevel extends StatefulWidget {
   const MatchingGameLevel({super.key});
@@ -37,17 +37,17 @@ class _MatchingGameLevelState extends State<MatchingGameLevel> {
     }
   }
 
-void navigateToGame(String levelId, Map<String, dynamic> levelData) {
-  if (context.mounted) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            MatchingGame(levelId: levelId, levelData: levelData),
-      ),
-    );
+  void navigateToGame(String levelId, Map<String, dynamic> levelData) {
+    if (context.mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              MatchingGame(levelId: levelId, levelData: levelData),
+        ),
+      );
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -98,8 +98,7 @@ void navigateToGame(String levelId, Map<String, dynamic> levelData) {
                             const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount:
                               3, // Số cột hiển thị, điều chỉnh theo nhu cầu
-                          childAspectRatio:
-                              1.5, 
+                          childAspectRatio: 1.5,
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
                         ),

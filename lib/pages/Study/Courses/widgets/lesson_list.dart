@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/LessonService.dart';
-import 'package:my_project/pages/Study/Lessons/LessonDetailPage.dart';
+import 'package:zap/Api/LessonService.dart';
+import 'package:zap/pages/Study/Lessons/LessonDetailPage.dart';
 
 class LessonList extends StatelessWidget {
   final List<dynamic> lessons;

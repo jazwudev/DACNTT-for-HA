@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/GapFillExercise.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/MatchingExercise.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/widgets/TrueOrFalseExercise.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/GapFillExercise.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/MatchingExercise.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/TrueOrFalseExercise.dart';
 
 class ExercisesSections extends StatelessWidget {
   final Map<String, dynamic> exercises;

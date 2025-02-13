@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 
 class ViewLessonDetailsDialog extends StatelessWidget {
   final Lesson lesson;
@@ -31,7 +31,6 @@ class ViewLessonDetailsDialog extends StatelessWidget {
           child: const Text('Đóng'),
         ),
       ],
-
     );
   }
 }

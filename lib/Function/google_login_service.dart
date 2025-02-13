@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Admin/admin_panel.dart';
-import 'package:my_project/Desktop/home_page_desktop.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/NotificationService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Admin/admin_panel.dart';
+import 'package:zap/Desktop/home_page_desktop.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/NotificationService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class GoogleLoginService {
@@ -80,7 +80,8 @@ class GoogleLoginService {
   }
 
   Future<void> _processFirebaseUser(User? user) async {
-    final String fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+    final String fcmToken =
+        await _getDeviceToken().timeout(const Duration(seconds: 5));
 
     if (user == null) {
       _showError('Đăng nhập không thành công');
@@ -123,8 +124,8 @@ class GoogleLoginService {
     try {
       if (kIsWeb) {
         await Future.wait(
-          data.entries.map((entry) =>
-            _secureStorage.write(key: entry.key, value: entry.value.toString())),
+          data.entries.map((entry) => _secureStorage.write(
+              key: entry.key, value: entry.value.toString())),
         );
       } else {
         final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -150,23 +151,23 @@ class GoogleLoginService {
     return fcmToken ?? '';
   }
 
-void _navigateBasedOnRole(BuildContext context, String role) {
-  try {
-    Widget targetPage;
+  void _navigateBasedOnRole(BuildContext context, String role) {
+    try {
+      Widget targetPage;
 
-    if (role == 'admin' && kIsWeb) {
-      targetPage = const AdminPanel();
-    } else {
-      targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+      if (role == 'admin' && kIsWeb) {
+        targetPage = const AdminPanel();
+      } else {
+        targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
+      }
+
+      Navigator.of(context, rootNavigator: true).pushReplacement(
+        MaterialPageRoute(builder: (context) => targetPage),
+      );
+    } catch (e) {
+      debugPrint('Lỗi chuyển trang: $e');
     }
-
-    Navigator.of(context, rootNavigator: true).pushReplacement(
-      MaterialPageRoute(builder: (context) => targetPage),
-    );
-  } catch (e) {
-    debugPrint('Lỗi chuyển trang: $e');
   }
-}
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

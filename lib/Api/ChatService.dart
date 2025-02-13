@@ -25,7 +25,8 @@ class ChatService {
   static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
     _onNewMessage = onNewMessage;
 
-    _socket = socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+    _socket =
+        socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': true,
     });

@@ -5,36 +5,36 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Admin/admin_panel.dart';
-import 'package:my_project/Desktop/home_page_desktop.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/NotificationService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Admin/admin_panel.dart';
+import 'package:zap/Desktop/home_page_desktop.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/NotificationService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EmailLoginService {
   final NotificationService _notificationService = NotificationService();
   final UserService _userService = UserService();
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
-  
-Future<void> handleSignIn(BuildContext context, String email, String password) async {
-  ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context, rootNavigator: true);
 
-  _showLoadingDialog(context);
+  Future<void> handleSignIn(
+      BuildContext context, String email, String password) async {
+    ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+
+    _showLoadingDialog(context);
 
     try {
-      final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+      final fcmToken =
+          await _getDeviceToken().timeout(const Duration(seconds: 5));
 
       final response = await _loginWithRetry(email, password, fcmToken);
-
 
       if (navigator.canPop()) navigator.pop();
 
       if (context.mounted) {
         await _handleLoginResponse(context, response);
       }
-
     } catch (error) {
       if (navigator.canPop()) navigator.pop();
 
@@ -43,7 +43,6 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
       }
     }
   }
-
 
   void _showLoadingDialog(BuildContext context) {
     showDialog(
@@ -67,7 +66,8 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
     }
   }
 
-  Future<void> _handleLoginResponse(BuildContext context, Map<String, dynamic> response) async {
+  Future<void> _handleLoginResponse(
+      BuildContext context, Map<String, dynamic> response) async {
     Navigator.of(context, rootNavigator: true);
 
     if (response['token'] != null) {
@@ -84,11 +84,8 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
   }
 
   Future<Map<String, dynamic>> _loginWithRetry(
-    String email, 
-    String password, 
-    String fcmToken, 
-    {int maxRetries = 3}
-  ) async {
+      String email, String password, String fcmToken,
+      {int maxRetries = 3}) async {
     for (int retry = 0; retry < maxRetries; retry++) {
       try {
         return await _userService
@@ -120,19 +117,17 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
         'role': response['role'] ?? 'user'
       };
       if (kIsWeb) {
-        await Future.wait(data.entries.map((e) => 
-          _secureStorage.write(key: e.key, value: e.value.toString())
-        ));
+        await Future.wait(data.entries.map((e) =>
+            _secureStorage.write(key: e.key, value: e.value.toString())));
       } else {
-        await Future.wait(data.entries.map((e) => 
-          e.key == 'isLoggedIn' ? prefs.setBool(e.key, e.value as bool) : prefs.setString(e.key, e.value.toString())
-        ));
+        await Future.wait(data.entries.map((e) => e.key == 'isLoggedIn'
+            ? prefs.setBool(e.key, e.value as bool)
+            : prefs.setString(e.key, e.value.toString())));
       }
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
     }
   }
-
 
   void _navigateBasedOnRole(BuildContext context, String role) {
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -156,7 +151,7 @@ Future<void> handleSignIn(BuildContext context, String email, String password) a
 
   void _showErrorDialog(BuildContext context, dynamic error) {
     final errorMessage = _getErrorMessage(error);
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

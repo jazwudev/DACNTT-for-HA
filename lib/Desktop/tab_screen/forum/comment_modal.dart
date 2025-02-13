@@ -3,8 +3,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/widgets/custom_text_field.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/widgets/custom_text_field.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CommentModal extends StatefulWidget {

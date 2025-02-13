@@ -1,11 +1,11 @@
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
-import 'package:my_project/Api/ExerciseService.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Api/ExerciseService.dart';
 import 'lesson_utils.dart';
 
 class LessonService {
   Future<List<Lesson>> fetchAllLessons() async {
     final List<Lesson> lessons = [];
-    
+
     final readingData = await ExerciseService.getReadingExercises();
     lessons.addAll(createLessonsFromReading(readingData));
 
@@ -23,5 +23,4 @@ class LessonService {
 
     return lessons;
   }
-
 }

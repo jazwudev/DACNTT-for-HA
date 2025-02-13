@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/User/modals/UserController.dart';
-import 'package:my_project/Admin/tab_admin/User/modals/user_dialogs.dart';
-import 'package:my_project/Admin/tab_admin/User/widgets/user_widgets.dart';
-import 'package:my_project/Admin/tab_admin/models/UserModel.dart';
+import 'package:zap/Admin/tab_admin/User/modals/UserController.dart';
+import 'package:zap/Admin/tab_admin/User/modals/user_dialogs.dart';
+import 'package:zap/Admin/tab_admin/User/widgets/user_widgets.dart';
+import 'package:zap/Admin/tab_admin/models/UserModel.dart';
 
 class UsersTab extends StatefulWidget {
   const UsersTab({super.key});
@@ -16,7 +16,7 @@ class _UsersTabState extends State<UsersTab> {
   late Future<List<UserModel>> _usersFuture;
   String _selectedRole = 'All';
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = ''; 
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -40,7 +40,8 @@ class _UsersTabState extends State<UsersTab> {
     _refreshUsers();
   }
 
-  Future<void> _handleUpdateUser(String id, Map<String, dynamic> userData) async {
+  Future<void> _handleUpdateUser(
+      String id, Map<String, dynamic> userData) async {
     await _userController.updateUser(id, userData);
     _refreshUsers();
   }
@@ -48,10 +49,9 @@ class _UsersTabState extends State<UsersTab> {
   List<UserModel> _filterUsers(List<UserModel> users) {
     return users.where((user) {
       final matchesRole = _selectedRole == 'All' || user.role == _selectedRole;
-      final matchesSearch = user.displayName
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase()) ||
-          user.email.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesSearch =
+          user.displayName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              user.email.toLowerCase().contains(_searchQuery.toLowerCase());
       return matchesRole && matchesSearch;
     }).toList();
   }
@@ -99,7 +99,8 @@ class _UsersTabState extends State<UsersTab> {
                       ),
                     );
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('Không có người dùng nào.'));
+                    return const Center(
+                        child: Text('Không có người dùng nào.'));
                   } else {
                     final users = _filterUsers(snapshot.data!);
                     return UserWidgets.buildDataTable(
@@ -124,7 +125,8 @@ class _UsersTabState extends State<UsersTab> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          UserDialogs.showAddUserDialog(context, _userController, _handleCreateUser);
+          UserDialogs.showAddUserDialog(
+              context, _userController, _handleCreateUser);
         },
         child: const Icon(Icons.add),
       ),

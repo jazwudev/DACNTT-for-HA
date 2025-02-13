@@ -5,27 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
+import 'package:zap/Admin/admin_panel.dart';
+import 'package:zap/Api/ChatService.dart';
+import 'package:zap/Api/ChatbotService.dart';
+import 'package:zap/Api/CourseService.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/ForumService.dart';
+import 'package:zap/Api/LessonService.dart';
+import 'package:zap/Api/PaymentService.dart';
+import 'package:zap/Api/PersonalizedService.dart';
+import 'package:zap/Api/TestService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Api/VideoService.dart';
+import 'package:zap/Api/VocabService.dart';
+import 'package:zap/Api/YoutubeService.dart';
+import 'package:zap/Desktop/home_page_desktop.dart';
+import 'package:zap/Desktop/OnboardingDesktop/onboarding_desktop.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/NotificationService.dart';
+import 'package:zap/Api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'Admin/admin_panel.dart';
-import 'Api/AdminService.dart';
-import 'Api/ChatService.dart';
-import 'Api/ChatbotService.dart';
-import 'Api/CourseService.dart';
-import 'Api/ExerciseService.dart';
-import 'Api/ForumService.dart';
-import 'Api/LessonService.dart';
-import 'Api/PaymentService.dart';
-import 'Api/PersonalizedService.dart';
-import 'Api/TestService.dart';
-import 'Api/UserService.dart';
-import 'Api/VideoService.dart';
-import 'Api/VocabService.dart';
-import 'Api/YoutubeService.dart';
-import 'Desktop/home_page_desktop.dart';
-import 'Desktop/OnboardingDesktop/onboarding_desktop.dart';
-import 'Mobile_Screen/home_screen.dart';
-import 'NotificationService.dart';
 import 'ThemeProvider.dart';
 
 class AppConfig {
@@ -37,7 +37,8 @@ class AppConfig {
     messagingSenderId: "79853946102",
     appId: "1:79853946102:web:f7ce38cd4a766bca43d8d7",
     measurementId: "G-5QF5YT3B3R",
-    databaseURL: "https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/",
+    databaseURL:
+        "https://finalsoa-fae05-default-rtdb.asia-southeast1.firebasedatabase.app/",
   );
 
   static const facebookWebConfig = {

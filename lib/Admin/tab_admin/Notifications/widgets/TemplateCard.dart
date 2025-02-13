@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/NotificationTemplate.dart';
+import 'package:zap/Admin/tab_admin/models/NotificationTemplate.dart';
 
 class TemplateCard extends StatelessWidget {
   final NotificationTemplate template;

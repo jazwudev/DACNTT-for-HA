@@ -1,8 +1,8 @@
 // lib/screens/TopicDetailsScreen.dart
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Vocab/VocabDetailScreen.dart';
-import 'package:my_project/Desktop/widgets/WordButton.dart';
-import 'package:my_project/Function/VocabFetch.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Vocab/VocabDetailScreen.dart';
+import 'package:zap/Desktop/widgets/WordButton.dart';
+import 'package:zap/Function/VocabFetch.dart';
 
 class TopicDetailsScreen extends StatefulWidget {
   final double width;
@@ -27,12 +27,11 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
   void initState() {
     super.initState();
     _categoryHelper = CategoryHelper(
-      context: context,
-      setState: setState,
-      category: widget.category,
-      limit: 20,
-      isMounted: mounted
-    );
+        context: context,
+        setState: setState,
+        category: widget.category,
+        limit: 20,
+        isMounted: mounted);
     _categoryHelper.fetchInitialData();
   }
 

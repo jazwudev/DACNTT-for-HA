@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/PersonalizedService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WritingDetailScreen extends StatefulWidget {
@@ -125,7 +125,6 @@ class WritingDetailScreenState extends State<WritingDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xfff2f4fa),
-     
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -164,7 +163,7 @@ class WritingDetailScreenState extends State<WritingDetailScreen> {
                   ),
                   const SizedBox(height: 16),
                   TextField(
-  autofillHints: null,
+                    autofillHints: null,
                     cursorColor: Color(0xFF1c49ff),
                     controller: _writingController,
                     maxLines: 8,

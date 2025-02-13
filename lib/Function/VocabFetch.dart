@@ -1,7 +1,7 @@
 // ignore_for_file: avoid_print, use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/VocabService.dart';
+import 'package:zap/Api/VocabService.dart';
 
 class CategoryHelper {
   final BuildContext context;
@@ -22,8 +22,8 @@ class CategoryHelper {
     required this.isMounted,
   });
 
-  static Future<Map<String, dynamic>> fetchCategories(
-      BuildContext context, int currentPage, int limit, Function(String) showErrorSnackBar) async {
+  static Future<Map<String, dynamic>> fetchCategories(BuildContext context,
+      int currentPage, int limit, Function(String) showErrorSnackBar) async {
     try {
       final result = await VocabService().getVocabulary(currentPage, limit);
       return result;
@@ -50,7 +50,8 @@ class CategoryHelper {
       );
       if (isMounted) {
         setState(() {
-          vocabList = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+          vocabList =
+              (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
           lastKey = result['lastKey'];
           isEnd = vocabList.isEmpty;
         });
@@ -80,7 +81,8 @@ class CategoryHelper {
         limit: limit,
         startAfter: lastKey,
       );
-      final newData = (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final newData =
+          (result['data'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       if (isMounted) {
         setState(() {
           vocabList.addAll(newData);

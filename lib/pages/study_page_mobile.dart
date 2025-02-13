@@ -1,20 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/TestService.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/widgets/test_button.dart';
-import 'package:my_project/pages/Study/Courses/CourseTabPage.dart';
-import 'package:my_project/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
-import 'package:my_project/pages/Exercises/Listening/ListeningExercisesPage.dart';
-import 'package:my_project/pages/Exercises/Reading/ReadingExerciseScreen.dart';
-import 'package:my_project/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
-import 'package:my_project/pages/Exercises/Writing/WritingExerciseScreen.dart';
-import 'package:my_project/pages/Study/Dialogue/SimulatedConversationPage.dart';
-import 'package:my_project/pages/test_page_mobile.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/TestService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/widgets/test_button.dart';
+import 'package:zap/pages/Study/Courses/CourseTabPage.dart';
+import 'package:zap/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
+import 'package:zap/pages/Exercises/Listening/ListeningExercisesPage.dart';
+import 'package:zap/pages/Exercises/Reading/ReadingExerciseScreen.dart';
+import 'package:zap/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
+import 'package:zap/pages/Exercises/Writing/WritingExerciseScreen.dart';
+import 'package:zap/pages/Study/Dialogue/SimulatedConversationPage.dart';
+import 'package:zap/pages/test_page_mobile.dart';
+import 'package:zap/reusable_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StudyPageMobile extends StatefulWidget {
@@ -50,12 +51,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
       if (userId != null && userId.isNotEmpty) {
         final userData = await UserService().getUserProfile(userId);
         if (mounted) {
-        setState(() {
-          isPremium = (userData['premium'] is Map)
-              ? (userData['premium']['isPremium'] as bool? ?? false)
-              : false;
-        });
-      }
+          setState(() {
+            isPremium = (userData['premium'] is Map)
+                ? (userData['premium']['isPremium'] as bool? ?? false)
+                : false;
+          });
+        }
       } else {
         if (kDebugMode) {
           print('User ID is null or empty');
@@ -170,149 +171,153 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
           children: [
             const CourseTabPage(),
             Container(
-            color: Color(0xFFF3F3F3),
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Cùng học và luyện tập các kỹ năng',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Color(0xFF090909),
-                        fontWeight: FontWeight.bold,
+              color: Color(0xFFF3F3F3),
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Cùng học và luyện tập các kỹ năng',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Color(0xFF090909),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    ReusableCard(
-                      title: 'Simulated Conversation',
-                      subtitle: 'Đối thoại mô phỏng',
-                      iconData: Iconsax.bitcoin_convert3,
-                      iconColor: Colors.blue,
-                      iconBgColor: Colors.blue.shade100,
-                      onTap: () {
-                        if (isPremium) {
+                      const SizedBox(height: 16),
+                      ReusableCard(
+                        title: 'Simulated Conversation',
+                        subtitle: 'Đối thoại mô phỏng',
+                        iconData: FontAwesomeIcons.robot,
+                        iconColor: Colors.pink,
+                        iconBgColor: Colors.pink.shade100,
+                        onTap: () {
+                          if (isPremium) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const SimulatedConversationPage(),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Mua premium để mở khoá')),
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                        title: 'Grammar',
+                        subtitle: 'Cải thiện ngữ pháp của bạn',
+                        iconData: Iconsax.book,
+                        iconColor: Colors.blue,
+                        iconBgColor: Colors.blue.shade100,
+                        onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const SimulatedConversationPage(),
+                              builder: (context) => ListGrammarExerciseScreen(
+                                exercisesFuture: _exercisesFuture,
+                              ),
                             ),
                           );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Mua premium để mở khoá')),
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                        title: 'Listening',
+                        subtitle: 'Luyện nghe tiếng Anh hiệu quả',
+                        iconData: Iconsax.headphone,
+                        iconColor: Colors.green,
+                        iconBgColor: Colors.green.shade100,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ListeningExercisesPage(),
+                            ),
                           );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReusableCard(
-                      title: 'Grammar',
-                      subtitle: 'Cải thiện ngữ pháp của bạn',
-                      iconData: Iconsax.book,
-                      iconColor: Colors.blue,
-                      iconBgColor: Colors.blue.shade100,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ListGrammarExerciseScreen(
-                              exercisesFuture: _exercisesFuture,
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                        title: 'Speaking',
+                        subtitle: 'Luyện nói tiếng Anh tự tin',
+                        iconData: Iconsax.microphone,
+                        iconColor: Colors.orange,
+                        iconBgColor: Colors.orange.shade100,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const SpeakingExercisesPage(),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReusableCard(
-                      title: 'Listening',
-                      subtitle: 'Luyện nghe tiếng Anh hiệu quả',
-                      iconData: Iconsax.headphone,
-                      iconColor: Colors.green,
-                      iconBgColor: Colors.green.shade100,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ListeningExercisesPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReusableCard(
-                      title: 'Speaking',
-                      subtitle: 'Luyện nói tiếng Anh tự tin',
-                      iconData: Iconsax.microphone,
-                      iconColor: Colors.orange,
-                      iconBgColor: Colors.orange.shade100,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SpeakingExercisesPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReusableCard(
-                      title: 'Reading',
-                      subtitle: 'Nâng cao kỹ năng đọc hiểu',
-                      iconData: Iconsax.book_1,
-                      iconColor: Colors.purple,
-                      iconBgColor: Colors.purple.shade100,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ReadingExerciseScreen(
-                              readingList: readingExercises,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                        title: 'Reading',
+                        subtitle: 'Nâng cao kỹ năng đọc hiểu',
+                        iconData: Iconsax.book_1,
+                        iconColor: Colors.purple,
+                        iconBgColor: Colors.purple.shade100,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ReadingExerciseScreen(
+                                readingList: readingExercises,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReusableCard(
-                      title: 'Writing',
-                      subtitle: 'Viết tiếng Anh chuyên nghiệp',
-                      iconData: Iconsax.edit,
-                      iconColor: Colors.red,
-                      iconBgColor: Colors.red.shade100,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const WritingExerciseScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                        title: 'Writing',
+                        subtitle: 'Viết tiếng Anh chuyên nghiệp',
+                        iconData: Iconsax.edit,
+                        iconColor: Colors.red,
+                        iconBgColor: Colors.red.shade100,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const WritingExerciseScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-
             isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : errorMessage.isNotEmpty
                     ? Center(
                         child: Text(
                           errorMessage,
-                          style: const TextStyle(
-                              color: Colors.red, fontSize: 16),
+                          style:
+                              const TextStyle(color: Colors.red, fontSize: 16),
                         ),
                       )
                     : tests == null || tests!.isEmpty
                         ? const Center(
                             child: Text(
                               "Không có bài kiểm tra nào",
-                              style: TextStyle(
-                                  fontSize: 16, color: Colors.grey),
+                              style:
+                                  TextStyle(fontSize: 16, color: Colors.grey),
                             ),
                           )
                         : Container(
@@ -321,12 +326,10 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                               padding: const EdgeInsets.all(16.0),
                               itemCount: tests!.length,
                               itemBuilder: (context, index) {
-                                final entry =
-                                    tests!.entries.elementAt(index);
+                                final entry = tests!.entries.elementAt(index);
                                 final test = entry.value;
                                 return Padding(
-                                  padding:
-                                      const EdgeInsets.only(bottom: 16.0),
+                                  padding: const EdgeInsets.only(bottom: 16.0),
                                   child: TestButton(
                                     title: test["title"],
                                     description: test["description"],

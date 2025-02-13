@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class AddSpeakingExerciseDialog extends StatefulWidget {
   final Function(Map<String, dynamic>) onAddExercise;
@@ -63,7 +63,10 @@ class AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text('Thêm câu mẫu', style: TextStyle(fontSize: 12, color: Colors.blue),),
+                child: const Text(
+                  'Thêm câu mẫu',
+                  style: TextStyle(fontSize: 12, color: Colors.blue),
+                ),
               ),
             ],
           ),
@@ -100,7 +103,6 @@ class AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
           ),
         ),
       ],
-
     );
   }
 
@@ -155,7 +157,7 @@ class AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
     return SizedBox(
       height: 40,
       child: TextField(
-  autofillHints: null,
+        autofillHints: null,
         cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
           labelText: label,
@@ -190,7 +192,7 @@ class AddSpeakingExerciseDialogState extends State<AddSpeakingExerciseDialog> {
         children: [
           Expanded(
             child: TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: TextEditingController(text: value),
               decoration: InputDecoration(
                 labelText: '$key',

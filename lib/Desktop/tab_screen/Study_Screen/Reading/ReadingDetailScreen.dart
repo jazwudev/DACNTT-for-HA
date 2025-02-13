@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/PersonalizedService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/pdf_service.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/questions_panel.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_content.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
+import 'package:zap/Api/PersonalizedService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/pdf_service.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/questions_panel.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_content.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ReadingDetailScreen extends StatefulWidget {

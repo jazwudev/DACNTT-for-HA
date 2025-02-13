@@ -4,8 +4,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
-import 'package:my_project/Desktop/SignInScreenWeb.dart';
-import 'package:my_project/Desktop/widgets/social_login_button.dart';
+import 'package:zap/Desktop/SignInScreenWeb.dart';
+import 'package:zap/Desktop/widgets/social_login_button.dart';
 
 import 'SignUpEmail.dart';
 
@@ -26,9 +26,10 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
       token = await messaging.getToken();
 
       User? currentUser = FirebaseAuth.instance.currentUser;
-      
+
       if (currentUser != null) {
-        DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+        DatabaseReference userRef =
+            FirebaseDatabase.instance.ref("users/${currentUser.uid}");
 
         await userRef.update({
           "fcmToken": token,
@@ -40,9 +41,10 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
     } catch (e) {
       if (token != null) {
         User? currentUser = FirebaseAuth.instance.currentUser;
-        
+
         if (currentUser != null) {
-          DatabaseReference userRef = FirebaseDatabase.instance.ref("users/${currentUser.uid}");
+          DatabaseReference userRef =
+              FirebaseDatabase.instance.ref("users/${currentUser.uid}");
 
           await userRef.update({
             "fcmToken": token,
@@ -219,7 +221,6 @@ class _SignUpChromeScreenState extends State<SignUpChromeScreen> {
       );
     }
   }
-
 }
 
 class _OrDivider extends StatelessWidget {

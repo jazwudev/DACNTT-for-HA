@@ -3,13 +3,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:my_project/Api/PaymentService.dart';
+import 'package:zap/Api/PaymentService.dart';
 import 'dart:io';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
-import 'package:my_project/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
+import 'package:zap/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -21,16 +21,114 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final ProfileService _profileService = ProfileService();
-
   final PaymentService _paymentService = PaymentService();
   late Future<Map<String, dynamic>> _userInfo;
   dynamic _imageFile;
   int streak = 0;
   String? _userId;
+  final TextEditingController _displayNameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _displayNameController.dispose();
+    _usernameController.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
     _userInfo = _loadUserInfo();
+  }
+
+  void _showEditProfileDialog(Map<String, dynamic> userInfo) {
+    // Gán giá trị hiện tại cho các controller
+    _displayNameController.text = userInfo['displayName'] ?? '';
+    _usernameController.text = userInfo['username'] ?? '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          title: const Text(
+            'Chỉnh sửa thông tin',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.5,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: _displayNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Tên hiển thị',
+                      labelStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _usernameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Tên người dùng',
+                      labelStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text(
+                'Hủy',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+
+                await _profileService.updateProfile(
+                  context: context,
+                  displayName: _displayNameController.text,
+                  username: _usernameController.text,
+                );
+
+                setState(() {
+                  _userInfo = _profileService.loadUserInfo();
+                });
+              },
+              child: const Text(
+                'Lưu',
+                style: TextStyle(color: Colors.blue),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _upgradePremium() async {
@@ -96,14 +194,13 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<String?> _getUserId() async {
-    if (kIsWeb) {
-      return const FlutterSecureStorage().read(key: 'userId');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('userId');
+    final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
+    String? userId = await secureStorage.read(key: 'userId');
+    if (kDebugMode) {
+      print("UserId from storage: $userId");
     }
+    return userId;
   }
-
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
@@ -197,6 +294,19 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         backgroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(
+              FontAwesomeIcons.pen,
+              color: Colors.black54,
+              size: 20,
+            ),
+            onPressed: () async {
+              final userInfo = await _userInfo;
+              _showEditProfileDialog(userInfo);
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _userInfo,
@@ -284,7 +394,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.green.withAlpha((0.5 * 255).toInt()), 
+                                color:
+                                    Colors.green.withAlpha((0.5 * 255).toInt()),
                                 blurRadius: 6,
                                 offset: const Offset(0, 3),
                               ),
@@ -332,11 +443,11 @@ class _ProfilePageState extends State<ProfilePage> {
                           onPressed: _upgradePremium,
                           style: ElevatedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            backgroundColor: Colors.deepPurple,
+                            backgroundColor: Color(0xFF1c49ff),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 24, vertical: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             elevation: 8,
                             shadowColor: Colors.black45,
@@ -344,12 +455,12 @@ class _ProfilePageState extends State<ProfilePage> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.upgrade, color: Colors.amber),
+                              Icon(FontAwesomeIcons.crown, color: Colors.white),
                               SizedBox(width: 8),
                               Text(
-                                'Nâng cấp Premium',
+                                'Mua gói Zap Premium',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -371,22 +482,21 @@ class _ProfilePageState extends State<ProfilePage> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Column(
                     children: [
+                      Icon(
+                        Icons.whatshot,
+                        color: streak >= 3 ? Colors.red : Colors.grey,
+                        size: 40,
+                      ),
+                      const SizedBox(width: 8),
                       Text(
-                        'Streak: $streak ngày',
+                        '$streak',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.black54,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.whatshot,
-                        color: streak >= 3 ? Colors.orange : Colors.grey,
-                        size: 30,
                       ),
                     ],
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:my_project/Api/UserService.dart';
+import 'package:zap/Api/UserService.dart';
 
 class EmailVerificationSheet extends StatefulWidget {
   final String email;
@@ -17,7 +17,7 @@ class EmailVerificationSheet extends StatefulWidget {
 }
 
 class EmailVerificationSheetState extends State<EmailVerificationSheet> {
-  final List<TextEditingController> _controllers = 
+  final List<TextEditingController> _controllers =
       List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   bool _isVerifying = false;
@@ -88,7 +88,7 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
                 height: 50,
                 margin: const EdgeInsets.symmetric(horizontal: 5),
                 child: TextField(
-  autofillHints: null,
+                  autofillHints: null,
                   controller: _controllers[index],
                   focusNode: _focusNodes[index],
                   textAlign: TextAlign.center,

@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ChatbotService.dart';
+import 'package:zap/Api/ChatbotService.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -11,7 +11,8 @@ class SimulatedConversationPage extends StatefulWidget {
 
   @override
   // ignore: library_private_types_in_public_api
-  _SimulatedConversationPageState createState() => _SimulatedConversationPageState();
+  _SimulatedConversationPageState createState() =>
+      _SimulatedConversationPageState();
 }
 
 class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
@@ -34,7 +35,8 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     await _flutterTts.setSpeechRate(0.45);
     await _flutterTts.setPitch(1.2);
     await _flutterTts.setVolume(1.0);
-    await _flutterTts.setVoice({"name": "en-us-x-sfg#male_1-local", "locale": "en-US"});
+    await _flutterTts
+        .setVoice({"name": "en-us-x-sfg#male_1-local", "locale": "en-US"});
   }
 
   bool _hasProcessed = false;
@@ -79,32 +81,32 @@ class _SimulatedConversationPageState extends State<SimulatedConversationPage> {
     }
   }
 
-Future<void> _processVoiceInput(String message) async {
-  if (message.isEmpty) return;
+  Future<void> _processVoiceInput(String message) async {
+    if (message.isEmpty) return;
 
-  setState(() {
-    _isLoading = true;
-  });
-
-  try {
-    final response = await _chatBotService.sendMessage(message, sessionId: _sessionId);
-
-    String botResponse = response.text;
-    
     setState(() {
-      _isLoading = false;
-      _sessionId = response.sessionId;
+      _isLoading = true;
     });
 
-    await _flutterTts.speak(botResponse);
-  } catch (e) {
-    setState(() {
-      _isLoading = false;
-    });
-    await _flutterTts.speak('An error occurred. Please try again.');
+    try {
+      final response =
+          await _chatBotService.sendMessage(message, sessionId: _sessionId);
+
+      String botResponse = response.text;
+
+      setState(() {
+        _isLoading = false;
+        _sessionId = response.sessionId;
+      });
+
+      await _flutterTts.speak(botResponse);
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      await _flutterTts.speak('An error occurred. Please try again.');
+    }
   }
-}
-
 
   @override
   void dispose() {
@@ -141,7 +143,7 @@ Future<void> _processVoiceInput(String message) async {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withAlpha((0.05 * 255).toInt()), 
+                      color: Colors.black.withAlpha((0.05 * 255).toInt()),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -164,7 +166,9 @@ Future<void> _processVoiceInput(String message) async {
                       const CircularProgressIndicator()
                     else
                       Text(
-                        _isListening ? "Listening..." : "Press and hold to speak",
+                        _isListening
+                            ? "Listening..."
+                            : "Press and hold to speak",
                         style: const TextStyle(
                           fontSize: 16,
                           color: Colors.black54,
@@ -208,7 +212,9 @@ Future<void> _processVoiceInput(String message) async {
                     ],
                   ),
                   child: Icon(
-                    _isListening ? FontAwesomeIcons.microphoneSlash : FontAwesomeIcons.microphone,
+                    _isListening
+                        ? FontAwesomeIcons.microphoneSlash
+                        : FontAwesomeIcons.microphone,
                     size: 35,
                     color: Color(0xFF1c49ff),
                   ),

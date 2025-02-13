@@ -114,7 +114,7 @@ class ExerciseService {
       } else {
         if (kDebugMode) {
           print(
-            'Failed to load reading exercises. Status code: ${response.statusCode}');
+              'Failed to load reading exercises. Status code: ${response.statusCode}');
         }
         throw Exception('Failed to load reading exercises');
       }
@@ -277,5 +277,4 @@ class ExerciseService {
       throw Exception('Error adding speaking exercise: $e');
     }
   }
-
 }

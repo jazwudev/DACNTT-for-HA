@@ -6,7 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:my_project/Api/PersonalizedService.dart';
+import 'package:zap/Api/PersonalizedService.dart';
 
 class StartSpeakingPageWeb extends StatefulWidget {
   final List<String> sampleSentences;

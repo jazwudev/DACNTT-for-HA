@@ -1,14 +1,15 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/PaymentService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Course/widgets/confirmation_dialog.dart';
+import 'package:zap/Api/PaymentService.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zap/pages/Study/Courses/widgets/confirmation_dialog.dart';
+
 
 class CourseRegisterButton extends StatefulWidget {
   final String? currentUserId;
   const CourseRegisterButton({
-    super.key, 
+    super.key,
     this.currentUserId,
   });
 
@@ -19,7 +20,6 @@ class CourseRegisterButton extends StatefulWidget {
 
 class _CourseRegisterButtonState extends State<CourseRegisterButton> {
   final PaymentService _paymentService = PaymentService();
-
 
   void _handleRegisterCourse() {
     showDialog(
@@ -97,8 +97,14 @@ class _CourseRegisterButtonState extends State<CourseRegisterButton> {
       child: ElevatedButton(
         onPressed: _handleRegisterCourse,
         style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
-          textStyle: const TextStyle(fontSize: 16),
+          foregroundColor: Colors.white,
+          backgroundColor: Color(0xFF1c49ff),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          elevation: 8,
+          shadowColor: Colors.black45,
         ),
         child: const Text('Đăng ký khóa học'),
       ),

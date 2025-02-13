@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Mobile_Screen/LoginOptionScreen.dart';
-import 'package:my_project/Mobile_Screen/home_screen.dart';
-import 'package:my_project/Mobile_Screen/signup_email_bottomsheet.dart';
-import 'package:my_project/Mobile_Screen/signup_numberphone_bottomsheet.dart';
-import 'package:my_project/reuseable_items.dart';
-import 'package:my_project/Services/authService.dart' as service_auth;
+import 'package:zap/Mobile_Screen/LoginOptionScreen.dart';
+import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/Mobile_Screen/signup_email_bottomsheet.dart';
+import 'package:zap/Mobile_Screen/signup_numberphone_bottomsheet.dart';
+import 'package:zap/reuseable_items.dart';
+import 'package:zap/Services/authService.dart' as service_auth;
 
 void signUpOptionScreen(BuildContext context) {
   final service_auth.AuthService authService = service_auth.AuthService();

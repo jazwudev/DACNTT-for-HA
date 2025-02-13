@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/pages/Exercises/Speaking/StartSpeakingPage.dart';
+import 'package:zap/pages/Exercises/Speaking/StartSpeakingPage.dart';
 
 class SpeakingExerciseDetailPage extends StatelessWidget {
   final Map<String, dynamic> exercise;

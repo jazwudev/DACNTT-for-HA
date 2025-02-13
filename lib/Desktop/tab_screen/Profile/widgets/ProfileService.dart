@@ -1,11 +1,10 @@
 // ignore_for_file: use_build_context_synchronously
 
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/SignInForm.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/SignInForm.dart';
 
 class ProfileService {
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
@@ -52,6 +51,9 @@ class ProfileService {
       String? token = await _secureStorage.read(key: 'token');
 
       if (userId == null || token == null) {
+        if (kDebugMode) {
+          print('User not authenticated: userId = $userId, token = $token');
+        }
         _showSnackBar(context, 'User not authenticated', Colors.red);
         return;
       }

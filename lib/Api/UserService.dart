@@ -211,7 +211,8 @@ class UserService {
     }
   }
 
-  Future<Map<String, dynamic>> login(String email, String password, String fcmToken) async {
+  Future<Map<String, dynamic>> login(
+      String email, String password, String fcmToken) async {
     final url = Uri.parse('$baseUrl/login');
 
     try {

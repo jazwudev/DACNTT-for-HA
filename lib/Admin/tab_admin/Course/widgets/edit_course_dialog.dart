@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/models/CourseModel.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/CourseModel.dart';
+import 'package:zap/Api/AdminService.dart';
 
 class EditCourseDialog extends StatefulWidget {
   final Map<String, dynamic> course;
@@ -20,16 +20,26 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
   final _formKey = GlobalKey<FormState>();
   final AdminService _adminService = AdminService();
 
-  late final _titleController = TextEditingController(text: widget.course['title']);
-  late final _languageController = TextEditingController(text: widget.course['language']);
-  late final _levelController = TextEditingController(text: widget.course['level']);
-  late final _statusController = TextEditingController(text: widget.course['status']);
-  late final _instructorController = TextEditingController(text: widget.course['instructor']);
-  late final _enrolledStudentsController = TextEditingController(text: widget.course['enrolledStudents']?.toString());
-  late final _categoryController = TextEditingController(text: widget.course['category']);
-  late final _descriptionController = TextEditingController(text: widget.course['description']);
-  late final _priceController = TextEditingController(text: widget.course['price']);
-  late final _durationController = TextEditingController(text: widget.course['duration']);
+  late final _titleController =
+      TextEditingController(text: widget.course['title']);
+  late final _languageController =
+      TextEditingController(text: widget.course['language']);
+  late final _levelController =
+      TextEditingController(text: widget.course['level']);
+  late final _statusController =
+      TextEditingController(text: widget.course['status']);
+  late final _instructorController =
+      TextEditingController(text: widget.course['instructor']);
+  late final _enrolledStudentsController = TextEditingController(
+      text: widget.course['enrolledStudents']?.toString());
+  late final _categoryController =
+      TextEditingController(text: widget.course['category']);
+  late final _descriptionController =
+      TextEditingController(text: widget.course['description']);
+  late final _priceController =
+      TextEditingController(text: widget.course['price']);
+  late final _durationController =
+      TextEditingController(text: widget.course['duration']);
 
   @override
   void dispose() {
@@ -68,17 +78,22 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
         final course = Course.fromMap(updatedCourse);
         await _adminService.updateCourse(widget.course['id'], course);
 
-        if (!mounted) return;  // Corrected: use `mounted` to check if the widget is still in the tree.
+        if (!mounted) {
+          return;
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Khóa học đã được cập nhật thành công!')),
+          const SnackBar(
+              content: Text('Khóa học đã được cập nhật thành công!')),
         );
 
         widget.onSave(updatedCourse);
 
         Navigator.of(context).pop();
       } catch (e) {
-        if (!mounted) return;  // Corrected: check if the widget is mounted before using context.
+        if (!mounted) {
+          return;
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi khi cập nhật khóa học: $e')),
@@ -205,7 +220,9 @@ class _EditCourseDialogState extends State<EditCourseDialog> {
       actions: [
         TextButton(
           onPressed: () {
-            if (!mounted) return;
+            if (!mounted) {
+              return;
+            }
             Navigator.of(context).pop();
           },
           child: const Text('Hủy'),

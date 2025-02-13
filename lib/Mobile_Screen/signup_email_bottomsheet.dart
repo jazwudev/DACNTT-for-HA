@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Mobile_Screen/EmailVerificationSheet.dart';
-import 'package:my_project/reuseable_items.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Mobile_Screen/EmailVerificationSheet.dart';
+import 'package:zap/reuseable_items.dart';
 
 class EmailSignUpBottomSheet extends StatefulWidget {
   const EmailSignUpBottomSheet({super.key});
@@ -87,7 +87,6 @@ class _EmailSignUpBottomSheetState extends State<EmailSignUpBottomSheet> {
       }
     }
   }
-
 
   void _showErrorDialog(String message) {
     showDialog(

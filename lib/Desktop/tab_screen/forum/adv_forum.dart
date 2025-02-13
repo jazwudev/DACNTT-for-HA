@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/ForumService.dart';
+import 'package:zap/Api/ForumService.dart';
 
 class AdvForum extends StatefulWidget {
   const AdvForum({super.key});

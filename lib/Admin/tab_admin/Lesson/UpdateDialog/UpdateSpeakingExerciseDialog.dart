@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/AdminService.dart';
-import 'package:my_project/Admin/tab_admin/models/LessonModel.dart';
+import 'package:zap/Api/AdminService.dart';
+import 'package:zap/Admin/tab_admin/models/LessonModel.dart';
 import 'dart:collection';
 
 class UpdateSpeakingExerciseDialog extends StatefulWidget {
@@ -14,10 +14,12 @@ class UpdateSpeakingExerciseDialog extends StatefulWidget {
   });
 
   @override
-  UpdateSpeakingExerciseDialogState createState() => UpdateSpeakingExerciseDialogState();
+  UpdateSpeakingExerciseDialogState createState() =>
+      UpdateSpeakingExerciseDialogState();
 }
 
-class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDialog> {
+class UpdateSpeakingExerciseDialogState
+    extends State<UpdateSpeakingExerciseDialog> {
   late String title;
   late String subtitle;
   late Map<int, String> sampleSentences;
@@ -33,17 +35,17 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
 
     sampleSentences = SplayTreeMap<int, String>();
 
-    widget.lesson.content.exercises.entries.toList()
-      .asMap()
-      .forEach((index, entry) {
-        sampleSentences[index] = entry.value.toString();
-      });
+    widget.lesson.content.exercises.entries
+        .toList()
+        .asMap()
+        .forEach((index, entry) {
+      sampleSentences[index] = entry.value.toString();
+    });
 
     _sentenceControllers = sampleSentences.entries
         .map((entry) => TextEditingController(text: entry.value))
         .toList();
   }
-
 
   @override
   void dispose() {
@@ -73,15 +75,16 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTextField('Tiêu đề', (value) => title = value, initialValue: title),
+              _buildTextField('Tiêu đề', (value) => title = value,
+                  initialValue: title),
               const SizedBox(height: 12),
-              _buildTextField('Phụ đề', (value) => subtitle = value, initialValue: subtitle),
+              _buildTextField('Phụ đề', (value) => subtitle = value,
+                  initialValue: subtitle),
               const SizedBox(height: 12),
               const Text(
                 'Câu mẫu:',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
-
               Column(
                 children: List.generate(sampleSentences.length, (index) {
                   final key = sampleSentences.keys.elementAt(index);
@@ -129,14 +132,14 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
           ),
         ),
       ],
-
     );
   }
 
   void _addSentence() {
     setState(() {
-      final nextKey = sampleSentences.isEmpty ? 0 : sampleSentences.keys.last + 1;
-      sampleSentences[nextKey] = ''; 
+      final nextKey =
+          sampleSentences.isEmpty ? 0 : sampleSentences.keys.last + 1;
+      sampleSentences[nextKey] = '';
       _sentenceControllers.add(TextEditingController());
     });
   }
@@ -163,13 +166,13 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
     };
 
     try {
-      await _adminService.updateSpeakingExercise(widget.lesson.id, exerciseData);
+      await _adminService.updateSpeakingExercise(
+          widget.lesson.id, exerciseData);
 
       final Map<String, dynamic> exercisesMap = {
-        for (int i = 0; i < exercisesList.length; i++) 
+        for (int i = 0; i < exercisesList.length; i++)
           i.toString(): exercisesList[i]
       };
-
 
       final updatedLesson = widget.lesson.copyWith(
         title: title,
@@ -199,11 +202,12 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
     }
   }
 
-  Widget _buildTextField(String label, Function(String) onChanged, {String? initialValue}) {
+  Widget _buildTextField(String label, Function(String) onChanged,
+      {String? initialValue}) {
     return SizedBox(
       height: 50,
       child: TextField(
-  autofillHints: null,
+        autofillHints: null,
         controller: TextEditingController(text: initialValue),
         cursorColor: Color(0xFF1c49ff),
         decoration: InputDecoration(
@@ -221,7 +225,8 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           isDense: true,
           hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
         ),
@@ -238,7 +243,7 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
         children: [
           Expanded(
             child: TextField(
-  autofillHints: null,
+              autofillHints: null,
               controller: _sentenceControllers[index],
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.left,
@@ -247,22 +252,26 @@ class UpdateSpeakingExerciseDialogState extends State<UpdateSpeakingExerciseDial
                 labelStyle: const TextStyle(color: Colors.grey, fontSize: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade300, width: 1.5),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade300, width: 1.5),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.grey.shade500, width: 1.5),
+                  borderSide:
+                      BorderSide(color: Colors.grey.shade500, width: 1.5),
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                 isDense: true,
                 hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
               style: const TextStyle(
-                fontSize: 12, 
+                fontSize: 12,
                 locale: Locale('en', 'US'),
               ),
               onChanged: (value) {

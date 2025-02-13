@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/VideoService.dart';
-import 'package:my_project/pages/VideoPlayerScreenMobile.dart'; 
+import 'package:zap/Api/VideoService.dart';
+import 'package:zap/pages/VideoPlayerScreenMobile.dart';
 
 class VideomusicTabMobile extends StatefulWidget {
   const VideomusicTabMobile({super.key});
@@ -48,113 +48,110 @@ class _VideomusicTabMobileState extends State<VideomusicTabMobile> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Phim và nhạc',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (isVideoLoading)
-              const Center(child: CircularProgressIndicator())
-            else if (videoErrorMessage.isNotEmpty)
-              Center(
-                child: Text(
-                  videoErrorMessage,
-                  style: const TextStyle(color: Colors.red),
-                ),
-              )
-            else
-              Expanded(
-                child: ListView.builder(
-                  itemCount: videoTopics.keys.length,
-                  itemBuilder: (context, index) {
-                    final topicKey = videoTopics.keys.elementAt(index);
-                    final topic = videoTopics[topicKey];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text(
-                            topic['title'] ?? 'No Title',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black54,
+      body: isVideoLoading
+          ? const Center(child: CircularProgressIndicator())
+          : videoErrorMessage.isNotEmpty
+              ? Center(
+                  child: Text(
+                    videoErrorMessage,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16.0),
+                  children: [
+                    const Text(
+                      'Phim và nhạc',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Duyệt qua từng topic
+                    ...videoTopics.keys.map<Widget>((topicKey) {
+                      final topic = videoTopics[topicKey];
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Text(
+                              topic['title'] ?? 'No Title',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(
-                          height: 150,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: (topic['videos'] as Map<String, dynamic>)
-                                .length,
-                            itemBuilder: (context, index) {
-                              final video =
+                          SizedBox(
+                            height: 150,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount:
                                   (topic['videos'] as Map<String, dynamic>)
-                                      .values
-                                      .elementAt(index);
-                              return GestureDetector(
-                                onTap: () => _showVideoPlayer(context, video),
-                                child: Card(
-                                  color: Colors.white,
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 8.0),
-                                  child: SizedBox(
-                                    width: 120,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(8.0),
-                                          child: Image.asset(
-                                            video['thumbnail'],
-                                            fit: BoxFit.cover,
-                                            height: 100,
-                                            width: double.infinity,
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Text(
-                                            video['title'],
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.black54,
+                                      .length,
+                              itemBuilder: (context, index) {
+                                final video =
+                                    (topic['videos'] as Map<String, dynamic>)
+                                        .values
+                                        .elementAt(index);
+                                return Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        _showVideoPlayer(context, video),
+                                    child: Card(
+                                      color: Colors.white,
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 8.0),
+                                      child: SizedBox(
+                                        width: 120,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(8.0),
+                                              child: Image.asset(
+                                                video['thumbnail'],
+                                                fit: BoxFit.cover,
+                                                height: 100,
+                                                width: double.infinity,
+                                              ),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: Text(
+                                                video['title'],
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black54,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    );
-                  },
+                          const SizedBox(height: 16),
+                        ],
+                      );
+                    }),
+                  ],
                 ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

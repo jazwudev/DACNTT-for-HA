@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/DashboardContent.dart';
-import 'package:my_project/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
-import 'package:my_project/Admin/tab_admin/User/widgets/header.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/DashboardContent.dart';
+import 'package:zap/Admin/tab_admin/Dashboard/widgets/DashboardController.dart';
+import 'package:zap/Admin/tab_admin/User/widgets/header.dart';
 import 'package:provider/provider.dart';
 
 class DashboardTab extends StatelessWidget {
@@ -43,7 +43,8 @@ class DashboardTabView extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.read<DashboardController>().fetchDashboardData(),
+        onPressed: () =>
+            context.read<DashboardController>().fetchDashboardData(),
         child: const Icon(Icons.refresh),
       ),
     );

@@ -1,17 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/reuseable_items.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/reuseable_items.dart';
 
 class EmailVerificationSheet extends StatefulWidget {
   final String email;
   final VoidCallback onVerificationSuccess;
 
-  const EmailVerificationSheet({
-    super.key, 
-    required this.email, 
-    required this.onVerificationSuccess
-  });
+  const EmailVerificationSheet(
+      {super.key, required this.email, required this.onVerificationSuccess});
 
   @override
   EmailVerificationSheetState createState() => EmailVerificationSheetState();
@@ -43,7 +40,7 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
         setState(() {
           _remainingTime--;
         });
-        
+
         if (_remainingTime <= 0) {
           timer.cancel();
           _handleVerificationTimeout();
@@ -85,7 +82,8 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Bạn đã vượt quá số lần gửi lại mã. Vui lòng thử lại sau.'),
+            content: Text(
+                'Bạn đã vượt quá số lần gửi lại mã. Vui lòng thử lại sau.'),
             backgroundColor: Colors.red,
           ),
         );
@@ -100,7 +98,7 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
 
     try {
       // await UserService().resendVerificationCode(widget.email);
-      
+
       setState(() {
         _remainingTime = 300;
       });
@@ -150,11 +148,8 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
     setState(() => _isLoading = true);
 
     try {
-      await UserService().verifyCode(
-        widget.email, 
-        _codeController.text.trim()
-      );
-      
+      await UserService().verifyCode(widget.email, _codeController.text.trim());
+
       _countdownTimer?.cancel();
       widget.onVerificationSuccess();
     } catch (error) {
@@ -222,15 +217,15 @@ class EmailVerificationSheetState extends State<EmailVerificationSheet> {
             onPressed: _isLoading ? null : _verifyCode,
             style: customElevatedButtonStyle,
             child: _isLoading
-              ? const CircularProgressIndicator(color: Colors.white)
-              : const Text(
-                  'Xác Thực',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                ? const CircularProgressIndicator(color: Colors.white)
+                : const Text(
+                    'Xác Thực',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
           ),
           TextButton(
             onPressed: _resendVerificationCode,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Api/LessonService.dart';
-import 'package:my_project/pages/Study/Lessons/LessonDetailPage.dart';
-import 'package:my_project/pages/Study/Lessons/CreateLessonPage.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/Api/LessonService.dart';
+import 'package:zap/pages/Study/Lessons/LessonDetailPage.dart';
+import 'package:zap/pages/Study/Lessons/CreateLessonPage.dart';
+import 'package:zap/reusable_card.dart';
 
 class LessonListPage extends StatefulWidget {
   const LessonListPage({super.key});
@@ -68,7 +68,8 @@ class LessonListPageState extends State<LessonListPage> {
                       subtitle: lesson['content'] ?? 'No description',
                       iconData: Iconsax.book,
                       iconColor: Color(0xFF1c49ff),
-                      iconBgColor: Color.fromARGB((0.2 * 255).toInt(), 28, 73, 255),
+                      iconBgColor:
+                          Color.fromARGB((0.2 * 255).toInt(), 28, 73, 255),
                       onTap: () {
                         if (lesson.containsKey('title') &&
                             lesson['exercises'] is List) {
@@ -81,7 +82,8 @@ class LessonListPageState extends State<LessonListPage> {
                           );
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Invalid lesson data')),
+                            const SnackBar(
+                                content: Text('Invalid lesson data')),
                           );
                         }
                       },

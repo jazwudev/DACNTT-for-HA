@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Function/VocabFetch.dart';
-import 'package:my_project/pages/Vocabularies/TopicDetailsScreen.dart';
+import 'package:zap/Function/VocabFetch.dart';
+import 'package:zap/pages/Vocabularies/TopicDetailsScreen.dart';
 
 class TopicsPage extends StatefulWidget {
   const TopicsPage({super.key});
@@ -24,7 +24,8 @@ class _TopicsPageState extends State<TopicsPage> {
     _fetchCategories();
 
     _scrollController.addListener(() {
-      if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+      if (_scrollController.position.pixels ==
+          _scrollController.position.maxScrollExtent) {
         _fetchMoreCategories();
       }
     });
@@ -40,7 +41,7 @@ class _TopicsPageState extends State<TopicsPage> {
           : _selectedCategoryIndex != null
               ? TopicDetailsScreen(
                   width: width,
-                  category: _categories[_selectedCategoryIndex!], 
+                  category: _categories[_selectedCategoryIndex!],
                   setStateCallback: (newState) {
                     setState(() {
                       _current = newState;
@@ -55,7 +56,8 @@ class _TopicsPageState extends State<TopicsPage> {
   Future<void> _fetchCategories() async {
     setState(() => _isLoading = true);
     try {
-      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories = result['categories'];
         _hasMore = result['hasMore'];
@@ -71,7 +73,8 @@ class _TopicsPageState extends State<TopicsPage> {
 
     setState(() => _isLoading = true);
     try {
-      final result = await CategoryHelper.fetchCategories(context, _currentPage, 10, _showErrorSnackBar);
+      final result = await CategoryHelper.fetchCategories(
+          context, _currentPage, 10, _showErrorSnackBar);
       setState(() {
         _categories.addAll(result['categories']);
         _hasMore = result['hasMore'];
@@ -121,7 +124,8 @@ class _TopicsPageState extends State<TopicsPage> {
                   : SingleChildScrollView(
                       child: ListView.builder(
                         controller: _scrollController,
-                        itemCount: _categories.length + ((_hasMore && _isLoading) ? 1 : 0),
+                        itemCount: _categories.length +
+                            ((_hasMore && _isLoading) ? 1 : 0),
                         itemBuilder: (context, index) {
                           if (index < _categories.length) {
                             final category = _categories[index];

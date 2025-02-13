@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/Api/ExerciseService.dart';
-import 'package:my_project/Api/TestService.dart';
-import 'package:my_project/Api/UserService.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseDetailScreen.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
+import 'package:zap/Api/ExerciseService.dart';
+import 'package:zap/Api/TestService.dart';
+import 'package:zap/Api/UserService.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseDetailScreen.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,8 +53,7 @@ class _TestScreenState extends State<TestScreen> {
         readingExercises = data;
       });
     } catch (e) {
-      setState(() {
-      });
+      setState(() {});
     }
   }
 
@@ -65,8 +64,7 @@ class _TestScreenState extends State<TestScreen> {
         listeningExercises = List<Map<String, dynamic>>.from(response);
       });
     } catch (e) {
-      setState(() {
-      });
+      setState(() {});
     }
   }
 

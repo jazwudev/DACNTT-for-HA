@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/widgets/score_card.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/score_card.dart';
 
 class QuestionsPanel extends StatelessWidget {
   final List<Question> questions;

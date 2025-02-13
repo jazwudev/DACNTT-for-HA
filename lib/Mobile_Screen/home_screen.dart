@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:my_project/pages/forum_page_mobile.dart';
-import 'package:my_project/pages/Home/home_page.dart';
-import 'package:my_project/pages/entertainment_page_mobile.dart';
-import 'package:my_project/pages/Profile/profile_page.dart';
-import 'package:my_project/pages/study_page_mobile.dart';
+import 'package:zap/pages/forum_page_mobile.dart';
+import 'package:zap/pages/Home/home_page.dart';
+import 'package:zap/pages/entertainment_page_mobile.dart';
+import 'package:zap/pages/Profile/profile_page.dart';
+import 'package:zap/pages/study_page_mobile.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -53,28 +53,35 @@ class _HomeScreenState extends State<HomeScreen> {
               selectedIndex: currentPageIndex,
               destinations: const <Widget>[
                 NavigationDestination(
-                  selectedIcon: Icon(FontAwesomeIcons.house, color: Color(0xFF1c49ff)),
+                  selectedIcon:
+                      Icon(FontAwesomeIcons.house, color: Color(0xFF1c49ff)),
                   icon: Icon(FontAwesomeIcons.house, color: Colors.black54),
                   label: 'Trang chủ',
                 ),
                 NavigationDestination(
-                  selectedIcon: Icon(FontAwesomeIcons.hippo, color: Color(0xFF1c49ff)),
+                  selectedIcon:
+                      Icon(FontAwesomeIcons.hippo, color: Color(0xFF1c49ff)),
                   icon: Icon(FontAwesomeIcons.hippo, color: Colors.black54),
                   label: 'Diễn đàn',
                 ),
                 NavigationDestination(
-                  selectedIcon: Icon(FontAwesomeIcons.solidLightbulb, color: Color(0xFF1c49ff)),
-                  icon: Icon(FontAwesomeIcons.solidLightbulb, color: Colors.black54),
+                  selectedIcon: Icon(FontAwesomeIcons.solidLightbulb,
+                      color: Color(0xFF1c49ff)),
+                  icon: Icon(FontAwesomeIcons.solidLightbulb,
+                      color: Colors.black54),
                   label: 'Học',
                 ),
                 NavigationDestination(
-                  selectedIcon: Icon(FontAwesomeIcons.gamepad, color: Color(0xFF1c49ff)),
+                  selectedIcon:
+                      Icon(FontAwesomeIcons.gamepad, color: Color(0xFF1c49ff)),
                   icon: Icon(FontAwesomeIcons.gamepad, color: Colors.black54),
                   label: 'Giải trí',
                 ),
                 NavigationDestination(
-                  selectedIcon: Icon(FontAwesomeIcons.solidFaceSmile, color: Color(0xFF1c49ff)),
-                  icon: Icon(FontAwesomeIcons.solidFaceSmile, color: Colors.black54),
+                  selectedIcon: Icon(FontAwesomeIcons.solidFaceSmile,
+                      color: Color(0xFF1c49ff)),
+                  icon: Icon(FontAwesomeIcons.solidFaceSmile,
+                      color: Colors.black54),
                   label: 'Hồ sơ',
                 ),
               ],

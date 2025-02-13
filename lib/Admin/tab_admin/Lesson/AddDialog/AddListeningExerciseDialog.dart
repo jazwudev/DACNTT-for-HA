@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
-import 'package:my_project/Api/AdminService.dart';
+import 'package:zap/Api/AdminService.dart';
 
 InputDecoration commonInputDecoration(String label, {String? hintText}) {
   return InputDecoration(
@@ -231,13 +231,15 @@ class AddListeningExerciseDialogState
             }
 
             final List<Map<String, dynamic>> exercisesArray = [];
-            if (selectedExerciseTypes.contains('Discussion') && exercises['discussion'] != null) {
+            if (selectedExerciseTypes.contains('Discussion') &&
+                exercises['discussion'] != null) {
               exercisesArray.add({
                 'type': 'discussion',
                 'questions': exercises['discussion']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Gap Fill') && exercises['gap_fill'] != null) {
+            if (selectedExerciseTypes.contains('Gap Fill') &&
+                exercises['gap_fill'] != null) {
               exercisesArray.add({
                 'type': 'gap_fill',
                 'instructions': exercises['gap_fill']['instructions'] ?? '',
@@ -245,31 +247,38 @@ class AddListeningExerciseDialogState
                 'word_box': exercises['gap_fill']['word_box'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Matching') && exercises['matching'] != null) {
+            if (selectedExerciseTypes.contains('Matching') &&
+                exercises['matching'] != null) {
               exercisesArray.add({
                 'type': 'matching',
                 'instructions': exercises['matching']['instructions'] ?? '',
                 'words': exercises['matching']['words'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('True or False') && exercises['true_or_false'] != null) {
+            if (selectedExerciseTypes.contains('True or False') &&
+                exercises['true_or_false'] != null) {
               exercisesArray.add({
                 'type': 'true_or_false',
-                'instructions': exercises['true_or_false']['instructions'] ?? '',
+                'instructions':
+                    exercises['true_or_false']['instructions'] ?? '',
                 'questions': exercises['true_or_false']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Multiple Choice') && exercises['multiple_choice'] != null) {
+            if (selectedExerciseTypes.contains('Multiple Choice') &&
+                exercises['multiple_choice'] != null) {
               exercisesArray.add({
                 'type': 'multiple_choice',
-                'instructions': exercises['multiple_choice']['instructions'] ?? '',
+                'instructions':
+                    exercises['multiple_choice']['instructions'] ?? '',
                 'questions': exercises['multiple_choice']['questions'] ?? [],
               });
             }
-            if (selectedExerciseTypes.contains('Vocabulary Box') && exercises['vocabulary_box'] != null) {
+            if (selectedExerciseTypes.contains('Vocabulary Box') &&
+                exercises['vocabulary_box'] != null) {
               exercisesArray.add({
                 'type': 'vocabulary_box',
-                'instructions': exercises['vocabulary_box']['instructions'] ?? '',
+                'instructions':
+                    exercises['vocabulary_box']['instructions'] ?? '',
               });
             }
 
@@ -294,7 +303,9 @@ class AddListeningExerciseDialogState
 
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Thêm bài tập thành công: ${response['id']}')),
+                SnackBar(
+                    content:
+                        Text('Thêm bài tập thành công: ${response['id']}')),
               );
 
               widget.onAddExercise(exerciseData);
@@ -321,7 +332,6 @@ class AddListeningExerciseDialogState
           ),
         ),
       ],
-
     );
   }
 

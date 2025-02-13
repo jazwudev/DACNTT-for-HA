@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:my_project/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
-import 'package:my_project/reusable_card.dart';
+import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
+import 'package:zap/reusable_card.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
   final Map<String, dynamic>? reading;
@@ -130,8 +130,8 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                                         subtitle: subtitle,
                                         iconData: Iconsax.document_text,
                                         iconColor: Colors.purple,
-                                        iconBgColor:
-                                            Colors.purple.withAlpha((0.1 * 255).toInt()), 
+                                        iconBgColor: Colors.purple
+                                            .withAlpha((0.1 * 255).toInt()),
                                         onTap: () {
                                           Navigator.push(
                                             context,
