@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:zap/Api/ChatService.dart';
 import 'package:zap/Api/ForumService.dart';
 
 class AdvForum extends StatefulWidget {
-  const AdvForum({super.key});
+  final Function(Map<String, dynamic> conversation) onConversationSelected;
+  
+  const AdvForum({super.key, required this.onConversationSelected});
 
   @override
   State<AdvForum> createState() => _AdvForumState();
@@ -11,23 +15,60 @@ class AdvForum extends StatefulWidget {
 
 class _AdvForumState extends State<AdvForum> {
   List<String> hotHashtags = [];
-
+  List<Map<String, dynamic>> conversations = [];
+  final ChatService chatService = ChatService();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  
   @override
   void initState() {
     super.initState();
     fetchAndProcessHashtags();
+    fetchConversations();
+  }
+
+  Future<void> fetchConversations() async {
+    String? userId = await storage.read(key: 'userId');
+    if (userId == null) {
+      return;
+    }
+
+    try {
+      final response = await chatService.getUserGroups(userId);
+      final conversationList = await Future.wait(response.map((group) async {
+        final unreadCount =
+            await chatService.getUnreadMessageCount(group['_id'], userId);
+        return {
+          '_id': group['_id'] ?? 'Unknown ID',
+          'name': group['name'] ?? 'Unknown',
+          'avatarUrl': group['avatarUrl'],
+          'lastMessage': group['lastMessage'] ??
+              {
+                'content': 'No message',
+                'sender': 'Unknown',
+                'timestamp': 'Unknown time',
+              },
+          'unreadCount': unreadCount,
+        };
+      }).toList());
+
+      setState(() {
+        conversations = conversationList;
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error fetching conversations: $e');
+      }
+    }
   }
 
   Future<void> fetchAndProcessHashtags() async {
     try {
       final posts = await ForumService.getPosts();
-
       final hashtagCountMap = <String, int>{};
 
       for (final post in posts) {
         if (post['hashtags'] != null && post['hashtags'] is List) {
           final hashtags = post['hashtags'] as List<dynamic>;
-
           for (final hashtag in hashtags) {
             final hashtagString = hashtag.toString().toLowerCase();
             hashtagCountMap[hashtagString] =
@@ -57,7 +98,6 @@ class _AdvForumState extends State<AdvForum> {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
             height: 200,
@@ -65,60 +105,80 @@ class _AdvForumState extends State<AdvForum> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Hot Hashtags",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Hot Hashtags",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8.0,
-                    runSpacing: 8.0,
-                    children: hotHashtags
-                        .map((hashtag) => Chip(
-                              label: Text(
-                                hashtag,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.white,
-                                ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  children: hotHashtags
+                      .map((hashtag) => Chip(
+                            label: Text(
+                              hashtag,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.white,
                               ),
-                              backgroundColor: Colors.blue,
-                            ))
-                        .toList(),
-                  ),
-                ],
-              ),
+                            ),
+                            backgroundColor: Colors.blue,
+                          ))
+                      .toList(),
+                ),
+              ],
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
-          // Ô thứ hai
+          const SizedBox(height: 10),
+          // Conversations List Section
           Container(
-            height: 200,
+            height: 400,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
-              child: Text(
-                "Part 2",
-                style: TextStyle(color: Colors.white, fontSize: 16),
-              ),
+            child: ListView.builder(
+              itemCount: conversations.length,
+              itemBuilder: (context, index) {
+                final convo = conversations[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundImage: convo['avatarUrl'] != null
+                        ? NetworkImage(convo['avatarUrl'])
+                        : null,
+                    child: convo['avatarUrl'] == null
+                        ? const Icon(Icons.person)
+                        : null,
+                  ),
+                  title: Text(convo['name']),
+                  subtitle: Text(convo['lastMessage']['content'] ?? ''),
+                  trailing: convo['unreadCount'] > 0
+                      ? CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.red,
+                          child: Text(
+                            convo['unreadCount'].toString(),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.white),
+                          ),
+                        )
+                      : null,
+                  onTap: () {
+                    widget.onConversationSelected(convo);
+                  },
+                );
+              },
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
         ],
       ),
     );

@@ -2,14 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/UserService.dart';
-import 'package:zap/Desktop/tab_screen/forum/ChatBox.dart';
 import 'package:zap/Desktop/tab_screen/forum/ForumBody.dart';
 
 class Forum extends StatefulWidget {
-  final String groupId;
-  final String groupName;
-
-  const Forum({super.key, required this.groupId, required this.groupName});
+  const Forum({super.key});
 
   @override
   State<Forum> createState() => _ForumState();
@@ -17,7 +13,7 @@ class Forum extends StatefulWidget {
 
 class _ForumState extends State<Forum> {
   late Future<Map<String, dynamic>> _userInfo;
-  final List<Map<String, String>> _openChatBoxes = [];
+
 
   @override
   void initState() {
@@ -29,22 +25,12 @@ class _ForumState extends State<Forum> {
     try {
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
       String? userId = await secureStorage.read(key: 'userId');
-      if (userId == null) {
-        throw 'User not found';
-      }
+      if (userId == null) throw 'User not found';
       return await UserService().getUserProfile(userId);
     } catch (e) {
-      if (kDebugMode) {
-        print('Error loading user info: $e');
-      }
+      if (kDebugMode) print('Error loading user info: $e');
       rethrow;
     }
-  }
-
-  void _closeChatBox(String groupId) {
-    setState(() {
-      _openChatBoxes.removeWhere((chatBox) => chatBox['groupId'] == groupId);
-    });
   }
 
   @override
@@ -55,23 +41,12 @@ class _ForumState extends State<Forum> {
         topRight: Radius.circular(16),
       ),
       child: Scaffold(
-        backgroundColor: Color(0xfff2f4fa),
+        backgroundColor: const Color(0xfff2f4fa),
         body: Stack(
           children: [
-            RepublicBody(
+            ForumBody(
               userInfo: _userInfo,
             ),
-            ..._openChatBoxes.map((chatBox) {
-              return Positioned(
-                right: 20,
-                bottom: 20,
-                child: ChatBox(
-                  groupId: chatBox['groupId']!,
-                  groupName: chatBox['groupName']!,
-                  onClose: () => _closeChatBox(chatBox['groupId']!),
-                ),
-              );
-            }),
           ],
         ),
       ),

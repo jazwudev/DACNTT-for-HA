@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zap/Recaptcha.dart';
 
 class UserService {
   static late String baseUrl;
@@ -15,6 +16,25 @@ class UserService {
 
   static void initialize() {
     baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+  }
+
+  Future<bool> verifyRecaptcha(String token) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/verify-recaptcha'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'token': token}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['success'] ?? false;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      return false;
+    }
   }
 
   Future<String> getUserRole(String uid) async {
@@ -216,6 +236,11 @@ class UserService {
     final url = Uri.parse('$baseUrl/login');
 
     try {
+      final recaptchaToken = await Recaptcha().getRecaptchaToken();
+      if (recaptchaToken == null) {
+        throw Exception('Không thể xác thực reCAPTCHA. Vui lòng thử lại.');
+      }
+
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
@@ -223,6 +248,7 @@ class UserService {
           'email': email,
           'password': password,
           'fcmToken': fcmToken,
+          'recaptchaToken': recaptchaToken,
         }),
       );
 

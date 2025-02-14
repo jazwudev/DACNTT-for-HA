@@ -118,7 +118,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
                               backgroundImage: user['photoUrl'] != null
                                   ? NetworkImage(user['photoUrl'])
                                   : const AssetImage(
-                                          'assets/default_avatar.png')
+                                          'assets/images/profile.png')
                                       as ImageProvider,
                             ),
                             title: Text(user['displayName'] ?? 'Unknown'),

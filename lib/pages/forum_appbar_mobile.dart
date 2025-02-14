@@ -176,7 +176,7 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
                                           null
                                       ? NetworkImage(conversation['avatarUrl'])
                                       : const AssetImage(
-                                              'assets/images/default_avatar.png')
+                                              'profile')
                                           as ImageProvider,
                                   child: conversation['avatarUrl'] == null
                                       ? Text(

@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
@@ -107,6 +108,29 @@ class UserRoleCheck {
   }
 }
 
+Future<void> setupFirebaseAppCheck() async {
+  try {
+    await FirebaseAppCheck.instance.activate(
+      webProvider: ReCaptchaV3Provider('6LdW_NYqAAAAABEoJXb9Jw8ZMECw46mVM_SUesKe'),
+      androidProvider: AndroidProvider.debug,
+      appleProvider: AppleProvider.appAttest,
+    );
+    debugPrint("✅ Firebase AppCheck đã được kích hoạt.");
+  } catch (e) {
+    debugPrint("❌ Lỗi khi kích hoạt Firebase AppCheck: $e");
+  }
+}
+
+Future<void> setupFirebaseMessaging() async {
+  if (kIsWeb) {
+    await FirebaseMessaging.instance.getToken();
+  } else {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint("Received a message: ${message.notification?.title}");
+    });
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -114,16 +138,12 @@ void main() async {
     options: kIsWeb ? AppConfig.firebaseWebOptions : null,
   );
 
-  await FirebaseAppCheck.instance.activate(
-    webProvider: ReCaptchaV3Provider('your-recaptcha-site-key'),
-    androidProvider: AndroidProvider.debug,
-    appleProvider: AppleProvider.appAttest,
-  );
-
   final isLoggedIn = await LoginStatusChecker.checkLoginStatus();
   final userRole = await UserRoleCheck.checkUserRole();
 
   await ServiceInitializer.initializeServices();
+  await setupFirebaseAppCheck();
+  await setupFirebaseMessaging();
 
   NotificationService().requestNotificationPermission();
 

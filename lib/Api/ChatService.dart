@@ -25,19 +25,18 @@ class ChatService {
   static void initSocket({Function(Map<String, dynamic>)? onNewMessage}) {
     _onNewMessage = onNewMessage;
 
-    _socket =
-        socket_io.io(baseUrl.replaceFirst('/api/chat', ''), <String, dynamic>{
+    _socket = socket_io.io(baseUrl, <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': true,
     });
 
-    _socket?.onConnect((_) {
+    _socket?.on('connect', (_) {
       if (kDebugMode) {
         print('Connected to Socket.IO server');
       }
     });
 
-    _socket?.onDisconnect((_) {
+    _socket?.on('disconnect', (_) {
       if (kDebugMode) {
         print('Disconnected from Socket.IO server');
       }
@@ -48,7 +47,7 @@ class ChatService {
         print('New message received: $data');
       }
       if (_onNewMessage != null) {
-        _onNewMessage!(data);
+        _onNewMessage!(Map<String, dynamic>.from(data));
       }
     });
 
@@ -61,6 +60,30 @@ class ChatService {
 
   static void joinGroup(String groupId) {
     _socket?.emit('joinGroup', groupId);
+  }
+
+  Future<Map<String, dynamic>> sendMessage({
+    required String groupId,
+    required String senderId,
+    required String content,
+  }) async {
+    try {
+      final response = await _dio.post('/messages', data: {
+        'groupId': groupId,
+        'senderId': senderId,
+        'content': content,
+      });
+
+      _socket?.emit('sendMessage', {
+        'groupId': groupId,
+        'senderId': senderId,
+        'content': content,
+      });
+
+      return response.data;
+    } on DioException catch (e) {
+      throw Exception('Failed to send message: ${e.message}');
+    }
   }
 
   Future<void> markMessagesAsRead({
@@ -139,29 +162,7 @@ class ChatService {
     }
   }
 
-  Future<Map<String, dynamic>> sendMessage({
-    required String groupId,
-    required String senderId,
-    required String content,
-  }) async {
-    try {
-      final response = await _dio.post('/messages', data: {
-        'groupId': groupId,
-        'senderId': senderId,
-        'content': content,
-      });
 
-      _socket?.emit('sendMessage', {
-        'groupId': groupId,
-        'senderId': senderId,
-        'content': content,
-      });
-
-      return response.data;
-    } on DioException catch (e) {
-      throw Exception('Failed to send message: ${e.message}');
-    }
-  }
 
   Future<Map<String, dynamic>> createGroup({
     required String name,

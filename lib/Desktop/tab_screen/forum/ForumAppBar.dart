@@ -318,7 +318,7 @@ class _ConversationPopupMenu extends StatelessWidget {
                               backgroundImage: conversation['avatarUrl'] != null
                                   ? NetworkImage(conversation['avatarUrl'])
                                   : const AssetImage(
-                                          'assets/images/default_avatar.png')
+                                          'assets/images/profile.png')
                                       as ImageProvider,
                               child: conversation['avatarUrl'] == null
                                   ? Text(
