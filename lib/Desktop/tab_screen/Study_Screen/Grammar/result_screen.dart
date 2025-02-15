@@ -22,12 +22,10 @@ class ResultScreen extends StatelessWidget {
           if (userAnswer == question['correct_answer']) score++;
           break;
         case 'matching':
-          // Logic kiểm tra matching
           break;
         case 'true_false':
           if (userAnswer == question['correct_answer']) score++;
           break;
-        // Các logic cho các loại khác
       }
     }
 

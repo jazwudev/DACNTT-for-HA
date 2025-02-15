@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/CourseService.dart';
 import 'package:zap/Api/ExerciseService.dart';
-import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Course/CourseDetailScreen.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Dialogue/DialoguePage.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/ReadingExerciseScreen.dart';
@@ -35,7 +33,8 @@ const TextStyle buttonSubtitleStyle = TextStyle(
 );
 
 class WebStudyTab extends StatefulWidget {
-  const WebStudyTab({super.key});
+  final Map<String, dynamic>? userData;
+  const WebStudyTab({super.key, required this.userData});
 
   @override
   State<WebStudyTab> createState() => _WebStudyTabState();
@@ -46,7 +45,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
   late Future<List<dynamic>> courses;
   late Future<List<Map<String, dynamic>>> _exercisesFuture;
   Map<String, dynamic>? readingExercises;
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
   bool isPremium = false;
 
   @override
@@ -56,45 +54,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
     courses = CourseService().getAllCourses();
     _exercisesFuture = ExerciseService().getGrammarExercises();
     fetchReadingExercises();
-  }
-
-  Future<void> _initialize() async {
-    await _loadUserInfo();
-  }
-
-  Future<void> _loadUserInfo() async {
-    try {
-      final String? userId = await _storage.read(key: 'userId');
-
-      if (userId == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content:
-                    Text('User ID không tồn tại. Vui lòng đăng nhập lại.')),
-          );
-        }
-        return;
-      }
-
-      final userData = await UserService().getUserProfile(userId);
-      if (mounted) {
-        setState(() {
-          isPremium = (userData['premium'] is Map)
-              ? (userData['premium']['isPremium'] as bool? ?? false)
-              : false;
-        });
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading user info: $e');
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi tải thông tin người dùng: $e')),
-        );
-      }
-    }
   }
 
   Future<void> fetchReadingExercises() async {
@@ -121,6 +80,30 @@ class _WebStudyTabState extends State<WebStudyTab> {
         builder: (context) => const SimulatedConversationPage(),
       ),
     );
+  }
+  Future<void> _initialize() async {
+    await _loadUserInfo();
+  }
+
+  Future<void> _loadUserInfo() async {
+    try {
+      if (mounted) {
+        setState(() {
+          isPremium = (widget.userData!['premium'] is Map)
+              ? (widget.userData!['premium']['isPremium'] as bool? ?? false)
+              : false;
+        });
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error loading user info: $e');
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi tải thông tin người dùng: $e')),
+        );
+      }
+    }
   }
 
   @override
@@ -195,7 +178,9 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                                     MaterialPageRoute(
                                                       builder: (context) =>
                                                           CourseDetailScreen(
-                                                              course: course),
+                                                              course: course,
+                                                              userId: widget.userData!['uid'],
+                                                            ),
                                                     ),
                                                   );
                                                 },
@@ -268,7 +253,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                               context,
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                    const ListeningExerciseListScreen(),
+                                                  ListeningExerciseListScreen(userId: widget.userData!['uid'],),
                                               ),
                                             );
                                           },
@@ -287,7 +272,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                                       builder: (context) =>
                                                           ReadingExerciseScreen(
                                                         reading:
-                                                            readingExercises,
+                                                            readingExercises, 
+                                                            userId: widget.userData!['uid'],
                                                       ),
                                                     ),
                                                   );
@@ -301,7 +287,6 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                                   );
                                                 },
                                         ),
-                                        // Nút Grammar
                                         buildCustomButton(
                                           imageUrl:
                                               'https://www.dreamlandpublications.com/wp-content/uploads/2023/02/9789350895948_1.jpg',
@@ -315,7 +300,8 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                                 builder: (context) =>
                                                     ListGrammarExerciseScreen(
                                                   exercisesFuture:
-                                                      _exercisesFuture,
+                                                      _exercisesFuture, 
+                                                      userId: widget.userData!['uid'],
                                                 ),
                                               ),
                                             );
@@ -333,7 +319,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                               context,
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                    const SpeakingExercisesDesktopPage(),
+                                                  SpeakingExercisesDesktopPage(userId: widget.userData!['uid'],),
                                               ),
                                             );
                                           },
@@ -349,7 +335,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                               context,
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                    const WritingExerciseScreen(),
+                                                  WritingExerciseScreen(userId: widget.userData!['uid'],),
                                               ),
                                             );
                                           },
@@ -380,7 +366,7 @@ class _WebStudyTabState extends State<WebStudyTab> {
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  const TestScreen(),
+                                                TestScreen(userId: widget.userData!['uid'],),
                                             ),
                                           );
                                         },

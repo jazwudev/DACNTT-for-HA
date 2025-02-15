@@ -8,7 +8,8 @@ import 'package:zap/reusable_card.dart';
 import 'package:iconsax/iconsax.dart';
 
 class CourseTabPage extends StatefulWidget {
-  const CourseTabPage({super.key});
+  final String? userId;
+  const CourseTabPage({super.key, required this.userId});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -83,7 +84,7 @@ class _CourseTabPageState extends State<CourseTabPage> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        CourseDetailPage(course: course),
+                                        CourseDetailPage(course: course, userId: widget.userId,),
                                   ),
                                 );
                               },

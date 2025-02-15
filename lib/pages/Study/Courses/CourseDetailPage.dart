@@ -1,63 +1,23 @@
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/pages/Study/Courses/widgets/course_content.dart';
 import 'package:zap/pages/Study/Courses/widgets/course_register_button.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class CourseDetailPage extends StatefulWidget {
   final Map<String, dynamic> course;
-
-  const CourseDetailPage({super.key, required this.course});
+  final String? userId;
+  const CourseDetailPage({super.key, required this.course, required this.userId});
 
   @override
   State<CourseDetailPage> createState() => _CourseDetailPageState();
 }
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
-  String? _currentUserId;
-  bool _isLoading = true;
+  final bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _initializeUserData();
-  }
-
-  Future<void> _initializeUserData() async {
-    try {
-      _currentUserId = await _getUserId();
-    } catch (e) {
-      _handleError('Lỗi tải thông tin người dùng', e);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
-  Future<String?> _getUserId() async {
-    if (kIsWeb) {
-      return const FlutterSecureStorage().read(key: 'userId');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('userId') ?? 'user1';
-    }
-  }
-
-  void _handleError(String message, dynamic error) {
-    if (kDebugMode) {
-      print('$message: $error');
-    }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.red),
-      );
-    }
   }
 
   bool _checkUserRegistration(Map<String, dynamic> courseData) {
@@ -66,11 +26,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
     if (courseData['registors'] is List) {
       return (courseData['registors'] as List).any((registor) {
-        return registor['userId'] == _currentUserId;
+        return registor['userId'] == widget.userId;
       });
     }
     if (courseData['registors'] is Map) {
-      return (courseData['registors'] as Map).containsKey(_currentUserId);
+      return (courseData['registors'] as Map).containsKey(widget.userId);
     }
     return false;
   }
@@ -97,7 +57,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     }
 
     bool isRegistered =
-        _currentUserId != null ? _checkUserRegistration(widget.course) : false;
+        widget.userId != null ? _checkUserRegistration(widget.course) : false;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -121,8 +81,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           ),
         ),
       ),
-      bottomNavigationBar: !isRegistered && _currentUserId != null
-          ? CourseRegisterButton(currentUserId: _currentUserId!)
+      bottomNavigationBar: !isRegistered && widget.userId != null
+          ? CourseRegisterButton(currentUserId: widget.userId!)
           : null,
       body: CourseContent(course: widget.course, isRegistered: isRegistered),
     );

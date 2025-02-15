@@ -27,7 +27,7 @@ class ChatBoxMessages extends StatelessWidget {
         final isRead = message['isRead'] ?? false;
 
         final isCurrentUser = senderId == currentUserId;
-        print("PHOTOURL: $photoUrl");
+
         return Align(
           alignment:
               isCurrentUser ? Alignment.centerRight : Alignment.centerLeft,

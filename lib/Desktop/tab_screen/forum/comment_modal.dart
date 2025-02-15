@@ -1,22 +1,19 @@
 // ignore_for_file: deprecated_member_use
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/widgets/custom_text_field.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class CommentModal extends StatefulWidget {
   final String postId;
   final List<dynamic> comments;
   final Function(String postId, String content) onAddComment;
-
+  final String? userId;
   const CommentModal({
     super.key,
     required this.postId,
     required this.comments,
     required this.onAddComment,
+    required this.userId
   });
 
   @override
@@ -41,23 +38,12 @@ class _CommentModalState extends State<CommentModal> {
 
   Future<void> _addComment(String content) async {
     try {
-      String? userId;
-      if (kIsWeb) {
-        const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-        userId = await secureStorage.read(key: 'userId');
-      } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        userId = prefs.getString('userId');
-      }
-      if (userId == null || userId.isEmpty) {
-        throw Exception('User ID is null or empty');
-      }
+
       if (content.isEmpty) {
         throw Exception('Content is empty');
       }
-
       final newComment = {
-        'userId': userId,
+        'userId': widget.userId,
         'content': content,
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       };

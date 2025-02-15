@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Grammar/pdf_generator.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/matching_game.dart';
 import 'widgets/multiple_choice.dart';
 import 'widgets/ordering_questions.dart';
@@ -14,8 +12,8 @@ import 'package:zap/Api/PersonalizedService.dart';
 
 class GrammarExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
-
-  const GrammarExerciseDetailScreen({super.key, required this.exercise});
+  final String? userId;
+  const GrammarExerciseDetailScreen({super.key, required this.exercise, required this.userId});
 
   @override
   GrammarExerciseDetailScreenState createState() =>
@@ -31,33 +29,11 @@ class GrammarExerciseDetailScreenState
 
   final PersonalizedService _personalizedService = PersonalizedService();
   final Stopwatch _stopwatch = Stopwatch();
-  String? userId;
   @override
   void initState() {
     super.initState();
     _initializeExercise();
     _stopwatch.start();
-    _loadUserId();
-  }
-
-  void _loadUserId() async {
-    if (kIsWeb) {
-      FlutterSecureStorage storage = const FlutterSecureStorage();
-      final userIdFromStorage = await storage.read(key: 'userId');
-      if (mounted) {
-        setState(() {
-          userId = userIdFromStorage;
-        });
-      }
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      final userIdFromPrefs = pref.getString('userId');
-      if (mounted) {
-        setState(() {
-          userId = userIdFromPrefs;
-        });
-      }
-    }
   }
 
   void _initializeExercise() {
@@ -103,7 +79,7 @@ class GrammarExerciseDetailScreenState
 
     try {
       await _personalizedService.addLearningHistory(
-        userId: userId!,
+        userId: widget.userId!,
         lessonType: "Grammar",
         lessonId: widget.exercise["id"].toString(),
         score: correctCount,

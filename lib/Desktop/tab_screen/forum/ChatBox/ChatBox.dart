@@ -1,10 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/ChatService.dart';
-import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/tab_screen/forum/AddUserDialog.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/Desktop/tab_screen/forum/ChatBox/widgets/chatboxInput.dart';
 import 'package:zap/Desktop/tab_screen/forum/ChatBox/widgets/chatboxMessages.dart';
 import 'package:zap/Desktop/tab_screen/forum/ChatBox/widgets/chatboxHeader.dart';
@@ -16,6 +12,7 @@ class ChatBox extends StatefulWidget {
   final VoidCallback onClose;
   final VoidCallback onMinimize;
   final VoidCallback onMaximize;
+  final Map<String, dynamic>? userData;
 
   const ChatBox({
     super.key,
@@ -25,6 +22,7 @@ class ChatBox extends StatefulWidget {
     required this.onClose,
     required this.onMinimize,
     required this.onMaximize,
+    required this.userData
   });
 
   @override
@@ -33,14 +31,11 @@ class ChatBox extends StatefulWidget {
 
 class ChatBoxState extends State<ChatBox> {
   final ChatService _chatService = ChatService();
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   List<Map<String, dynamic>> _messages = [];
-  String? _currentUserId;
   bool _isLoading = true;
   bool _isSending = false;
-  Map<String, dynamic>? _userData;
 
   @override
   void initState() {
@@ -49,10 +44,7 @@ class ChatBoxState extends State<ChatBox> {
   }
 
   Future<void> _initialize() async {
-    await _loadCurrentUserId();
-    await _loadUserInfo();
     await _loadMessages();
-    // Khởi tạo socket với callback nhận tin nhắn mới
     ChatService.initSocket(onNewMessage: (data) {
       if (!mounted) return;
       final messageId = data['messageId'];
@@ -86,33 +78,6 @@ class ChatBoxState extends State<ChatBox> {
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadCurrentUserId() async {
-    if (kIsWeb) {
-      _currentUserId = await _storage.read(key: 'userId');
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      _currentUserId = pref.getString('userId');
-    }
-  }
-
-  Future<void> _loadUserInfo() async {
-    try {
-      if (_currentUserId == null) {
-        throw 'User not found';
-      }
-      _userData = await UserService().getUserProfile(_currentUserId!);
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading user info: $e');
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load user info: $e')),
-        );
-      }
-    }
   }
 
   Future<void> _loadMessages() async {
@@ -168,7 +133,7 @@ class ChatBoxState extends State<ChatBox> {
     });
 
     try {
-      final senderId = _currentUserId;
+      final senderId = widget.userData!['uid'];
       if (senderId == null) {
         throw Exception('User ID not found');
       }
@@ -179,7 +144,7 @@ class ChatBoxState extends State<ChatBox> {
           'sender': {
             'id': senderId,
             'displayName': 'You',
-            'photoUrl': _userData?['photoUrl'],
+            'photoUrl': widget.userData!['photoUrl'],
           },
           'content': content,
           'timestamp': _formatTimestamp(DateTime.now().toIso8601String()),
@@ -211,13 +176,9 @@ class ChatBoxState extends State<ChatBox> {
 
   Future<void> _markMessagesAsRead() async {
     try {
-      final userId = _currentUserId;
-      if (userId == null) {
-        throw Exception('User ID not found');
-      }
       await _chatService.markMessagesAsRead(
         groupId: widget.groupId,
-        userId: userId,
+        userId: widget.userData!['uid'],
       );
     } catch (e) {
       if (mounted) {
@@ -333,7 +294,7 @@ class ChatBoxState extends State<ChatBox> {
               ? const Center(child: CircularProgressIndicator())
               : ChatBoxMessages(
                   messages: _messages,
-                  currentUserId: _currentUserId,
+                  currentUserId: widget.userData!['uid'],
                   scrollController: _scrollController,
                 ),
         ),

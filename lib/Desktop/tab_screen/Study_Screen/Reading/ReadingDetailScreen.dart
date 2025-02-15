@@ -1,17 +1,15 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Api/PersonalizedService.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/pdf_service.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/questions_panel.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_content.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/widgets/reading_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ReadingDetailScreen extends StatefulWidget {
+  final String? userId;
   final Map<String, dynamic> reading;
   final bool isTest;
   final Function(int)? onTestCompleted;
@@ -22,6 +20,7 @@ class ReadingDetailScreen extends StatefulWidget {
     required this.isTest,
     this.onTestCompleted,
     this.exerciseId,
+    required this.userId
   });
 
   @override
@@ -38,7 +37,6 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   bool isDownloading = false;
   final PdfService _pdfService = PdfService();
   final PersonalizedService _personalizedService = PersonalizedService();
-  String? userId;
 
   @override
   void initState() {
@@ -46,22 +44,6 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
     questions = Question.parseQuestions(widget.reading["questions"]);
     selectedAnswers = List.filled(questions.length, null);
     isCorrect = List.filled(questions.length, false);
-    _loadUserId();
-  }
-
-  void _loadUserId() async {
-    if (kIsWeb) {
-      FlutterSecureStorage storage = const FlutterSecureStorage();
-      String? id = await storage.read(key: 'userId');
-      setState(() {
-        userId = id;
-      });
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      setState(() {
-        userId = pref.getString('userId');
-      });
-    }
   }
 
   void checkAnswers() {
@@ -93,7 +75,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
   }
 
   Future<void> _saveLearningHistory(int score) async {
-    if (userId == null) {
+    if (widget.userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('User ID is not loaded.'),
@@ -105,7 +87,7 @@ class _ReadingDetailScreenState extends State<ReadingDetailScreen> {
 
     try {
       await _personalizedService.addLearningHistory(
-        userId: userId!,
+        userId: widget.userId!,
         lessonType: 'reading',
         lessonId: widget.exerciseId!,
         score: score,

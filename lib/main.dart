@@ -22,6 +22,7 @@ import 'package:zap/Api/VocabService.dart';
 import 'package:zap/Api/YoutubeService.dart';
 import 'package:zap/Desktop/home_page_desktop.dart';
 import 'package:zap/Desktop/OnboardingDesktop/onboarding_desktop.dart';
+import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/Mobile_Screen/home_screen.dart';
 import 'package:zap/NotificationService.dart';
 import 'package:zap/Api/AdminService.dart';
@@ -74,33 +75,42 @@ class ServiceInitializer {
 }
 
 class LoginStatusChecker {
+  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+
   static Future<bool> checkLoginStatus() async {
     try {
       if (kIsWeb) {
-        FlutterSecureStorage storage = FlutterSecureStorage();
-        final storedLoginStatus = await storage.read(key: 'isLoggedIn');
-        return storedLoginStatus?.toLowerCase() == 'true';
+        return await _checkWebLoginStatus();
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        return prefs.getBool('isLoggedIn') ?? false;
+        return await _checkMobileLoginStatus();
       }
     } catch (e) {
       debugPrint("Error checking login status: $e");
       return false;
     }
   }
+
+  static Future<bool> _checkWebLoginStatus() async {
+    final storedLoginStatus = await _storage.read(key: 'isLoggedIn');
+    return storedLoginStatus?.toLowerCase() == 'true';
+  }
+
+  static Future<bool> _checkMobileLoginStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('isLoggedIn') ?? false;
+  }
 }
+
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
 class UserRoleCheck {
   static Future<String> checkUserRole() async {
     try {
-      if (kIsWeb) {
-        FlutterSecureStorage storage = FlutterSecureStorage();
-        return await storage.read(key: 'role') ?? "user";
-      } else {
-        final prefs = await SharedPreferences.getInstance();
-        return prefs.getString('role') ?? "user";
-      }
+      return _userData!['role'];
     } catch (e) {
       debugPrint("Error checking User Role: $e");
       return "user";

@@ -2,24 +2,23 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Api/PersonalizedService.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/AudioSection.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/ExercisesSections.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/widgets/TranscriptSection.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ListeningExerciseDetailScreen extends StatefulWidget {
   final Map<String, dynamic> exercise;
   final bool isTest;
   final Function(int)? onTestCompleted;
-
+  final String? userId;
   const ListeningExerciseDetailScreen({
     super.key,
     required this.exercise,
     required this.isTest,
-    this.onTestCompleted,
+    this.onTestCompleted, 
+    required this.userId,
   });
 
   @override
@@ -31,7 +30,6 @@ class _ListeningExerciseDetailScreenState
     extends State<ListeningExerciseDetailScreen> {
   final PersonalizedService _personalizedService = PersonalizedService();
   final Stopwatch _stopwatch = Stopwatch();
-  String? userId;
   Map<String, dynamic> userAnswers = {};
   bool _isPlaying = false;
 
@@ -39,22 +37,8 @@ class _ListeningExerciseDetailScreenState
   void initState() {
     super.initState();
     _stopwatch.start();
-    _loadUserId();
   }
 
-  void _loadUserId() async {
-    if (kIsWeb) {
-      FlutterSecureStorage storage = const FlutterSecureStorage();
-      setState(() async {
-        userId = await storage.read(key: 'userId');
-      });
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      setState(() {
-        userId = pref.getString('userId');
-      });
-    }
-  }
 
   @override
   void dispose() {
@@ -121,7 +105,7 @@ class _ListeningExerciseDetailScreenState
 
       try {
         await _personalizedService.addLearningHistory(
-          userId: userId!,
+          userId: widget.userId!,
           lessonType: "Listening",
           lessonId: widget.exercise["id"].toString(),
           score: totalCorrect,

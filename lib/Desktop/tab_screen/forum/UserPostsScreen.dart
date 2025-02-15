@@ -1,24 +1,19 @@
-// ignore_for_file: use_build_context_synchronously
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import FontAwesome
-import 'package:zap/Api/ForumService.dart'; // Import service để gọi API
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:zap/Api/ForumService.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class UserPostsScreen extends StatefulWidget {
-  const UserPostsScreen({super.key});
+  final String? userId;
+  const UserPostsScreen({super.key, required this.userId});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _UserPostsScreenState createState() => _UserPostsScreenState();
+  UserPostsScreenState createState() => UserPostsScreenState();
 }
 
-class _UserPostsScreenState extends State<UserPostsScreen> {
+class UserPostsScreenState extends State<UserPostsScreen> {
   List<dynamic> userPosts = [];
   bool isLoading = true;
   String errorMessage = '';
@@ -38,36 +33,24 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
             comments: comments,
             onAddComment: (postId, content) async {
               try {
-                String? userId = '';
-                if (kIsWeb) {
-                  userId =
-                      await const FlutterSecureStorage().read(key: 'userId');
-                } else {
-                  SharedPreferences prefs =
-                      await SharedPreferences.getInstance();
-                  userId = prefs.getString('userId');
-                }
-                if (userId == null) {
-                  throw Exception('User ID is null: $userId');
-                }
-
                 if (!mounted) return;
                 await PostActions.handleAddComment(
-                    postId, userId, content, setState, userPosts);
+                    postId, widget.userId!, content, setState, userPosts);
 
                 if (mounted) {
                   await _loadUserPosts();
                 }
               } catch (e) {
                 Future.delayed(Duration.zero, () {
-                  if (mounted) {
+                  if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Failed to add comment: $e')),
                     );
                   }
                 });
               }
-            },
+            }, 
+            userId: widget.userId,
           );
         },
       );
@@ -124,17 +107,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
 
   Future<void> _loadUserPosts() async {
     try {
-      String? userId = '';
-      if (kIsWeb) {
-        userId = await const FlutterSecureStorage().read(key: 'userId');
-      } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        userId = prefs.getString('userId');
-      }
-      if (userId == null) {
-        throw Exception('User ID is null');
-      }
-      final posts = await ForumService.getPostsByUserId(userId);
+      final posts = await ForumService.getPostsByUserId(widget.userId!);
       if (mounted) {
         setState(() {
           userPosts = posts;
@@ -227,7 +200,8 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
                                 },
                                 onDelete: (postId) {
                                   _handleDeletePost(postId);
-                                },
+                                }, 
+                                userId: widget.userId,
                               ),
                             );
                           },

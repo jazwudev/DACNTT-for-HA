@@ -1,11 +1,6 @@
-// lib/Desktop/tab_screen/Profile/web_profile_tab.dart
-
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zap/Api/UserService.dart';
@@ -18,7 +13,8 @@ import 'package:zap/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:zap/Desktop/tab_screen/Profile/widgets/UserProfileHeader.dart';
 
 class WebProfileTab extends StatefulWidget {
-  const WebProfileTab({super.key});
+  final Map<String, dynamic>? userData;
+  const WebProfileTab({super.key, required this.userData});
 
   @override
   State<WebProfileTab> createState() => _WebProfileTabState();
@@ -26,7 +22,6 @@ class WebProfileTab extends StatefulWidget {
 
 class _WebProfileTabState extends State<WebProfileTab> {
   late Future<Map<String, dynamic>> _userInfo;
-  String? userId;
   final ProfileService _profileService = ProfileService();
   final TextEditingController _displayNameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
@@ -43,12 +38,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
 
   Future<Map<String, dynamic>> _loadAttendanceHistory() async {
     try {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      String? userId = await secureStorage.read(key: 'userId');
-      if (userId == null) {
-        throw 'User not found';
-      }
-      return await UserService.getAttendanceHistory(userId);
+      return await UserService.getAttendanceHistory(widget.userData!['uid']);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading attendance history: $e');
@@ -66,15 +56,7 @@ class _WebProfileTabState extends State<WebProfileTab> {
 
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      String? retrievedUserId = await secureStorage.read(key: 'userId');
-      setState(() {
-        userId = retrievedUserId;
-      });
-      if (retrievedUserId == null) {
-        throw 'User not found';
-      }
-      return await UserService().getUserProfile(retrievedUserId);
+      return await UserService().getUserProfile(widget.userData!['uid']);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');
@@ -110,9 +92,11 @@ class _WebProfileTabState extends State<WebProfileTab> {
       if (kDebugMode) {
         print('Error picking image: $e');
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
-      );
+      if(mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi chọn ảnh: $e')),
+        );
+      }
     }
   }
 
@@ -120,24 +104,30 @@ class _WebProfileTabState extends State<WebProfileTab> {
     try {
       bool success = await UserService().uploadAvatar(_imageFile);
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        if(mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Cập nhật avatar thành công!')),
         );
+        }
         setState(() {
           _userInfo = _loadUserInfo();
         });
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cập nhật avatar thất bại!')),
-        );
+        if(mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Cập nhật avatar thất bại!')),
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) {
         print('Error uploading image: $e');
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
-      );
+      if(mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi tải ảnh lên: $e')),
+        );
+      }
     }
   }
 
@@ -363,8 +353,8 @@ class _WebProfileTabState extends State<WebProfileTab> {
         const SizedBox(width: 20),
         Expanded(
           flex: 1,
-          child: userId != null
-              ? NotificationWidget(userId: userId!)
+          child: widget.userData!['uid'] != null
+              ? NotificationWidget(userId: widget.userData!['uid']!)
               : const SizedBox(),
         ),
       ],
@@ -476,9 +466,9 @@ class _WebProfileTabState extends State<WebProfileTab> {
                     0;
             return Column(
               children: [
-                userId != null
+                widget.userData!['uid'] != null
                     ? StreakWidget(
-                        streak: streak, userId: userId, userData: _userInfo)
+                        streak: streak, userId: widget.userData!['uid'], userData: _userInfo)
                     : const SizedBox()
               ],
             );

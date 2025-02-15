@@ -5,9 +5,10 @@ import 'package:zap/reusable_card.dart';
 
 class ReadingExerciseScreen extends StatefulWidget {
   final Map<String, dynamic>? reading;
+  final String? userId;
   const ReadingExerciseScreen({
     super.key,
-    required this.reading,
+    required this.reading, required this.userId,
   });
 
   @override
@@ -140,7 +141,8 @@ class _ReadingExerciseScreenState extends State<ReadingExerciseScreen> {
                                                   ReadingDetailScreen(
                                                 exerciseId: key,
                                                 reading: exercise,
-                                                isTest: false,
+                                                isTest: false, 
+                                                userId: widget.userId,
                                               ),
                                             ),
                                           );

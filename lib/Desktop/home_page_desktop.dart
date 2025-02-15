@@ -1,8 +1,5 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Admin/admin_panel.dart';
 import 'package:zap/Desktop/OnboardingDesktop/widgets/vocabulary_search.dart';
@@ -12,7 +9,7 @@ import 'package:zap/Desktop/tab_screen/Entertainment/web_entertainment_tab.dart'
 import 'package:zap/Desktop/tab_screen/Home/web_home_tab.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/web_study_tab.dart';
 import 'package:zap/Desktop/tab_screen/Profile/web_profile_tab.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zap/Function/UserHelper.dart';
 
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
@@ -55,14 +52,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   bool _isSearchVisible = false;
   final TextEditingController _searchController = TextEditingController();
 
-  final List<Widget> _tabContents = [
-    const WebHomeTab(),
-    const Forum(),
-    const WebStudyTab(),
-    const WebEntertainmentTab(),
-    const WebProfileTab(),
-  ];
-
   final List<MenuItemData> _menuItems = [
     MenuItemData(FontAwesomeIcons.house, 'Trang chủ'),
     MenuItemData(FontAwesomeIcons.hippo, 'Diễn đàn'),
@@ -74,38 +63,46 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   @override
   void initState() {
     super.initState();
+    _initializeData();
+  }
+
+  Future<void> _initializeData() async {
+    await loadUserData();
     if (!widget.isFromAdmin) {
       _checkUserRole();
     } else {
-      _getUserRole().then((role) {
-        setState(() {
-          userRole = role;
-        });
+      setState(() {
+        userRole = _userData!['role'];
       });
     }
   }
 
-  Future<void> _checkUserRole() async {
-    final role = await _getUserRole();
-
-    if (!mounted) return;
-    setState(() {
-      userRole = role;
-    });
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
   }
 
-  Future<String?> _getUserRole() async {
-    if (kIsWeb) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      return await secureStorage.read(key: 'role');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      return prefs.getString('role');
-    }
+  Future<void> _checkUserRole() async {
+    if (!mounted) return;
+    setState(() {
+      userRole = _userData!['role'];
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_userData == null) {
+      return const Center(child: CircularProgressIndicator()); 
+    }
+
+    final List<Widget> tabContents = [
+      WebHomeTab(userData: _userData!),
+      Forum(userData: _userData!),
+      WebStudyTab(userData: _userData!),
+      const WebEntertainmentTab(),
+      WebProfileTab(userData: _userData!),
+    ];
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -119,7 +116,7 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
         ),
         body: Stack(
           children: [
-            _tabContents[_selectedIndex],
+            tabContents[_selectedIndex],
             _buildChatBox(),
           ],
         ),

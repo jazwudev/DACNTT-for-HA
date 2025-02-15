@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Api/ForumService.dart';
 import 'package:zap/Api/ChatService.dart';
@@ -11,14 +10,13 @@ import 'package:zap/Desktop/tab_screen/forum/new_post.dart';
 import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
 
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/Desktop/tab_screen/forum/widgets/createGroupButton.dart';
 
 class NewsForum extends StatefulWidget {
-  final Future<Map<String, dynamic>> userInfo;
+  final Map<String, dynamic>? userData;
   const NewsForum({
     super.key, 
-    required this.userInfo, 
+    required this.userData, 
   });
 
   @override
@@ -34,15 +32,12 @@ class _NewsForumState extends State<NewsForum> {
   bool hasMore = true;
   final TextEditingController _commentController = TextEditingController();
   final ChatService chatService = ChatService();
-  final FlutterSecureStorage storage = const FlutterSecureStorage();
-  String? userId;
 
   @override
   void initState() {
     super.initState();
     _loadPosts();
     _scrollController.addListener(_onScroll);
-    _initializeData();
   }
 
   @override
@@ -114,13 +109,9 @@ class _NewsForumState extends State<NewsForum> {
           comments: comments,
           onAddComment: (postId, content) async {
             try {
-              String? userId = await storage.read(key: 'userId');
-              if (userId == null) {
-                throw Exception('User ID is null: $userId');
-              }
               if (mounted) {
                 await PostActions.handleAddComment(
-                    postId, userId, content, setState, posts);
+                    postId, widget.userData!['uid'], content, setState, posts);
               }
             } catch (e) {
               if (context.mounted) {
@@ -129,23 +120,11 @@ class _NewsForumState extends State<NewsForum> {
                 );
               }
             }
-          },
+          }, 
+          userId: widget.userData!['uid'],
         );
       },
     );
-  }
-
-  Future<void> _initializeData() async {
-    if (kIsWeb) {
-      userId = await storage.read(key: 'userId');
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      userId = pref.getString('userId');
-    }
-
-    if (mounted) {
-      setState(() {});
-    }
   }
 
   String formatTimestamp(dynamic timestamp) {
@@ -224,7 +203,7 @@ class _NewsForumState extends State<NewsForum> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              const UserPostsScreen(),
+                                            UserPostsScreen(userId: widget.userData!['uid']),
                                         ),
                                       );
                                       if (shouldRefresh == true) {
@@ -243,11 +222,11 @@ class _NewsForumState extends State<NewsForum> {
                               ),
                               const SizedBox(height: 8),
                               NewPostButton(
-                                userInfo: widget.userInfo,
+                                userData: widget.userData,
                                 onPostUploaded: _refreshPosts,
                               ),
                               const SizedBox(height: 8),
-                              CreateGroupButton(userId: userId),
+                              CreateGroupButton(userId: widget.userData!['uid']),
                             ],
                           ),
                         ),
@@ -271,7 +250,7 @@ class _NewsForumState extends State<NewsForum> {
                             final shouldRefresh = await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const UserPostsScreen(),
+                                builder: (context) => UserPostsScreen(userId: widget.userData!['uid'],),
                               ),
                             );
                             if (shouldRefresh == true) {
@@ -290,11 +269,11 @@ class _NewsForumState extends State<NewsForum> {
                     ),
                     const SizedBox(width: 5),
                     NewPostButton(
-                      userInfo: widget.userInfo,
+                      userData: widget.userData,
                       onPostUploaded: _refreshPosts,
                     ),
                     const SizedBox(width: 12),
-                    CreateGroupButton(userId: userId),
+                    CreateGroupButton(userId: widget.userData!['uid']),
                   ],
                 ),
         ),
@@ -330,7 +309,8 @@ class _NewsForumState extends State<NewsForum> {
                     _showCommentModal(postId, post['comments'] ?? []);
                   },
                   onUpdate: (String postId, String content, String? file) {},
-                  onDelete: (String postId) {},
+                  onDelete: (String postId) {}, 
+                  userId: widget.userData!['uid'],
                 );
               },
             ),

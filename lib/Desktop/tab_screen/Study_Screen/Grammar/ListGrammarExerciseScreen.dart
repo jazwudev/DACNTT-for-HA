@@ -6,8 +6,12 @@ import 'package:zap/Desktop/tab_screen/Study_Screen/Grammar/GrammarExerciseDetai
 import 'package:zap/reusable_card.dart';
 
 class ListGrammarExerciseScreen extends StatefulWidget {
-  const ListGrammarExerciseScreen(
-      {super.key, required Future<List<Map<String, dynamic>>> exercisesFuture});
+  final String? userId;
+  const ListGrammarExerciseScreen({
+    super.key, 
+    required Future<List<Map<String, dynamic>>> exercisesFuture, 
+    required this.userId
+  });
 
   @override
   State<ListGrammarExerciseScreen> createState() =>
@@ -150,7 +154,8 @@ class _ListGrammarExerciseScreenState extends State<ListGrammarExerciseScreen> {
                                             MaterialPageRoute(
                                               builder: (context) =>
                                                   GrammarExerciseDetailScreen(
-                                                exercise: exercise,
+                                                exercise: exercise, 
+                                                userId: widget.userId,
                                               ),
                                             ),
                                           );

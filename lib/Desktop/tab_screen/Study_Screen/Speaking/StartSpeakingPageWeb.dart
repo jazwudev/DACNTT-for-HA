@@ -1,25 +1,21 @@
 // ignore_for_file: deprecated_member_use
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:zap/Api/PersonalizedService.dart';
 
 class StartSpeakingPageWeb extends StatefulWidget {
   final List<String> sampleSentences;
   final String? exerciseId;
+  final String? userId;
   const StartSpeakingPageWeb(
-      {super.key, required this.sampleSentences, this.exerciseId});
+      {super.key, required this.sampleSentences, this.exerciseId, required this.userId});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _StartSpeakingPageWebState createState() => _StartSpeakingPageWebState();
+  StartSpeakingPageWebState createState() => StartSpeakingPageWebState();
 }
 
-class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
+class StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   late stt.SpeechToText _speech;
   bool _isListening = false;
   String _spokenText = '';
@@ -31,29 +27,12 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
   final PersonalizedService _personalizedService = PersonalizedService();
   final Stopwatch _exerciseStopwatch = Stopwatch();
   final List<double> _sentenceAccuracies = [];
-  String? userId;
 
   @override
   void initState() {
     super.initState();
     _speech = stt.SpeechToText();
     _exerciseStopwatch.start();
-    _loadUserId();
-  }
-
-  void _loadUserId() async {
-    if (kIsWeb) {
-      FlutterSecureStorage storage = const FlutterSecureStorage();
-      String? id = await storage.read(key: 'userId');
-      setState(() {
-        userId = id;
-      });
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      setState(() {
-        userId = pref.getString('userId');
-      });
-    }
   }
 
   Future<void> _startListening() async {
@@ -144,7 +123,7 @@ class _StartSpeakingPageWebState extends State<StartSpeakingPageWeb> {
 
           try {
             await _personalizedService.addLearningHistory(
-              userId: userId!,
+              userId: widget.userId!,
               lessonType: "Speaking",
               lessonId: widget.exerciseId!,
               score: score,

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:zap/Desktop/tab_screen/Home/web_home_tab_components.dart/main_home_tab.dart';
 
 class WebHomeTab extends StatefulWidget {
-  const WebHomeTab({super.key});
+  final Map<String, dynamic>? userData;
+  const WebHomeTab({
+    super.key, 
+    this.userData
+  });
 
   @override
   State<WebHomeTab> createState() => _WebHomeTabState();
@@ -34,6 +38,6 @@ class _WebHomeTabState extends State<WebHomeTab> {
   }
 
   Widget _buildHomeScreen() {
-    return const HomeScreen();
+    return HomeScreen(userData: widget.userData);
   }
 }

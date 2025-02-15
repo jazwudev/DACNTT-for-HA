@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -29,12 +30,12 @@ class EmailLoginService {
           await _getDeviceToken().timeout(const Duration(seconds: 5));
 
       final response = await _loginWithRetry(email, password, fcmToken);
-
       if (navigator.canPop()) navigator.pop();
 
       if (context.mounted) {
         await _handleLoginResponse(context, response);
       }
+
     } catch (error) {
       if (navigator.canPop()) navigator.pop();
 
@@ -112,17 +113,21 @@ class EmailLoginService {
       final prefs = await SharedPreferences.getInstance();
       final data = {
         'isLoggedIn': true,
-        'userId': response['uid'] ?? '',
-        'token': response['token'],
-        'role': response['role'] ?? 'user'
+        'userData': jsonEncode(response),
       };
+
+      print("USER DATA: $data");
+
       if (kIsWeb) {
-        await Future.wait(data.entries.map((e) =>
-            _secureStorage.write(key: e.key, value: e.value.toString())));
+        await Future.wait(data.entries.map((e) => _secureStorage.write(key: e.key, value: e.value.toString())));
       } else {
-        await Future.wait(data.entries.map((e) => e.key == 'isLoggedIn'
-            ? prefs.setBool(e.key, e.value as bool)
-            : prefs.setString(e.key, e.value.toString())));
+        await Future.wait(data.entries.map((e) {
+          if (e.key == 'isLoggedIn') {
+            return prefs.setBool(e.key, e.value as bool);
+          } else {
+            return prefs.setString(e.key, e.value.toString());
+          }
+        }));
       }
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');

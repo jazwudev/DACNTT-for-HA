@@ -6,9 +6,11 @@ import 'package:zap/Desktop/tab_screen/forum/adv_forum.dart';
 import 'package:zap/Desktop/tab_screen/forum/news_forum.dart';
 
 class ForumBody extends StatefulWidget {
-  final Future<Map<String, dynamic>> userInfo;
+  final Map<String, dynamic>? userData;
 
-  const ForumBody({super.key, required this.userInfo});
+  const ForumBody({
+    super.key, this.userData, 
+  });
 
   @override
   State<ForumBody> createState() => _ForumBodyState();
@@ -36,7 +38,7 @@ class _ForumBodyState extends State<ForumBody> {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: NewsForum(userInfo: widget.userInfo),
+                      child: NewsForum(userData: widget.userData),
                     ),
                     const SizedBox(width: 20),
                     Expanded(
@@ -44,7 +46,8 @@ class _ForumBodyState extends State<ForumBody> {
                       child: AdvForum(
                         onConversationSelected: (conversation) {
                           chatBoxManager.openChatBox(conversation['_id'], conversation['name']);
-                        },
+                        }, 
+                        userId: widget.userData!['uid'],
                       ),
                     ),
 
@@ -71,7 +74,8 @@ class _ForumBodyState extends State<ForumBody> {
                           isMinimized: chatBoxData.isMinimized,
                           onClose: () => chatBoxManager.closeChatBox(chatBoxData.groupId),
                           onMinimize: () => chatBoxManager.minimizeChatBox(chatBoxData.groupId),
-                          onMaximize: () => chatBoxManager.maximizeChatBox(chatBoxData.groupId),
+                          onMaximize: () => chatBoxManager.maximizeChatBox(chatBoxData.groupId), 
+                          userData: widget.userData,
                         ),
                       );
                     }).toList(),

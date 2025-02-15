@@ -6,7 +6,8 @@ import 'package:zap/Desktop/tab_screen/Study_Screen/Speaking/SpeakingExerciseDet
 import 'package:zap/reusable_card.dart';
 
 class SpeakingExercisesDesktopPage extends StatefulWidget {
-  const SpeakingExercisesDesktopPage({super.key});
+  final String? userId;
+  const SpeakingExercisesDesktopPage({super.key, required this.userId});
 
   @override
   SpeakingExercisesDesktopPageState createState() =>
@@ -141,7 +142,8 @@ class SpeakingExercisesDesktopPageState
                                     builder: (context) =>
                                         SpeakingExerciseDetailDesktopPage(
                                       exerciseId: exercise["id"].toString(),
-                                      exercise: exercise,
+                                      exercise: exercise, 
+                                      userId: widget.userId,
                                     ),
                                   ),
                                 );

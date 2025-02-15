@@ -13,7 +13,7 @@ class PDFGenerator {
     required BuildContext context,
     required Map<String, dynamic> exercise,
     required Map<int, dynamic> userAnswers,
-    required Function(String) onError, // Callback for error handling
+    required Function(String) onError,
   }) async {
     final pdf = pw.Document();
 

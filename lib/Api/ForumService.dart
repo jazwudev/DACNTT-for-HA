@@ -1,12 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:zap/Function/UserHelper.dart';
 
 class ForumService {
   static late String baseUrl;
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
   static void initialize() {
     baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
@@ -77,11 +82,9 @@ class ForumService {
     }
   }
 
-  static Future<String> uploadImage(dynamic image) async {
+  Future<String> uploadImage(dynamic image) async {
     try {
-      final String? userId =
-          await const FlutterSecureStorage().read(key: 'userId');
-      if (userId == null) {
+      if (_userData!['uid'] == null) {
         throw Exception('User ID not found');
       }
 
@@ -90,7 +93,7 @@ class ForumService {
         Uri.parse('$baseUrl/upload-image'),
       );
 
-      request.fields['userId'] = userId;
+      request.fields['userId'] = _userData!['uid'];
 
       if (kIsWeb) {
         if (image is! Uint8List) {
@@ -136,20 +139,18 @@ class ForumService {
     }
   }
 
-  static Future<Map<String, dynamic>> uploadPost({
+  Future<Map<String, dynamic>> uploadPost({
     required String content,
     String? hashtags,
     List<String>? images,
   }) async {
     try {
-      final String? userId =
-          await const FlutterSecureStorage().read(key: 'userId');
-      if (userId == null) {
+      if (_userData!['uid']  == null) {
         throw Exception('User ID not found');
       }
 
       final Map<String, dynamic> body = {
-        'userId': userId,
+        'userId': _userData!['uid'] ,
         'content': content,
         if (hashtags != null) 'hashtags': hashtags,
         if (images != null) 'imageUrls': images,

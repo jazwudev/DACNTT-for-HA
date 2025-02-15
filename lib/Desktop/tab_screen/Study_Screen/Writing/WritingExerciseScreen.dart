@@ -7,7 +7,8 @@ import 'package:zap/Desktop/tab_screen/Study_Screen/Writing/WritingDetailScreen.
 import 'package:zap/reusable_card.dart';
 
 class WritingExerciseScreen extends StatefulWidget {
-  const WritingExerciseScreen({super.key});
+  final String? userId;
+  const WritingExerciseScreen({super.key, required this.userId});
 
   @override
   State<WritingExerciseScreen> createState() => _WritingExerciseScreenState();
@@ -152,7 +153,7 @@ class _WritingExerciseScreenState extends State<WritingExerciseScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => WritingDetailScreen(writing: topic),
+                      builder: (context) => WritingDetailScreen(writing: topic, userId: widget.userId,),
                     ),
                   );
                 },

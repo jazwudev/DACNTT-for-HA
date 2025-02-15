@@ -3,15 +3,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/Api/ChatService.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ForumAppbarMobile extends StatefulWidget implements PreferredSizeWidget {
-  final Future<Map<String, dynamic>> userInfo;
+  final String? userId;
   final Function(String groupId, String groupName) onDataReceived;
 
   const ForumAppbarMobile({
     super.key,
-    required this.userInfo,
+    required this.userId,
     required this.onDataReceived,
   });
 
@@ -44,14 +43,8 @@ class _ForumAppbarMobileState extends State<ForumAppbarMobile> {
   }
 
   Future<List<Map<String, dynamic>>> _fetchConversations() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? userId = prefs.getString('userId');
-    if (userId == null) {
-      throw Exception('User ID not found');
-    }
-
     try {
-      final response = await chatService.getUserGroups(userId);
+      final response = await chatService.getUserGroups(widget.userId!);
       return response.map((group) {
         return {
           '_id': group['_id'] ?? 'Unknown ID',

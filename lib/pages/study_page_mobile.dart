@@ -1,11 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:zap/Api/ExerciseService.dart';
 import 'package:zap/Api/TestService.dart';
-import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/widgets/test_button.dart';
 import 'package:zap/pages/Study/Courses/CourseTabPage.dart';
 import 'package:zap/pages/Exercises/Grammar/ListGrammarExerciseScreen.dart';
@@ -16,10 +14,10 @@ import 'package:zap/pages/Exercises/Writing/WritingExerciseScreen.dart';
 import 'package:zap/pages/Study/Dialogue/SimulatedConversationPage.dart';
 import 'package:zap/pages/test_page_mobile.dart';
 import 'package:zap/reusable_card.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class StudyPageMobile extends StatefulWidget {
-  const StudyPageMobile({super.key});
+  final Map<String, dynamic>? userData;
+  const StudyPageMobile({super.key, required this.userData});
 
   @override
   State<StudyPageMobile> createState() => _StudyPageMobileState();
@@ -47,16 +45,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
 
   Future<void> _loadUserInfo() async {
     try {
-      String? userId = await _getUserId();
-      if (userId != null && userId.isNotEmpty) {
-        final userData = await UserService().getUserProfile(userId);
         if (mounted) {
           setState(() {
-            isPremium = (userData['premium'] is Map)
-                ? (userData['premium']['isPremium'] as bool? ?? false)
+            isPremium = (widget.userData!['premium'] is Map)
+                ? (widget.userData!['premium']['isPremium'] as bool? ?? false)
                 : false;
           });
-        }
       } else {
         if (kDebugMode) {
           print('User ID is null or empty');
@@ -71,15 +65,6 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
           SnackBar(content: Text('Failed to load user info: $e')),
         );
       }
-    }
-  }
-
-  Future<String?> _getUserId() async {
-    if (kIsWeb) {
-      return const FlutterSecureStorage().read(key: 'userId');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('userId');
     }
   }
 
@@ -169,7 +154,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
         ),
         body: TabBarView(
           children: [
-            const CourseTabPage(),
+            CourseTabPage(userId: widget.userData!['uid'],),
             Container(
               color: Color(0xFFF3F3F3),
               child: SafeArea(
@@ -338,7 +323,7 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              const TestPageMobile(),
+                                              const TestPageMobile(userId: '',),
                                         ),
                                       );
                                     },

@@ -1,16 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Api/ExerciseService.dart';
 import 'package:zap/Api/PersonalizedService.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class WritingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> writing;
+  final String? userId;
 
   const WritingDetailScreen({
     required this.writing,
+    required this.userId,
     super.key,
   });
 
@@ -29,26 +28,10 @@ class WritingDetailScreenState extends State<WritingDetailScreen> {
   int sentimentScore = 0;
   int contentScore = 0;
   Map<String, dynamic> evaluationDetails = {};
-  String? userId;
 
   @override
   void initState() {
     super.initState();
-    _loadUserId();
-  }
-
-  void _loadUserId() async {
-    if (kIsWeb) {
-      FlutterSecureStorage storage = const FlutterSecureStorage();
-      setState(() async {
-        userId = await storage.read(key: 'userId');
-      });
-    } else {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      setState(() {
-        userId = pref.getString('userId');
-      });
-    }
   }
 
   Future<void> evaluateWriting(String text) async {
@@ -96,7 +79,7 @@ class WritingDetailScreenState extends State<WritingDetailScreen> {
       });
 
       await _personalizedService.addLearningHistory(
-        userId: userId!,
+        userId: widget.userId!,
         lessonType: "Writing",
         lessonId: widget.writing["id"].toString(),
         score: this.totalScore,

@@ -2,20 +2,24 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/Recaptcha.dart';
 
 class UserService {
   static late String baseUrl;
   final Dio _dio = Dio();
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+    // baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+    baseUrl = 'http://localhost:3000/user';
   }
 
   Future<bool> verifyRecaptcha(String token) async {
@@ -126,13 +130,8 @@ class UserService {
 
   Future<bool> uploadAvatar(dynamic imageFile) async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token;
-      if (kIsWeb) {
-        token = await _secureStorage.read(key: 'token');
-      } else {
-        token = prefs.getString('token');
-      }
+      String? token = _userData!['token'];
+
 
       var request =
           http.MultipartRequest('POST', Uri.parse('$baseUrl/upload-avatar'));

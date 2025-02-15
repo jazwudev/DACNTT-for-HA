@@ -1,13 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/ChatService.dart';
 import 'package:zap/Api/ForumService.dart';
 
 class AdvForum extends StatefulWidget {
   final Function(Map<String, dynamic> conversation) onConversationSelected;
-  
-  const AdvForum({super.key, required this.onConversationSelected});
+  final String? userId;
+  const AdvForum({super.key, required this.onConversationSelected, required this.userId});
 
   @override
   State<AdvForum> createState() => _AdvForumState();
@@ -17,7 +16,6 @@ class _AdvForumState extends State<AdvForum> {
   List<String> hotHashtags = [];
   List<Map<String, dynamic>> conversations = [];
   final ChatService chatService = ChatService();
-  final FlutterSecureStorage storage = const FlutterSecureStorage();
   
   @override
   void initState() {
@@ -27,16 +25,11 @@ class _AdvForumState extends State<AdvForum> {
   }
 
   Future<void> fetchConversations() async {
-    String? userId = await storage.read(key: 'userId');
-    if (userId == null) {
-      return;
-    }
-
     try {
-      final response = await chatService.getUserGroups(userId);
+      final response = await chatService.getUserGroups(widget.userId!);
       final conversationList = await Future.wait(response.map((group) async {
         final unreadCount =
-            await chatService.getUnreadMessageCount(group['_id'], userId);
+            await chatService.getUnreadMessageCount(group['_id'], widget.userId!);
         return {
           '_id': group['_id'] ?? 'Unknown ID',
           'name': group['name'] ?? 'Unknown',
@@ -138,7 +131,6 @@ class _AdvForumState extends State<AdvForum> {
             ),
           ),
           const SizedBox(height: 10),
-          // Conversations List Section
           Container(
             height: 400,
             decoration: BoxDecoration(

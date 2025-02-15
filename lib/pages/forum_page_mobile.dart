@@ -4,10 +4,10 @@ import 'package:zap/pages/forum_appbar_mobile.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ForumPageMobile extends StatefulWidget {
-  const ForumPageMobile({super.key});
+  final Map<String, dynamic>? userData;
+  const ForumPageMobile({super.key, required this.userData});
 
   @override
   ForumPageMobileState createState() => ForumPageMobileState();
@@ -80,14 +80,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
 
   Future<void> _loadUserPosts() async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userId = prefs.getString('userId');
-
-      if (userId == null || userId.isEmpty) {
-        throw Exception('User ID is null or empty');
-      }
-
-      final posts = await ForumService.getPostsByUserId(userId);
+      final posts = await ForumService.getPostsByUserId(widget.userData!['uid']);
 
       if (mounted) {
         setState(() {
@@ -116,17 +109,12 @@ class ForumPageMobileState extends State<ForumPageMobile> {
           comments: comments,
           onAddComment: (postId, content) async {
             try {
-              SharedPreferences prefs = await SharedPreferences.getInstance();
-              String? userId = prefs.getString('userId');
-              if (userId == null || userId.isEmpty) {
-                throw Exception('User ID is null or empty');
-              }
               if (postId.isEmpty) {
                 throw Exception('Post ID is empty');
               }
 
               await PostActions.handleAddComment(
-                  postId, userId, content, setState, _posts);
+                  postId, widget.userData!['uid'], content, setState, _posts);
               await _loadUserPosts();
             } catch (e) {
               if (context.mounted) {
@@ -135,21 +123,11 @@ class ForumPageMobileState extends State<ForumPageMobile> {
                 );
               }
             }
-          },
+          }, 
+          userId: widget.userData!['uid'],
         );
       },
     );
-  }
-
-  Future<Map<String, dynamic>> _loadUserInfo() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? userId = prefs.getString('userId');
-    return {
-      "displayName": "Người dùng",
-      "email": "email@example.com",
-      "photoUrl": null,
-      "userId": userId ?? '',
-    };
   }
 
   @override
@@ -157,7 +135,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
     return Scaffold(
       backgroundColor: Color(0xFFF3F3F3),
       appBar: ForumAppbarMobile(
-        userInfo: _loadUserInfo(),
+        userId: widget.userData!['uid'],
         onDataReceived: (groupId, groupName) {},
       ),
       body: RefreshIndicator(
@@ -199,7 +177,8 @@ class ForumPageMobileState extends State<ForumPageMobile> {
                   }
                 },
                 onUpdate: (String postId, String content, String? file) {},
-                onDelete: (String postId) {},
+                onDelete: (String postId) {}, 
+                userId: '',
               ),
             );
           },

@@ -8,7 +8,8 @@ import 'package:zap/Api/ExerciseService.dart';
 import 'package:zap/reusable_card.dart';
 
 class ListeningExerciseListScreen extends StatefulWidget {
-  const ListeningExerciseListScreen({super.key});
+  final String? userId;
+  const ListeningExerciseListScreen({super.key, required this.userId});
 
   @override
   State<ListeningExerciseListScreen> createState() =>
@@ -153,7 +154,8 @@ class _ListeningExerciseListScreenState
                                               builder: (context) =>
                                                   ListeningExerciseDetailScreen(
                                                 exercise: exercise,
-                                                isTest: false,
+                                                isTest: false, 
+                                                userId: widget.userId,
                                               ),
                                             ),
                                           );

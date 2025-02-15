@@ -1,8 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Api/ExerciseService.dart';
 import 'package:zap/Api/TestService.dart';
@@ -10,11 +8,11 @@ import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Listening/ListeningExerciseDetailScreen.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Reading/ReadingDetailScreen.dart';
 import 'dart:math';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 
 class TestPageMobile extends StatefulWidget {
-  const TestPageMobile({super.key});
+  final String? userId;
+  const TestPageMobile({super.key, required this.userId});
 
   @override
   State<TestPageMobile> createState() => _TestPageMobileState();
@@ -68,21 +66,12 @@ class _TestPageMobileState extends State<TestPageMobile> {
   }
 
   Future<void> _fetchTestResults() async {
-    String? userId;
-    if (kIsWeb) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      userId = await secureStorage.read(key: 'userId');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userId = prefs.getString('userId');
-    }
-
     setState(() {
       _isLoadingResults = true;
     });
 
     try {
-      final results = await TestService.getTestResults(userId!);
+      final results = await TestService.getTestResults(widget.userId!);
       final List<Map<String, dynamic>> resultList = [];
       results.forEach((key, value) {
         resultList.add({
@@ -105,16 +94,7 @@ class _TestPageMobileState extends State<TestPageMobile> {
   }
 
   void handleCheckIn() async {
-    String? uid;
-    if (kIsWeb) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      uid = await secureStorage.read(key: 'userId');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      uid = prefs.getString('userId');
-    }
-
-    if (uid == null) {
+    if (widget.userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('Lỗi: Không tìm thấy thông tin người dùng.')),
@@ -123,16 +103,21 @@ class _TestPageMobileState extends State<TestPageMobile> {
     }
 
     try {
-      final result = await UserService.checkIn(uid);
+      final result = await UserService.checkIn(widget.userId!);
       final message = result['success']
           ? 'Điểm danh thành công! Chuỗi ngày liên tiếp: ${result['streak']}'
           : 'Lỗi: ${result['message']}';
-      ScaffoldMessenger.of(context)
+      if(mounted) {
+        ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
+      }
+
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      if(mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Lỗi: $e')),
       );
+      }
     }
   }
 
@@ -173,7 +158,8 @@ class _TestPageMobileState extends State<TestPageMobile> {
           isTest: true,
           onTestCompleted: (int score) {
             return score;
-          },
+          }, 
+          userId: widget.userId,
         ),
       ),
     );
@@ -187,7 +173,8 @@ class _TestPageMobileState extends State<TestPageMobile> {
             isTest: true,
             onTestCompleted: (int score) {
               return score;
-            },
+            }, 
+            userId: widget.userId!,
           ),
         ),
       );

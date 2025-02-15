@@ -1,11 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/PersonalizedService.dart';
 import 'package:zap/pages/Home/widgets/LearningHistoryWidget.dart';
 import 'package:zap/pages/Home/widgets/PersonalizedRecommendationsWidget.dart';
 import 'package:zap/pages/Study/Courses/CourseTabPage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class NetworkException implements Exception {
   final String? message;
@@ -13,7 +10,8 @@ class NetworkException implements Exception {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final Map<String, dynamic>? userData;
+  const HomePage({super.key, required this.userData});
 
   @override
   HomePageState createState() => HomePageState();
@@ -47,20 +45,9 @@ class HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   }
 
   Future<void> _initializeData() async {
-    _userId = await _getUserId();
+    _userId = widget.userData!['uid'];
     if (_userId != null) {
       await _loadData();
-    }
-  }
-
-  Future<String?> _getUserId() async {
-    try {
-      return kIsWeb
-          ? await const FlutterSecureStorage().read(key: 'userId')
-          : (await SharedPreferences.getInstance()).getString('userId');
-    } catch (e) {
-      debugPrint('Error getting user ID: $e');
-      return null;
     }
   }
 
@@ -204,7 +191,7 @@ class HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
         body: TabBarView(
           children: [
             _buildHomeContent(),
-            const CourseTabPage(),
+            CourseTabPage(userId: widget.userData!['uid'],),
           ],
         ),
       ),

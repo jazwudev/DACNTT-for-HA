@@ -1,13 +1,14 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/PersonalizedService.dart';
 import 'package:zap/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/LearningHistoryWidget.dart';
 import 'package:zap/Desktop/tab_screen/Home/web_home_tab_components.dart/widgets/PersonalizedRecommendationsWidget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Map<String, dynamic>? userData;
+  const HomeScreen({
+    super.key, 
+    this.userData, 
+  });
 
   @override
   HomeScreenState createState() => HomeScreenState();
@@ -41,14 +42,7 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _loadUserId() async {
-    String? id;
-    if (kIsWeb) {
-      const FlutterSecureStorage storage = FlutterSecureStorage();
-      id = await storage.read(key: 'userId');
-    } else {
-      final SharedPreferences pref = await SharedPreferences.getInstance();
-      id = pref.getString('userId');
-    }
+    String? id = widget.userData!['uid'];
 
     if (id != null) {
       setState(() => userId = id);

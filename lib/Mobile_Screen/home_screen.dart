@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/pages/forum_page_mobile.dart';
 import 'package:zap/pages/Home/home_page.dart';
 import 'package:zap/pages/entertainment_page_mobile.dart';
@@ -15,16 +16,26 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int currentPageIndex = 0;
 
-  final List<Widget> pages = [
-    const HomePage(),
-    const ForumPageMobile(),
-    const StudyPageMobile(),
-    const EntertainmentPageMobile(),
-    const ProfilePage(),
-  ];
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_userData == null) {
+      return const Center(child: CircularProgressIndicator()); 
+    }
+
+    final List<Widget> pages = [
+      HomePage(userData: _userData!),
+      ForumPageMobile(userData: _userData!),
+      StudyPageMobile(userData: _userData!),
+      const EntertainmentPageMobile(),
+      ProfilePage(userData: _userData!),
+    ];
+
     return Scaffold(
       backgroundColor: Color(0xFFf7f7f7),
       bottomNavigationBar: Opacity(

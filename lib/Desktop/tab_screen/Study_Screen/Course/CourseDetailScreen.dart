@@ -2,12 +2,10 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/PaymentService.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Course/widgets/course_details_card.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Course/widgets/course_header.dart';
 import 'package:zap/pages/Study/Lessons/LessonDetailPage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/confirmation_dialog.dart';
@@ -15,9 +13,10 @@ import 'widgets/lessons_list.dart';
 import 'widgets/register_button.dart';
 
 class CourseDetailScreen extends StatefulWidget {
+  final String? userId;
   final Map<String, dynamic> course;
 
-  const CourseDetailScreen({super.key, required this.course});
+  const CourseDetailScreen({super.key, required this.course, required this.userId});
 
   @override
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
@@ -37,7 +36,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   Future<void> _initializeUserData() async {
     try {
-      _currentUserId = await _getUserId();
+      _currentUserId = widget.userId;
       if (_currentUserId != null) {}
     } catch (e) {
       _handleError('Lỗi tải thông tin người dùng', e);
@@ -47,15 +46,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           _isLoading = false;
         });
       }
-    }
-  }
-
-  Future<String?> _getUserId() async {
-    if (kIsWeb) {
-      return const FlutterSecureStorage().read(key: 'userId');
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('userId') ?? 'user1';
     }
   }
 

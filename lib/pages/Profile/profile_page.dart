@@ -2,7 +2,6 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zap/Api/PaymentService.dart';
@@ -13,7 +12,8 @@ import 'package:zap/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final Map<String, dynamic>? userData;
+  const ProfilePage({super.key, required this.userData});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -43,7 +43,6 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showEditProfileDialog(Map<String, dynamic> userInfo) {
-    // Gán giá trị hiện tại cho các controller
     _displayNameController.text = userInfo['displayName'] ?? '';
     _usernameController.text = userInfo['username'] ?? '';
 
@@ -193,25 +192,12 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  Future<String?> _getUserId() async {
-    final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
-    String? userId = await secureStorage.read(key: 'userId');
-    if (kDebugMode) {
-      print("UserId from storage: $userId");
-    }
-    return userId;
-  }
-
   Future<Map<String, dynamic>> _loadUserInfo() async {
     try {
-      String? userId = await _getUserId();
-      if (userId == null) {
+      if (widget.userData!['uid'] == null) {
         throw 'User not found';
       }
-      setState(() {
-        _userId = userId;
-      });
-      return await UserService().getUserProfile(userId);
+      return await UserService().getUserProfile(widget.userData!['uid']);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');

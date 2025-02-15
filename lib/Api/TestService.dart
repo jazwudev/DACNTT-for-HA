@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zap/Function/UserHelper.dart';
 
 class TestService {
   static late String baseUrl;
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
   static void initialize() {
     baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
@@ -38,19 +42,11 @@ class TestService {
   }
 
   Future<void> saveTestResult(int totalScore) async {
-    String? userId;
-    if (kIsWeb) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      userId = await secureStorage.read(key: 'userId');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userId = prefs.getString('userId');
-    }
     final response = await http.post(
       Uri.parse('$baseUrl/saveTestResult'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
-        'userId': userId,
+        'userId': _userData!['uid'],
         'totalScore': totalScore,
       }),
     );

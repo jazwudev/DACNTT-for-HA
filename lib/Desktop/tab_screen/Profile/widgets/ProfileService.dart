@@ -1,22 +1,29 @@
 // ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/SignInForm.dart';
+import 'package:zap/Function/UserHelper.dart';
+import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
 
 class ProfileService {
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   final UserService _userService = UserService();
+  
+  Map<String, dynamic>? _userData;
+  final UserDataService _userDataService = UserDataService();
+  Future<void> loadUserData() async {
+    _userData = await _userDataService.loadUserData();
+  }
 
   Future<Map<String, dynamic>> loadUserInfo() async {
     try {
-      String? userId = await _secureStorage.read(key: 'userId');
-      if (userId == null) {
-        throw 'User not found';
+      if (_userData == null || !_userData!.containsKey('uid')) {
+        throw 'User data is not loaded';
       }
-      return await _userService.getUserProfile(userId);
+      return await _userService.getUserProfile(_userData!['uid']);
     } catch (e) {
       if (kDebugMode) {
         print('Error loading user info: $e');
@@ -27,17 +34,29 @@ class ProfileService {
 
   Future<void> logout(BuildContext context) async {
     try {
-      await _secureStorage.delete(key: 'userId');
-      await _secureStorage.write(key: 'isLoggedIn', value: 'false');
-      await _secureStorage.delete(key: 'token');
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => const SignInForm()),
-        (route) => false,
-      );
+      if (kIsWeb) {
+        await Future.wait([
+          _secureStorage.delete(key: 'userData'),
+          _secureStorage.delete(key: 'isLoggedIn'),
+        ]);
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        await Future.wait([
+          prefs.remove('userData'),
+          prefs.remove('isLoggedIn'),
+        ]);
+      }
     } catch (e) {
       if (kDebugMode) {
-        print('Error logging out: $e');
+        print('Error clearing user data: $e');
       }
+    }
+
+    if (context.mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => kIsWeb ? const SignInForm() : const MobileOnboarding()),
+        (route) => false,
+      );
     }
   }
 
@@ -47,20 +66,14 @@ class ProfileService {
     required String username,
   }) async {
     try {
-      String? userId = await _secureStorage.read(key: 'userId');
-      String? token = await _secureStorage.read(key: 'token');
-
-      if (userId == null || token == null) {
-        if (kDebugMode) {
-          print('User not authenticated: userId = $userId, token = $token');
-        }
+      if (_userData == null || !_userData!.containsKey('uid') || !_userData!.containsKey('token')) {
         _showSnackBar(context, 'User not authenticated', Colors.red);
         return;
       }
 
       var result = await _userService.updateUserProfile(
-        userId: userId,
-        token: token,
+        userId: _userData!['uid'],
+        token: _userData!['token'],
         displayName: displayName,
         username: username,
       );
@@ -79,15 +92,15 @@ class ProfileService {
   }
 
   void _showSnackBar(BuildContext context, String message, Color color) {
+    if (!context.mounted) return;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Navigator.of(context).mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: color,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: color,
+        ),
+      );
     });
   }
 }

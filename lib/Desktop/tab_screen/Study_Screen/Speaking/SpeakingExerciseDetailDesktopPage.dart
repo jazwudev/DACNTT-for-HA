@@ -2,19 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Desktop/tab_screen/Study_Screen/Speaking/StartSpeakingPageWeb.dart';
 
-class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
+class SpeakingExerciseDetailDesktopPage extends StatefulWidget {
   final Map<String, dynamic> exercise;
   final String? exerciseId;
-
+  final String? userId;
   const SpeakingExerciseDetailDesktopPage({
     super.key,
     required this.exercise,
     this.exerciseId,
+    required this.userId
   });
 
   @override
+  State<SpeakingExerciseDetailDesktopPage> createState() => _SpeakingExerciseDetailDesktopPageState();
+}
+
+class _SpeakingExerciseDetailDesktopPageState extends State<SpeakingExerciseDetailDesktopPage> {
+  @override
   Widget build(BuildContext context) {
-    List<String> dialogues = List<String>.from(exercise['sample_sentences']);
+    List<String> dialogues = List<String>.from(widget.exercise['sample_sentences']);
 
     return Scaffold(
       backgroundColor: Color(0xfff2f4fa),
@@ -36,7 +42,7 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        exercise['title'],
+                        widget.exercise['title'],
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -53,17 +59,17 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    exercise['subtitle'],
+                    widget.exercise['subtitle'],
                     style: const TextStyle(fontSize: 14, color: Colors.black54),
                   ),
                   const SizedBox(height: 20),
-                  if (exercise['image_url'] != null)
+                  if (widget.exercise['image_url'] != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
-                          exercise['image_url'],
+                          widget.exercise['image_url'],
                           height: 200,
                           width: double.infinity,
                           fit: BoxFit.cover,
@@ -106,8 +112,10 @@ class SpeakingExerciseDetailDesktopPage extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => StartSpeakingPageWeb(
-                                exerciseId: exerciseId,
-                                sampleSentences: dialogues),
+                                exerciseId: widget.exerciseId,
+                                sampleSentences: dialogues, 
+                                userId: widget.userId
+                              ,),
                           ),
                         );
                       },

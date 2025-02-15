@@ -1,17 +1,15 @@
 // ignore_for_file: deprecated_member_use
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class PostItem extends StatefulWidget {
   final dynamic post;
+  final String? userId;
   final Function(String postId) onComment;
   final Function(String postId, String content, String? file) onUpdate;
   final Function(String postId) onDelete;
@@ -22,6 +20,7 @@ class PostItem extends StatefulWidget {
     required this.onComment,
     required this.onUpdate,
     required this.onDelete,
+    required this.userId,
   });
 
   @override
@@ -45,26 +44,13 @@ class PostItemState extends State<PostItem> {
   }
 
   Future<void> _initializeState() async {
-    currentUserId = await _getCurrentUserId();
+    currentUserId = widget.userId!;
     if (mounted) {
       setState(() {
         isLiked = widget.post['likedBy'] != null &&
             widget.post['likedBy'][currentUserId] == true;
       });
     }
-  }
-
-  Future<String> _getCurrentUserId() async {
-    String? userId;
-    if (kIsWeb) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-      userId = await secureStorage.read(key: 'userId');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userId = prefs.getString('userId');
-    }
-
-    return userId ?? '';
   }
 
   void _toggleLike() async {
