@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/Function/email_login_service.dart';
 import 'package:zap/Mobile_Screen/ResetPasswordScreen.dart';
-import 'package:zap/Mobile_Screen/home_screen.dart';
 import 'package:zap/reuseable_items.dart';
 
 void emailLoginScreen(BuildContext context) {
@@ -109,26 +108,6 @@ void emailLoginScreen(BuildContext context) {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 15),
-                  // ElevatedButton(
-                  //   onPressed: () {
-                  //     Navigator.of(context).pop();
-                  //     Navigator.of(context).push(
-                  //       MaterialPageRoute(
-                  //         builder: (context) => const HomeScreen(),
-                  //       ),
-                  //     );
-                  //   },
-                  //   style: customElevatedButtonStyle,
-                  //   child: const Text(
-                  //     'Trang chủ',
-                  //     style: TextStyle(
-                  //       fontSize: 14,
-                  //       fontWeight: FontWeight.bold,
-                  //       color: Colors.white,
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
             ),

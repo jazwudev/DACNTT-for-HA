@@ -34,7 +34,9 @@ class UserService {
       // baseUrl = 'http://10.0.2.2:3000/user';
       baseUrl = 'http://192.168.1.2:3000/user';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/user'; 
+      baseUrl = isRunningOnSimulator()
+          ? 'http://127.0.0.1:3000/user'
+          : 'http://192.168.1.6:3000/user';
     } else {
       baseUrl = 'http://192.168.1.13:3000/user';
     }
@@ -42,8 +44,13 @@ class UserService {
     await loadUserData();
   }
 
+  static bool isRunningOnSimulator() {
+    return !Platform.isIOS ||
+        (Platform.environment['SIMULATOR_DEVICE_NAME'] != null);
+  }
+
   static Future<void> loadUserData() async {
-    if (_userData != null) return; // Nếu đã có dữ liệu thì không tải lại
+    if (_userData != null) return;
 
     if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
       _loadingCompleter = Completer<void>();
@@ -251,53 +258,49 @@ class UserService {
       String email, String password, String fcmToken) async {
     final url = Uri.parse('$baseUrl/login');
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'email': email,
-          'password': password,
-          'fcmToken': fcmToken,
-        }),
-      );
+  try {
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'email': email,
+        'password': password,
+        'fcmToken': fcmToken,
+      }),
+    );
 
-      logger.d("Response (${response.statusCode}): ${response.body}");
-
-      if (response.statusCode == 200) {
-        // Kiểm tra nếu dữ liệu phản hồi có phải JSON hợp lệ không
-        try {
-          final data = json.decode(response.body);
-
-          if (data is Map<String, dynamic> && data.containsKey('token')) {
-            return data;
-          } else {
-            throw Exception('Login response does not contain token');
-          }
-        } catch (e) {
-          throw Exception(
-              'Invalid JSON response from server: ${response.body}');
+    if (response.statusCode == 200) {
+      try {
+        final data = json.decode(response.body);
+        
+        if (data is Map<String, dynamic> && data.containsKey('token')) {
+          return data;
+        } else {
+          throw Exception('Login response does not contain token');
         }
-      } else {
-        try {
-          final errorData = json.decode(response.body);
-          throw Exception(
-              'Login failed (${response.statusCode}): ${errorData['message']}');
-        } catch (_) {
-          throw Exception(
-              'Login failed (${response.statusCode}): ${response.body}');
-        }
+      } catch (e) {
+        throw Exception('Invalid JSON response from server: ${response.body}');
       }
-    } on SocketException {
-      throw Exception('No internet connection. Please check your network.');
-    } on HttpException {
-      throw Exception('Server error occurred.');
-    } on FormatException {
-      throw Exception('Invalid response format. Server might be down.');
-    } catch (error) {
-      throw Exception('An unexpected error occurred: $error');
+    } else {
+      try {
+        final errorData = json.decode(response.body);
+        throw Exception(
+            'Login failed (${response.statusCode}): ${errorData['message']}');
+      } catch (_) {
+        throw Exception(
+            'Login failed (${response.statusCode}): ${response.body}');
+      }
     }
+  } on SocketException {
+    throw Exception('No internet connection. Please check your network.');
+  } on HttpException {
+    throw Exception('Server error occurred.');
+  } on FormatException {
+    throw Exception('Invalid response format. Server might be down.');
+  } catch (error) {
+    throw Exception('An unexpected error occurred: $error');
   }
+}
 
   Future<void> saveUserInfo({
     required String uid,

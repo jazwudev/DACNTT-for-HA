@@ -11,6 +11,7 @@ class LessonService {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3000/lesson';
     } else if (Platform.isAndroid) {
+      // baseUrl = 'http://10.0.2.2:3000/lesson';
       baseUrl = 'http://192.168.1.2:3000/lesson';
     } else if (Platform.isIOS) {
       baseUrl = 'http://192.168.1.6:3000/lesson';

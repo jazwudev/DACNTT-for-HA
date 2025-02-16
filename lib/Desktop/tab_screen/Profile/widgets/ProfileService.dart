@@ -13,10 +13,15 @@ class ProfileService {
   
   Map<String, dynamic>? _userData;
   final UserDataService _userDataService = UserDataService();
+  
   Future<void> loadUserData() async {
     final data = await _userDataService.loadUserData();
+    if (kDebugMode) {
+      print("Loaded user data: $data");
+    }
     _userData = data;
   }
+
 
 
   Future<Map<String, dynamic>> loadUserInfo() async {
@@ -30,6 +35,7 @@ class ProfileService {
 
     return await _userService.getUserProfile(_userData!['uid']);
   }
+
 
   Future<void> logout(BuildContext context) async {
     try {
@@ -59,16 +65,24 @@ class ProfileService {
     );
   }
 
-
   Future<void> updateProfile({
     required BuildContext context,
     required String displayName,
     required String username,
   }) async {
     try {
+      if (_userData == null) {
+        await loadUserData();
+      }
+
       if (_userData == null || !_userData!.containsKey('uid') || !_userData!.containsKey('token')) {
         _showSnackBar(context, 'User not authenticated', Colors.red);
         return;
+      }
+
+      if (kDebugMode) {
+        print("USERDATA: $_userData");
+        print("TOKEN: ${_userData!['token']}");
       }
 
       var result = await _userService.updateUserProfile(
@@ -77,19 +91,19 @@ class ProfileService {
         displayName: displayName,
         username: username,
       );
-    if(context.mounted){
-        _showSnackBar(
-        context,
-        result['success'] ? 'Cập nhật thành công!' : result['message'],
-        result['success'] ? Colors.green : Colors.red,
-      );
-    }
 
+      if (context.mounted) {
+        _showSnackBar(
+          context,
+          result['success'] ? 'Cập nhật thành công!' : result['message'],
+          result['success'] ? Colors.green : Colors.red,
+        );
+      }
     } catch (e) {
       if (kDebugMode) {
         print('Error updating profile: $e');
       }
-      if(context.mounted) {
+      if (context.mounted) {
         _showSnackBar(context, 'Error updating profile', Colors.red);
       }
     }
