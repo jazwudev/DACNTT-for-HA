@@ -1,14 +1,26 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+// import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:zap/Function/UserHelper.dart';
+import 'package:logger/logger.dart'; // Thêm import logger
+
+// Tạo instance của Logger
+final Logger logger = Logger(
+  printer: PrettyPrinter(
+    methodCount: 2, // Số dòng stack trace hiển thị
+    errorMethodCount: 8,
+    lineLength: 120,
+    colors: true,
+    printEmojis: true,
+  ),
+);
 
 class UserService {
-  
   final Dio _dio = Dio();
   static late String baseUrl;
   static Map<String, dynamic>? _userData;
@@ -22,7 +34,7 @@ class UserService {
       // baseUrl = 'http://10.0.2.2:3000/user';
       baseUrl = 'http://192.168.1.2:3000/user';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/user'; // Chỉ giữ một giá trị
+      baseUrl = 'http://192.168.1.6:3000/user'; 
     } else {
       baseUrl = 'http://192.168.1.13:3000/user';
     }
@@ -40,7 +52,7 @@ class UserService {
         _loadingCompleter!.complete();
       } catch (e) {
         _loadingCompleter!.completeError(e);
-        debugPrint("Error loading user data: $e");
+        logger.e("Error loading user data: $e");
       }
     }
 
@@ -62,7 +74,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching user role: $e');
+        logger.e('Error fetching user role: $e');
       }
       throw Exception('Failed to load user role: $e');
     }
@@ -93,7 +105,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error searching users: $e');
+        logger.e('Error searching users: $e');
       }
       rethrow;
     }
@@ -128,7 +140,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching users: $e');
+        logger.e('Error fetching users: $e');
       }
       rethrow;
     }
@@ -137,7 +149,6 @@ class UserService {
   Future<bool> uploadAvatar(dynamic imageFile) async {
     try {
       String? token = _userData!['token'];
-
 
       var request =
           http.MultipartRequest('POST', Uri.parse('$baseUrl/upload-avatar'));
@@ -166,19 +177,19 @@ class UserService {
       if (response.statusCode == 200) {
         var responseBody = await response.stream.bytesToString();
         if (kDebugMode) {
-          print('Upload thành công: $responseBody');
+          logger.i('Upload thành công: $responseBody');
         }
         return true;
       } else {
         var errorBody = await response.stream.bytesToString();
         if (kDebugMode) {
-          print('Lỗi upload: $errorBody');
+          logger.e('Lỗi upload: $errorBody');
         }
         return false;
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Lỗi upload ảnh: $e');
+        logger.e('Lỗi upload ảnh: $e');
       }
       return false;
     }
@@ -237,55 +248,56 @@ class UserService {
   }
 
   Future<Map<String, dynamic>> login(
-    String email, String password, String fcmToken) async {
-  final url = Uri.parse('$baseUrl/login');
+      String email, String password, String fcmToken) async {
+    final url = Uri.parse('$baseUrl/login');
 
-  try {
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode({
-        'email': email,
-        'password': password,
-        'fcmToken': fcmToken,
-      }),
-    );
+    try {
+      final response = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'email': email,
+          'password': password,
+          'fcmToken': fcmToken,
+        }),
+      );
 
-    print("Response (${response.statusCode}): ${response.body}");
+      logger.d("Response (${response.statusCode}): ${response.body}");
 
-    if (response.statusCode == 200) {
-      // Kiểm tra nếu dữ liệu phản hồi có phải JSON hợp lệ không
-      try {
-        final data = json.decode(response.body);
-        
-        if (data is Map<String, dynamic> && data.containsKey('token')) {
-          return data;
-        } else {
-          throw Exception('Login response does not contain token');
+      if (response.statusCode == 200) {
+        // Kiểm tra nếu dữ liệu phản hồi có phải JSON hợp lệ không
+        try {
+          final data = json.decode(response.body);
+
+          if (data is Map<String, dynamic> && data.containsKey('token')) {
+            return data;
+          } else {
+            throw Exception('Login response does not contain token');
+          }
+        } catch (e) {
+          throw Exception(
+              'Invalid JSON response from server: ${response.body}');
         }
-      } catch (e) {
-        throw Exception('Invalid JSON response from server: ${response.body}');
+      } else {
+        try {
+          final errorData = json.decode(response.body);
+          throw Exception(
+              'Login failed (${response.statusCode}): ${errorData['message']}');
+        } catch (_) {
+          throw Exception(
+              'Login failed (${response.statusCode}): ${response.body}');
+        }
       }
-    } else {
-      try {
-        final errorData = json.decode(response.body);
-        throw Exception(
-            'Login failed (${response.statusCode}): ${errorData['message']}');
-      } catch (_) {
-        throw Exception(
-            'Login failed (${response.statusCode}): ${response.body}');
-      }
+    } on SocketException {
+      throw Exception('No internet connection. Please check your network.');
+    } on HttpException {
+      throw Exception('Server error occurred.');
+    } on FormatException {
+      throw Exception('Invalid response format. Server might be down.');
+    } catch (error) {
+      throw Exception('An unexpected error occurred: $error');
     }
-  } on SocketException {
-    throw Exception('No internet connection. Please check your network.');
-  } on HttpException {
-    throw Exception('Server error occurred.');
-  } on FormatException {
-    throw Exception('Invalid response format. Server might be down.');
-  } catch (error) {
-    throw Exception('An unexpected error occurred: $error');
   }
-}
 
   Future<void> saveUserInfo({
     required String uid,
@@ -294,7 +306,7 @@ class UserService {
     String? photoUrl,
     required String userType,
     String? fcmToken,
-    String? role, 
+    String? role,
     required premium,
   }) async {
     try {
@@ -315,16 +327,16 @@ class UserService {
 
       if (response.statusCode == 200) {
         if (kDebugMode) {
-          print('Thông tin người dùng đã được lưu thành công');
+          logger.i('Thông tin người dùng đã được lưu thành công');
         }
       } else {
         if (kDebugMode) {
-          print('Lỗi khi lưu thông tin người dùng: ${response.body}');
+          logger.e('Lỗi khi lưu thông tin người dùng: ${response.body}');
         }
       }
     } catch (error) {
       if (kDebugMode) {
-        print('Lỗi kết nối: $error');
+        logger.e('Lỗi kết nối: $error');
       }
     }
   }
@@ -444,7 +456,7 @@ class UserService {
         };
       }
     } catch (error) {
-      debugPrint('Lỗi khi cập nhật thông tin: $error');
+      logger.e('Lỗi khi cập nhật thông tin: $error');
       return {
         'success': false,
         'message': 'Đã xảy ra lỗi khi cập nhật thông tin: $error',
@@ -496,7 +508,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("Error in checkIn: $e");
+        logger.e("Error in checkIn: $e");
       }
       return {
         'success': false,

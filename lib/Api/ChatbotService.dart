@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 class ChatBotResponse {
   final String status;
   final String text;
@@ -39,15 +40,15 @@ class ChatbotService {
       // baseUrl = 'http://10.0.2.2:3000/chatbot';
       baseUrl = 'http://192.168.1.2:3000/chatbot';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3000/chatbot';
+      // baseUrl = 'http://192.168.100.85:3000/chatbot';
       baseUrl = 'http://192.168.1.6:3000/chatbot';
     } else {
       baseUrl = 'http://192.168.1.13:3000/chatbot';
     }
   }
 
-
-  Future<ChatBotResponse> sendMessage(String message, {String? sessionId}) async {
+  Future<ChatBotResponse> sendMessage(String message,
+      {String? sessionId}) async {
     final url = Uri.parse(baseUrl);
 
     final headers = <String, String>{
@@ -59,7 +60,7 @@ class ChatbotService {
 
     try {
       final response = await http.post(url, headers: headers, body: body);
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         return ChatBotResponse.fromJson(data);

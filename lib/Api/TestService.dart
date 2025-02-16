@@ -18,7 +18,7 @@ class TestService {
       // baseUrl = 'http://10.0.2.2:3000/exercise';
       baseUrl = 'http://192.168.1.2:3000/exercise';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/exercise'; // Chỉ giữ một giá trị
+      baseUrl = 'http://192.168.1.6:3000/exercise'; 
     } else {
       baseUrl = 'http://192.168.1.13:3000/exercise';
     }

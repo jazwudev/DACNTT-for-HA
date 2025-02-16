@@ -54,7 +54,8 @@ class LessonService {
     }
   }
 
-  Future<dynamic> updateLesson(String lessonId, Map<String, dynamic> updates) async {
+  Future<dynamic> updateLesson(
+      String lessonId, Map<String, dynamic> updates) async {
     try {
       final response = await _dio.put('$baseUrl/$lessonId', data: updates);
       return response.data;

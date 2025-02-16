@@ -110,25 +110,25 @@ void emailLoginScreen(BuildContext context) {
                     ),
                   ),
                   const SizedBox(height: 15),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const HomeScreen(),
-                        ),
-                      );
-                    },
-                    style: customElevatedButtonStyle,
-                    child: const Text(
-                      'Trang chủ',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  // ElevatedButton(
+                  //   onPressed: () {
+                  //     Navigator.of(context).pop();
+                  //     Navigator.of(context).push(
+                  //       MaterialPageRoute(
+                  //         builder: (context) => const HomeScreen(),
+                  //       ),
+                  //     );
+                  //   },
+                  //   style: customElevatedButtonStyle,
+                  //   child: const Text(
+                  //     'Trang chủ',
+                  //     style: TextStyle(
+                  //       fontSize: 14,
+                  //       fontWeight: FontWeight.bold,
+                  //       color: Colors.white,
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),

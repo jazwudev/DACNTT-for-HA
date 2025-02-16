@@ -12,10 +12,10 @@ class CourseTabPage extends StatefulWidget {
   const CourseTabPage({super.key, required this.userId});
 
   @override
-  _CourseTabPageState createState() => _CourseTabPageState();
+  CourseTabPageState createState() => CourseTabPageState();
 }
 
-class _CourseTabPageState extends State<CourseTabPage> {
+class CourseTabPageState extends State<CourseTabPage> {
   late Future<List> courses;
   late Future<List<dynamic>> lessons;
 
@@ -29,14 +29,14 @@ class _CourseTabPageState extends State<CourseTabPage> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Color(0xFFf3f3f3),
+      color: const Color(0xFFf3f3f3),
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Khoá học mới',
                 style: TextStyle(
                   fontSize: 18,
@@ -57,7 +57,7 @@ class _CourseTabPageState extends State<CourseTabPage> {
                     var courseList = snapshot.data!;
                     return ListView.builder(
                       shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
+                      physics: const NeverScrollableScrollPhysics(),
                       itemCount: courseList.length,
                       itemBuilder: (context, index) {
                         var course = courseList[index];
@@ -65,10 +65,11 @@ class _CourseTabPageState extends State<CourseTabPage> {
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: ReusableCard(
                             title: course['title'] ?? 'Untitled Course',
-                            subtitle: course['description'] ?? 'No description provided',
+                            subtitle: course['description'] ??
+                                'No description provided',
                             iconData: Iconsax.book,
-                            iconColor: Color(0xFF1c49ff),
-                            iconBgColor: Color(0xFF1c49ff),
+                            iconColor: const Color(0xFF1c49ff),
+                            iconBgColor: const Color(0xFF1c49ff),
                             onTap: () {
                               Navigator.push(
                                 context,

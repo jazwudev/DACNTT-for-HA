@@ -12,6 +12,7 @@ import 'package:zap/pages/Exercises/Reading/ReadingExerciseScreen.dart';
 import 'package:zap/pages/Exercises/Speaking/SpeakingExercisesPage.dart';
 import 'package:zap/pages/Exercises/Writing/WritingExerciseScreen.dart';
 import 'package:zap/pages/Study/Dialogue/SimulatedConversationPage.dart';
+import 'package:zap/pages/Vocabularies/topics_page.dart';
 import 'package:zap/pages/test_page_mobile.dart';
 import 'package:zap/reusable_card.dart';
 
@@ -45,12 +46,12 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
 
   Future<void> _loadUserInfo() async {
     try {
-        if (mounted) {
-          setState(() {
-            isPremium = (widget.userData!['premium'] is Map)
-                ? (widget.userData!['premium']['isPremium'] as bool? ?? false)
-                : false;
-          });
+      if (mounted) {
+        setState(() {
+          isPremium = (widget.userData!['premium'] is Map)
+              ? (widget.userData!['premium']['isPremium'] as bool? ?? false)
+              : false;
+        });
       } else {
         if (kDebugMode) {
           print('User ID is null or empty');
@@ -154,7 +155,9 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
         ),
         body: TabBarView(
           children: [
-            CourseTabPage(userId: widget.userData!['uid'],),
+            CourseTabPage(
+              userId: widget.userData!['uid'],
+            ),
             Container(
               color: Color(0xFFF3F3F3),
               child: SafeArea(
@@ -195,6 +198,22 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                           }
                         },
                       ),
+                      const SizedBox(height: 12),
+                      ReusableCard(
+                          title: 'Vocabulary',
+                          subtitle: 'Học từ vựng mới',
+                          iconData: FontAwesomeIcons.globe,
+                          iconColor: Colors.brown,
+                          iconBgColor: Colors.brown.shade100,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const TopicsPage(),
+                              ),
+                            );
+                          }),
                       const SizedBox(height: 12),
                       ReusableCard(
                         title: 'Grammar',
@@ -323,7 +342,9 @@ class _StudyPageMobileState extends State<StudyPageMobile> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              const TestPageMobile(userId: '',),
+                                              const TestPageMobile(
+                                            userId: '',
+                                          ),
                                         ),
                                       );
                                     },
