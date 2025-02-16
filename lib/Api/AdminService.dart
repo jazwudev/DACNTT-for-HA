@@ -1,29 +1,29 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:zap/Admin/tab_admin/models/UserModel.dart';
-import 'package:zap/Api/utils/DeviceUtils.dart';
+
 
 import '../Admin/tab_admin/models/CourseModel.dart';
 
 class AdminService {
   static late String baseUrl;
 
-  static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/admin';
-    } else if (Platform.isAndroid) {
-      baseUrl = DeviceUtils.isEmulator()
-          ? 'http://10.0.2.2:3000/admin'
-          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/admin';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://localhost:3000/admin';
-    } else {
+  static Future<void> initialize() async {
+    // if (kIsWeb) {
+    //   baseUrl = 'http://localhost:3000/admin';
+    // } else if (Platform.isAndroid) {
+    //   bool emulator = await DeviceUtils.isEmulator();
+    //   baseUrl = emulator
+    //       ? 'http://10.0.2.2:3000/admin'
+    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/admin';
+    // } else if (Platform.isIOS) {
+    //   baseUrl = 'http://localhost:3000/admin';
+    // } else {
       baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/admin';
-    }
+    // }
   }
 
   static Future<List<dynamic>> getNotificationsByUserId(String userId) async {

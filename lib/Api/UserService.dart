@@ -5,12 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
-import 'package:zap/Api/utils/DeviceUtils.dart';
 import 'package:zap/Function/UserHelper.dart';
-import 'package:zap/Recaptcha.dart';
 
 class UserService {
-  static late String baseUrl;
+  
   final Dio _dio = Dio();
   Map<String, dynamic>? _userData;
   final UserDataService _userDataService = UserDataService();
@@ -18,36 +16,18 @@ class UserService {
     _userData = await _userDataService.loadUserData();
   }
 
-  static void initialize() {
+  static late String baseUrl;
+
+  static Future<void> initialize() async {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3000/user';
     } else if (Platform.isAndroid) {
-      baseUrl = DeviceUtils.isEmulator()
-          ? 'http://10.0.2.2:3000/user'
-          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+      // baseUrl = 'http://192.168.1.2:3000/user';
     } else if (Platform.isIOS) {
       baseUrl = 'http://localhost:3000/user';
     } else {
       baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
-    }
-  }
-
-  Future<bool> verifyRecaptcha(String token) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/verify-recaptcha'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'token': token}),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['success'] ?? false;
-      } else {
-        return false;
-      }
-    } catch (e) {
-      return false;
     }
   }
 
@@ -241,40 +221,55 @@ class UserService {
   }
 
   Future<Map<String, dynamic>> login(
-      String email, String password, String fcmToken) async {
-    final url = Uri.parse('$baseUrl/login');
+    String email, String password, String fcmToken) async {
+  final url = Uri.parse('$baseUrl/login');
 
-    try {
-      final recaptchaToken = await Recaptcha().getRecaptchaToken();
-      if (recaptchaToken == null) {
-        throw Exception('Không thể xác thực reCAPTCHA. Vui lòng thử lại.');
-      }
+  try {
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({
+        'email': email,
+        'password': password,
+        'fcmToken': fcmToken,
+      }),
+    );
 
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'email': email,
-          'password': password,
-          'fcmToken': fcmToken,
-          'recaptchaToken': recaptchaToken,
-        }),
-      );
+    print("Response (${response.statusCode}): ${response.body}");
 
-      if (response.statusCode == 200) {
+    if (response.statusCode == 200) {
+      // Kiểm tra nếu dữ liệu phản hồi có phải JSON hợp lệ không
+      try {
         final data = json.decode(response.body);
-        if (data['token'] == null) {
+        
+        if (data is Map<String, dynamic> && data.containsKey('token')) {
+          return data;
+        } else {
           throw Exception('Login response does not contain token');
         }
-        return data;
-      } else {
-        throw Exception(
-            'Login failed: ${json.decode(response.body)['message']}');
+      } catch (e) {
+        throw Exception('Invalid JSON response from server: ${response.body}');
       }
-    } catch (error) {
-      rethrow;
+    } else {
+      try {
+        final errorData = json.decode(response.body);
+        throw Exception(
+            'Login failed (${response.statusCode}): ${errorData['message']}');
+      } catch (_) {
+        throw Exception(
+            'Login failed (${response.statusCode}): ${response.body}');
+      }
     }
+  } on SocketException {
+    throw Exception('No internet connection. Please check your network.');
+  } on HttpException {
+    throw Exception('Server error occurred.');
+  } on FormatException {
+    throw Exception('Invalid response format. Server might be down.');
+  } catch (error) {
+    throw Exception('An unexpected error occurred: $error');
   }
+}
 
   Future<void> saveUserInfo({
     required String uid,

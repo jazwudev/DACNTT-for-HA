@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -18,11 +17,12 @@ import 'package:zap/Api/TestService.dart';
 import 'package:zap/Api/UserService.dart';
 import 'package:zap/Api/VideoService.dart';
 import 'package:zap/Api/VocabService.dart';
-import 'package:zap/Api/YoutubeService.dart';
 import 'package:zap/Desktop/home_page_desktop.dart';
 import 'package:zap/Desktop/OnboardingDesktop/onboarding_desktop.dart';
+import 'package:zap/Desktop/onboarding_desktop_small.dart';
 import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/Mobile_Screen/home_screen.dart';
+import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
 import 'package:zap/NotificationService.dart';
 import 'package:zap/Api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,26 +48,21 @@ class AppConfig {
 
 class ServiceInitializer {
   static Future<void> initializeServices() async {
-    final services = [
-      AdminService.initialize,
-      UserService.initialize,
-      LessonService.initialize,
-      ExerciseService.initialize,
-      CourseService.initialize,
-      VocabService.initialize,
-      TestService.initialize,
-      YoutubeService.initialize,
-      ForumService.initialize,
-      VideoService.initialize,
-      ChatService.initialize,
-      ChatbotService.initialize,
-      PersonalizedService.initialize,
-      PaymentService.initialize,
-    ];
-
-    for (var service in services) {
-      service();
-    }
+    await Future.wait([
+      AdminService.initialize(),
+      UserService.initialize(),
+      LessonService.initialize(),
+      ExerciseService.initialize(),
+      CourseService.initialize(),
+      VocabService.initialize(),
+      TestService.initialize(),
+      ForumService.initialize(),
+      VideoService.initialize(),
+      ChatService.initialize(),
+      ChatbotService.initialize(),
+      PersonalizedService.initialize(),
+      PaymentService.initialize(),
+    ]);
   }
 }
 
@@ -98,33 +93,24 @@ class LoginStatusChecker {
   }
 }
 
-  Map<String, dynamic>? _userData;
-  final UserDataService _userDataService = UserDataService();
-  Future<void> loadUserData() async {
+class UserRoleCheck {
+  static final UserDataService _userDataService = UserDataService();
+  static Map<String, dynamic>? _userData;
+
+  static Future<void> loadUserData() async {
     _userData = await _userDataService.loadUserData();
   }
 
-class UserRoleCheck {
   static Future<String> checkUserRole() async {
     try {
-      return _userData!['role'];
+      if (_userData == null) {
+        await loadUserData();
+      }
+      return _userData?['role'] ?? "user";
     } catch (e) {
       debugPrint("Error checking User Role: $e");
       return "user";
     }
-  }
-}
-
-Future<void> setupFirebaseAppCheck() async {
-  try {
-    await FirebaseAppCheck.instance.activate(
-      webProvider: ReCaptchaV3Provider('6LdW_NYqAAAAABEoJXb9Jw8ZMECw46mVM_SUesKe'),
-      androidProvider: AndroidProvider.debug,
-      appleProvider: AppleProvider.appAttest,
-    );
-    debugPrint("✅ Firebase AppCheck đã được kích hoạt.");
-  } catch (e) {
-    debugPrint("❌ Lỗi khi kích hoạt Firebase AppCheck: $e");
   }
 }
 
@@ -140,16 +126,17 @@ Future<void> setupFirebaseMessaging() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+
   await Firebase.initializeApp(
     options: kIsWeb ? AppConfig.firebaseWebOptions : null,
   );
 
   final isLoggedIn = await LoginStatusChecker.checkLoginStatus();
+  await UserRoleCheck.loadUserData();
   final userRole = await UserRoleCheck.checkUserRole();
 
   await ServiceInitializer.initializeServices();
-  await setupFirebaseAppCheck();
   await setupFirebaseMessaging();
 
   NotificationService().requestNotificationPermission();
@@ -187,7 +174,9 @@ class MyApp extends StatelessWidget {
         textTheme: _textTheme(),
       ),
       home: isLoggedIn
-          ? (userRole == "admin" ? const AdminPanel() : (kIsWeb ? const HomePageDesktop() : const HomeScreen()))
+          ? (kIsWeb 
+              ? (userRole == "admin" ? const AdminPanel() : const HomePageDesktop()) 
+              : const HomeScreen())
           : const MyHomePage(),
     );
   }
@@ -211,12 +200,19 @@ class MyApp extends StatelessWidget {
   }
 }
 
-
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const OnboardingDesktop();
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    if (screenWidth > 760) {
+      return const OnboardingDesktop();
+    } else if (screenWidth > 500) {
+      return const OnboardingDesktopSmall();
+    } else {
+      return const MobileOnboarding();
+    }
   }
 }

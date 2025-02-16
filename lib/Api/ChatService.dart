@@ -1,27 +1,26 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
-import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class ChatService {
-  static late String baseUrl;
+
   static socket_io.Socket? _socket;
   static Function(Map<String, dynamic>)? _onNewMessage;
+  static late String baseUrl;
 
-  static void initialize() {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/chat';
-    } else if (Platform.isAndroid) {
-      baseUrl = DeviceUtils.isEmulator()
-          ? 'http://10.0.2.2:3000/chat'
-          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://localhost:3000/chat';
-    } else {
+  static Future<void> initialize() async {
+    // if (kIsWeb) {
+    //   baseUrl = 'http://localhost:3000/chat';
+    // } else if (Platform.isAndroid) {
+    //   bool emulator = await DeviceUtils.isEmulator();
+    //   baseUrl = emulator
+    //       ? 'http://10.0.2.2:3000/chat'
+    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
+    // } else if (Platform.isIOS) {
+    //   baseUrl = 'http://localhost:3000/chat';
+    // } else {
       baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
-    }
+    // }
   }
 
   final Dio _dio = Dio(BaseOptions(

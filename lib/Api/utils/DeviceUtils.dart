@@ -1,18 +1,21 @@
-import 'dart:io';
+// import 'package:flutter/foundation.dart';
+// import 'package:device_info_plus/device_info_plus.dart';
 
-class DeviceUtils {
-  static bool isEmulator() {
-    if (!Platform.isAndroid) return false;
-
-    const List<String> emulatorIndicators = [
-      'generic',
-      'unknown',
-      'emulator',
-      'sdk_gphone',
-      'goldfish',
-      'ranchu'
-    ];
-
-    return emulatorIndicators.any((indicator) => Platform.localeName.toLowerCase().contains(indicator));
-  }
-}
+// class DeviceUtils {
+//   static Future<bool> isEmulator() async {
+//     if (kIsWeb) {
+//       return false;
+//     }
+    
+//     final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+//     if (defaultTargetPlatform == TargetPlatform.android) {
+//       final androidInfo = await deviceInfo.androidInfo;
+//       return androidInfo.isPhysicalDevice == false;
+//     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+//       final iosInfo = await deviceInfo.iosInfo;
+//       return iosInfo.isPhysicalDevice == false;
+//     }
+    
+//     return false;
+//   }
+// }
