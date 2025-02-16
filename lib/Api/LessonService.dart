@@ -1,49 +1,30 @@
-
-
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class LessonService {
   final Dio _dio = Dio();
-  final _storage = const FlutterSecureStorage();
 
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    // if (kIsWeb) {
-    //   baseUrl = 'http://localhost:3000/lesson';
-    // } else if (Platform.isAndroid) {
-    //   bool emulator = await DeviceUtils.isEmulator();
-    //   baseUrl = emulator
-    //       ? 'http://10.0.2.2:3000/lesson'
-    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
-    // } else if (Platform.isIOS) {
-    //   baseUrl = 'http://localhost:3000/lesson';
-    // } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
-    // }
-  }
-
-  Future<String?> _getToken() async {
-    return await _storage.read(key: 'auth_token');
-  }
-
-  Future<Map<String, String>> _getHeaders() async {
-    final token = await _getToken();
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/lesson';
+    } else if (Platform.isAndroid) {
+      baseUrl = 'http://192.168.1.2:3000/lesson';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://192.168.1.6:3000/lesson';
+    } else {
+      baseUrl = 'http://192.168.1.13:3000/lesson';
+    }
   }
 
   Future<List<dynamic>> getAllLessons({int page = 1, int limit = 10}) async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.get('$baseUrl/',
-          queryParameters: {'page': page, 'limit': limit},
-          options: Options(headers: headers));
-
+      final response = await _dio.get(
+        '$baseUrl/',
+        queryParameters: {'page': page, 'limit': limit},
+      );
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -54,12 +35,7 @@ class LessonService {
   Future<Map<String, dynamic>?> getLessonById(String lessonId) async {
     try {
       var response = await _dio.get('$baseUrl/$lessonId');
-
-      if (response.statusCode == 200) {
-        return response.data;
-      } else {
-        return null;
-      }
+      return response.statusCode == 200 ? response.data : null;
     } catch (e) {
       if (kDebugMode) {
         print("Error fetching lesson: $e");
@@ -70,10 +46,7 @@ class LessonService {
 
   Future<dynamic> createLesson(Map<String, dynamic> lessonData) async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.post('$baseUrl/',
-          data: lessonData, options: Options(headers: headers));
-
+      final response = await _dio.post('$baseUrl/', data: lessonData);
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -81,13 +54,9 @@ class LessonService {
     }
   }
 
-  Future<dynamic> updateLesson(
-      String lessonId, Map<String, dynamic> updates) async {
+  Future<dynamic> updateLesson(String lessonId, Map<String, dynamic> updates) async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.put('$baseUrl/$lessonId',
-          data: updates, options: Options(headers: headers));
-
+      final response = await _dio.put('$baseUrl/$lessonId', data: updates);
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -97,10 +66,7 @@ class LessonService {
 
   Future<dynamic> deleteLesson(String lessonId) async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.delete('$baseUrl/$lessonId',
-          options: Options(headers: headers));
-
+      final response = await _dio.delete('$baseUrl/$lessonId');
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -110,10 +76,7 @@ class LessonService {
 
   Future<dynamic> completeLesson(String lessonId) async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.post('$baseUrl/$lessonId/complete',
-          options: Options(headers: headers));
-
+      final response = await _dio.post('$baseUrl/$lessonId/complete');
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -123,10 +86,7 @@ class LessonService {
 
   Future<List<dynamic>> getCompletedLessons() async {
     try {
-      final headers = await _getHeaders();
-      final response = await _dio.get('$baseUrl/completed',
-          options: Options(headers: headers));
-
+      final response = await _dio.get('$baseUrl/completed');
       return response.data;
     } on DioException catch (e) {
       _handleError(e);
@@ -155,11 +115,8 @@ class LessonService {
           errorMessage = 'Internal Server Error';
           break;
       }
-
       if (kDebugMode) {
         print('API Error: $errorMessage');
-      }
-      if (kDebugMode) {
         print('Error details: ${error.response?.data}');
       }
     } else {

@@ -1,30 +1,46 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:zap/Function/UserHelper.dart';
 
 class TestService {
-  Map<String, dynamic>? _userData;
-  final UserDataService _userDataService = UserDataService();
-  Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
-  }
-
   static late String baseUrl;
+  static Map<String, dynamic>? _userData;
+  static final UserDataService _userDataService = UserDataService();
+  static Completer<void>? _loadingCompleter;
 
   static Future<void> initialize() async {
-    // if (kIsWeb) {
-    //   baseUrl = 'http://localhost:3000/exercise';
-    // } else if (Platform.isAndroid) {
-    //   bool emulator = await DeviceUtils.isEmulator();
-    //   baseUrl = emulator
-    //       ? 'http://10.0.2.2:3000/exercise'
-    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
-    // } else if (Platform.isIOS) {
-    //   baseUrl = 'http://localhost:3000/exercise';
-    // } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
-    // }
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/exercise';
+    } else if (Platform.isAndroid) {
+      // baseUrl = 'http://10.0.2.2:3000/exercise';
+      baseUrl = 'http://192.168.1.2:3000/exercise';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://192.168.1.6:3000/exercise'; // Chỉ giữ một giá trị
+    } else {
+      baseUrl = 'http://192.168.1.13:3000/exercise';
+    }
+
+    await loadUserData();
+  }
+
+  static Future<void> loadUserData() async {
+    if (_userData != null) return; // Nếu đã có dữ liệu thì không tải lại
+
+    if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
+      _loadingCompleter = Completer<void>();
+      try {
+        _userData = await _userDataService.loadUserData();
+        _loadingCompleter!.complete();
+      } catch (e) {
+        _loadingCompleter!.completeError(e);
+        debugPrint("Error loading user data: $e");
+      }
+    }
+
+    return _loadingCompleter!.future;
   }
 
   static Future<Map<String, dynamic>> getTests() async {

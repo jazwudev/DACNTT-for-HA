@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -6,27 +7,41 @@ import 'package:http_parser/http_parser.dart';
 import 'package:zap/Function/UserHelper.dart';
 
 class ForumService {
-  Map<String, dynamic>? _userData;
-  final UserDataService _userDataService = UserDataService();
-  Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
-  }
-
   static late String baseUrl;
+  static Map<String, dynamic>? _userData;
+  static final UserDataService _userDataService = UserDataService();
+  static Completer<void>? _loadingCompleter;
 
   static Future<void> initialize() async {
-    // if (kIsWeb) {
-    //   baseUrl = 'http://localhost:3000/forum';
-    // } else if (Platform.isAndroid) {
-    //   bool emulator = await DeviceUtils.isEmulator();
-    //   baseUrl = emulator
-    //       ? 'http://10.0.2.2:3000/forum'
-    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
-    // } else if (Platform.isIOS) {
-    //   baseUrl = 'http://localhost:3000/forum';
-    // } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
-    // }
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/forum';
+    } else if (Platform.isAndroid) {
+      // baseUrl = 'http://10.0.2.2:3000/forum';
+      baseUrl = 'http://192.168.1.2:3000/forum';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://192.168.1.6:3000/forum';
+    } else {
+      baseUrl = 'http://192.168.1.13:3000/forum';
+    }
+
+    await loadUserData();
+  }
+
+  static Future<void> loadUserData() async {
+    if (_userData != null) return;
+
+    if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
+      _loadingCompleter = Completer<void>();
+      try {
+        _userData = await _userDataService.loadUserData();
+        _loadingCompleter!.complete();
+      } catch (e) {
+        _loadingCompleter!.completeError(e);
+        debugPrint("Error loading user data: $e");
+      }
+    }
+
+    return _loadingCompleter!.future;
   }
 
   static Future<void> likePost(String postId, String userId) async {

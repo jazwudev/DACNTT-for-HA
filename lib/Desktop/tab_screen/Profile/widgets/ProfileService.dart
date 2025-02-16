@@ -1,4 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,21 +14,21 @@ class ProfileService {
   Map<String, dynamic>? _userData;
   final UserDataService _userDataService = UserDataService();
   Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
+    final data = await _userDataService.loadUserData();
+    _userData = data;
   }
 
+
   Future<Map<String, dynamic>> loadUserInfo() async {
-    try {
-      if (_userData == null || !_userData!.containsKey('uid')) {
-        throw 'User data is not loaded';
-      }
-      return await _userService.getUserProfile(_userData!['uid']);
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error loading user info: $e');
-      }
-      rethrow;
+    if (_userData == null) {
+      await loadUserData();
     }
+
+    if (_userData == null || !_userData!.containsKey('uid')) {
+      throw 'User data is not loaded';
+    }
+
+    return await _userService.getUserProfile(_userData!['uid']);
   }
 
   Future<void> logout(BuildContext context) async {
@@ -52,13 +51,14 @@ class ProfileService {
       }
     }
 
-    if (context.mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => kIsWeb ? const OnboardingDesktop() : const MobileOnboarding()),
-        (route) => false,
-      );
-    }
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+          builder: (context) => kIsWeb ? const OnboardingDesktop() : const MobileOnboarding()),
+      (route) => false,
+    );
   }
+
 
   Future<void> updateProfile({
     required BuildContext context,
@@ -77,30 +77,33 @@ class ProfileService {
         displayName: displayName,
         username: username,
       );
-
-      _showSnackBar(
+    if(context.mounted){
+        _showSnackBar(
         context,
         result['success'] ? 'Cập nhật thành công!' : result['message'],
         result['success'] ? Colors.green : Colors.red,
       );
+    }
+
     } catch (e) {
       if (kDebugMode) {
         print('Error updating profile: $e');
       }
-      _showSnackBar(context, 'Error updating profile', Colors.red);
+      if(context.mounted) {
+        _showSnackBar(context, 'Error updating profile', Colors.red);
+      }
     }
   }
 
   void _showSnackBar(BuildContext context, String message, Color color) {
     if (!context.mounted) return;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: color,
-        ),
-      );
-    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+      ),
+    );
   }
+
 }

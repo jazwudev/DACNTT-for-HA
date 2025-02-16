@@ -79,9 +79,16 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
 
   Map<String, dynamic>? _userData;
   final UserDataService _userDataService = UserDataService();
+  
   Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
+    final data = await _userDataService.loadUserData();
+    if (mounted) {
+      setState(() {
+        _userData = data;
+      });
+    }
   }
+
 
   Future<void> _checkUserRole() async {
     if (!mounted) return;

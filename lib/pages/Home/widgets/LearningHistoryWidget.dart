@@ -59,7 +59,7 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
                     child: Icon(
                       _getIconForLessonType(item['lessonType']),
                       size: 18,
-                      color: Color(0xFF1c49ff),
+                      color: const Color(0xFF1c49ff),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -90,8 +90,7 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
               ),
               const SizedBox(height: 12),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.grey[50],
                   borderRadius: BorderRadius.circular(8),
@@ -109,7 +108,7 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
                       FontAwesomeIcons.solidClock,
                       '${item['duration']}s',
                       'Thời gian',
-                      Color(0xFF1c49ff),
+                      const Color(0xFF1c49ff),
                     ),
                   ],
                 ),
@@ -161,8 +160,7 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
     );
   }
 
-  Widget _buildStatItem(
-      IconData icon, String value, String label, Color color) {
+  Widget _buildStatItem(IconData icon, String value, String label, Color color) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -207,6 +205,104 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
     }
   }
 
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Container(
+          height: 160,
+          decoration: BoxDecoration(
+            color: Colors.grey[50],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                FontAwesomeIcons.handSparkles,
+                size: 48,
+                color: Colors.grey[400],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Chưa có lịch sử học tập',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Hãy hoàn thành thêm bài học để tạo lịch sử',
+                style: TextStyle(
+                  color: Colors.grey[500],
+                  fontSize: 12,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSortingControls() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          const Text(
+            "Sắp xếp: ",
+            style: TextStyle(fontSize: 12),
+          ),
+          DropdownButton<bool>(
+            dropdownColor: Colors.white,
+            value: _isNewestFirst,
+            items: const [
+              DropdownMenuItem(
+                value: true,
+                child: Text(
+                  "Mới nhất trước",
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+              DropdownMenuItem(
+                value: false,
+                child: Text(
+                  "Cũ nhất trước",
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+            onChanged: (value) {
+              setState(() {
+                _isNewestFirst = value!;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Map<String, dynamic>> _getSortedHistory() {
+    List<Map<String, dynamic>> sortedHistory = List.from(widget.learningHistory);
+    sortedHistory.sort((a, b) {
+      DateTime dateA = _parseTimestamp(a['timestamp']);
+      DateTime dateB = _parseTimestamp(b['timestamp']);
+      return _isNewestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
+    });
+    return sortedHistory;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.isLoading && widget.learningHistory.isEmpty) {
@@ -216,112 +312,29 @@ class LearningHistoryWidgetState extends State<LearningHistoryWidget> {
     }
 
     if (widget.learningHistory.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.grey[200]!,
-                width: 1,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  FontAwesomeIcons.handSparkles,
-                  size: 48,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Chưa có lịch sử học tập',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Hãy hoàn thành thêm bài học để tạo lịch sử',
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      return _buildEmptyState();
     }
-
-    List<Map<String, dynamic>> sortedHistory =
-        List.from(widget.learningHistory);
-    sortedHistory.sort((a, b) {
-      DateTime dateA = _parseTimestamp(a['timestamp']);
-      DateTime dateB = _parseTimestamp(b['timestamp']);
-      return _isNewestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
-    });
 
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                const Text(
-                  "Sắp xếp: ",
-                  style: TextStyle(fontSize: 12),
-                ),
-                DropdownButton<bool>(
-                  dropdownColor: Colors.white,
-                  value: _isNewestFirst,
-                  items: const [
-                    DropdownMenuItem(
-                      value: true,
-                      child: Text(
-                        "Mới nhất trước",
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: false,
-                      child: Text(
-                        "Cũ nhất trước",
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    setState(() {
-                      _isNewestFirst = value!;
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildSortingControls(),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.only(top: 8, bottom: 16),
-              itemCount: sortedHistory.length,
+              itemCount: widget.learningHistory.length,
               itemBuilder: (context, index) {
-                final item = sortedHistory[index];
-                return _buildHistoryCard(item);
+                final items = _getSortedHistory();
+                return _buildHistoryCard(items[index]);
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

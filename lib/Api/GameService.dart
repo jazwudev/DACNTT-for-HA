@@ -1,22 +1,23 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class GameService {
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    // if (kIsWeb) {
-    //   baseUrl = 'http://localhost:3000/game';
-    // } else if (Platform.isAndroid) {
-    //   bool emulator = await DeviceUtils.isEmulator();
-    //   baseUrl = emulator
-    //       ? 'http://10.0.2.2:3000/game'
-    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/game';
-    // } else if (Platform.isIOS) {
-    //   baseUrl = 'http://localhost:3000/game';
-    // } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/game';
-    // }
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/game';
+    } else if (Platform.isAndroid) {
+      // baseUrl = 'http://10.0.2.2:3000/game';
+      baseUrl = 'http://192.168.1.2:3000/game';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://192.168.100.85:3000/game';
+      baseUrl = 'http://192.168.1.6:3000/game';
+    } else {
+      baseUrl = 'http://192.168.1.13:3000/game';
+    }
   }
 
   static Future<List<String>> getGameTypes() async {

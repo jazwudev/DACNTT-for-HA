@@ -8,18 +8,17 @@ class ExerciseService {
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    // if (kIsWeb) {
-    //   baseUrl = 'http://localhost:3000/exercise';
-    // } else if (Platform.isAndroid) {
-    //   bool emulator = await DeviceUtils.isEmulator();
-    //   baseUrl = emulator
-    //       ? 'http://10.0.2.2:3000/exercise'
-    //       : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
-    // } else if (Platform.isIOS) {
-    //   baseUrl = 'http://localhost:3000/exercise';
-    // } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/exercise';
-    // }
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/exercise';
+    } else if (Platform.isAndroid) {
+      // baseUrl = 'http://10.0.2.2:3000/exercise';
+      baseUrl = 'http://192.168.1.2:3000/exercise';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://192.168.100.85:3000/exercise';
+      baseUrl = 'http://192.168.1.6:3000/exercise';
+    } else {
+      baseUrl = 'http://192.168.1.13:3000/exercise';
+    }
   }
 
   Future<Map<String, dynamic>> getWritingTopics() async {

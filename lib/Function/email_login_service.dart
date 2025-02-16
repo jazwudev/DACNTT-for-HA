@@ -133,24 +133,22 @@ class EmailLoginService {
   }
 
   void _navigateBasedOnRole(BuildContext context, String role) {
-    final navigator = Navigator.of(context, rootNavigator: true);
+    if (!context.mounted) return;
 
     try {
-      Widget targetPage;
-
-      if (role == 'admin' && kIsWeb) {
-        targetPage = const AdminPanel();
-      } else {
-        targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
-      }
-
-      navigator.pushReplacement(
-        MaterialPageRoute(builder: (context) => targetPage),
+      Navigator.of(context, rootNavigator: true).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => role == 'admin' && kIsWeb
+              ? const AdminPanel()
+              : (kIsWeb ? const HomePageDesktop() : const HomeScreen()),
+        ),
       );
     } catch (e) {
       debugPrint('Lỗi chuyển trang: $e');
     }
   }
+
+
 
   void _showErrorDialog(BuildContext context, dynamic error) {
     final errorMessage = _getErrorMessage(error);

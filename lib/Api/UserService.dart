@@ -10,25 +10,41 @@ import 'package:zap/Function/UserHelper.dart';
 class UserService {
   
   final Dio _dio = Dio();
-  Map<String, dynamic>? _userData;
-  final UserDataService _userDataService = UserDataService();
-  Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
-  }
-
   static late String baseUrl;
+  static Map<String, dynamic>? _userData;
+  static final UserDataService _userDataService = UserDataService();
+  static Completer<void>? _loadingCompleter;
 
   static Future<void> initialize() async {
     if (kIsWeb) {
       baseUrl = 'http://localhost:3000/user';
     } else if (Platform.isAndroid) {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
-      // baseUrl = 'http://192.168.1.2:3000/user';
+      // baseUrl = 'http://10.0.2.2:3000/user';
+      baseUrl = 'http://192.168.1.2:3000/user';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://localhost:3000/user';
+      baseUrl = 'http://192.168.1.6:3000/user'; // Chỉ giữ một giá trị
     } else {
-      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/user';
+      baseUrl = 'http://192.168.1.13:3000/user';
     }
+
+    await loadUserData();
+  }
+
+  static Future<void> loadUserData() async {
+    if (_userData != null) return; // Nếu đã có dữ liệu thì không tải lại
+
+    if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
+      _loadingCompleter = Completer<void>();
+      try {
+        _userData = await _userDataService.loadUserData();
+        _loadingCompleter!.complete();
+      } catch (e) {
+        _loadingCompleter!.completeError(e);
+        debugPrint("Error loading user data: $e");
+      }
+    }
+
+    return _loadingCompleter!.future;
   }
 
   Future<String> getUserRole(String uid) async {

@@ -13,11 +13,16 @@ class CourseDetailPage extends StatefulWidget {
 }
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
-  final bool _isLoading = true;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 1), () {
+      setState(() {
+        _isLoading = false;
+      });
+    });
   }
 
   bool _checkUserRegistration(Map<String, dynamic> courseData) {

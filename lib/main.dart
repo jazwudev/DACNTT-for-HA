@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -96,16 +98,28 @@ class LoginStatusChecker {
 class UserRoleCheck {
   static final UserDataService _userDataService = UserDataService();
   static Map<String, dynamic>? _userData;
+  static Completer<void>? _loadingCompleter;
 
   static Future<void> loadUserData() async {
-    _userData = await _userDataService.loadUserData();
+    if (_userData != null) return;
+
+    if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
+      _loadingCompleter = Completer<void>();
+      try {
+        _userData = await _userDataService.loadUserData();
+        _loadingCompleter!.complete();
+      } catch (e) {
+        _loadingCompleter!.completeError(e);
+        debugPrint("Error loading user data: $e");
+      }
+    }
+
+    return _loadingCompleter!.future;
   }
 
   static Future<String> checkUserRole() async {
     try {
-      if (_userData == null) {
-        await loadUserData();
-      }
+      await loadUserData();
       return _userData?['role'] ?? "user";
     } catch (e) {
       debugPrint("Error checking User Role: $e");
@@ -113,6 +127,7 @@ class UserRoleCheck {
     }
   }
 }
+
 
 Future<void> setupFirebaseMessaging() async {
   if (kIsWeb) {
@@ -163,16 +178,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        fontFamily: 'Poppins',
-        textTheme: _textTheme(),
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        fontFamily: 'Poppins',
-        textTheme: _textTheme(),
-      ),
+      theme: _buildAppTheme(),
       home: isLoggedIn
           ? (kIsWeb 
               ? (userRole == "admin" ? const AdminPanel() : const HomePageDesktop()) 
@@ -181,25 +187,30 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  TextTheme _textTheme() {
-    return const TextTheme(
-      displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-      displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-      displaySmall: TextStyle(fontSize: 24),
-      headlineMedium: TextStyle(fontSize: 20),
-      headlineSmall: TextStyle(fontSize: 18),
-      titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-      bodyLarge: TextStyle(fontSize: 16),
-      bodyMedium: TextStyle(fontSize: 14),
-      titleMedium: TextStyle(fontSize: 16),
-      titleSmall: TextStyle(fontSize: 14),
-      labelLarge: TextStyle(fontSize: 14),
-      bodySmall: TextStyle(fontSize: 12),
-      labelSmall: TextStyle(fontSize: 10),
-    );
+  ThemeData _buildAppTheme() {
+      return ThemeData(
+          fontFamily: 'Poppins',
+          textTheme: const TextTheme(
+            displayLarge: TextStyle(
+                fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
+            displayMedium: TextStyle(
+                fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
+            displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
+            headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+            headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
+            titleLarge: TextStyle(
+                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
+            bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+            bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+            titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+            titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+            labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+            bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+            labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
+          ),
+        );
   }
 }
-
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
 
