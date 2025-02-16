@@ -76,7 +76,7 @@ class ProfileService {
       }
 
       if (_userData == null || !_userData!.containsKey('uid') || !_userData!.containsKey('token')) {
-        _showSnackBar(context, 'User not authenticated', Colors.red);
+        if(context.mounted) _showSnackBar(context, 'User not authenticated', Colors.red);
         return;
       }
 

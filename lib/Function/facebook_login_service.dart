@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zap/Api/UserService.dart';
@@ -25,16 +23,16 @@ class FacebookLoginService {
   Future<void> handleFacebookLogin() async {
     if (!context.mounted) return;
     _showLoadingDialog();
-    
+
     try {
-      final fcmToken = await _getDeviceToken();
+      await _signOutPreviousSession();
       final LoginResult result = await FacebookAuth.instance.login(permissions: ['email', 'public_profile']);
-      
+
       if (result.status == LoginStatus.success) {
         final userData = await FacebookAuth.instance.getUserData(fields: "id,name,email,picture.width(720)");
-        await _processSuccessfulLogin(userData, fcmToken);
+        await _processSuccessfulLogin(userData);
       } else {
-        _showErrorSnackBar('Đăng nhập thất bại: ${result.message ?? ''}');
+        _showError('Đăng nhập thất bại: ${result.message ?? ''}');
       }
     } catch (e) {
       _handleLoginError(e);
@@ -43,47 +41,32 @@ class FacebookLoginService {
     }
   }
 
-  Future<void> _processSuccessfulLogin(Map<String, dynamic> userData, String fcmToken) async {
+  Future<void> _signOutPreviousSession() async {
+    await FacebookAuth.instance.logOut();
+  }
+
+  Future<void> _processSuccessfulLogin(Map<String, dynamic> userData) async {
+    if (userData['id'] == null) return _showError('Đăng nhập không thành công');
+
     try {
       final userInfo = await _userService.getUserProfile(userData['id']);
-      final role = await _userService.getUserRole(userData['id']);
-      
-      await _userService.saveUserInfo(
-        uid: userData['id'] ?? '',
-        displayName: userData['name'] ?? userInfo['displayName'] ?? '',
-        email: userData['email'] ?? userInfo['email'] ?? '',
-        photoUrl: userData['picture']?['data']?['url'] ?? userInfo['photoUrl'] ?? '',
-        userType: "FacebookUser",
-        fcmToken: fcmToken,
-        premium: userInfo['premium'] ?? false,
-      );
-      
-      await _saveLoginCredentials(userData);
-      _navigateBasedOnRole(role);
+      final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+
+      final savedUserData = {
+        'uid': userData['id'],
+        'role': userInfo['role'] ?? 'user',
+        'displayName': userData['name'] ?? userInfo['displayName'] ?? '',
+        'email': userData['email'] ?? userInfo['email'] ?? '',
+        'photoUrl': userData['picture']?['data']?['url'] ?? userInfo['photoUrl'] ?? '',
+        'premium': userInfo['premium'] ?? false,
+        'fcmToken': fcmToken,
+      };
+
+      await _saveLoginCredentials(savedUserData);
+      _navigateBasedOnRole(savedUserData['role']);
     } catch (e) {
       _handleLoginError(e);
     }
-  }
-
-  Future<String> _getDeviceToken() async {
-    try {
-      await _notificationService.requestNotificationPermission();
-      _notificationService.isTokenRefresh();
-      return await _notificationService.getDeviceToken() ?? '';
-    } catch (error) {
-      debugPrint("Lỗi khi lấy device token: $error");
-      return '';
-    }
-  }
-
-  void _navigateBasedOnRole(String role) {
-    if (!context.mounted) return;
-
-    Widget targetPage = (role == 'admin' && kIsWeb) ? const AdminPanel() : (kIsWeb ? const HomePageDesktop() : const HomeScreen());
-    
-    Navigator.of(context, rootNavigator: true).pushReplacement(
-      MaterialPageRoute(builder: (context) => targetPage),
-    );
   }
 
   Future<void> _saveLoginCredentials(Map<String, dynamic> userData) async {
@@ -101,6 +84,48 @@ class FacebookLoginService {
     }
   }
 
+  Future<String> _getDeviceToken() async {
+    try {
+      await _notificationService.requestNotificationPermission();
+      _notificationService.isTokenRefresh();
+      return await _notificationService.getDeviceToken() ?? '';
+    } catch (error) {
+      debugPrint("Lỗi khi lấy device token: $error");
+      return '';
+    }
+  }
+
+  void _navigateBasedOnRole(String role) {
+    if (!context.mounted) return;
+    try {
+      final targetPage = role == 'admin' && kIsWeb 
+          ? const AdminPanel() 
+          : kIsWeb 
+              ? const HomePageDesktop() 
+              : const HomeScreen();
+      Navigator.of(context, rootNavigator: true).pushReplacement(
+        MaterialPageRoute(builder: (context) => targetPage),
+      );
+    } catch (e) {
+      debugPrint('Lỗi chuyển trang: $e');
+    }
+  }
+
+  void _showError(String message) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+void _handleLoginError(dynamic error) {
+  final errorMessage = error is PlatformException
+      ? _mapFacebookAuthError(error.code)
+      : 'Lỗi đăng nhập không xác định';
+  _showError(errorMessage);
+}
+
   void _showLoadingDialog() {
     if (context.mounted) {
       showDialog(
@@ -117,24 +142,14 @@ class FacebookLoginService {
     }
   }
 
-  void _handleLoginError(dynamic error) {
-    debugPrint('Facebook login error: $error');
-    _showErrorSnackBar(_getErrorMessage(error));
-  }
-
-  void _showErrorSnackBar(String message) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
-  String _getErrorMessage(dynamic error) {
-    return switch (error) {
-      TimeoutException _ => 'Hết thời gian kết nối. Vui lòng thử lại.',
-      SocketException _ => 'Lỗi kết nối mạng. Vui lòng kiểm tra đường truyền.',
-      FirebaseException _ => 'Lỗi xác thực Firebase: ${error.message}',
-      String _ => error,
-      _ => 'Đăng nhập thất bại. Vui lòng thử lại.',
+  String _mapFacebookAuthError(String code) {
+    const errorMessages = {
+      'CANCELLED': 'Đăng nhập bị hủy',
+      'FAILED': 'Đăng nhập thất bại',
+      'OPERATION_NOT_ALLOWED': 'Phương thức đăng nhập này không được phép',
+      'USER_DISABLED': 'Tài khoản đã bị vô hiệu hóa',
+      'USER_NOT_FOUND': 'Không tìm thấy người dùng',
     };
+    return errorMessages[code] ?? 'Lỗi không xác định';
   }
 }

@@ -310,10 +310,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
           final userData = snapshot.data!;
           final premium = userData['premium'];
-          final isPremium = premium?['isPremium'] ?? false;
-          final premiumStart = premium?['premiumStart'] ?? 'Chưa có thông tin';
-          final premiumExpiry =
-              premium?['premiumExpiry'] ?? 'Chưa có thông tin';
+
+          final isPremium = (premium is Map<String, dynamic>) ? premium['isPremium'] ?? false : false;
+          final premiumStart = (premium is Map<String, dynamic>) ? premium['premiumStart'] ?? 'Chưa có thông tin' : 'Chưa có thông tin';
+          final premiumExpiry = (premium is Map<String, dynamic>) ? premium['premiumExpiry'] ?? 'Chưa có thông tin' : 'Chưa có thông tin';
 
           String formattedPremiumStart =
               (premiumStart != null && premiumStart is int)
@@ -516,7 +516,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
-            
           );
         },
       ),
