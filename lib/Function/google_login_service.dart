@@ -56,18 +56,40 @@ class GoogleLoginService {
 
   Future<void> _handleMobileLogin() async {
     try {
+      debugPrint('Bắt đầu quá trình đăng nhập Google');
+      await _googleSignIn.signOut();
+      await _auth.signOut();
+
       final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return _showError('Đăng nhập bị hủy');
+      if (googleUser == null) {
+        debugPrint('Người dùng hủy đăng nhập');
+        _showError('Đăng nhập bị hủy');
+        return;
+      }
 
       final googleAuth = await googleUser.authentication;
+      if (googleAuth.accessToken == null || googleAuth.idToken == null) {
+        debugPrint('Thiếu thông tin xác thực từ Google');
+        _showError('Thiếu thông tin xác thực từ Google');
+        return;
+      }
+
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
       final userCredential = await _auth.signInWithCredential(credential);
+      if (userCredential.user == null) {
+        debugPrint('Đăng nhập không thành công: Người dùng trống');
+        _showError('Đăng nhập không thành công');
+        return;
+      }
+
+      debugPrint('Đăng nhập thành công: ${userCredential.user?.email}');
       await _processFirebaseUser(userCredential.user);
     } catch (e) {
+      debugPrint('Lỗi trong quá trình đăng nhập: $e');
       _handleLoginError(e);
     }
   }

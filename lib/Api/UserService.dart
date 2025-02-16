@@ -22,7 +22,9 @@ class UserService {
       // baseUrl = 'http://10.0.2.2:3000/user';
       baseUrl = 'http://192.168.1.2:3000/user';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/user'; // Chỉ giữ một giá trị
+      baseUrl = isRunningOnSimulator()
+          ? 'http://127.0.0.1:3000/user'
+          : 'http://192.168.1.6:3000/user';
     } else {
       baseUrl = 'http://192.168.1.13:3000/user';
     }
@@ -30,8 +32,13 @@ class UserService {
     await loadUserData();
   }
 
+  static bool isRunningOnSimulator() {
+    return !Platform.isIOS ||
+        (Platform.environment['SIMULATOR_DEVICE_NAME'] != null);
+  }
+
   static Future<void> loadUserData() async {
-    if (_userData != null) return; // Nếu đã có dữ liệu thì không tải lại
+    if (_userData != null) return;
 
     if (_loadingCompleter == null || _loadingCompleter!.isCompleted) {
       _loadingCompleter = Completer<void>();
@@ -251,10 +258,7 @@ class UserService {
       }),
     );
 
-    print("Response (${response.statusCode}): ${response.body}");
-
     if (response.statusCode == 200) {
-      // Kiểm tra nếu dữ liệu phản hồi có phải JSON hợp lệ không
       try {
         final data = json.decode(response.body);
         
