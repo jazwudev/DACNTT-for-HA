@@ -116,8 +116,6 @@ class EmailLoginService {
         'userData': jsonEncode(response),
       };
 
-      print("USER DATA: $data");
-
       if (kIsWeb) {
         await Future.wait(data.entries.map((e) => _secureStorage.write(key: e.key, value: e.value.toString())));
       } else {

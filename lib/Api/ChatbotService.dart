@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/utils/DeviceUtils.dart';
 class ChatBotResponse {
   final String status;
   final String text;
@@ -30,7 +33,17 @@ class ChatbotService {
   static late final String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chatbot';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/chatbot';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/chatbot'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chatbot';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/chatbot';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chatbot';
+    }
   }
 
 

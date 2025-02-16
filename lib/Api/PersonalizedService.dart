@@ -1,12 +1,24 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class PersonalizedService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/personalized';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/personalized'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/personalized';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/personalized';
+    }
   }
 
   Future<Map<String, dynamic>> getPersonalizedRecommendations(

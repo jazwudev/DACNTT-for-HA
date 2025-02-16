@@ -1,12 +1,24 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class PaymentService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/premium';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/premium';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/premium'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/premium';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/premium';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/premium';
+    }
   }
 
   Future<List<Map<String, dynamic>>> getCompletedTransactions() async {

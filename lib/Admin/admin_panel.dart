@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Admin/tab_admin/Course/course_tab.dart';
 import 'package:zap/Admin/tab_admin/Notifications/notification_tab.dart';
-import 'package:zap/Admin/tab_admin/Settings/setting_tab.dart';
+// import 'package:zap/Admin/tab_admin/Settings/setting_tab.dart';
 import 'package:zap/Admin/tab_admin/Transactions/transaction_tab.dart';
 import 'package:zap/Admin/tab_admin/Dashboard/dashboard_tab.dart';
 import 'package:zap/Admin/tab_admin/User/users_tab.dart';
@@ -28,7 +28,7 @@ class _AdminPanelState extends State<AdminPanel> {
       child: NotificationTab(),
     ),
     Center(child: TransactionTab()),
-    Center(child: SettingTab()),
+    Center(child: Text('')),
   ];
 
   @override

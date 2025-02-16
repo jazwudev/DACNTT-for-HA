@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
+import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class ChatService {
   static late String baseUrl;
@@ -8,7 +11,17 @@ class ChatService {
   static Function(Map<String, dynamic>)? _onNewMessage;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/chat';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/chat'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/chat';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/chat';
+    }
   }
 
   final Dio _dio = Dio(BaseOptions(

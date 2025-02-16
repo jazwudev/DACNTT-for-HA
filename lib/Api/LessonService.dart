@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class LessonService {
   final Dio _dio = Dio();
@@ -9,7 +12,17 @@ class LessonService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/lesson';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/lesson'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/lesson';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/lesson';
+    }
   }
 
   Future<String?> _getToken() async {

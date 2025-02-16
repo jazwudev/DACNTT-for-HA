@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:async';
+import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -25,26 +26,23 @@ class GoogleLoginService {
   Future<void> handleGoogleLogin() async {
     try {
       await _signOutPreviousSession();
+      _showLoadingDialog();
 
-      if (kIsWeb) {
-        await _handleWebLogin();
-      } else {
-        await _handleMobileLogin();
-      }
+      kIsWeb ? await _handleWebLogin() : await _handleMobileLogin();
     } catch (e) {
       _handleLoginError(e);
     }
   }
 
   Future<void> _signOutPreviousSession() async {
-    await _googleSignIn.signOut();
-    await _auth.signOut();
+    await Future.wait([
+      _googleSignIn.signOut(),
+      _auth.signOut(),
+    ]);
   }
 
   Future<void> _handleWebLogin() async {
     try {
-      _showLoadingDialog();
-
       final googleProvider = GoogleAuthProvider()
         ..addScope('email')
         ..addScope('profile');
@@ -58,13 +56,8 @@ class GoogleLoginService {
 
   Future<void> _handleMobileLogin() async {
     try {
-      _showLoadingDialog();
-
       final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        _showError('Đăng nhập bị hủy');
-        return;
-      }
+      if (googleUser == null) return _showError('Đăng nhập bị hủy');
 
       final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
@@ -80,64 +73,39 @@ class GoogleLoginService {
   }
 
   Future<void> _processFirebaseUser(User? user) async {
-    final String fcmToken =
-        await _getDeviceToken().timeout(const Duration(seconds: 5));
-
-    if (user == null) {
-      _showError('Đăng nhập không thành công');
-      return;
-    }
+    if (user == null) return _showError('Đăng nhập không thành công');
 
     try {
       final userService = UserService();
-      await userService.saveUserInfo(
-        uid: user.uid,
-        displayName: user.displayName ?? '',
-        email: user.email ?? '',
-        photoUrl: user.photoURL,
-        userType: "GoogleUser",
+      final userInfo = await userService.getUserProfile(user.uid);
+      final fcmToken = await _getDeviceToken().timeout(const Duration(seconds: 5));
+
+      final userData = {
+        'uid': user.uid,
+        'role': userInfo['role'] ?? 'user',
+        'displayName': user.displayName ?? userInfo['displayName'] ?? '',
+        'email': user.email ?? userInfo['email'] ?? '',
+        'photoUrl': user.photoURL ?? userInfo['photoUrl'] ?? '',
+        'premium': userInfo['premium'] ?? '',
         fcmToken: fcmToken,
-      );
-
-      final String role = await userService.getUserRole(user.uid);
-
-      final Map<String, dynamic> userData = {
-        'id': user.uid,
-        'role': role,
       };
-      await _saveLoginCredentials(userData);
 
-      _navigateBasedOnRole(context, role);
+      await _saveLoginCredentials(userData);
+      _navigateBasedOnRole(userData['role']);
     } catch (e) {
       _handleLoginError(e);
     }
   }
 
-  Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
-    final Map<String, dynamic> data = {
-      'isLoggedIn': true,
-      'userId': response['id'] ?? '',
-      'token': response['token'] ?? '',
-      'role': response['role'] ?? 'user',
-    };
-
+  Future<void> _saveLoginCredentials(Map<String, dynamic> userData) async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = {'isLoggedIn': true, 'userData': jsonEncode(userData)};
+
       if (kIsWeb) {
-        await Future.wait(
-          data.entries.map((entry) => _secureStorage.write(
-              key: entry.key, value: entry.value.toString())),
-        );
+        await Future.wait(data.entries.map((e) => _secureStorage.write(key: e.key, value: e.value.toString())));
       } else {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        await Future.wait(
-          data.entries.map((entry) {
-            if (entry.key == 'isLoggedIn') {
-              return prefs.setBool(entry.key, entry.value as bool);
-            } else {
-              return prefs.setString(entry.key, entry.value.toString());
-            }
-          }),
-        );
+        await Future.wait(data.entries.map((e) => e.key == 'isLoggedIn' ? prefs.setBool(e.key, e.value as bool) : prefs.setString(e.key, e.value.toString())));
       }
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');
@@ -146,24 +114,15 @@ class GoogleLoginService {
 
   Future<String> _getDeviceToken() async {
     await _notificationService.requestNotificationPermission();
-    final String? fcmToken = await _notificationService.getDeviceToken();
+    final fcmToken = await _notificationService.getDeviceToken();
     _notificationService.isTokenRefresh();
     return fcmToken ?? '';
   }
 
-  void _navigateBasedOnRole(BuildContext context, String role) {
+  void _navigateBasedOnRole(String role) {
     try {
-      Widget targetPage;
-
-      if (role == 'admin' && kIsWeb) {
-        targetPage = const AdminPanel();
-      } else {
-        targetPage = kIsWeb ? const HomePageDesktop() : const HomeScreen();
-      }
-
-      Navigator.of(context, rootNavigator: true).pushReplacement(
-        MaterialPageRoute(builder: (context) => targetPage),
-      );
+      final targetPage = role == 'admin' && kIsWeb ? const AdminPanel() : kIsWeb ? const HomePageDesktop() : const HomeScreen();
+      Navigator.of(context, rootNavigator: true).pushReplacement(MaterialPageRoute(builder: (context) => targetPage));
     } catch (e) {
       debugPrint('Lỗi chuyển trang: $e');
     }
@@ -176,9 +135,7 @@ class GoogleLoginService {
   }
 
   void _handleLoginError(dynamic error) {
-    final String errorMessage = error is FirebaseAuthException
-        ? _mapFirebaseAuthError(error.code)
-        : 'Lỗi đăng nhập không xác định';
+    final errorMessage = error is FirebaseAuthException ? _mapFirebaseAuthError(error.code) : 'Lỗi đăng nhập không xác định';
     _showError(errorMessage);
   }
 
@@ -191,19 +148,13 @@ class GoogleLoginService {
   }
 
   String _mapFirebaseAuthError(String code) {
-    switch (code) {
-      case 'account-exists-with-different-credential':
-        return 'Tài khoản đã tồn tại với thông tin đăng nhập khác';
-      case 'invalid-credential':
-        return 'Thông tin đăng nhập không hợp lệ';
-      case 'operation-not-allowed':
-        return 'Phương thức đăng nhập này không được phép';
-      case 'user-disabled':
-        return 'Tài khoản đã bị vô hiệu hóa';
-      case 'user-not-found':
-        return 'Không tìm thấy người dùng';
-      default:
-        return 'Lỗi không xác định';
-    }
+    const errorMessages = {
+      'account-exists-with-different-credential': 'Tài khoản đã tồn tại với thông tin đăng nhập khác',
+      'invalid-credential': 'Thông tin đăng nhập không hợp lệ',
+      'operation-not-allowed': 'Phương thức đăng nhập này không được phép',
+      'user-disabled': 'Tài khoản đã bị vô hiệu hóa',
+      'user-not-found': 'Không tìm thấy người dùng',
+    };
+    return errorMessages[code] ?? 'Lỗi không xác định';
   }
 }

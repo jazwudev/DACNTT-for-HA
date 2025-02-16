@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:zap/Api/utils/DeviceUtils.dart';
 import 'package:zap/Function/UserHelper.dart';
 
 class ForumService {
@@ -14,7 +15,17 @@ class ForumService {
   }
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/forum';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/forum'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/forum';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/forum';
+    }
   }
 
   static Future<void> likePost(String postId, String userId) async {

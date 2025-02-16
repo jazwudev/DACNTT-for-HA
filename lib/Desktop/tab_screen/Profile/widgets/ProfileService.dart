@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/Api/UserService.dart';
-import 'package:zap/Desktop/SignInForm.dart';
+import 'package:zap/Desktop/OnboardingDesktop/onboarding_desktop.dart';
 import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
 
@@ -54,7 +54,7 @@ class ProfileService {
 
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => kIsWeb ? const SignInForm() : const MobileOnboarding()),
+        MaterialPageRoute(builder: (context) => kIsWeb ? const OnboardingDesktop() : const MobileOnboarding()),
         (route) => false,
       );
     }

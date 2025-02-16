@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:provider/provider.dart';
 import 'package:zap/Admin/admin_panel.dart';
 import 'package:zap/Api/ChatService.dart';
 import 'package:zap/Api/ChatbotService.dart';
@@ -27,8 +26,6 @@ import 'package:zap/Mobile_Screen/home_screen.dart';
 import 'package:zap/NotificationService.dart';
 import 'package:zap/Api/AdminService.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'ThemeProvider.dart';
 
 class AppConfig {
   static const firebaseWebOptions = FirebaseOptions(
@@ -143,7 +140,7 @@ Future<void> setupFirebaseMessaging() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  
   await Firebase.initializeApp(
     options: kIsWeb ? AppConfig.firebaseWebOptions : null,
   );
@@ -166,12 +163,7 @@ void main() async {
     );
   }
 
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeProvider(),
-      child: MyApp(isLoggedIn: isLoggedIn, userRole: userRole),
-    ),
-  );
+  runApp(MyApp(isLoggedIn: isLoggedIn, userRole: userRole));
 }
 
 class MyApp extends StatelessWidget {
@@ -182,25 +174,22 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: _buildLightTheme(),
-      darkTheme: _buildDarkTheme(),
-      themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      theme: ThemeData(
+        brightness: Brightness.light,
+        fontFamily: 'Poppins',
+        textTheme: _textTheme(),
+      ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        fontFamily: 'Poppins',
+        textTheme: _textTheme(),
+      ),
       home: isLoggedIn
           ? (userRole == "admin" ? const AdminPanel() : (kIsWeb ? const HomePageDesktop() : const HomeScreen()))
           : const MyHomePage(),
     );
-  }
-
-  ThemeData _buildLightTheme() {
-    return ThemeData(brightness: Brightness.light, fontFamily: 'Poppins', textTheme: _textTheme());
-  }
-
-  ThemeData _buildDarkTheme() {
-    return ThemeData(brightness: Brightness.dark, fontFamily: 'Poppins', textTheme: _textTheme());
   }
 
   TextTheme _textTheme() {

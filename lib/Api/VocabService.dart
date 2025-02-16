@@ -1,12 +1,24 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/utils/DeviceUtils.dart';
 
 class VocabService {
   static late String baseUrl;
 
   static void initialize() {
-    baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/vocabulary';
+    if (kIsWeb) {
+      baseUrl = 'http://localhost:3000/vocabulary';
+    } else if (Platform.isAndroid) {
+      baseUrl = DeviceUtils.isEmulator()
+          ? 'http://10.0.2.2:3000/vocabulary'
+          : 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/vocabulary';
+    } else if (Platform.isIOS) {
+      baseUrl = 'http://localhost:3000/vocabulary';
+    } else {
+      baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/vocabulary';
+    }
   }
 
   static Future<Map<String, dynamic>> getVocabularyByCategory(String category,
