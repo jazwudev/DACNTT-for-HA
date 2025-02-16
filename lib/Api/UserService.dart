@@ -1,14 +1,26 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+// import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:zap/Function/UserHelper.dart';
+import 'package:logger/logger.dart'; // Thêm import logger
+
+// Tạo instance của Logger
+final Logger logger = Logger(
+  printer: PrettyPrinter(
+    methodCount: 2, // Số dòng stack trace hiển thị
+    errorMethodCount: 8,
+    lineLength: 120,
+    colors: true,
+    printEmojis: true,
+  ),
+);
 
 class UserService {
-  
   final Dio _dio = Dio();
   static late String baseUrl;
   static Map<String, dynamic>? _userData;
@@ -47,7 +59,7 @@ class UserService {
         _loadingCompleter!.complete();
       } catch (e) {
         _loadingCompleter!.completeError(e);
-        debugPrint("Error loading user data: $e");
+        logger.e("Error loading user data: $e");
       }
     }
 
@@ -69,7 +81,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching user role: $e');
+        logger.e('Error fetching user role: $e');
       }
       throw Exception('Failed to load user role: $e');
     }
@@ -100,7 +112,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error searching users: $e');
+        logger.e('Error searching users: $e');
       }
       rethrow;
     }
@@ -135,7 +147,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching users: $e');
+        logger.e('Error fetching users: $e');
       }
       rethrow;
     }
@@ -144,7 +156,6 @@ class UserService {
   Future<bool> uploadAvatar(dynamic imageFile) async {
     try {
       String? token = _userData!['token'];
-
 
       var request =
           http.MultipartRequest('POST', Uri.parse('$baseUrl/upload-avatar'));
@@ -173,19 +184,19 @@ class UserService {
       if (response.statusCode == 200) {
         var responseBody = await response.stream.bytesToString();
         if (kDebugMode) {
-          print('Upload thành công: $responseBody');
+          logger.i('Upload thành công: $responseBody');
         }
         return true;
       } else {
         var errorBody = await response.stream.bytesToString();
         if (kDebugMode) {
-          print('Lỗi upload: $errorBody');
+          logger.e('Lỗi upload: $errorBody');
         }
         return false;
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Lỗi upload ảnh: $e');
+        logger.e('Lỗi upload ảnh: $e');
       }
       return false;
     }
@@ -244,8 +255,8 @@ class UserService {
   }
 
   Future<Map<String, dynamic>> login(
-    String email, String password, String fcmToken) async {
-  final url = Uri.parse('$baseUrl/login');
+      String email, String password, String fcmToken) async {
+    final url = Uri.parse('$baseUrl/login');
 
   try {
     final response = await http.post(
@@ -298,7 +309,7 @@ class UserService {
     String? photoUrl,
     required String userType,
     String? fcmToken,
-    String? role, 
+    String? role,
     required premium,
   }) async {
     try {
@@ -319,16 +330,16 @@ class UserService {
 
       if (response.statusCode == 200) {
         if (kDebugMode) {
-          print('Thông tin người dùng đã được lưu thành công');
+          logger.i('Thông tin người dùng đã được lưu thành công');
         }
       } else {
         if (kDebugMode) {
-          print('Lỗi khi lưu thông tin người dùng: ${response.body}');
+          logger.e('Lỗi khi lưu thông tin người dùng: ${response.body}');
         }
       }
     } catch (error) {
       if (kDebugMode) {
-        print('Lỗi kết nối: $error');
+        logger.e('Lỗi kết nối: $error');
       }
     }
   }
@@ -448,7 +459,7 @@ class UserService {
         };
       }
     } catch (error) {
-      debugPrint('Lỗi khi cập nhật thông tin: $error');
+      logger.e('Lỗi khi cập nhật thông tin: $error');
       return {
         'success': false,
         'message': 'Đã xảy ra lỗi khi cập nhật thông tin: $error',
@@ -500,7 +511,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print("Error in checkIn: $e");
+        logger.e("Error in checkIn: $e");
       }
       return {
         'success': false,

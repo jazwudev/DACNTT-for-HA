@@ -13,13 +13,13 @@ class CourseService {
       // baseUrl = 'http://10.0.2.2:3000/course';
       baseUrl = 'http://192.168.1.2:3000/course';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3000/course';
+      // baseUrl = 'http://192.168.100.85:3000/course';
       baseUrl = 'http://192.168.1.6:3000/course';
     } else {
       baseUrl = 'http://192.168.1.13:3000/course';
     }
   }
-  
+
   Future<Map<String, dynamic>> createCourse(
       Map<String, dynamic> courseData) async {
     final response = await http.post(

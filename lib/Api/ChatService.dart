@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 
 class ChatService {
-
   static socket_io.Socket? _socket;
   static Function(Map<String, dynamic>)? _onNewMessage;
   static late String baseUrl;
@@ -17,12 +16,13 @@ class ChatService {
       // baseUrl = 'http://10.0.2.2:3000/chat';
       baseUrl = 'http://192.168.1.2:3000/chat';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3000/chat';
+      // baseUrl = 'http://192.168.100.85:3000/chat';
       baseUrl = 'http://192.168.1.6:3000/chat';
     } else {
       baseUrl = 'http://192.168.1.13:3000/chat';
     }
   }
+
   final Dio _dio = Dio(BaseOptions(
     baseUrl: baseUrl,
     connectTimeout: const Duration(seconds: 5),
@@ -173,8 +173,6 @@ class ChatService {
       rethrow;
     }
   }
-
-
 
   Future<Map<String, dynamic>> createGroup({
     required String name,

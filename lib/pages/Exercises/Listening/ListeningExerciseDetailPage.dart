@@ -77,13 +77,10 @@ class _ListeningExerciseDetailPageState
           children: [
             if (widget.exercise["audio_url"] != null)
               _buildAudioSection(widget.exercise["audio_url"]!),
-
             if (widget.exercise["transcript"] != null)
               _buildTranscriptSection(widget.exercise["transcript"]!),
-
             if (widget.exercise["exercises"] != null)
               _buildExercisesSections(widget.exercise["exercises"]!),
-
             const SizedBox(height: 24),
             Center(
               child: ElevatedButton(
@@ -112,6 +109,7 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildAudioSection(String audioUrl) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -124,7 +122,9 @@ class _ListeningExerciseDetailPageState
             ),
             IconButton(
               icon: FaIcon(
-                _isPlaying ? FontAwesomeIcons.volumeHigh : FontAwesomeIcons.volumeXmark,
+                _isPlaying
+                    ? FontAwesomeIcons.volumeHigh
+                    : FontAwesomeIcons.volumeXmark,
                 size: 24,
               ),
               onPressed: () => _playAudio(audioUrl),
@@ -137,6 +137,7 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildTranscriptSection(String transcript) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -154,13 +155,10 @@ class _ListeningExerciseDetailPageState
       children: [
         if (exercises["gap_fill"] != null)
           _buildGapFillExercise(exercises["gap_fill"]),
-
         if (exercises["matching"] != null)
           _buildMatchingExercise(exercises["matching"]),
-
         if (exercises["true_or_false"] != null)
           _buildTrueOrFalseExercise(exercises["true_or_false"]),
-
         if (exercises["discussion"] != null)
           _buildDiscussionExercise(exercises["discussion"]),
       ],
@@ -169,6 +167,7 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildGapFillExercise(Map<String, dynamic> gapFill) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -195,7 +194,7 @@ class _ListeningExerciseDetailPageState
                   children: [
                     Text("${index + 1}. $question"),
                     TextField(
-  autofillHints: null,
+                      autofillHints: null,
                       decoration: const InputDecoration(
                         hintText: "Điền vào chỗ trống",
                         border: OutlineInputBorder(),
@@ -220,6 +219,7 @@ class _ListeningExerciseDetailPageState
     final List<dynamic> questions = matching["questions"] ?? [];
 
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -247,7 +247,7 @@ class _ListeningExerciseDetailPageState
                       style: const TextStyle(fontSize: 14),
                     ),
                     TextField(
-  autofillHints: null,
+                      autofillHints: null,
                       decoration: const InputDecoration(
                         hintText: "Ghép",
                         border: OutlineInputBorder(),
@@ -270,6 +270,7 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildTrueOrFalseExercise(Map<String, dynamic> trueOrFalse) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -331,6 +332,7 @@ class _ListeningExerciseDetailPageState
 
   Widget _buildDiscussionExercise(Map<String, dynamic> discussion) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 16.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -346,7 +348,7 @@ class _ListeningExerciseDetailPageState
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: TextField(
-  autofillHints: null,
+                  autofillHints: null,
                   decoration: InputDecoration(
                     hintText: question,
                     border: const OutlineInputBorder(),
@@ -381,7 +383,8 @@ class _ListeningExerciseDetailPageState
           final correctAnswer = gapFillCorrectAnswers[i];
 
           if (userAnswer != null &&
-              userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
+              userAnswer.toLowerCase().trim() ==
+                  correctAnswer.toLowerCase().trim()) {
             totalCorrect++;
           }
           totalQuestions++;
@@ -398,7 +401,8 @@ class _ListeningExerciseDetailPageState
           final correctAnswer = matchingCorrectAnswers[i];
 
           if (userAnswer != null &&
-              userAnswer.toLowerCase().trim() == correctAnswer.toLowerCase().trim()) {
+              userAnswer.toLowerCase().trim() ==
+                  correctAnswer.toLowerCase().trim()) {
             totalCorrect++;
           }
           totalQuestions++;
@@ -406,7 +410,8 @@ class _ListeningExerciseDetailPageState
       }
 
       if (correctAnswers["true_or_false"] != null) {
-        final List<dynamic> trueOrFalseCorrectAnswers = correctAnswers["true_or_false"];
+        final List<dynamic> trueOrFalseCorrectAnswers =
+            correctAnswers["true_or_false"];
         final List<dynamic> trueOrFalseQuestions =
             widget.exercise["exercises"]["true_or_false"]["questions"];
 

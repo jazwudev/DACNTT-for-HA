@@ -13,13 +13,12 @@ class PersonalizedService {
       // baseUrl = 'http://10.0.2.2:3000/personalized';
       baseUrl = 'http://192.168.1.2:3000/personalized';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3000/personalized';
+      // baseUrl = 'http://192.168.100.85:3000/personalized';
       baseUrl = 'http://192.168.1.6:3000/personalized';
     } else {
       baseUrl = 'http://192.168.1.13:3000/personalized';
     }
   }
-
 
   Future<Map<String, dynamic>> getPersonalizedRecommendations(
       String userId) async {

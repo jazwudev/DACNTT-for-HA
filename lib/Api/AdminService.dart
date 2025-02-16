@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 
 import 'package:zap/Admin/tab_admin/models/UserModel.dart';
 
-
 import '../Admin/tab_admin/models/CourseModel.dart';
 
 class AdminService {
@@ -19,7 +18,7 @@ class AdminService {
       // baseUrl = 'http://10.0.2.2:3000/admin';
       baseUrl = 'http://192.168.1.2:3000/admin';
     } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.100.85:3000/admin';
+      // baseUrl = 'http://192.168.100.85:3000/admin';
       baseUrl = 'http://192.168.1.6:3000/admin';
     } else {
       baseUrl = 'http://192.168.1.13:3000/admin';

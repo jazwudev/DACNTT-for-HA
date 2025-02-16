@@ -5,7 +5,7 @@ class MinimizedChatBox extends StatelessWidget {
   final VoidCallback onTap;
 
   const MinimizedChatBox({
-    super.key,
+    super.key, 
     required this.groupName,
     required this.onTap,
   });
@@ -26,7 +26,7 @@ class MinimizedChatBox extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 12,
-              backgroundColor: Colors.blue.withOpacity(0.1),
+              backgroundColor: const Color.fromARGB(255, 204, 228, 247),
               child: Text(
                 groupName[0].toUpperCase(),
                 style: const TextStyle(fontSize: 12),

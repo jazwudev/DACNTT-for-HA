@@ -172,12 +172,12 @@ class ForumService {
     List<String>? images,
   }) async {
     try {
-      if (_userData!['uid']  == null) {
+      if (_userData!['uid'] == null) {
         throw Exception('User ID not found');
       }
 
       final Map<String, dynamic> body = {
-        'userId': _userData!['uid'] ,
+        'userId': _userData!['uid'],
         'content': content,
         if (hashtags != null) 'hashtags': hashtags,
         if (images != null) 'imageUrls': images,
