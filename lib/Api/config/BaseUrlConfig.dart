@@ -14,6 +14,7 @@ class BaseUrlConfig {
     } else {
       baseUrl = 'http://192.168.1.13:3000/$serviceName';
     }
+    // baseUrl = 'https://zapapp-nguyenhoanganh411-nguyenhoanganhs-projects.vercel.app/$serviceName';
     return baseUrl;
   }
 }

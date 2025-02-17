@@ -116,7 +116,16 @@ class GoogleLoginService {
         'premium': userInfo['premium'] ?? '',
         fcmToken: fcmToken,
       };
-
+      await UserService().saveUserInfo(
+        uid: user.uid,
+        role: userInfo['role'] ?? 'user',
+        displayName: user.displayName ?? userInfo['displayName'] ?? '',
+        email: user.email ?? userInfo['email'] ?? '',
+        photoUrl: user.photoURL ?? userInfo['photoUrl'] ?? '',
+        userType: 'GoogleUser',
+        fcmToken: fcmToken,
+        premium: userInfo['premium'] ?? '',
+      );
       await _saveLoginCredentials(userData);
       _navigateBasedOnRole(userData['role']);
     } catch (e) {

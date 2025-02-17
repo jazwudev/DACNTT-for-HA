@@ -129,6 +129,7 @@ flutter:
     - assets/images/testimages/
     - assets/fonts/FZ Poppins-Bold.ttf
     - assets/images/profile.png
+    - assets/images/thumbnails/
   fonts:
     - family: Poppins
       fonts:

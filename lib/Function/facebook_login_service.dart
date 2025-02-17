@@ -58,10 +58,19 @@ class FacebookLoginService {
         'displayName': userData['name'] ?? userInfo['displayName'] ?? '',
         'email': userData['email'] ?? userInfo['email'] ?? '',
         'photoUrl': userData['picture']?['data']?['url'] ?? userInfo['photoUrl'] ?? '',
-        'premium': userInfo['premium'] ?? false,
+        'premium': userInfo['premium'] ?? '',
         'fcmToken': fcmToken,
       };
-
+      await UserService().saveUserInfo(
+        uid: userData['id'],
+        role: userInfo['role'] ?? 'user',
+        displayName: userData['name'] ?? userInfo['displayName'] ?? '',
+        email: userData['email'] ?? userInfo['email'] ?? '',
+        photoUrl: userData['picture']?['data']?['url'] ?? userInfo['photoUrl'] ?? '',
+        userType: 'GoogleUser',
+        fcmToken: fcmToken,
+        premium: userInfo['premium'] ?? '',
+      );
       await _saveLoginCredentials(savedUserData);
       _navigateBasedOnRole(savedUserData['role']);
     } catch (e) {
