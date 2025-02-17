@@ -10,6 +10,7 @@ import 'package:zap/Api/UserService.dart';
 import 'package:zap/Desktop/tab_screen/Profile/widgets/ProfileService.dart';
 import 'package:zap/Desktop/tab_screen/Profile/widgets/StudySchedule.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zap/pages/Profile/NotificationMobileWidget.dart';
 
 class ProfilePage extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -290,6 +291,17 @@ class _ProfilePageState extends State<ProfilePage> {
             onPressed: () async {
               final userInfo = await _userInfo;
               _showEditProfileDialog(userInfo);
+            },
+          ),
+          IconButton(
+            icon: const Icon(
+              FontAwesomeIcons.bell,
+              color: Colors.black54,
+              size: 20,
+            ),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => NotificationMobileWidget(userId: widget.userData!['uid'],)));
+              
             },
           ),
         ],

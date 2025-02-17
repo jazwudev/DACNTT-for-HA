@@ -12,11 +12,10 @@ class NotificationWidget extends StatefulWidget {
   });
 
   @override
-  // ignore: library_private_types_in_public_api
-  _NotificationWidgetState createState() => _NotificationWidgetState();
+  NotificationWidgetState createState() => NotificationWidgetState();
 }
 
-class _NotificationWidgetState extends State<NotificationWidget> {
+class NotificationWidgetState extends State<NotificationWidget> {
   List<dynamic> _notifications = [];
   bool _isLoading = false;
 
