@@ -31,6 +31,10 @@ class GoogleLoginService {
       kIsWeb ? await _handleWebLogin() : await _handleMobileLogin();
     } catch (e) {
       _handleLoginError(e);
+    } finally {
+      if (Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -93,6 +97,7 @@ class GoogleLoginService {
       _handleLoginError(e);
     }
   }
+
 
   Future<void> _processFirebaseUser(User? user) async {
     if (user == null) return _showError('Đăng nhập không thành công');

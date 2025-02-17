@@ -1,23 +1,13 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/config/BaseUrlConfig.dart';
 
 class PersonalizedService {
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/personalized';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/personalized';
-      baseUrl = 'http://192.168.1.2:3000/personalized';
-    } else if (Platform.isIOS) {
-      // baseUrl = 'http://192.168.100.85:3000/personalized';
-      baseUrl = 'http://192.168.1.6:3000/personalized';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/personalized';
-    }
+    baseUrl = BaseUrlConfig.getBaseUrl('personalized');
   }
 
   Future<Map<String, dynamic>> getPersonalizedRecommendations(

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/config/BaseUrlConfig.dart';
 import 'package:zap/Function/UserHelper.dart';
 
 class TestService {
@@ -12,16 +12,7 @@ class TestService {
   static Completer<void>? _loadingCompleter;
 
   static Future<void> initialize() async {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/exercise';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/exercise';
-      baseUrl = 'http://192.168.1.2:3000/exercise';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/exercise';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/exercise';
-    }
+    baseUrl = BaseUrlConfig.getBaseUrl('exercise');
 
     await loadUserData();
   }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
+import 'package:zap/Api/config/BaseUrlConfig.dart';
 import 'package:zap/Function/UserHelper.dart';
 
 class UserService {
@@ -16,18 +17,7 @@ class UserService {
   static Completer<void>? _loadingCompleter;
 
   static Future<void> initialize() async {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/user';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/user';
-      baseUrl = 'http://192.168.1.2:3000/user';
-    } else if (Platform.isIOS) {
-      baseUrl = isRunningOnSimulator()
-          ? 'http://127.0.0.1:3000/user'
-          : 'http://192.168.1.6:3000/user';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/user';
-    }
+    baseUrl = BaseUrlConfig.getBaseUrl('user');
 
     await loadUserData();
   }

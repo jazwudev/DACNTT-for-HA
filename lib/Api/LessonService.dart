@@ -1,6 +1,6 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zap/Api/config/BaseUrlConfig.dart';
 
 class LessonService {
   final Dio _dio = Dio();
@@ -8,16 +8,7 @@ class LessonService {
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/lesson';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/lesson';
-      baseUrl = 'http://192.168.1.2:3000/lesson';
-    } else if (Platform.isIOS) {
-      baseUrl = 'http://192.168.1.6:3000/lesson';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/lesson';
-    }
+    baseUrl = BaseUrlConfig.getBaseUrl('lesson');
   }
 
   Future<List<dynamic>> getAllLessons({int page = 1, int limit = 10}) async {

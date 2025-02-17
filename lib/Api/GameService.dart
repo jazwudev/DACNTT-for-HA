@@ -1,23 +1,12 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:zap/Api/config/BaseUrlConfig.dart';
 
 class GameService {
   static late String baseUrl;
 
   static Future<void> initialize() async {
-    if (kIsWeb) {
-      baseUrl = 'http://localhost:3000/game';
-    } else if (Platform.isAndroid) {
-      // baseUrl = 'http://10.0.2.2:3000/game';
-      baseUrl = 'http://192.168.1.2:3000/game';
-    } else if (Platform.isIOS) {
-      // baseUrl = 'http://192.168.100.85:3000/game';
-      baseUrl = 'http://192.168.1.6:3000/game';
-    } else {
-      baseUrl = 'http://192.168.1.13:3000/game';
-    }
+    baseUrl = BaseUrlConfig.getBaseUrl('game');
   }
 
   static Future<List<String>> getGameTypes() async {
