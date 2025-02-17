@@ -49,8 +49,6 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
   int _selectedIndex = 0;
   String? userRole;
   bool _isChatExpanded = false;
-  bool _isSearchVisible = false;
-  final TextEditingController _searchController = TextEditingController();
 
   final List<MenuItemData> _menuItems = [
     MenuItemData(FontAwesomeIcons.house, 'Trang chủ'),
@@ -171,79 +169,19 @@ class _HomePageDesktopState extends State<HomePageDesktop> {
                       ),
                     );
                   },
-                  child: _isSearchVisible
-                      ? MouseRegion(
-                          key: const ValueKey('textfield'),
-                          onExit: (_) {
-                            setState(() {
-                              _isSearchVisible = false;
-                            });
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: GestureDetector(
-                              onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) =>
-                                      const VocabularySearch(),
-                                );
-                              },
-                              child: SizedBox(
-                                height: 35,
-                                width: 300,
-                                child: TextField(
-                                  autofillHints: null,
-                                  controller: _searchController,
-                                  cursorColor: Color(0xff1c49ff),
-                                  decoration: InputDecoration(
-                                    hintText: 'Tìm kiếm từ vựng...',
-                                    hintStyle: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.grey,
-                                    ),
-                                    prefixIcon: const Icon(
-                                      FontAwesomeIcons.magnifyingGlass,
-                                      size: 16,
-                                      color: Colors.grey,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.grey[100],
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 8,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : MouseRegion(
-                          key: const ValueKey('icon'),
-                          onEnter: (_) {
-                            setState(() {
-                              _isSearchVisible = true;
-                            });
-                          },
-                          child: IconButton(
-                            icon: const Icon(
-                              FontAwesomeIcons.magnifyingGlass,
-                              color: Colors.black54,
-                              size: 20,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _isSearchVisible = true;
-                              });
-                            },
-                          ),
-                        ),
+                  child: IconButton(
+                    icon: const Icon(
+                      FontAwesomeIcons.magnifyingGlass,
+                      color: Colors.black54,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => const VocabularySearch(),
+                      );
+                    },
+                  ),
                 ),
                 ...List.generate(
                   _menuItems.length,

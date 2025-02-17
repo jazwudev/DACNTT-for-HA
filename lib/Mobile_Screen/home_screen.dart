@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:zap/Function/UserHelper.dart';
 import 'package:zap/pages/Profile/profile_page.dart';
-import 'package:zap/pages/forum_page_mobile.dart';
+import 'package:zap/pages/Forum/forum_page_mobile.dart';
 import 'package:zap/pages/Home/home_page.dart';
 import 'package:zap/pages/entertainment_page_mobile.dart';
 import 'package:zap/pages/study_page_mobile.dart';

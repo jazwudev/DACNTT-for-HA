@@ -1,8 +1,6 @@
-// custom_header.dart
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-/// Các kiểu chữ dùng chung (có thể tách riêng nếu cần)
 const TextStyle headerStyle = TextStyle(
   fontSize: 16,
   fontWeight: FontWeight.bold,
@@ -13,7 +11,6 @@ const TextStyle subHeaderStyle = TextStyle(
   color: Colors.black54,
 );
 
-/// Dữ liệu cho các mục navigation
 class MenuItemData {
   final IconData icon;
   final String title;
@@ -21,7 +18,6 @@ class MenuItemData {
   MenuItemData(this.icon, this.title);
 }
 
-/// Widget CustomHeader nhận các tham số cần thiết từ file chính
 class CustomHeader extends StatefulWidget {
   final List<MenuItemData> menuItems;
   final int selectedIndex;
@@ -102,7 +98,7 @@ class _CustomHeaderState extends State<CustomHeader> {
                             padding: const EdgeInsets.only(left: 8),
                             child: GestureDetector(
                               onTap: () {
-                                // Bạn có thể thêm xử lý mở dialog tìm kiếm ở đây
+
                               },
                               child: SizedBox(
                                 height: 35,

@@ -1,6 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/Api/ForumService.dart';
-import 'package:zap/pages/forum_appbar_mobile.dart';
+import 'package:zap/pages/Forum/forum_appbar_mobile.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostActions.dart';
 import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
@@ -15,13 +16,11 @@ class ForumPageMobile extends StatefulWidget {
 
 class ForumPageMobileState extends State<ForumPageMobile> {
   final ScrollController _scrollController = ScrollController();
-
-  List<dynamic> _posts = [];
-  int _currentPage = 1;
-  final int _limit = 10;
-  bool _isLoading = false;
-  bool _hasMore = true;
-  String errorMessage = '';
+  List<dynamic> posts = [];
+  int currentPage = 1;
+  final int limit = 10;
+  bool isLoading = false;
+  bool hasMore = true;
 
   @override
   void initState() {
@@ -37,122 +36,89 @@ class ForumPageMobileState extends State<ForumPageMobile> {
   }
 
   Future<void> _loadPosts() async {
-    if (_isLoading || !_hasMore) return;
+    if (isLoading || !hasMore) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     try {
       final newPosts =
-          await ForumService.getPosts(page: _currentPage, limit: _limit);
-
+          await ForumService.getPosts(page: currentPage, limit: limit);
       newPosts.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
 
       if (mounted) {
         setState(() {
-          _posts.addAll(newPosts);
-          _isLoading = false;
-          if (newPosts.length < _limit) {
-            _hasMore = false;
-          }
-          _currentPage++;
+          posts.addAll(newPosts);
+          isLoading = false;
+          hasMore = newPosts.length >= limit;
+          currentPage++;
         });
       }
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load posts: $e')),
-        );
-      }
+      if (kDebugMode) print('Failed to load posts: $e');
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels ==
-        _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 100) {
       _loadPosts();
     }
   }
 
-  Future<void> _loadUserPosts() async {
-    try {
-      final posts = await ForumService.getPostsByUserId(widget.userData!['uid']);
-
-      if (mounted) {
-        setState(() {
-          _posts = posts;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          errorMessage = 'Failed to load user posts: $e';
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load user posts: $e')),
-        );
-      }
-    }
-  }
-
   void _showCommentModal(String postId, List<dynamic> comments) {
+    if (!mounted) return;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
-        return CommentModal(
-          postId: postId,
-          comments: comments,
-          onAddComment: (postId, content) async {
-            try {
-              if (postId.isEmpty) {
-                throw Exception('Post ID is empty');
-              }
-
+      builder: (context) => CommentModal(
+        postId: postId,
+        comments: comments,
+        onAddComment: (postId, content) async {
+          try {
+            if (mounted) {
               await PostActions.handleAddComment(
-                  postId, widget.userData!['uid'], content, setState, _posts);
-              await _loadUserPosts();
-            } catch (e) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to add comment: $e')),
-                );
-              }
+                  postId, widget.userData!['uid'], content, setState, posts);
             }
-          }, 
-          userId: widget.userData!['uid'],
-        );
-      },
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Failed to add comment: $e')),
+              );
+            }
+          }
+        },
+        userId: widget.userData!['uid'],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final userId = widget.userData?['uid'] ?? '';
+
     return Scaffold(
-      backgroundColor: Color(0xFFF3F3F3),
+      backgroundColor: const Color(0xFFF3F3F3),
       appBar: ForumAppbarMobile(
-        userId: widget.userData!['uid'],
+        userData: widget.userData,
         onDataReceived: (groupId, groupName) {},
       ),
       body: RefreshIndicator(
         onRefresh: () async {
           setState(() {
-            _posts.clear();
-            _currentPage = 1;
-            _hasMore = true;
+            posts.clear();
+            currentPage = 1;
+            hasMore = true;
           });
           await _loadPosts();
         },
         child: ListView.builder(
           controller: _scrollController,
           physics: const BouncingScrollPhysics(),
-          itemCount: _posts.length + (_hasMore ? 1 : 0),
+          itemCount: posts.length + (hasMore ? 1 : 0),
           itemBuilder: (context, index) {
-            if (index == _posts.length) {
+            if (index == posts.length) {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(16.0),
@@ -161,7 +127,7 @@ class ForumPageMobileState extends State<ForumPageMobile> {
               );
             }
 
-            final post = _posts[index];
+            final post = posts[index];
 
             return Card(
               margin: const EdgeInsets.all(8.0),
@@ -176,9 +142,9 @@ class ForumPageMobileState extends State<ForumPageMobile> {
                     );
                   }
                 },
-                onUpdate: (String postId, String content, String? file) {},
-                onDelete: (String postId) {}, 
-                userId: '',
+                onUpdate: (postId, content, file) {},
+                onDelete: (postId) {},
+                userId: userId,
               ),
             );
           },

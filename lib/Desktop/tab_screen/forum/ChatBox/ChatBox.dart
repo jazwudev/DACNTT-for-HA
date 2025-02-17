@@ -143,7 +143,7 @@ class ChatBoxState extends State<ChatBox> {
           'messageId': 'temp_${DateTime.now().millisecondsSinceEpoch}',
           'sender': {
             'id': senderId,
-            'displayName': 'You',
+            'displayName': widget.userData!['displayName'],
             'photoUrl': widget.userData!['photoUrl'],
           },
           'content': content,

@@ -8,8 +8,6 @@ import 'package:zap/Desktop/tab_screen/forum/PostItem.dart';
 import 'package:zap/Desktop/tab_screen/forum/UserPostsScreen.dart';
 import 'package:zap/Desktop/tab_screen/forum/new_post.dart';
 import 'package:zap/Desktop/tab_screen/forum/comment_modal.dart';
-
-import 'package:intl/intl.dart';
 import 'package:zap/Desktop/tab_screen/forum/widgets/createGroupButton.dart';
 
 class NewsForum extends StatefulWidget {
@@ -126,43 +124,6 @@ class _NewsForumState extends State<NewsForum> {
       },
     );
   }
-
-  String formatTimestamp(dynamic timestamp) {
-    try {
-      if (timestamp == null) {
-        return '';
-      }
-
-      DateTime dateTime;
-
-      if (timestamp is String) {
-        if (RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$')
-            .hasMatch(timestamp)) {
-          dateTime = DateTime.parse(timestamp);
-        } else {
-          return '';
-        }
-      } else if (timestamp is int) {
-        if (timestamp > 0) {
-          dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
-        } else {
-          return '';
-        }
-      } else {
-        return '';
-      }
-
-      final format = DateFormat('HH:mm');
-      return format.format(dateTime);
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error formatting timestamp: $e');
-      }
-      return '';
-    }
-  }
-
-
 
   @override
   Widget build(BuildContext context) {
