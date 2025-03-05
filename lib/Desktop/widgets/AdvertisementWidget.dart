@@ -1,4 +1,4 @@
-// ignore_for_file: library_private_types_in_public_api, deprecated_member_use
+
 
 import 'package:flutter/material.dart';
 import 'dart:async';
@@ -7,10 +7,11 @@ class AdvertisementWidget extends StatefulWidget {
   const AdvertisementWidget({super.key});
 
   @override
-  _AdvertisementWidgetState createState() => _AdvertisementWidgetState();
+  AdvertisementWidgetState createState() => AdvertisementWidgetState();
 }
 
-class _AdvertisementWidgetState extends State<AdvertisementWidget> {
+class AdvertisementWidgetState extends State<AdvertisementWidget> {
+  late Timer _timer;
   Color _currentColor = Colors.blue.withAlpha((0.1 * 255).toInt());
   final List<Color> _colors = [
     Colors.blue.withAlpha((0.1 * 255).toInt()), 
@@ -29,12 +30,18 @@ class _AdvertisementWidgetState extends State<AdvertisementWidget> {
   }
 
   void _startColorChange() {
-    Timer.periodic(const Duration(seconds: 2), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 2), (timer) {
       setState(() {
         _colorIndex = (_colorIndex + 1) % _colors.length;
         _currentColor = _colors[_colorIndex];
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
   }
 
   @override
@@ -45,11 +52,16 @@ class _AdvertisementWidgetState extends State<AdvertisementWidget> {
         padding: const EdgeInsets.all(32.0),
         child: ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(10)),
-          child: AnimatedContainer(
-            duration: const Duration(seconds: 1), 
-            color: _currentColor, 
-            width: double.infinity,
-            height: double.infinity,
+          child: TweenAnimationBuilder<Color?>(
+            duration: const Duration(seconds: 1),
+            tween: ColorTween(begin: _currentColor, end: _colors[_colorIndex]),
+            builder: (context, color, child) {
+              return Container(
+                color: color,
+                width: double.infinity,
+                height: double.infinity,
+              );
+            },
           ),
         ),
       ),

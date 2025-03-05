@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class EmailLoginService {
   final NotificationService _notificationService = NotificationService();
   final UserService _userService = UserService();
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
   Future<void> handleSignIn(
       BuildContext context, String email, String password) async {
@@ -108,24 +108,17 @@ class EmailLoginService {
     }
   }
 
-  Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
+  static Future<void> _saveLoginCredentials(Map<String, dynamic> response) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final data = {
-        'isLoggedIn': true,
-        'userData': jsonEncode(response),
-      };
+      final String userData = jsonEncode(response);
 
       if (kIsWeb) {
-        await Future.wait(data.entries.map((e) => _secureStorage.write(key: e.key, value: e.value.toString())));
+        await _secureStorage.write(key: 'isLoggedIn', value: 'true');
+        await _secureStorage.write(key: 'userData', value: userData);
       } else {
-        await Future.wait(data.entries.map((e) {
-          if (e.key == 'isLoggedIn') {
-            return prefs.setBool(e.key, e.value as bool);
-          } else {
-            return prefs.setString(e.key, e.value.toString());
-          }
-        }));
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true);
+        await prefs.setString('userData', userData);
       }
     } catch (e) {
       debugPrint('Lỗi khi lưu thông tin đăng nhập: $e');

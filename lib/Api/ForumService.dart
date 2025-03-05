@@ -148,8 +148,7 @@ class ForumService {
       final responseData = await response.stream.bytesToString();
 
       if (response.statusCode == 201) {
-        // Trả về URL ảnh dưới dạng String
-        return responseData; // Đảm bảo server trả về URL ảnh dưới dạng String
+        return responseData;
       } else {
         throw Exception('Failed to upload image: $responseData');
       }
@@ -190,6 +189,36 @@ class ForumService {
       throw Exception('Error creating post: $e');
     }
   }
+
+  Future<Map<String, dynamic>> uploadPostWithImages({
+    required String content,
+    String? hashtags,
+    List<dynamic>? images,
+  }) async {
+    try {
+      if (_userData!['uid'] == null) {
+        throw Exception('User ID not found');
+      }
+
+      List<String> imageUrls = [];
+
+      if (images != null && images.isNotEmpty) {
+        for (var image in images) {
+          final imageUrl = await uploadImage(image);
+          imageUrls.add(imageUrl);
+        }
+      }
+
+      return await uploadPost(
+        content: content,
+        hashtags: hashtags,
+        images: imageUrls,
+      );
+    } catch (e) {
+      throw Exception('Error uploading post with images: $e');
+    }
+  }
+
 
   static Future<List<dynamic>> getPosts({int page = 1, int limit = 10}) async {
     final url = Uri.parse('$baseUrl?page=$page&limit=$limit');

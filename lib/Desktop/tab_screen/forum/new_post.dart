@@ -68,22 +68,21 @@ class _NewPostButtonState extends State<NewPostButton> {
 
   Future<void> _uploadPost() async {
     final content = _postController.text.trim();
-    _hashtagController.text.trim();
+    final hashtags = _hashtagController.text.trim();
 
     if (content.isEmpty && _images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Please enter some content or add images')),
+        const SnackBar(content: Text('Please enter some content or add images')),
       );
       return;
     }
 
     try {
-      List<String> imageUrls = [];
-      for (var image in _images) {
-        final imageUrl = await ForumService().uploadImage(image);
-        imageUrls.add(imageUrl);
-      }
+      await ForumService().uploadPostWithImages(
+        content: content,
+        hashtags: hashtags.isNotEmpty ? hashtags : null,
+        images: _images,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

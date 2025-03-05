@@ -22,7 +22,7 @@ flutter run
 	Email: admin@gmail.com
 	Password: admin123
 - Người dùng thông thường:
-	Email: kaedehara411@gmail.com
-	Password: X3ESLKl5xz
+	Email: 521h0123@student.tdtu.edu.vn
+	Password: 123456
 
 * Lưu ý: Chatbot sử dụng API miễn phí nên tốc độ phản hồi có thể chậm.

@@ -22,11 +22,6 @@ class UserService {
     await loadUserData();
   }
 
-  static bool isRunningOnSimulator() {
-    return !Platform.isIOS ||
-        (Platform.environment['SIMULATOR_DEVICE_NAME'] != null);
-  }
-
   static Future<void> loadUserData() async {
     if (_userData != null) return;
 

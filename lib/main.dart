@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/Admin/admin_panel.dart';
 import 'package:zap/Api/ChatService.dart';
 import 'package:zap/Api/ChatbotService.dart';
@@ -27,7 +28,6 @@ import 'package:zap/Mobile_Screen/home_screen.dart';
 import 'package:zap/Mobile_Screen/mobile_onboarding.dart';
 import 'package:zap/NotificationService.dart';
 import 'package:zap/Api/AdminService.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AppConfig {
   static const firebaseWebOptions = FirebaseOptions(
@@ -128,7 +128,6 @@ class UserRoleCheck {
   }
 }
 
-
 Future<void> setupFirebaseMessaging() async {
   if (kIsWeb) {
     await FirebaseMessaging.instance.getToken();
@@ -142,30 +141,43 @@ Future<void> setupFirebaseMessaging() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  try {
+    // Khởi tạo Firebase
+    if (kIsWeb) {
+      await Firebase.initializeApp(options: AppConfig.firebaseWebOptions);
+    } else {
+      await Firebase.initializeApp();
+    }
 
-  await Firebase.initializeApp(
-    options: kIsWeb ? AppConfig.firebaseWebOptions : null,
-  );
+    // Khởi tạo các dịch vụ
+    await ServiceInitializer.initializeServices();
 
-  final isLoggedIn = await LoginStatusChecker.checkLoginStatus();
-  await UserRoleCheck.loadUserData();
-  final userRole = await UserRoleCheck.checkUserRole();
+    // Thiết lập Firebase Messaging
+    await setupFirebaseMessaging();
 
-  await ServiceInitializer.initializeServices();
-  await setupFirebaseMessaging();
+    // Kiểm tra trạng thái đăng nhập và vai trò người dùng
+    final isLoggedIn = await LoginStatusChecker.checkLoginStatus();
+    await UserRoleCheck.loadUserData();
+    final userRole = await UserRoleCheck.checkUserRole();
 
-  NotificationService().requestNotificationPermission();
+    // Khởi tạo Facebook Auth (nếu là web)
+    if (kIsWeb) {
+      await FacebookAuth.instance.webAndDesktopInitialize(
+        appId: AppConfig.facebookWebConfig['appId']!,
+        cookie: true,
+        xfbml: true,
+        version: AppConfig.facebookWebConfig['version']!,
+      );
+    }
 
-  if (kIsWeb) {
-    await FacebookAuth.instance.webAndDesktopInitialize(
-      appId: AppConfig.facebookWebConfig['appId']!,
-      cookie: true,
-      xfbml: true,
-      version: AppConfig.facebookWebConfig['version']!,
-    );
+    // Yêu cầu quyền thông báo
+    NotificationService().requestNotificationPermission();
+
+    // Chạy ứng dụng
+    runApp(MyApp(isLoggedIn: isLoggedIn, userRole: userRole));
+  } catch (e) {
+    debugPrint("Error during initialization: $e");
   }
-
-  runApp(MyApp(isLoggedIn: isLoggedIn, userRole: userRole));
 }
 
 class MyApp extends StatelessWidget {
@@ -180,37 +192,38 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: _buildAppTheme(),
       home: isLoggedIn
-          ? (kIsWeb 
-              ? (userRole == "admin" ? const AdminPanel() : const HomePageDesktop()) 
+          ? (kIsWeb
+              ? (userRole == "admin" ? const AdminPanel() : const HomePageDesktop())
               : const HomeScreen())
           : const MyHomePage(),
     );
   }
 
   ThemeData _buildAppTheme() {
-      return ThemeData(
-          fontFamily: 'Poppins',
-          textTheme: const TextTheme(
-            displayLarge: TextStyle(
-                fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
-            displayMedium: TextStyle(
-                fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
-            displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
-            headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
-            headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
-            titleLarge: TextStyle(
-                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
-            bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
-            bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-            titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
-            titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-            labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-            bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
-            labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
-          ),
-        );
+    return ThemeData(
+      fontFamily: 'Poppins',
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+            fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.bold),
+        displayMedium: TextStyle(
+            fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.bold),
+        displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 24),
+        headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+        headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 18),
+        titleLarge: TextStyle(
+            fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+        bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16),
+        titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+        labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 10),
+      ),
+    );
   }
 }
+
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
 

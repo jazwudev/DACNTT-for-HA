@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/Api/AdminService.dart';
@@ -35,30 +36,15 @@ class NotificationWidgetState extends State<NotificationWidget> {
       setState(() {
         _notifications = notifications;
       });
-
-      if (notifications.isEmpty) {
-        _showFeedback('Không có thông báo mới', isError: false);
-      }
     } catch (error) {
-      _showFeedback('Lỗi: $error', isError: true);
+      if (kDebugMode) {
+        print('Lỗi: $error');
+      }
     } finally {
       setState(() {
         _isLoading = false;
       });
     }
-  }
-
-  void _showFeedback(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red[400] : Colors.blue[400],
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
-    );
   }
 
   Widget _buildNotificationItem(dynamic notification) {

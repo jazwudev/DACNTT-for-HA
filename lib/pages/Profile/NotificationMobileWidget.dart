@@ -16,6 +16,7 @@ class NotificationMobileWidget extends StatefulWidget {
 class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
   List<dynamic> _notifications = [];
   bool _isLoading = false;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -26,6 +27,7 @@ class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
   Future<void> _getNotifications() async {
     setState(() {
       _isLoading = true;
+      _hasError = false;
     });
     try {
       final notifications = await AdminService.getNotificationsByUserId(widget.userId);
@@ -37,6 +39,9 @@ class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
         _showFeedback('Không có thông báo mới', isError: false);
       }
     } catch (error) {
+      setState(() {
+        _hasError = true;
+      });
       _showFeedback('Lỗi: $error', isError: true);
     } finally {
       setState(() {
@@ -86,7 +91,7 @@ class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
-            
+
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -146,18 +151,18 @@ class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
         slivers: [
           SliverAppBar(
             floating: true,
-            backgroundColor: const Color(0xFF1c49ff),
+            backgroundColor: Colors.white,
             title: const Text(
               'Thông Báo',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: Colors.black,
               ),
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.refresh, color: Colors.white),
+                icon: const Icon(Icons.refresh, color: Colors.black),
                 onPressed: _getNotifications,
               ),
             ],
@@ -171,35 +176,53 @@ class NotificationMobileWidgetState extends State<NotificationMobileWidget> {
                       valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1c49ff)),
                     ),
                   )
-                : _notifications.isEmpty
+                : _hasError
                     ? Container(
                         height: 200,
                         alignment: Alignment.center,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.notifications_none,
-                              size: 48,
-                              color: Colors.grey.shade400,
-                            ),
                             const SizedBox(height: 16),
                             Text(
-                              'Không có thông báo mới',
+                              'Chưa có Thông báo nào!',
                               style: TextStyle(
                                 fontSize: 16,
-                                color: Colors.grey.shade600,
+                                color: const Color.fromARGB(255, 53, 129, 229),
                               ),
                             ),
                           ],
                         ),
                       )
-                    : Column(
-                        children: _notifications
-                            .map((notification) =>
-                                _buildNotificationItem(notification))
-                            .toList(),
-                      ),
+                    : _notifications.isEmpty
+                        ? Container(
+                            height: 200,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.notifications_none,
+                                  size: 48,
+                                  color: Colors.grey.shade400,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Không có thông báo mới',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Column(
+                            children: _notifications
+                                .map((notification) =>
+                                    _buildNotificationItem(notification))
+                                .toList(),
+                          ),
           ),
         ],
       ),
